@@ -278,8 +278,10 @@ private struct DefinitionCheckLines: View {
         let isError: Bool = issue.severity == .error
         let color: NSColor = isError ? DomainColors.dupe : DomainColors.tertiary
         let kind: String = isError ? language.tr("Chyba") : language.tr("Varování")
-        return Text(verbatim: (isError ? "✖ " : "⚠ ") + issue.message)
-            .accessibilityLabel(Text(verbatim: kind + ": " + issue.message))
+        // The core's finding is Czech; it shows in the UI language through its template (MCL-169).
+        let message: String = language.translator.translateMessage(issue.message)
+        return Text(verbatim: (isError ? "✖ " : "⚠ ") + message)
+            .accessibilityLabel(Text(verbatim: kind + ": " + message))
             .font(.system(size: CGFloat(fontSize)))
             .foregroundStyle(Color(domain: color))
     }
