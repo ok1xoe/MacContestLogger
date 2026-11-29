@@ -21,15 +21,17 @@ public enum WaterfallPixels {
         public let pixels: [UInt32]
     }
 
-    /// `render(model)`: `nil` without rows (or with empty rows); the width is the first row's bin count.
-    public static func render(rows source: [[Float]], height: Int = rows) -> Image? {
+    /// `render(model)`: `nil` without rows (or with empty rows); the width is the first row's bin count. `colors`
+    /// = the v1.1.1 palette (`WaterfallPalette.heat`) unless the screen's is given.
+    public static func render(rows source: [[Float]], height: Int = rows,
+                              colors: (Float) -> UInt32 = WaterfallPalette.heat) -> Image? {
         guard let first = source.first, !first.isEmpty, height > 0 else { return nil }
         let width = first.count
         var pixels = [UInt32](repeating: 0, count: width * height)
         for (y, row) in source.prefix(height).enumerated() {
             let base = y * width
             for x in 0..<Swift.min(width, row.count) {
-                pixels[base + x] = WaterfallPalette.heat(row[x])
+                pixels[base + x] = colors(row[x])
             }
         }
         return Image(width: width, height: height, pixels: pixels)

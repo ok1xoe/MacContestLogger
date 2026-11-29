@@ -299,6 +299,16 @@ public final class WaterfallModel {
         return current.axis.hz(atBin: SpectrumZoom.bin(atFraction: fraction, window: current.window))
     }
 
+    /// The frequency labels of the shown span (MCL-154): kHz on the band once the rig's frequency is known, audio Hz
+    /// otherwise; each with its position along the axis (0…1).
+    public func axisTicks(maxCount: Int) -> [(fraction: Double, label: String)] {
+        let low: Double = hz(atFraction: 0)
+        let high: Double = hz(atFraction: 1)
+        return SpectrumAxisTicks.ticks(lowHz: low, highHz: high, maxCount: maxCount, band: dialHz > 0)
+            .compactMap { tick in fraction(ofHz: tick.hz).map { ($0, tick.label) } }
+            .filter { $0.fraction >= 0 && $0.fraction <= 1 }
+    }
+
     /// The position of a frequency along the frequency axis (0…1), `nil` when it is not shown.
     public func fraction(ofHz hz: Double) -> Double? {
         let current = axisAndWindow
@@ -450,7 +460,7 @@ public final class WaterfallModel {
             if let picture, picture.count == rows.first?.count {
                 rows = SpectrumPixels.crop(rows, window: picture.window)
             }
-            var pixels: WaterfallPixels.Image? = WaterfallPixels.render(rows: rows)
+            var pixels: WaterfallPixels.Image? = WaterfallPixels.render(rows: rows, colors: WaterfallPalette.display)
             if vertical, let horizontal = pixels {
                 pixels = SpectrumPixels.vertical(horizontal, binZeroAtBottom: binZeroAtBottom)
             }

@@ -152,6 +152,7 @@ struct WaterfallWindowView: View {
                 accessibilityText: language.tr("Spektrum"),
                 accessibilityValueText: infoText)
             SpectrumSpotLabels(model: model, axis: axis, language: language)
+            SpectrumAxisLabels(model: model, axis: axis, onWhite: setup.background == .white)
         }
         let waterfall = WaterfallLayerView(
             image: model.image,
@@ -235,5 +236,53 @@ private struct SpectrumSpotLabels: View {
             return CGPoint(x: size.width - 40, y: down * Double(size.height))
         }
         return CGPoint(x: along * Double(size.width), y: 10 + Double(index % 3) * 14)
+    }
+}
+
+/// The frequency labels of the spectrum (MCL-154): short ticks with round values along the frequency axis, at the
+/// bottom edge (horizontal) or the left edge (vertical); as many as fit, kHz on the band, Hz on the audio axis.
+private struct SpectrumAxisLabels: View {
+    let model: WaterfallModel
+    let axis: SpectrumAxisLayout
+    /// The spectrum's background is white (dark labels).
+    let onWhite: Bool
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size: CGSize = geometry.size
+            let extent: CGFloat = axis.vertical ? size.height : size.width
+            // A label too near the edge would be cut: it is left out.
+            let margin: CGFloat = axis.vertical ? 8 : 34
+            let ticks: [(fraction: Double, label: String)] = model.axisTicks(
+                maxCount: Swift.max(2, Int(extent / (axis.vertical ? 36 : 80))))
+                .filter { CGFloat($0.fraction) * extent >= margin && CGFloat($0.fraction) * extent <= extent - margin }
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(ticks.enumerated()), id: \.offset) { _, tick in
+                    let along: CGFloat = CGFloat(axis.vertical && axis.binZeroAtBottom ? 1 - tick.fraction
+                                                                                        : tick.fraction) * extent
+                    if axis.vertical {
+                        HStack(spacing: 2) {
+                            Rectangle().frame(width: 5, height: 1)
+                            Text(verbatim: tick.label)
+                                .windowFont(10, design: .monospaced)
+                        }
+                        .fixedSize()
+                        .position(x: 30, y: along)
+                    } else {
+                        VStack(spacing: 1) {
+                            Rectangle().frame(width: 1, height: 5)
+                            Text(verbatim: tick.label)
+                                .windowFont(10, design: .monospaced)
+                        }
+                        .fixedSize()
+                        .position(x: along, y: size.height - 9)
+                    }
+                }
+            }
+            .foregroundStyle(onWhite ? Color.black.opacity(0.7) : Color.white.opacity(0.75))
+            .shadow(color: onWhite ? .white : .black, radius: 1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

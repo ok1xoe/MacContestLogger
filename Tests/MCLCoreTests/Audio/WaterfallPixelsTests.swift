@@ -59,3 +59,49 @@ import Testing
         #expect(WaterfallPixels.pitchLineX(pitchHz: 600, maxHz: 3_000, width: 760) == 152)
     }
 }
+
+/// The screen's palette and the axis labels (MCL-154).
+@Suite struct WaterfallDisplayTests {
+
+    /// Perceived brightness 0…255 of a `0x00RRGGBB` colour.
+    static func luma(_ c: UInt32) -> Double {
+        0.2126 * Double((c >> 16) & 0xFF) + 0.7152 * Double((c >> 8) & 0xFF) + 0.0722 * Double(c & 0xFF)
+    }
+
+    /// Noise is near black, white is kept for the strongest 3 %: the middle of the range is a saturated colour, not
+    /// the pale tint of the v1.1.1 palette (which made a wide filter's band look white).
+    @Test func noiseIsDarkAndOnlyTheTopIsWhite() {
+        #expect(WaterfallPalette.display(0) == 0x00000F)
+        #expect(WaterfallPalette.display(1) == 0xFFFFFF)
+        #expect(WaterfallPalette.display(.nan) == WaterfallPalette.display(0))
+        #expect(WaterfallPalette.display(-1) == WaterfallPalette.display(0))
+        #expect(Self.luma(WaterfallPalette.display(0.2)) < 20)
+        for v: Float in [0.5, 0.6, 0.7, 0.8, 0.9] {
+            let c: UInt32 = WaterfallPalette.display(v)
+            let channels: [UInt32] = [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF]
+            // Saturated: one channel well below the others (white has all three high).
+            #expect(channels.min()! < 120, "\(v): \(String(c, radix: 16))")
+        }
+        // The v1.1.1 palette is already pale at 0.7.
+        let java: UInt32 = WaterfallPalette.heat(0.7)
+        #expect([(java >> 16) & 0xFF, (java >> 8) & 0xFF, java & 0xFF].min()! > 120)
+    }
+
+    @Test func renderTakesThePalette() throws {
+        let image = try #require(WaterfallPixels.render(rows: [[1, 0]], colors: WaterfallPalette.display))
+        #expect(Array(image.pixels[0..<2]) == [0xFFFFFF, 0x00000F])
+    }
+
+    @Test func axisStepsAreRound() {
+        #expect(SpectrumAxisTicks.step(span: 3_000, maxCount: 8) == 500)
+        #expect(SpectrumAxisTicks.step(span: 3_000, maxCount: 4) == 1_000)
+        #expect(SpectrumAxisTicks.step(span: 750, maxCount: 8) == 100)
+        #expect(SpectrumAxisTicks.step(span: 0, maxCount: 8) == 0)
+        let audio = SpectrumAxisTicks.ticks(lowHz: 0, highHz: 3_000, maxCount: 6, band: false)
+        #expect(audio.map(\.label) == ["0", "500", "1000", "1500", "2000", "2500", "3000"])
+        let band = SpectrumAxisTicks.ticks(lowHz: 14_024_200, highHz: 14_026_900, maxCount: 6, band: true)
+        #expect(band.map(\.label) == ["14024.5", "14025.0", "14025.5", "14026.0", "14026.5"])
+        let wide = SpectrumAxisTicks.ticks(lowHz: 14_000_000, highHz: 14_100_000, maxCount: 5, band: true)
+        #expect(wide.map(\.label) == ["14000", "14020", "14040", "14060", "14080", "14100"])
+    }
+}
