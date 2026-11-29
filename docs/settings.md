@@ -123,6 +123,11 @@ answers, a frequency is read, and the model rigctld reports is the one set in MC
 (say a TS-590SG while MCL has an FTDX-101D) is a warning. The test only reads (`f`, `m`, `\dump_caps`), never
 transmits, and does not start rigctld: when the app starts it, connect CAT (TRX) first.
 
+The CAT log also explains the connection as it happens: which rig answered at which frequency, and what to check
+when the connect fails or the rig never answers. For a rigctld you start yourself (**Připojit k běžícímu**), the
+model it reports is compared with the one set in MCL right after connecting; another rig is a warning in the status
+line.
+
 ### Running rigctld on the network
 
 The **rigctld v síti** (rigctld on the network) group of the Hardware tab lists the running `rigctld` daemons:

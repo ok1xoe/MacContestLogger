@@ -3137,5 +3137,9 @@
  "Na %s:%s neodpovídá rigctld — spusť ho, nebo v Nastavení zvol, že ho spouští aplikace.": "No rigctld answers at %s:%s — start it, or choose in Settings that the app starts it.",
  "rigctld běží, ale rádio neodpovídá (%s) — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld runs, but the radio does not answer (%s) — check the radio's power, the cable, the port and the speed (it must match the radio's menu).",
  "Rádio vrátilo nesmyslný kmitočet (%s Hz) — zkontroluj model rádia v nastavení.": "The radio returned a nonsense frequency (%s Hz) — check the radio model in the settings.",
- "rigctld je nastavený na %s, v MCL je %s — sjednoť model, jinak příkazy nemusí fungovat.": "rigctld is set to %s, MCL to %s — make the model the same, otherwise commands may not work."
+ "rigctld je nastavený na %s, v MCL je %s — sjednoť model, jinak příkazy nemusí fungovat.": "rigctld is set to %s, MCL to %s — make the model the same, otherwise commands may not work.",
+ "Připojeno k %s, %s kHz": "Connected to %s, %s kHz",
+ "CAT se nepřipojil — zkontroluj port, model a rychlost v Nastavení → Hardware → Set; po krocích to ověří Test spojení.": "CAT did not connect — check the port, the model and the speed in Settings → Hardware → Set; the Connection test checks it step by step.",
+ "rigctld běží, ale rádio neodpovídá — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld runs, but the radio does not answer — check the radio's power, the cable, the port and the speed (it must match the radio's menu).",
+ "Pozor: rigctld je nastavený na %s, v MCL je %s — sjednoť model (Nastavení → Hardware → Set).": "Warning: rigctld is set to %s, MCL to %s — make the model the same (Settings → Hardware → Set)."
 }
