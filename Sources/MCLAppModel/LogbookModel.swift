@@ -860,7 +860,7 @@ public final class LogbookModel {
             do {
                 try await refresh()
             } catch {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         } else {
             rowsReplaced(diff: true)
@@ -901,7 +901,7 @@ public final class LogbookModel {
                 self.onEdited?()
                 return true
             } catch {
-                self.status.showVerbatim(ErrorText.message(error))
+                self.status.showMessage(ErrorText.message(error))
                 self.onEdited?()
                 return false
             }

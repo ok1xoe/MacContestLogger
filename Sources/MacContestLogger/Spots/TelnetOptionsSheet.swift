@@ -239,7 +239,7 @@ struct TelnetSpecialCallsTab: View {
         do {
             try Data(cluster.specialCallsFileText.utf8).write(to: url)
         } catch {
-            app.status.showVerbatim(ErrorText.message(error))
+            app.status.showMessage(ErrorText.message(error))
         }
     }
 }

@@ -304,6 +304,10 @@ final class FakeRigctld: @unchecked Sendable {
                     split = words[1] == "1"
                 }
                 return ["RPRT 0"]
+            case "+\\dump_caps":
+                // The extended form of `\dump_caps`, cut to the lines a rig search reads.
+                return ["dump_caps:", "Caps dump for model: 3073", "Model name:\tIC-7300", "Mfg name:\tIcom",
+                        "Backend version:\t20230109.0", "RPRT 0"]
             case "+l" where words.count > 1 && words[1] == "MICGAIN":
                 return ["get_level: MICGAIN", micGainText, "RPRT 0"]
             case "+L" where words.count > 2 && words[1] == "MICGAIN":

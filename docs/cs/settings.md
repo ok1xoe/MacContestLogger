@@ -106,6 +106,16 @@ Skupina **Volby rádia** v listu rádia obsahuje volby N1MM pro jednotlivá rád
 Sériový port (rádio, Winkeyer, nožní spínač, OTRSP), který byl nastaven, ale teď ho nelze najít (odpojený
 USB adaptér), se zobrazí s hvězdičkou, `* /dev/cu.usbserial-…`, a pod jeho rozbalovací nabídkou je řádek s varováním.
 
+### Běžící rigctld v síti
+
+Skupina **rigctld v síti** na kartě Hardware ukazuje běžící `rigctld`: ty na tomto Macu (porty 4532–4540) se
+hledají při otevření karty, **Prohledat lokální síť** zkusí i porty 4532 a 4534 na ostatních počítačích lokální
+sítě (síť /24, ve které je Mac). Každý řádek ukazuje adresu, rádio, jeho kmitočet a mód; **Připojit** nastaví
+řádek 1 na připojení k tomuto rigctld (**Připojit k běžícímu**, jeho host a port), uloží se s nastavením.
+Zobrazí se jen port, který odpoví protokolem rigctld, a hledání rádio jen čte — nikdy ho nenastavuje ani
+neklíčuje. Rigctld na jiném počítači je vidět, jen když byl spuštěn s `-T 0.0.0.0`. S `MCL_INERT_NETWORK=1` se
+nic nehledá.
+
 ## Mode Control
 
 - **Podle módu rigu** — výchozí.
@@ -138,9 +148,12 @@ Obdoba Tools → Save / Restore Window Positions v N1MM:
 
 - **Nástroje → Uložit rozložení oken…** uloží otevřená okna a jejich místa
   pod jménem — nabídne se značka operátora, takže každý operátor může mít své rozložení
-  (`layouts/<name>.json` v datovém adresáři).
-- **Nástroje → Obnovit rozložení oken…** přesune otevřená okna na uložená místa a
-  otevře okna rozložení, která jsou zavřená (žádné okno se nezavře).
+  (`layouts/<name>.json` v datovém adresáři). Uloží se s ním i čas a otevřený závod.
+- **Nástroje → Obnovit rozložení oken…** otevře galerii **Rozložení oken**: každé uložené rozložení jako karta
+  se schematickým náhledem oken, jménem a údajem, kdy a v jakém závodě bylo uloženo. Klik na náhled ho zvětší
+  i s názvy oken. **Použít** přesune otevřená okna na uložená místa a otevře okna rozložení, která jsou zavřená
+  (žádné okno se nezavře) — v právě otevřeném závodě. Rozložení jde také přejmenovat nebo smazat a aktuální
+  rozložení uložit přímo z galerie.
 - **Okno → Přesunout ztracená okna na hlavní obrazovku** přenese
   každé okno, které je mimo všechny připojené displeje (odpojený monitor), do levého horního rohu hlavního
   displeje — obdoba obnovení přes Ctrl+Shift+klik v N1MM.

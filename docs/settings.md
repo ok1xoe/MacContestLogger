@@ -106,6 +106,16 @@ The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-r
 A serial port (rig, Winkeyer, foot switch, OTRSP) that was configured but cannot be found now (an unplugged
 USB adapter) is shown with an asterisk, `* /dev/cu.usbserial-…`, and a warning line under its drop-down.
 
+### Running rigctld on the network
+
+The **rigctld v síti** (rigctld on the network) group of the Hardware tab lists the running `rigctld` daemons:
+the ones on this Mac (ports 4532–4540) are looked for when the tab opens, **Prohledat lokální síť** (Search the
+local network) also tries ports 4532 and 4534 on the other computers of the local network (the /24 the Mac is
+in). Each row shows the address, the rig, its frequency and mode; **Připojit** (Connect) sets row 1 to connect to
+that daemon (**Připojit k běžícímu**, its host and port), saved with the settings. Only a port that answers the
+rigctld protocol is listed, and the search only reads the rig — it never sets or keys it. A daemon on another
+computer is visible only when it was started with `-T 0.0.0.0`. With `MCL_INERT_NETWORK=1` nothing is searched.
+
 ## Mode Control
 
 - **Podle módu rigu** (By the rig's mode) — the default.
@@ -138,9 +148,12 @@ N1MM's Tools → Save / Restore Window Positions:
 
 - **Nástroje → Uložit rozložení oken…** (Tools → Save window layout) saves the open windows and their places
   under a name — the operator's call is offered, so each operator can keep a layout
-  (`layouts/<name>.json` in the data directory).
-- **Nástroje → Obnovit rozložení oken…** (Restore window layout) moves the open windows to the saved places and
-  opens the layout's windows that are closed (no window is closed).
+  (`layouts/<name>.json` in the data directory). The time and the open contest are saved with it.
+- **Nástroje → Obnovit rozložení oken…** (Restore window layout) opens the **Rozložení oken** (Window layouts)
+  gallery: every saved layout as a card with a schematic preview of its windows, its name, when and in which
+  contest it was saved. A click on the preview enlarges it with the window titles. **Použít** (Apply) moves the
+  open windows to the layout's places and opens its windows that are closed (no window is closed) — in whatever
+  contest is open now. A layout can also be renamed or deleted, and the current layout saved from the gallery.
 - **Okno → Přesunout ztracená okna na hlavní obrazovku** (Window → Move lost windows to the main display) brings
   every window that is off all connected displays (a monitor that was unplugged) to the top left of the main
   display — N1MM's Ctrl+Shift+click recovery.

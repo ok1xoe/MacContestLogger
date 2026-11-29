@@ -157,8 +157,8 @@ private struct ModeLabel: View {
 /// contest preview first (Kotlin shows them in a row under the fields), then the worked-before strip, the callbook
 /// line and the reverse call history lookup (Kotlin shows them in rows under the fields too; Check partial and N+1
 /// stay under the call field on their own `SCP:` and `N+1:` rows),
-/// a deliberate UI divergence from Java v1.1.1. At most two rows; the strip always reserves the height of two rows, so the window does not
-/// change size while the hints come and go.
+/// a deliberate UI divergence from Java v1.1.1. At most two rows; the strip always reserves the height of two rows and
+/// takes only the width the window has left, so the window does not change size while the hints come and go.
 private struct StripHintsView: View {
     let app: AppModel
     let panel: EntryPanel
@@ -167,8 +167,7 @@ private struct StripHintsView: View {
     var body: some View {
         let language: LanguageModel = app.language
         WindowFontReader { size in
-            ChipRowsLayout(rows: 2, rowHeight: WindowFont.size(20, windowSize: size),
-                           maxIdealWidth: WindowFont.size(420, windowSize: size)) {
+            ChipRowsLayout(rows: 2, rowHeight: WindowFont.size(20, windowSize: size)) {
                 if let quick = panel.entry.quickEdit {
                     ChipView(text: language.tr("QuickEdit %s/%s", .int(quick.position), .int(quick.count)),
                              background: DomainColors.quickEdit, foreground: .labelColor)
@@ -193,6 +192,7 @@ private struct StripHintsView: View {
                     Text(verbatim: bearing)
                         .windowFont(11, weight: .medium, design: .monospaced)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                         .accessibilityIdentifier("entry.bearing")
                 }
                 CallbookLineView(app: app, panel: panel)
@@ -206,72 +206,88 @@ private struct StripHintsView: View {
     }
 }
 
-/// Items left to right, wrapping into at most `rows` rows (an item that fits no row is not shown), always as tall as
-/// `rows` rows of `rowHeight`; the rows are centred vertically in the strip.
+/// Items left to right, wrapping into at most `rows` rows, always as tall as `rows` rows of `rowHeight`; the rows are
+/// centred vertically in the strip. The layout never widens its window: it has no ideal width of its own (a
+/// `fixedSize` window sizes itself from the other rows) and fills only the width it is given. An item that does not
+/// fit the rest of its row goes to the next one; one that fits no row whole is cut to the room left in the last row
+/// (its text truncates), and the items after it are not shown.
 struct ChipRowsLayout: Layout {
     let rows: Int
     let rowHeight: CGFloat
-    let maxIdealWidth: CGFloat
     var spacing: CGFloat = 6
     var rowSpacing: CGFloat = 2
+    /// Less room than this is not worth a cut item: it is left out.
+    var minCutWidth: CGFloat = 24
+
+    struct Slot: Equatable {
+        let x: CGFloat
+        let row: Int
+        /// The width offered to the item: its own, or less when it is cut.
+        let width: CGFloat
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        // An unspecified or unbounded width (the ideal size of a `fixedSize` window) asks for about half of the items
-        // per row, so many items do not stretch the window; a given width is filled.
-        let width: CGFloat = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? idealWidth(subviews: subviews)
-        let arranged = arrange(width: width, subviews: subviews)
-        return CGSize(width: arranged.width, height: CGFloat(rows) * rowHeight + CGFloat(rows - 1) * rowSpacing)
+        // An unspecified or unbounded width (the ideal size of a `fixedSize` window) gets none: the content must not
+        // decide the window's width.
+        let width: CGFloat = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 0
+        let widths: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let slots: [Slot?] = Self.arrange(widths: widths, width: width, rows: rows, spacing: spacing,
+                                          minCutWidth: minCutWidth)
+        let used: CGFloat = slots.compactMap { $0.map { $0.x + $0.width } }.max() ?? 0
+        return CGSize(width: Swift.min(used, width), height: CGFloat(rows) * rowHeight + CGFloat(rows - 1) * rowSpacing)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let arranged = arrange(width: bounds.width, subviews: subviews)
-        let used: Int = (arranged.origins.compactMap { $0?.row }.max() ?? -1) + 1
+        let widths: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let slots: [Slot?] = Self.arrange(widths: widths, width: bounds.width, rows: rows, spacing: spacing,
+                                          minCutWidth: minCutWidth)
+        let used: Int = (slots.compactMap { $0?.row }.max() ?? -1) + 1
         let usedHeight: CGFloat = CGFloat(used) * rowHeight + CGFloat(Swift.max(used - 1, 0)) * rowSpacing
         let top: CGFloat = bounds.minY + (bounds.height - usedHeight) / 2
-        for (index, origin) in arranged.origins.enumerated() {
-            guard let origin else {
+        for (index, slot) in slots.enumerated() {
+            guard let slot else {
                 // No room: placed out of sight with no size (and out of the way of clicks).
                 subviews[index].place(at: CGPoint(x: bounds.minX - 10_000, y: bounds.minY), anchor: .topLeading,
                                       proposal: ProposedViewSize(width: 0, height: 0))
                 continue
             }
-            let y: CGFloat = top + CGFloat(origin.row) * (rowHeight + rowSpacing)
-            subviews[index].place(at: CGPoint(x: bounds.minX + origin.x, y: y), anchor: .topLeading,
-                                  proposal: .unspecified)
+            let y: CGFloat = top + CGFloat(slot.row) * (rowHeight + rowSpacing)
+            subviews[index].place(at: CGPoint(x: bounds.minX + slot.x, y: y), anchor: .topLeading,
+                                  proposal: ProposedViewSize(width: slot.width, height: rowHeight))
         }
     }
 
-    private func idealWidth(subviews: Subviews) -> CGFloat {
-        let widths: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).width }.filter { $0 > 0 }
-        let total: CGFloat = widths.reduce(0, +) + CGFloat(Swift.max(widths.count - 1, 0)) * spacing
-        let half: CGFloat = rows <= 1 ? total : total / CGFloat(rows) + (widths.max() ?? 0)
-        return Swift.min(half, Swift.max(maxIdealWidth, widths.max() ?? 0))
-    }
-
-    private func arrange(width: CGFloat, subviews: Subviews) -> (width: CGFloat, origins: [(x: CGFloat, row: Int)?]) {
-        var origins: [(x: CGFloat, row: Int)?] = []
+    /// Where each item goes in `width`; nil = not shown. An item of zero width (an empty view) takes no room.
+    static func arrange(widths: [CGFloat], width: CGFloat, rows: Int, spacing: CGFloat,
+                        minCutWidth: CGFloat) -> [Slot?] {
+        var slots: [Slot?] = []
         var x: CGFloat = 0
         var row = 0
-        var widest: CGFloat = 0
-        for subview in subviews {
-            let size: CGSize = subview.sizeThatFits(.unspecified)
-            if size.width <= 0 {
-                origins.append((0, row))
+        var full = false
+        for itemWidth in widths {
+            if itemWidth <= 0 {
+                slots.append(Slot(x: 0, row: Swift.min(row, rows - 1), width: 0))
                 continue
             }
-            if x > 0 && x + size.width > width {
+            if full || rows <= 0 {
+                slots.append(nil)
+                continue
+            }
+            if x > 0 && x + itemWidth > width && row + 1 < rows {
                 row += 1
                 x = 0
             }
-            if row >= rows {
-                origins.append(nil)
-                continue
+            let room: CGFloat = width - x
+            if itemWidth <= room {
+                slots.append(Slot(x: x, row: row, width: itemWidth))
+                x += itemWidth + spacing
+            } else {
+                // Fits no row whole: cut to the room left (or left out), and nothing more is shown after it.
+                slots.append(room >= minCutWidth ? Slot(x: x, row: row, width: room) : nil)
+                full = true
             }
-            origins.append((x, row))
-            x += size.width + spacing
-            widest = Swift.max(widest, x - spacing)
         }
-        return (width > 0 ? Swift.min(widest, width) : widest, origins)
+        return slots
     }
 }
 

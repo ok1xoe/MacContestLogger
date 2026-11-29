@@ -149,12 +149,12 @@ public final class ImportExportModel {
             if error is LogbookModel.ContestChanged {
                 status.show(Self.contestChanged(file: fileName))
             } else {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         case .stored(_, _, let error):
             contest.requestRescore()
             if let error {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             } else {
                 status.show(IoTexts.imported(count: qsos.count, format: parsed.format, file: fileName))
             }
@@ -234,12 +234,12 @@ public final class ImportExportModel {
                 let message: String? = JavaThrowables.describe(unreadable.error).message
                 status.show(IoTexts.mergeUnreadable(file: fileName, message: message))
             } else {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         case .stored(let inserted, let duplicates, let error):
             contest.requestRescore()
             if let error {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             } else {
                 status.show(IoTexts.merged(file: fileName, added: inserted, skipped: duplicates))
             }
@@ -265,7 +265,7 @@ public final class ImportExportModel {
                 return (qsos, parsed.unreadable)
             }
         } catch {
-            status.show("Transakční soubor %s nejde přečíst (%s)", .string(fileName), .string(ErrorText.message(error)))
+            status.show("Transakční soubor %s nejde přečíst (%s)", .string(fileName), .message(ErrorText.message(error)))
             return
         }
         let incoming: [Qso] = read.qsos
@@ -288,12 +288,12 @@ public final class ImportExportModel {
             if error is LogbookModel.ContestChanged {
                 status.show(Self.contestChanged(file: fileName))
             } else {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         case .stored(let inserted, let skipped, let error):
             contest.requestRescore()
             if let error {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             } else {
                 status.show("Z transakčního souboru %s obnoveno %s QSO, přeskočeno %s už uložených, %s nečitelných řádků",
                             .string(fileName), .int(inserted), .int(skipped), .int(read.unreadable))
@@ -334,7 +334,7 @@ public final class ImportExportModel {
         do {
             qsos = try await readLog()
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return
         }
         let written: Result<[String], ContestMessage>
@@ -345,7 +345,7 @@ public final class ImportExportModel {
                 return built.map { files in ExportJobs.write(files, to: directory) }
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return
         }
         switch written {
@@ -372,7 +372,7 @@ public final class ImportExportModel {
         do {
             qsos = try await readLog()
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return
         }
         let written: [String]
@@ -386,7 +386,7 @@ public final class ImportExportModel {
                 return ExportJobs.write(files, to: directory)
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return
         }
         status.show(IoTexts.otherWritten(names: written, dir: directory.path))
@@ -402,7 +402,7 @@ public final class ImportExportModel {
             }
             status.show("Exportováno do %s", .string(file.path))
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 
@@ -423,7 +423,7 @@ public final class ImportExportModel {
             }
             status.show("Exportováno do %s", .string(file.path))
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 
@@ -441,7 +441,7 @@ public final class ImportExportModel {
             }
             return PrintJob(title: title, text: text)
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return nil
         }
     }

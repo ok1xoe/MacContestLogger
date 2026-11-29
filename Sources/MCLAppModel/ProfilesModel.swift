@@ -17,6 +17,8 @@ public final class ProfilesModel {
     public private(set) var names: [String] = []
     /// The daily settings backups, newest first (`ConfigBackups`; read by `refreshBackups`).
     public internal(set) var backups: [ConfigBackups.Entry] = []
+    /// The saved window layouts, newest first (`WindowLayouts.entries`; read by `refreshLayouts`).
+    public internal(set) var layouts: [WindowLayouts.Entry] = []
 
     @ObservationIgnored private let profiles: ConfigProfiles<AppConfig>
     @ObservationIgnored let config: ConfigModel
@@ -61,7 +63,7 @@ public final class ProfilesModel {
             }
             status.show("Profil „%s“ uložen", .string(trimmed))
         } catch {
-            status.showVerbatim("Profil: " + ErrorText.message(error))
+            status.showMessage("Profil: " + ErrorText.message(error))
         }
         await refresh()
     }
@@ -108,7 +110,7 @@ public final class ProfilesModel {
                 return (data, ProfilesModel.hasAntennasKey(data))
             }
         } catch {
-            status.showVerbatim(SettingsTexts.profileFailurePrefix + ErrorText.message(error))
+            status.showMessage(SettingsTexts.profileFailurePrefix + ErrorText.message(error))
             await refresh()
             return
         }

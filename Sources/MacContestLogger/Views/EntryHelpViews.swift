@@ -18,6 +18,7 @@ struct WorkedBeforeStripView: View {
                     .text(language.translator, decimalSeparator: language.decimalSeparator))
                     .windowFont(12, weight: .medium)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 ForEach(Array(result.bands.enumerated()), id: \.offset) { _, status in
                     WorkedBandChip(status: status, here: status.band == current)
                 }
@@ -61,6 +62,7 @@ struct CallbookLineView: View {
             Text(verbatim: line)
                 .windowFont(11, weight: .medium)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
                 .accessibilityIdentifier("entry.callbook")
         } else if let result = panel.suggestions.callbookProblem {
             // The answer to the lookup button when it found nothing (a found record is the line above).
@@ -69,6 +71,7 @@ struct CallbookLineView: View {
             Text(verbatim: "Callbook: " + result.service.displayName + " — " + text)
                 .windowFont(11, weight: .medium)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
                 .accessibilityIdentifier("entry.callbook")
         }
     }
@@ -129,8 +132,9 @@ struct ScpSuggestionsView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize()
             // One row; a suggestion that does not fit is not shown (the list is best-first, so the tail goes).
-            ChipRowsLayout(rows: 1, rowHeight: WindowFont.size(22, windowSize: size),
-                           maxIdealWidth: WindowFont.size(560, windowSize: size), spacing: 2) {
+            // A call is never cut (half a call would mislead).
+            ChipRowsLayout(rows: 1, rowHeight: WindowFont.size(22, windowSize: size), spacing: 2,
+                           minCutWidth: .infinity) {
                 ForEach(Array(partial.enumerated()), id: \.offset) { index, suggestion in
                     ScpSuggestionLabel(app: app, panel: panel, index: index, suggestion: suggestion,
                                        picked: index == suggestions.scpPick)
@@ -231,21 +235,29 @@ private struct CallRow: View {
     let color: @MainActor (String) -> NSColor
     let take: @MainActor (String) -> Void
 
+    @Environment(\.windowFontSize) private var size
+
     var body: some View {
+        // The calls never widen the window: they fill the row's width, and the ones that do not fit are left out.
         HStack(alignment: .center, spacing: 6) {
             Text(verbatim: caption)
                 .windowFont(captionSize, weight: .medium)
                 .foregroundStyle(.secondary)
-            ForEach(Array(calls.enumerated()), id: \.offset) { _, call in
-                Button {
-                    take(call)
-                } label: {
-                    Text(verbatim: call)
-                        .windowFont(callSize, design: .monospaced)
-                        .foregroundStyle(Color(domain: color(call)))
-                        .padding(.horizontal, 3)
+                .fixedSize()
+            // A call is never cut (half a call would mislead).
+            ChipRowsLayout(rows: 1, rowHeight: WindowFont.size(callSize + 7, windowSize: size),
+                           minCutWidth: .infinity) {
+                ForEach(Array(calls.enumerated()), id: \.offset) { _, call in
+                    Button {
+                        take(call)
+                    } label: {
+                        Text(verbatim: call)
+                            .windowFont(callSize, design: .monospaced)
+                            .foregroundStyle(Color(domain: color(call)))
+                            .padding(.horizontal, 3)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

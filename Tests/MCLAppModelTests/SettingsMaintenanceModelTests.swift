@@ -100,6 +100,54 @@ import Testing
         #expect(await app.model.profiles.layoutNames() == ["Club"])
     }
 
+    /// A save records the time and the open contest; the gallery lists the layouts newest first, renames and
+    /// deletes them, and applying one opens its windows; Restore window layout opens the gallery instead of a prompt.
+    @Test(.mainActorSafetyNet) func galleryListsRenamesDeletesAndAppliesLayouts() async throws {
+        let app = try await TestApp.make { config, _ in
+            config.openWindows = ["log", "bandmap"]
+            config.windowGeometry = ["bandmap": WindowGeometry(x: 10, y: 20, width: 300, height: 400)]
+        }
+        let model: AppModel = app.model
+        let profiles: ProfilesModel = model.profiles
+        await profiles.saveLayout(name: "Old", now: Date(timeIntervalSince1970: 1_000))
+        await profiles.saveLayout(name: "New", contestId: "cq-ww-ssb", contestName: "CQ WW DX Contest — SSB",
+                                  now: Date(timeIntervalSince1970: 2_000))
+        #expect(profiles.layouts.map(\.name) == ["New", "Old"])
+        let newest = try #require(profiles.layouts.first)
+        #expect(newest.savedAt == Date(timeIntervalSince1970: 2_000))
+        #expect(newest.layout.contestId == "cq-ww-ssb")
+        #expect(newest.layout.contestName == "CQ WW DX Contest — SSB")
+        #expect(profiles.layouts.last?.layout.contestName == nil)
+
+        #expect(await profiles.renameLayout("New", to: "Old") == false)
+        #expect(model.status.message == "Rozložení oken „Old“ už existuje")
+        #expect(await profiles.renameLayout("New", to: " Contest ") == true)
+        #expect(profiles.layouts.map(\.name) == ["Contest", "Old"])
+        await profiles.deleteLayout(name: "Old")
+        #expect(profiles.layouts.map(\.name) == ["Contest"])
+        #expect(model.status.message == "Rozložení oken „Old“ smazáno")
+
+        model.windows.setOpen("bandmap", false)
+        model.config.config.windowGeometry["bandmap"] = WindowGeometry(x: 1, y: 1, width: 1, height: 1)
+        await model.applyWindowLayout(name: "Contest")
+        #expect(model.windows.openIds.contains("bandmap"))
+        #expect(model.config.config.windowGeometry["bandmap"] == WindowGeometry(x: 10, y: 20, width: 300, height: 400))
+
+        #expect(MenuActions.perform("layout.restore", app: model) == nil)
+        #expect(model.windows.openIds.contains(AppModel.layoutsWindowId))
+        #expect(model.dialogs.textPrompt == nil)
+    }
+
+    /// The menu's save records the contest open now.
+    @Test(.mainActorSafetyNet) func savingFromTheMenuRecordsTheOpenContest() async throws {
+        let app = try await TestApp.make()
+        let model: AppModel = app.model
+        await model.saveWindowLayout(name: "Plain")
+        let saved = try #require(try WindowLayouts(dataDir: app.dataDir).load(name: "Plain"))
+        #expect(saved.savedAt != nil)
+        #expect(saved.contestId == (model.contest.isActive ? model.contest.activeId : nil))
+    }
+
     @Test func gatherMovesOnlyLostWindows() {
         let main = CGRect(x: 0, y: 0, width: 1440, height: 900)
         let frames: [CGRect] = [

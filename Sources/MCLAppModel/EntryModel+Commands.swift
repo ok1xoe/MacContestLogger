@@ -1686,7 +1686,7 @@ extension EntryModel {
                 do {
                     try await logbook.refresh()
                 } catch {
-                    status.showVerbatim(ErrorText.message(error))
+                    status.showMessage(ErrorText.message(error))
                 }
                 contest.requestRescore(manual: true)
             }

@@ -108,8 +108,13 @@ public enum MenuActions {
         if id == "layout.gather" {
             return .gatherWindows
         }
-        if id == "layout.save" || id == "layout.restore" {
-            promptLayout(save: id == "layout.save", app: app)
+        if id == "layout.save" {
+            promptSaveLayout(app: app)
+            return nil
+        }
+        if id == "layout.restore" {
+            // The gallery of the saved layouts (previews, apply, rename, delete) instead of a name prompt.
+            app.openLayoutGallery()
             return nil
         }
         if id == "settings.exchangeAbbreviations" {
@@ -118,7 +123,7 @@ public enum MenuActions {
                 do {
                     try Data(ExchangeAbbreviations.template.utf8).write(to: url, options: .atomic)
                 } catch {
-                    app.status.show("Soubor zkratek nejde založit: %s", .string(ErrorText.message(error)))
+                    app.status.show("Soubor zkratek nejde založit: %s", .message(ErrorText.message(error)))
                     return nil
                 }
             }
@@ -274,34 +279,19 @@ public enum MenuActions {
     }
 
     /// „Přepočítat posledních N hodin…": asks for N, then rescores the QSOs of that window (`RescoreWindow`).
-    /// Tools › Save / Restore window layout (N1MM Save / Restore Window Positions): the name prompt, the operator's
-    /// call by default (a layout per operator); the restore opens the layout's windows too.
-    private static func promptLayout(save: Bool, app: AppModel) {
+    /// Tools › Save window layout (N1MM Save Window Positions): the name prompt, the operator's call by default (a
+    /// layout per operator). Restoring goes through the gallery (`AppModel.openLayoutGallery`).
+    private static func promptSaveLayout(app: AppModel) {
         let profiles: ProfilesModel = app.profiles
-        let windows: WindowsModel = app.windows
         let dialogs: DialogsModel = app.dialogs
         let operatorCall: String = KotlinStrings.nilIfBlank(app.operating.operatorCall) ?? "MCL"
         Task {
             let names: [String] = await profiles.layoutNames()
             let list: String = names.isEmpty ? "—" : names.joined(separator: ", ")
-            if save {
-                dialogs.prompt(title: ContestMessage("Uložit rozložení oken"),
-                               hint: ContestMessage("Jméno rozložení (třeba volačka operátora). Uložená: %s", .string(list)),
-                               initial: operatorCall) { name in
-                    Task { await profiles.saveLayout(name: name) }
-                }
-            } else {
-                let initial: String = names.contains(operatorCall) ? operatorCall : names.first ?? operatorCall
-                dialogs.prompt(title: ContestMessage("Obnovit rozložení oken"),
-                               hint: ContestMessage("Jméno rozložení. Uložená: %s", .string(list)),
-                               initial: initial) { name in
-                    Task {
-                        guard let ids = await profiles.restoreLayout(name: name) else { return }
-                        for id in ids where WindowsModel.implemented.contains(id) {
-                            windows.setOpen(id, true)
-                        }
-                    }
-                }
+            dialogs.prompt(title: ContestMessage("Uložit rozložení oken"),
+                           hint: ContestMessage("Jméno rozložení (třeba volačka operátora). Uložená: %s", .string(list)),
+                           initial: operatorCall) { [weak app] name in
+                Task { await app?.saveWindowLayout(name: name) }
             }
         }
     }

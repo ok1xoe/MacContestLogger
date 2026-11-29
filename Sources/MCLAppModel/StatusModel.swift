@@ -47,6 +47,12 @@ public final class StatusModel {
         trace()
     }
 
+    /// A finished Czech text of the core (an error message), shown in the UI language through its templates.
+    public func showMessage(_ text: String) {
+        current = .message(.runtime(text))
+        trace()
+    }
+
     public func showJoined(_ parts: [ContestMessage], separator: String) {
         current = .joined(parts, separator: separator)
         trace()

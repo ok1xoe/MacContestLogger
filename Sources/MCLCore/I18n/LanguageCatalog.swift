@@ -137,6 +137,19 @@ public enum LanguageCatalog {
         return LanguageJsonReader.read([UInt8](data)).map(Translations.init) ?? .empty
     }
 
+    /// Translations of language `code` from `file` over the ones shipped with the app (`bundled`): a key of the file wins,
+    /// a key only the app has is taken from the app. The file in the `language` directory is unpacked once
+    /// (`ensureDir`) and never overwritten, so without the shipped keys a copy from an older version left every text
+    /// added since then in Czech. A language the app does not ship is the file alone.
+    public static func loadWithBundled(_ code: String, _ file: String?) -> Translations {
+        let own: Translations = load(file)
+        guard bundled.contains(code), let bytes = bundledBytes(code),
+              let shipped = LanguageJsonReader.read(bytes) else {
+            return own
+        }
+        return Translations(shipped.merging(own.entries) { _, fromFile in fromFile })
+    }
+
     /// `Files.isRegularFile` (follows symbolic links).
     static func isRegularFile(_ path: String) -> Bool {
         var info = stat()
