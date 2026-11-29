@@ -1,3 +1,4 @@
+import Foundation
 @testable import MacContestLogger
 import MCLCore
 import Testing
@@ -22,5 +23,19 @@ import Testing
         #expect(draft.host == "192.168.1.30")
         #expect(draft.rigPort == "4532")
         #expect(RigctldChoice.kHz(7_158_000) == "7158.00 kHz")
+    }
+}
+
+/// MCL-150: the connection test's „Řešení potíží…" opens the guide's page in the UI language.
+@MainActor @Suite struct TroubleshootingLinkTests {
+    @Test func thePageFollowsTheLanguage() throws {
+        #expect(CatTestTexts.troubleshootingPage(language: "cs") == "cs/radio-troubleshooting.md")
+        #expect(CatTestTexts.troubleshootingPage(language: "en") == "radio-troubleshooting.md")
+        #expect(CatTestTexts.troubleshootingPage(language: "de") == "radio-troubleshooting.md")
+        // Both pages exist in the repository.
+        let docs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("docs")
+        #expect(FileManager.default.fileExists(atPath: docs.appendingPathComponent("radio-troubleshooting.md").path))
+        #expect(FileManager.default.fileExists(atPath: docs.appendingPathComponent("cs/radio-troubleshooting.md").path))
     }
 }

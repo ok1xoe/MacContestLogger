@@ -21,6 +21,14 @@ struct CatConnectionTestView: View {
                 }
                 .disabled(rig.connectionTestRunning)
                 .help(language.tr("Ověří po krocích port, rigctld, rádio, kmitočet a model (jen čtení, nic nevysílá)"))
+                // MCL-150: the troubleshooting page of the guide, in the UI language (Czech page for Czech).
+                Button {
+                    app.callbook.openDocs(.page(CatTestTexts.troubleshootingPage(language: app.language.code)))
+                } label: {
+                    Text(verbatim: language.tr("Řešení potíží…"))
+                        .windowFont(13)
+                }
+                .help(language.tr("Nejčastější příčiny, proč se rádio nepřipojí, a co s nimi"))
                 if rig.connectionTestRunning {
                     ProgressView()
                         .controlSize(.small)
@@ -95,6 +103,11 @@ private struct CatTestStepRow: View {
 /// The step titles and the advice of the connection test (Czech keys, translated with `tr`).
 @MainActor
 enum CatTestTexts {
+    /// The guide's „Radio does not connect" page: the Czech one for the Czech UI, the English one otherwise.
+    static func troubleshootingPage(language: String) -> String {
+        language == LanguageCatalog.sourceCode ? "cs/radio-troubleshooting.md" : "radio-troubleshooting.md"
+    }
+
     static func title(_ kind: CatConnectionTest.StepKind) -> String {
         switch kind {
         case .port: return "Sériový port"
