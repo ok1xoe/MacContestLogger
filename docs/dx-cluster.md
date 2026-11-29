@@ -51,6 +51,12 @@ and DXLog **DX cluster own station spots**.
   "busted" spots with a wrongly decoded callsign. Spots from humans are always shown.
 - **Own spots**: when RBN / a skimmer hears me, a message arrives in the Info
   window messages, "RBN: ... hears you on 14025.0 kHz, 19 dB, 28 WPM".
+- **RBN page of your station**: the Info window's right-click menu has **Zobrazit RBN spoty této stanice (25 / 50
+  / 100)** (Show RBN spots of this station) — reversebeacon.net opens with the spots of your call, as many as
+  chosen.
+- **Overload**: when more than 10,000 spots are stored at once (a flood of skimmer spots), the expired ones go
+  first, and if that is not enough the oldest are removed down to 9,000; the Info window messages say so, at most
+  once a minute. The plain expiry of old spots is not reported.
 
 ## Sharing telnet over the network
 

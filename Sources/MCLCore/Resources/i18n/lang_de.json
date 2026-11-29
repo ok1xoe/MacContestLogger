@@ -3067,5 +3067,7 @@
  "za desetinnou tečkou chybí číslice": "nach dem Dezimalpunkt fehlen Ziffern",
  "v exponentu chybí číslice": "im Exponenten fehlen Ziffern",
  "číslo má %s číslic, povolený limit je %s": "die Zahl hat %s Ziffern, das Limit ist %s",
- "pole dxcc chybí nebo je null": "das Feld dxcc fehlt oder ist null"
+ "pole dxcc chybí nebo je null": "das Feld dxcc fehlt oder ist null",
+ "Zobrazit RBN spoty této stanice (%s)": "RBN-Spots dieser Station anzeigen (%s)",
+ "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Zu viele Spots auf einmal: die ältesten %s entfernt, %s behalten (Limit %s)"
 }

@@ -226,7 +226,7 @@ final class RecordedClipboard {
     @Test func theMenuHasKotlinsItemsAndChecks() async throws {
         let tool = try await ToolApp.make()
         let entries: [InfoMenuEntry] = tool.tools.info.menuEntries
-        #expect(entries.count == 22)
+        #expect(entries.count == 24)
         #expect(entries.first?.title == "✓ Spot rozepsané volačky")
         let titles: [String] = entries.map(\.title)
         #expect(titles.contains("  Průběh — 30min průměry"))
@@ -234,11 +234,14 @@ final class RecordedClipboard {
         #expect(titles.contains("✓ Časovač: čas od posledního QSO"))
         #expect(titles.contains("  Časovač: kumulativní off time"))
         #expect(titles.contains("Upravit cíle…"))
-        #expect(titles.contains("Zobrazit RBN spoty této stanice"))
+        #expect(titles.contains("Zobrazit RBN spoty této stanice (25)"))
+        #expect(entries.filter { if case .rbnSpots = $0.action { return true } else { return false } }
+                    .map(\.action) == [.rbnSpots(rows: 25), .rbnSpots(rows: 50), .rbnSpots(rows: 100)])
         let order: [String] = ["Spot rozepsané volačky", "Země a azimut", "Východ a západ slunce", "Zprávy WWV",
                                "Zobrazit cíle", "Upravit cíle…", "Cíle z dřívějšího deníku…",
                                "Importovat cíle ze souboru…", "Exportovat cíle do souboru…", "Okno zpráv",
-                               "Kopírovat text zpráv", "Vyčistit okno zpráv", "Zobrazit RBN spoty této stanice",
+                               "Kopírovat text zpráv", "Vyčistit okno zpráv", "Zobrazit RBN spoty této stanice (25)",
+                               "Zobrazit RBN spoty této stanice (50)", "Zobrazit RBN spoty této stanice (100)",
                                "Zobrazit časovače QSO"]
         for (entry, expected) in zip(entries, order) {
             #expect(entry.title.hasSuffix(expected))
@@ -297,9 +300,9 @@ final class RecordedClipboard {
             environment.network = NetworkPorts(makeSession: NetworkPorts.sessions(), http: FakeHttpGetter(),
                                                urlOpener: opener.opener)
         })
-        app.model.info.openRbnSpots()
+        app.model.info.perform(.rbnSpots(rows: 100))
         await app.model.callbook.settle()
-        #expect(opener.urls == ["https://www.reversebeacon.net/dxsd1/dxsd1.php?f=0&c=OK1XOE&t=dx"])
+        #expect(opener.urls == ["https://www.reversebeacon.net/main.php?rows=100&spotted_call=OK1XOE"])
     }
 
     // MARK: - goals

@@ -3067,5 +3067,7 @@
  "za desetinnou tečkou chybí číslice": "digits are missing after the decimal point",
  "v exponentu chybí číslice": "digits are missing in the exponent",
  "číslo má %s číslic, povolený limit je %s": "the number has %s digits, the limit is %s",
- "pole dxcc chybí nebo je null": "the dxcc field is missing or null"
+ "pole dxcc chybí nebo je null": "the dxcc field is missing or null",
+ "Zobrazit RBN spoty této stanice (%s)": "Show RBN spots of this station (%s)",
+ "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Too many spots at once: the oldest %s removed, %s kept (limit %s)"
 }

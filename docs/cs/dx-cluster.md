@@ -50,6 +50,11 @@ a DXLog **DX cluster own station spots**.
   „rozbité“ spoty se špatně dekódovanou volačkou. Spoty od lidí se ukazují vždy.
 - **Vlastní spoty**: když mě slyší RBN / skimmer, přijde do zpráv okna Info
   zpráva „RBN: ... hears you on 14025.0 kHz, 19 dB, 28 WPM“.
+- **Stránka RBN vaší stanice**: kontextová nabídka okna Info má **Zobrazit RBN spoty této stanice (25 / 50 /
+  100)** — otevře reversebeacon.net se spoty vaší volačky v zvoleném počtu.
+- **Zahlcení**: když je najednou uloženo víc než 10 000 spotů (záplava spotů ze skimmerů), nejdřív se zahodí
+  prošlé, a pokud to nestačí, odstraní se nejstarší až na 9 000; zprávy okna Info to oznámí nejvýš jednou za
+  minutu. Běžné vypršení starých spotů se nehlásí.
 
 ## Sdílení telnetu po síti
 

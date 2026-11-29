@@ -29,7 +29,8 @@ public struct InfoMenuEntry: Equatable, Sendable, Identifiable {
         case exportGoals
         case copyMessages
         case clearMessages
-        case rbnSpots
+        /// „Zobrazit RBN spoty této stanice" with the number of spots the page shows (MCL-29).
+        case rbnSpots(rows: Int)
     }
 
     public let action: Action
@@ -396,9 +397,10 @@ public final class InfoModel {
         messages.clear()
     }
 
-    /// „Zobrazit RBN spoty této stanice": the page opens through the browser port (the inert port only logs).
-    public func openRbnSpots() {
-        guard let url = RbnLink.spotsOfStation(config.config.station.call) else {
+    /// „Zobrazit RBN spoty této stanice": the page with `rows` spots opens through the browser port (the inert port
+    /// only logs).
+    public func openRbnSpots(rows: Int = 25) {
+        guard let url = RbnLink.spotsOfStation(config.config.station.call, rows: rows) else {
             status.show("Není vyplněná volačka stanice.")
             return
         }
@@ -431,7 +433,11 @@ public final class InfoModel {
         items.append(toggle(settings.showMessages, "Okno zpráv", .messages))
         items.append(plain("Kopírovat text zpráv", .copyMessages))
         items.append(plain("Vyčistit okno zpráv", .clearMessages))
-        items.append(plain("Zobrazit RBN spoty této stanice", .rbnSpots))
+        for rows in RbnLink.rowOptions {
+            items.append(InfoMenuEntry(action: .rbnSpots(rows: rows),
+                                       title: translator.translate("Zobrazit RBN spoty této stanice (%s)", [.int(rows)],
+                                                                   decimalSeparator: decimal)))
+        }
         items.append(toggle(settings.showTimers, "Zobrazit časovače QSO", .timers))
         for minutes in InfoWindowConfig.trendMinuteOptions {
             let title: String = Self.check(settings.trendMinutes == minutes)
@@ -475,8 +481,8 @@ public final class InfoModel {
             copyMessages()
         case .clearMessages:
             clearMessages()
-        case .rbnSpots:
-            openRbnSpots()
+        case .rbnSpots(let rows):
+            openRbnSpots(rows: rows)
         case .importGoals, .exportGoals:
             break
         }
