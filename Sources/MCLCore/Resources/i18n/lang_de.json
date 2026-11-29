@@ -2776,5 +2776,17 @@
  "Rozložení oken „%s“ přejmenováno na „%s“": "Fensteranordnung „%s“ in „%s“ umbenannt",
  "Rozložení oken „%s“ už existuje": "Fensteranordnung „%s“ existiert bereits",
  "Zadej jméno rozložení": "Gib einen Namen für die Anordnung ein",
- "Rozložení oken nejde přejmenovat: %s": "Fensteranordnung kann nicht umbenannt werden: %s"
+ "Rozložení oken nejde přejmenovat: %s": "Fensteranordnung kann nicht umbenannt werden: %s",
+ "rigctld v síti": "rigctld im Netzwerk",
+ "Běžící rigctld na tomto Macu a v lokální síti. Připojit = řádek 1 se připojí k vybrané instanci (režim Připojit k běžícímu); platí po uložení nastavení. Aby byl rigctld vidět z jiného počítače, spusť ho s -T 0.0.0.0.": "Laufende rigctld auf diesem Mac und im lokalen Netzwerk. Verbinden = Zeile 1 verbindet sich mit der gewählten Instanz (Modus Mit laufendem verbinden); gilt nach dem Speichern der Einstellungen. Damit rigctld von einem anderen Rechner sichtbar ist, starte es mit -T 0.0.0.0.",
+ "Hledat znovu": "Erneut suchen",
+ "Prohledat lokální síť": "Lokales Netzwerk durchsuchen",
+ "Zkusí porty 4532 a 4534 na ostatních počítačích lokální sítě (jen čtení)": "Prüft die Ports 4532 und 4534 auf den anderen Rechnern im lokalen Netzwerk (nur lesend)",
+ "Rádio": "Funkgerät",
+ "Kmitočet": "Frequenz",
+ "Nastaveno": "Eingestellt",
+ "Prohledávám lokální síť…": "Durchsuche das lokale Netzwerk…",
+ "Hledám rigctld na tomto Macu…": "Suche rigctld auf diesem Mac…",
+ "Žádná instance rigctld nenalezena": "Keine rigctld-Instanz gefunden",
+ "Nalezeno instancí rigctld: %s": "Gefundene rigctld-Instanzen: %s"
 }

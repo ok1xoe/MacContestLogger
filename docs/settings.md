@@ -106,6 +106,16 @@ The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-r
 A serial port (rig, Winkeyer, foot switch, OTRSP) that was configured but cannot be found now (an unplugged
 USB adapter) is shown with an asterisk, `* /dev/cu.usbserial-…`, and a warning line under its drop-down.
 
+### Running rigctld on the network
+
+The **rigctld v síti** (rigctld on the network) group of the Hardware tab lists the running `rigctld` daemons:
+the ones on this Mac (ports 4532–4540) are looked for when the tab opens, **Prohledat lokální síť** (Search the
+local network) also tries ports 4532 and 4534 on the other computers of the local network (the /24 the Mac is
+in). Each row shows the address, the rig, its frequency and mode; **Připojit** (Connect) sets row 1 to connect to
+that daemon (**Připojit k běžícímu**, its host and port), saved with the settings. Only a port that answers the
+rigctld protocol is listed, and the search only reads the rig — it never sets or keys it. A daemon on another
+computer is visible only when it was started with `-T 0.0.0.0`. With `MCL_INERT_NETWORK=1` nothing is searched.
+
 ## Mode Control
 
 - **Podle módu rigu** (By the rig's mode) — the default.

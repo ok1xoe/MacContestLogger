@@ -2776,5 +2776,17 @@
  "Rozložení oken „%s“ přejmenováno na „%s“": "Window layout “%s” renamed to “%s”",
  "Rozložení oken „%s“ už existuje": "Window layout “%s” already exists",
  "Zadej jméno rozložení": "Enter a layout name",
- "Rozložení oken nejde přejmenovat: %s": "Cannot rename the window layout: %s"
+ "Rozložení oken nejde přejmenovat: %s": "Cannot rename the window layout: %s",
+ "rigctld v síti": "rigctld on the network",
+ "Běžící rigctld na tomto Macu a v lokální síti. Připojit = řádek 1 se připojí k vybrané instanci (režim Připojit k běžícímu); platí po uložení nastavení. Aby byl rigctld vidět z jiného počítače, spusť ho s -T 0.0.0.0.": "Running rigctld on this Mac and in the local network. Connect = row 1 connects to the chosen instance (Connect to running mode); takes effect once the settings are saved. For rigctld to be seen from another computer, start it with -T 0.0.0.0.",
+ "Hledat znovu": "Search again",
+ "Prohledat lokální síť": "Search the local network",
+ "Zkusí porty 4532 a 4534 na ostatních počítačích lokální sítě (jen čtení)": "Tries ports 4532 and 4534 on the other computers of the local network (read only)",
+ "Rádio": "Radio",
+ "Kmitočet": "Frequency",
+ "Nastaveno": "Set",
+ "Prohledávám lokální síť…": "Searching the local network…",
+ "Hledám rigctld na tomto Macu…": "Looking for rigctld on this Mac…",
+ "Žádná instance rigctld nenalezena": "No rigctld instance found",
+ "Nalezeno instancí rigctld: %s": "rigctld instances found: %s"
 }

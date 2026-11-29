@@ -53,6 +53,12 @@ public final class SettingsToolsModel {
     /// A scan thread is still running — also after the sheet closed, until its current candidate ended. No new scan
     /// starts meanwhile, so two `rigctld` never share the rig's serial port (Kotlin allows it after a reopen).
     public private(set) var scanInFlight: Bool = false
+    /// The running `rigctld` daemons found (Settings → Hardware), this Mac's first.
+    public private(set) var rigctldInstances: [RigctldInstance] = []
+    /// A rigctld search runs (`network` = the local network too).
+    public private(set) var rigctldSearch: RigctldSearch = .idle
+    /// The result line of the last rigctld search.
+    public private(set) var rigctldMessage: String = ""
     /// The result line under „Vyzkoušet".
     public private(set) var fldigiProbeText: String = ""
     /// `nil` until counted.
@@ -175,6 +181,35 @@ public final class SettingsToolsModel {
             guard let self, generation == self.windowGeneration else { return }
             self.serialPorts = listed
             self.serialPortsListed = true
+        }
+    }
+
+    // MARK: - running rigctld daemons
+
+    /// The state of the rigctld search.
+    public enum RigctldSearch: Equatable, Sendable {
+        case idle
+        case local
+        case network
+    }
+
+    /// Looks for running `rigctld` daemons on this Mac and, with `network`, on the other hosts of the local network
+    /// (only on the user's request). Only reading commands reach the daemons; the rig is never set or keyed.
+    public func searchRigctld(network: Bool) {
+        guard rigctldSearch == .idle else { return }
+        rigctldSearch = network ? .network : .local
+        rigctldMessage = network ? language.tr("Prohledávám lokální síť…") : language.tr("Hledám rigctld na tomto Macu…")
+        let discovery: any RigctldDiscoveryPort = ports.rigctld
+        track { [weak self] in
+            let found: [RigctldInstance] = await OwnThread.run("rigctld-discovery") {
+                discovery.local() + (network ? discovery.network() : [])
+            }
+            guard let self else { return }
+            self.rigctldInstances = found
+            self.rigctldSearch = .idle
+            self.rigctldMessage = found.isEmpty
+                ? self.language.tr("Žádná instance rigctld nenalezena")
+                : self.language.tr("Nalezeno instancí rigctld: %s", .int(found.count))
         }
     }
 

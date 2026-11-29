@@ -26,13 +26,18 @@ struct HardwareTab: View {
             radioModes
             HardwareGridHeader(language: language)
             rigRow
+            RigctldInstancesGroup(app: app, draft: $draft)
             FootswitchGroup(app: app, draft: $draft)
             TransvertersGroup(app: app, draft: $draft)
             if draft.radioMode == "SO2R" {
                 So2rGroup(app: app, draft: $draft)
             }
         }
-        .onAppear { app.settingsTools.loadSerialPorts() }
+        .onAppear {
+            app.settingsTools.loadSerialPorts()
+            // The daemons on this Mac are looked for at once (reading only); the local network only on a click.
+            app.settingsTools.searchRigctld(network: false)
+        }
         .sheet(isPresented: $showRigState.value, onDismiss: closeAfterSheet) {
             RigConfigSheet(app: app, draft: $draft) { closeSettings in
                 closeSettingsState.value = closeSettings
@@ -129,6 +134,118 @@ private struct HardwareCell: View {
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.6), lineWidth: 1))
+    }
+}
+
+/// „rigctld v síti": the running `rigctld` daemons found on this Mac (looked for when the tab opens) and, on a
+/// click, in the local network; „Připojit" sets row 1 to connect to the chosen one (saved with the settings).
+private struct RigctldInstancesGroup: View {
+    let app: AppModel
+    @Binding var draft: ConfigurerDraft
+
+    static let address: CGFloat = 170
+    static let frequency: CGFloat = 110
+    static let mode: CGFloat = 70
+    static let action: CGFloat = 90
+
+    var body: some View {
+        let language: LanguageModel = app.language
+        let tools: SettingsToolsModel = app.settingsTools
+        SettingsGroup(title: language.tr("rigctld v síti")) {
+            SettingsCaption(language.tr(
+                "Běžící rigctld na tomto Macu a v lokální síti. Připojit = řádek 1 se připojí k vybrané instanci (režim Připojit k běžícímu); platí po uložení nastavení. Aby byl rigctld vidět z jiného počítače, spusť ho s -T 0.0.0.0."))
+            HStack(spacing: 8) {
+                SettingsButton(language.tr("Hledat znovu")) { tools.searchRigctld(network: false) }
+                    .disabled(tools.rigctldSearch != .idle)
+                SettingsButton(language.tr("Prohledat lokální síť")) { tools.searchRigctld(network: true) }
+                    .disabled(tools.rigctldSearch != .idle)
+                    .help(language.tr("Zkusí porty 4532 a 4534 na ostatních počítačích lokální sítě (jen čtení)"))
+                if tools.rigctldSearch != .idle {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+                Text(verbatim: tools.rigctldMessage)
+                    .windowFont(11)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            if !tools.rigctldInstances.isEmpty {
+                header(language)
+                ForEach(tools.rigctldInstances) { instance in
+                    row(instance, language: language)
+                }
+            }
+        }
+    }
+
+    private func header(_ language: LanguageModel) -> some View {
+        HStack(spacing: 8) {
+            SettingsCaption(language.tr("Adresa")).frame(width: Self.address, alignment: .leading)
+            SettingsCaption(language.tr("Rádio")).frame(maxWidth: .infinity, alignment: .leading)
+            SettingsCaption(language.tr("Kmitočet")).frame(width: Self.frequency, alignment: .trailing)
+            SettingsCaption(language.tr("Mód")).frame(width: Self.mode, alignment: .leading)
+            Color.clear.frame(width: Self.action, height: 1)
+        }
+    }
+
+    private func row(_ instance: RigctldInstance, language: LanguageModel) -> some View {
+        let chosen: Bool = draft.rigMode == .connectRunning && RigctldChoice.matches(instance, host: draft.host,
+                                                                                     port: draft.rigPort)
+        return HStack(spacing: 8) {
+            Text(verbatim: instance.id)
+                .windowFont(12, design: .monospaced)
+                .lineLimit(1)
+                .frame(width: Self.address, alignment: .leading)
+            Text(verbatim: instance.model ?? "—")
+                .windowFont(12)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: RigctldChoice.kHz(instance.freqHz))
+                .windowFont(12, design: .monospaced)
+                .frame(width: Self.frequency, alignment: .trailing)
+            Text(verbatim: instance.mode)
+                .windowFont(12, design: .monospaced)
+                .lineLimit(1)
+                .frame(width: Self.mode, alignment: .leading)
+            Group {
+                if chosen {
+                    Text(verbatim: "✓ " + language.tr("Nastaveno"))
+                        .windowFont(12)
+                        .foregroundStyle(.secondary)
+                } else {
+                    SettingsButton(language.tr("Připojit")) {
+                        RigctldChoice.apply(instance, to: &draft)
+                    }
+                }
+            }
+            .frame(width: Self.action, alignment: .leading)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// What „Připojit" does to the draft and how a found daemon is shown.
+enum RigctldChoice {
+    /// Row 1 connects to the running daemon (Kotlin `CONNECT_RUNNING`) at its host and port.
+    static func apply(_ instance: RigctldInstance, to draft: inout ConfigurerDraft) {
+        draft.rigMode = .connectRunning
+        draft.host = instance.host == "127.0.0.1" ? "localhost" : instance.host
+        draft.rigPort = String(instance.port)
+    }
+
+    /// The draft already points at this daemon (`localhost` and `127.0.0.1` are the same host).
+    static func matches(_ instance: RigctldInstance, host: String, port: String) -> Bool {
+        func local(_ text: String) -> Bool { text == "localhost" || text == "127.0.0.1" }
+        let trimmed: String = host.trimmingCharacters(in: .whitespaces)
+        let sameHost: Bool = trimmed == instance.host || (local(trimmed) && local(instance.host))
+        return sameHost && port.trimmingCharacters(in: .whitespaces) == String(instance.port)
+    }
+
+    /// `14025.00 kHz`: kHz with two decimals.
+    static func kHz(_ freqHz: Int64) -> String {
+        String(format: "%.2f kHz", Double(freqHz) / 1000.0)
     }
 }
 
