@@ -225,10 +225,11 @@ import Testing
         // 12 keys of the running rigctld search and
         // 56 keys of the core's CAT, keyer, sound, rotator, cluster, MQTT and session error messages and
         // 2 keys of the serial line from Hamlib and
-        // 221 keys of the YAML, contest definition, multiplier set, expression, band plan, regex and DXCC error messages.
-        #expect(map.count == 3_069)
+        // 221 keys of the YAML, contest definition, multiplier set, expression, band plan, regex and DXCC error messages and
+        // 52 keys of the audio input, log database, Cabrillo/ADIF import, menu, SCP, keying and port error messages.
+        #expect(map.count == 3_121)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_069)
+        #expect(german.count == 3_121)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
