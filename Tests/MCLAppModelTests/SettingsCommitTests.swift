@@ -267,6 +267,7 @@ import Testing
         harness.recorder.effects = []
         draft = try await harness.openWithDraft()
         draft.contestDataDir = blocked.path
+        draft.bandSegments.removeFirst()
         harness.settings.draft = draft
         #expect(await harness.settings.confirm())
         #expect(model.status.message.hasPrefix("Uložení bandplánu/digi selhalo: "))
@@ -426,9 +427,9 @@ import Testing
         #expect(harness.app.savedConfig().station.call == "OK9ZZZ")
     }
 
-    /// An unreadable `bandplan.yaml` reads as an empty plan, so OK overwrites the user's broken file
-    /// with an empty table; an empty table means the built-in plan on load.
-    @Test func aBrokenBandFileIsOverwrittenWithAnEmptyTable() async throws {
+    /// An unreadable `bandplan.yaml` reads as an empty plan; OK without an edit of the tables leaves the user's
+    /// file as it is (it used to be overwritten with an empty table). An empty plan means the built-in one on load.
+    @Test func aBrokenBandFileIsKeptWhenTheTablesWereNotEdited() async throws {
         let harness = try await SettingsHarness.make()
         let file: URL = harness.contestDir.appendingPathComponent("bandplan.yaml")
         let broken = "regions: [unclosed\n\t- : :"
@@ -439,9 +440,34 @@ import Testing
         #expect(draft.bandSegments.isEmpty)
         #expect(await harness.settings.confirm())
 
-        let after: String = try String(contentsOf: file, encoding: .utf8)
-        #expect(after != broken)
-        #expect(BandPlanFile.read(harness.contestDir).isEmpty)
+        #expect(try String(contentsOf: file, encoding: .utf8) == broken)
+        #expect(harness.model.contest.environment.bandPlan.modeAt(1_820_000, .r1) == .cw)
+    }
+
+    /// MCL-167: the configured `contestDataDir` no longer exists (the folder was moved), so the draft reads empty
+    /// tables; pointing Settings at the new place and pressing OK must not overwrite the band plan and the digi
+    /// table there with empty ones. The tables of the new directory are loaded instead.
+    @Test func movingTheContestDataDirDoesNotEmptyTheTablesThere() async throws {
+        let harness = try await SettingsHarness.make { config, dataDir in
+            config.contestDataDir = dataDir.appendingPathComponent("moved-away").path
+        }
+        let plan: URL = harness.contestDir.appendingPathComponent("bandplan.yaml")
+        let digi: URL = harness.contestDir.appendingPathComponent("digi_frequencies.yaml")
+        let planBefore: Data = try Data(contentsOf: plan)
+        let digiBefore: Data = try Data(contentsOf: digi)
+        #expect(!BandPlanFile.read(harness.contestDir).isEmpty)
+        #expect(!DigiFreqFile.read(harness.contestDir).channels.isEmpty)
+
+        var draft: ConfigurerDraft = try await harness.openWithDraft()
+        #expect(draft.bandSegments.isEmpty)
+        #expect(draft.digiChannels.isEmpty)
+        draft.contestDataDir = harness.contestDir.path
+        harness.settings.draft = draft
+        #expect(await harness.settings.confirm())
+
+        #expect(harness.model.status.message == "Nastavení uloženo")
+        #expect(try Data(contentsOf: plan) == planBefore)
+        #expect(try Data(contentsOf: digi) == digiBefore)
         #expect(harness.model.contest.environment.bandPlan.modeAt(1_820_000, .r1) == .cw)
     }
 

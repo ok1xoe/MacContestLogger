@@ -22,7 +22,7 @@ struct ConfigApplication {
     let rebase: @MainActor (AppConfig) -> AppConfig?
     /// `.switchLanguage` (commit only): the language loaded before the write.
     var translator: Translator?
-    /// `.writeBandData` (commit only).
+    /// `.writeBandData` (commit only); `nil` when the draft's tables were not edited, so nothing is written.
     var bandData: BandData?
     /// „Uložit a připojit" (commit only).
     var reconnectRig: Bool = false
@@ -111,11 +111,23 @@ extension SettingsModel {
             draft.applied(to: live, now: instant)
         }
         application.translator = translator
-        application.bandData = ConfigApplication.BandData(dir: draft.bandDataDir, segments: band.segments,
-                                                          table: band.table)
+        // Only tables the user edited are written. Writing them on every OK turned a band plan read as empty (a
+        // missing old `contestDataDir`, a broken file) into empty files in the new directory — the user's plan was
+        // lost when the directory was moved and Settings pointed at the new place.
+        if bandDataEdited(draft) {
+            application.bandData = ConfigApplication.BandData(dir: draft.bandDataDir, segments: band.segments,
+                                                              table: band.table)
+        }
         application.reconnectRig = reconnectRig
         application.rigChanged = changes.rig
         return await applyConfigChanges(plan, application)
+    }
+
+    /// Whether the band plan or the digi table of `draft` differ from the ones read when the draft was opened (or
+    /// last applied). Without that baseline the tables count as edited.
+    func bandDataEdited(_ draft: ConfigurerDraft) -> Bool {
+        guard let saved = savedDraft else { return true }
+        return saved.bandSegments != draft.bandSegments || saved.digiChannels != draft.digiChannels
     }
 
     /// Runs a plan of `ConfigEffectPlan` (the Settings commit or a profile load) in its order: what the app already
