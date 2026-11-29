@@ -38,7 +38,8 @@ import Testing
         await waterfall.settle()
         await runMainQueue()
         let image: CGImage = try #require(waterfall.image)
-        let expected = try #require(WaterfallPixels.render(rows: waterfall.waterfall.normalizedRows()))
+        let expected = try #require(WaterfallPixels.render(rows: waterfall.waterfall.displayRows(),
+                                                                     colors: WaterfallPalette.display))
         #expect(image.width == expected.width)
         #expect(image.height == 300)
         let bin: Int = Int((1_000 / waterfall.waterfall.maxHz * Double(expected.width)).rounded())
@@ -49,6 +50,10 @@ import Testing
         for x in [0, bin, expected.width / 2, expected.width - 1] {
             #expect(try Self.pixel(image, x: x, y: 0) == expected.pixels[x])
         }
+        // The axis labels of the audio axis (no rig frequency): round Hz, positions in order along the axis.
+        let ticks = waterfall.axisTicks(maxCount: 6)
+        #expect(ticks.map(\.label) == ["0", "500", "1000", "1500", "2000", "2500", "3000"])
+        #expect(ticks.map(\.fraction) == ticks.map(\.fraction).sorted())
         // An unfilled row is black.
         #expect(try Self.pixel(image, x: bin, y: 299) == 0)
         waterfall.close()
