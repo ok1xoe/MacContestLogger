@@ -132,3 +132,65 @@ import Testing
         #expect(buffer.find("MI0BPB") == nil, "a spot older than the limit no longer counts")
     }
 }
+
+/// The overload guard (MCL-29): above the limit the expired spots go first without a report, then the oldest by
+/// arrival down to 90 % of the limit, reported once per trim; the plain expiry by age is never reported.
+@Suite struct SpotBufferOverloadTests {
+
+    final class Trims: @unchecked Sendable {
+        private let lock = NSLock()
+        private var items: [SpotBuffer.Overload] = []
+        func add(_ overload: SpotBuffer.Overload) { lock.withLock { items.append(overload) } }
+        var all: [SpotBuffer.Overload] { lock.withLock { items } }
+    }
+
+    static func spot(_ index: Int) -> DxSpot {
+        DxSpot(spotter: "OK1ABC", freqHz: 14_000_000 + index * 100, dxCall: "W\(index)AA", comment: "")
+    }
+
+    @Test func aBufferAboveTheLimitDropsItsOldestSpots() {
+        let clock = DxTestClock("2026-07-09T10:00:00Z")
+        let buffer = SpotBuffer(maxAgeMinutes: 90, clock: clock.source)
+        let trims = Trims()
+        buffer.setOverloadGuard(limit: 10) { trims.add($0) }
+        for index in 0..<10 {
+            clock.set(Date(timeIntervalSince1970: clock.now.timeIntervalSince1970 + 1))
+            buffer.add(Self.spot(index))
+        }
+        #expect(trims.all.isEmpty)
+        #expect(buffer.snapshot().count == 10)
+        clock.set(Date(timeIntervalSince1970: clock.now.timeIntervalSince1970 + 1))
+        buffer.add(Self.spot(10))
+        #expect(trims.all == [SpotBuffer.Overload(removed: 2, kept: 9, limit: 10)])
+        let calls: [String] = buffer.snapshot().map(\.dxCall)
+        #expect(!calls.contains("W0AA") && !calls.contains("W1AA"))
+        #expect(calls.contains("W10AA") && calls.contains("W2AA"))
+    }
+
+    @Test func expiredSpotsGoFirstAndAreNotReported() {
+        let clock = DxTestClock("2026-07-09T10:00:00Z")
+        let buffer = SpotBuffer(maxAgeMinutes: 1, clock: clock.source)
+        let trims = Trims()
+        buffer.setOverloadGuard(limit: 10) { trims.add($0) }
+        for index in 0..<10 {
+            buffer.add(Self.spot(index))
+        }
+        // Two minutes later all ten have expired: the eleventh spot finds the buffer full only of expired ones.
+        clock.set(Date(timeIntervalSince1970: clock.now.timeIntervalSince1970 + 120))
+        buffer.add(Self.spot(10))
+        #expect(trims.all.isEmpty)
+        #expect(buffer.snapshot().map(\.dxCall) == ["W10AA"])
+    }
+
+    @Test func theLimitIsAtLeastTen() {
+        let clock = DxTestClock("2026-07-09T10:00:00Z")
+        let buffer = SpotBuffer(maxAgeMinutes: 90, clock: clock.source)
+        let trims = Trims()
+        buffer.setOverloadGuard(limit: 1) { trims.add($0) }
+        for index in 0..<10 {
+            buffer.add(Self.spot(index))
+        }
+        #expect(trims.all.isEmpty)
+        #expect(SpotBuffer.defaultOverloadLimit == 10_000)
+    }
+}

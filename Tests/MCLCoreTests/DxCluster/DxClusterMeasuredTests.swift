@@ -108,8 +108,9 @@ import Testing
     }
 
     @Test func urlEncoding() {
+        // The call encoded as Java measured it; the page itself moved from dxsd1.php to main.php (MCL-29).
         #expect(RbnLink.spotsOfStation(" ok1xoe/p *~ \u{010D}")
-                == "https://www.reversebeacon.net/dxsd1/dxsd1.php?f=0&c=OK1XOE%2FP+*%7E+%C4%8C&t=dx")
+                == "https://www.reversebeacon.net/main.php?rows=25&spotted_call=OK1XOE%2FP+*%7E+%C4%8C")
         #expect(JavaUrlEncoder.encode("a b*~-_.!'()+&=/?\u{010D}\u{1F600}")
                 == "a+b*%7E-_.%21%27%28%29%2B%26%3D%2F%3F%C4%8D%F0%9F%98%80")
     }

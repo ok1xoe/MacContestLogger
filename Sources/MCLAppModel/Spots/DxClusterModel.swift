@@ -68,6 +68,9 @@ public final class DxClusterModel {
     @ObservationIgnored var buttonsQueued: Int = 0
     /// Where the spots are saved across a restart (`SavedSpotsFile`; set by the app, `nil` = never saved).
     @ObservationIgnored public var savedSpotsFile: URL?
+    /// The overload trims not yet reported and when the last report went to the message window (MCL-29).
+    @ObservationIgnored var overloadRemoved: Int = 0
+    @ObservationIgnored var overloadReportedAt: Date?
     /// The console lines already styled, by log line (rebuilt when the filter or the analysis changes).
     @ObservationIgnored var consoleCache: (key: ConsoleCacheKey, lines: [String: ConsoleLine])?
 
@@ -89,6 +92,28 @@ public final class DxClusterModel {
         mainLane = created.lane
         resetSelection()
         observeLog()
+        spots.setOverloadGuard { [weak self] overload in
+            MainHop.post { [weak self] in
+                self?.noteOverload(overload)
+            }
+        }
+    }
+
+    /// At most one report a minute: N1MM writes to its message window when it trims spots under load (MCL-29).
+    static let overloadReportSeconds: TimeInterval = 60
+
+    /// A trim of the overloaded spot buffer: reported to the message window with the spots removed since the last
+    /// report, at most once a minute.
+    func noteOverload(_ overload: SpotBuffer.Overload) {
+        overloadRemoved += overload.removed
+        let at: Date = now()
+        if let last = overloadReportedAt, at.timeIntervalSince(last) < Self.overloadReportSeconds {
+            return
+        }
+        overloadReportedAt = at
+        messages.add(language.tr("Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)",
+                                 .int(overloadRemoved), .int(overload.kept), .int(overload.limit)), at: at)
+        overloadRemoved = 0
     }
 
     // MARK: - the ports of the network services

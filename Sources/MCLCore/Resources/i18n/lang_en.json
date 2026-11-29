@@ -3119,5 +3119,7 @@
  "Klíčování DTR/RTS selhalo: %s": "DTR/RTS keying failed: %s",
  "Délka FFT musí být mocnina dvou: %s": "The FFT length must be a power of two: %s",
  "Neplatné WSJT-X magic: %s": "Invalid WSJT-X magic: %s",
- "plugin překročil časový limit %s ms — ukončen": "the plugin exceeded the time limit of %s ms — stopped"
+ "plugin překročil časový limit %s ms — ukončen": "the plugin exceeded the time limit of %s ms — stopped",
+ "Zobrazit RBN spoty této stanice (%s)": "Show RBN spots of this station (%s)",
+ "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Too many spots at once: the oldest %s removed, %s kept (limit %s)"
 }

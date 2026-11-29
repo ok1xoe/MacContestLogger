@@ -209,7 +209,16 @@ enum DxClusterParitySections {
             let enc: String = JavaUrlEncoder.encode(s)
             return [sha(enc), String(enc.utf16.count)]
         }
-        if p.hasPrefix("URLENC/rbn/") { return [F.tx(RbnLink.spotsOfStation(u(f[0])))] }
+        if p.hasPrefix("URLENC/rbn/") {
+            // The RBN page moved from dxsd1.php to main.php (MCL-29); the parity covers the call's encoding, so the
+            // encoded call is compared in Java's old address.
+            let url: String? = RbnLink.spotsOfStation(u(f[0]))
+            let old: String? = url.map {
+                "https://www.reversebeacon.net/dxsd1/dxsd1.php?f=0&c="
+                    + ($0.components(separatedBy: "spotted_call=").last ?? "") + "&t=dx"
+            }
+            return [F.tx(old)]
+        }
         return [JavaUrlEncoder.encode(uu(f[0]))]
     }
 

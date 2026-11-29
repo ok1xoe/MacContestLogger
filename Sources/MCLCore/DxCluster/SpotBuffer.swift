@@ -78,6 +78,9 @@ public final class SpotBuffer: Sendable {
         var minSkimmers: Int = 1
         var listeners: [(id: UInt64, run: @Sendable () -> Void)] = []
         var nextListenerID: UInt64 = 0
+        /// Live spots above which the buffer counts as overloaded (MCL-29).
+        var overloadLimit: Int = SpotBuffer.defaultOverloadLimit
+        var onOverload: (@Sendable (Overload) -> Void)?
 
         func isBlacklisted(_ spot: DxSpot) -> Bool {
             blacklistedCalls.contains(JavaStringKey(spot.dxCall.uppercased()))
@@ -102,6 +105,36 @@ public final class SpotBuffer: Sendable {
 
     private let clock: @Sendable () -> Date
     private let state: OSAllocatedUnfairLock<State>
+
+    /// The overload guard (MCL-29, N1MM trims the oldest spots when the spot processing gets near a dangerous load):
+    /// more than `overloadLimit` stored spots after the expired ones were dropped. The oldest spots (by arrival) are
+    /// then removed down to 90 % of the limit and `onOverload` is told. The plain expiry by age is not an overload
+    /// and is never reported.
+    public static let defaultOverloadLimit = 10_000
+
+    /// One trim of an overloaded buffer.
+    public struct Overload: Equatable, Sendable {
+        /// Spots removed by this trim.
+        public let removed: Int
+        /// Spots kept.
+        public let kept: Int
+        public let limit: Int
+
+        public init(removed: Int, kept: Int, limit: Int) {
+            self.removed = removed
+            self.kept = kept
+            self.limit = limit
+        }
+    }
+
+    /// Sets the overload limit (at least 10) and the handler told of each trim (called outside the buffer's lock).
+    public func setOverloadGuard(limit: Int = SpotBuffer.defaultOverloadLimit,
+                                 onOverload: (@Sendable (Overload) -> Void)?) {
+        state.withLock {
+            $0.overloadLimit = max(10, limit)
+            $0.onOverload = onOverload
+        }
+    }
 
     /// - Parameters:
     ///   - maxAgeMinutes: age after which a spot disappears (at least 1 minute)
@@ -142,8 +175,34 @@ public final class SpotBuffer: Sendable {
             s.put(key, entry)
             return true
         }
+        let overload: (Overload, @Sendable (Overload) -> Void)? = added ? trimIfOverloaded() : nil
         if added {
             notifyListeners()
+        }
+        if let overload {
+            overload.1(overload.0)
+        }
+    }
+
+    /// Above the limit: the expired spots go first (not reported); still above it, the oldest by arrival go down to
+    /// 90 % of the limit, and that trim is returned with the handler to tell.
+    private func trimIfOverloaded() -> (Overload, @Sendable (Overload) -> Void)? {
+        let now: Date = clock()
+        return state.withLock { s -> (Overload, @Sendable (Overload) -> Void)? in
+            guard s.entries.count > s.overloadLimit else { return nil }
+            let maxAge: Double = s.maxAgeSeconds
+            s.removeKeys { !$0.alive(now, maxAge) }
+            guard s.entries.count > s.overloadLimit else { return nil }
+            let target: Int = s.overloadLimit * 9 / 10
+            let excess: Int = s.entries.count - target
+            let entries = s.entries
+            let oldest = Set(s.keys.sorted { (entries[$0]?.at ?? now) < (entries[$1]?.at ?? now) }.prefix(excess))
+            s.keys.removeAll { oldest.contains($0) }
+            for key in oldest {
+                s.entries[key] = nil
+            }
+            guard let handler = s.onOverload else { return nil }
+            return (Overload(removed: excess, kept: s.entries.count, limit: s.overloadLimit), handler)
         }
     }
 
