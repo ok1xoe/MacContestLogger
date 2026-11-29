@@ -40,7 +40,8 @@ public struct Translator: Sendable, Equatable {
     }
 
     /// `I18n.use(code)`: an empty or blank code (Kotlin `isNotBlank`, also NBSP) = Czech; otherwise the language from the directory
-    /// with an equal code (`String.equals`) and its file; an unknown code falls back to Czech.
+    /// with an equal code (`String.equals`) and its file; an unknown code falls back to Czech. A shipped language takes its
+    /// keys from the app and the file on top of them (`LanguageCatalog.loadWithBundled`).
     public static func use(_ code: String?, in dir: String?) -> Translator {
         let wanted: String = code.flatMap { KotlinText.isBlank($0) ? nil : $0 } ?? LanguageCatalog.sourceCode
         if JavaText.equals(wanted, LanguageCatalog.sourceCode) {
@@ -49,7 +50,7 @@ public struct Translator: Sendable, Equatable {
         guard let found = LanguageCatalog.list(dir).first(where: { JavaText.equals($0.code, wanted) }) else {
             return .source
         }
-        return Translator(language: found.code, translations: LanguageCatalog.load(found.file))
+        return Translator(language: found.code, translations: LanguageCatalog.loadWithBundled(found.code, found.file))
     }
 
     public static func use(_ code: String?, in dir: URL?) -> Translator {

@@ -19,10 +19,11 @@ import Testing
 
     @Test func useLoadsTheFileOfTheWantedCode() throws {
         try LanguageCatalogTests.withTemporaryDirectory { dir in
-            try Self.w(dir, "lang_en.json", "{\"_name\":\"English\",\"Skóre\":\"Score\",\"Bod\":1}")
+            try Self.w(dir, "lang_fr.json", "{\"_name\":\"Français\",\"Skóre\":\"Score\",\"Bod\":1}")
             try Self.w(dir, "lang_cs.json", "{\"Skóre\":\"nikdy\"}")
-            let en: Translator = Translator.use("en", in: dir)
-            #expect(en.language == "en")
+            // A language the app does not ship: the file alone (a shipped one adds its keys, see below).
+            let en: Translator = Translator.use("fr", in: dir)
+            #expect(en.language == "fr")
             #expect(en.translate("Skóre") == "Score")
             #expect(en.translate("Chybí") == "Chybí")
             // Decision 9: a non-string is omitted (Java: `ClassCastException` in `tr()`), key = original.
@@ -31,10 +32,27 @@ import Testing
             #expect(Translator.use("cs", in: dir) == .source)
             #expect(Translator.use("xx", in: dir) == .source)
             #expect(Translator.use(" \u{a0}", in: dir) == .source)
-            #expect(Translator.use("EN", in: dir) == .source)
+            #expect(Translator.use("FR", in: dir) == .source)
             let available: [LanguageCatalog.Language] = en.available(in: dir)
-            #expect(available.map(\.code) == ["cs", "cs", "en"])
+            #expect(available.map(\.code) == ["cs", "cs", "fr"])
             #expect(available[0] == LanguageCatalog.Language(code: "cs", label: "Čeština", file: nil))
+        }
+    }
+
+    /// MCL-168: the `language` directory keeps the copy unpacked by an older version; keys added to the app since then
+    /// come from the shipped language, a key of the file still wins, and a language the app does not ship is the
+    /// file alone.
+    @Test func anOldLanguageFileGetsTheShippedKeys() throws {
+        try LanguageCatalogTests.withTemporaryDirectory { dir in
+            try Self.w(dir, "lang_en.json", "{\"_name\":\"English\",\"Zrušit\":\"Abort\"}")
+            try Self.w(dir, "lang_xx.json", "{\"Zrušit\":\"Xx\"}")
+            let en: Translator = Translator.use("en", in: dir)
+            #expect(en.translate("Zrušit") == "Abort")
+            #expect(en.translate("Nastavení") == "Settings")
+            #expect(en.translate("Chybí") == "Chybí")
+            let xx: Translator = Translator.use("xx", in: dir)
+            #expect(xx.translate("Zrušit") == "Xx")
+            #expect(xx.translate("Nastavení") == "Nastavení")
         }
     }
 
@@ -50,8 +68,8 @@ import Testing
     @Test func keysCompareByUtf16Units() throws {
         // NFC and NFD `é` are two keys in Java; the translation of an NFD key is not used for NFC text in the code.
         try LanguageCatalogTests.withTemporaryDirectory { dir in
-            try Self.w(dir, "lang_en.json", "{\"Kan\u{e1}l\":\"Channel\",\"Mo\u{301}d\":\"Mode\"}")
-            let en: Translator = Translator.use("en", in: dir)
+            try Self.w(dir, "lang_fr.json", "{\"Kan\u{e1}l\":\"Channel\",\"Mo\u{301}d\":\"Mode\"}")
+            let en: Translator = Translator.use("fr", in: dir)
             #expect(en.translate("Kan\u{e1}l") == "Channel")
             #expect(en.translate("M\u{f3}d") == "M\u{f3}d")
             #expect(en.translations.count == 2)
