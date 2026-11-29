@@ -228,10 +228,11 @@ import Testing
         // 221 keys of the YAML, contest definition, multiplier set, expression, band plan, regex and DXCC error messages and
         // 52 keys of the audio input, log database, Cabrillo/ADIF import, menu, SCP, keying and port error messages and
         // 2 keys of the RBN spot count and the spot overload report and
-        // 1 keys of the CAT connect at start.
-        #expect(map.count == 3_124)
+        // 1 keys of the CAT connect at start and
+        // 15 keys of the CAT connection test.
+        #expect(map.count == 3_139)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_124)
+        #expect(german.count == 3_139)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

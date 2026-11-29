@@ -3122,5 +3122,20 @@
  "plugin překročil časový limit %s ms — ukončen": "the plugin exceeded the time limit of %s ms — stopped",
  "Zobrazit RBN spoty této stanice (%s)": "Show RBN spots of this station (%s)",
  "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Too many spots at once: the oldest %s removed, %s kept (limit %s)",
- "Po startu připojit CAT, pokud byl připojený při ukončení": "Connect CAT at start if it was connected at the last quit"
+ "Po startu připojit CAT, pokud byl připojený při ukončení": "Connect CAT at start if it was connected at the last quit",
+ "Test spojení": "Connection test",
+ "Ověří po krocích port, rigctld, rádio, kmitočet a model (jen čtení, nic nevysílá)": "Checks step by step the port, rigctld, the radio, the frequency and the model (read only, never transmits)",
+ "Testuji spojení…": "Testing the connection…",
+ "přeskočeno": "skipped",
+ "rigctld odpovídá": "rigctld answers",
+ "Rádio odpovídá": "The radio answers",
+ "Kmitočet načten": "Frequency read",
+ "Model rádia": "Radio model",
+ "Není vybraný sériový port — vyber ho v Nastavení → Hardware → Set.": "No serial port is chosen — choose it in Settings → Hardware → Set.",
+ "Port %s nebyl nalezen — zkontroluj kabel a USB převodník (případně jeho ovladač) a vyber port znovu.": "Port %s was not found — check the cable and the USB adapter (or its driver) and choose the port again.",
+ "rigctld spouští aplikace až při připojení CATu — stiskni TRX a test zopakuj.": "The app starts rigctld only when CAT connects — press TRX and run the test again.",
+ "Na %s:%s neodpovídá rigctld — spusť ho, nebo v Nastavení zvol, že ho spouští aplikace.": "No rigctld answers at %s:%s — start it, or choose in Settings that the app starts it.",
+ "rigctld běží, ale rádio neodpovídá (%s) — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld runs, but the radio does not answer (%s) — check the radio's power, the cable, the port and the speed (it must match the radio's menu).",
+ "Rádio vrátilo nesmyslný kmitočet (%s Hz) — zkontroluj model rádia v nastavení.": "The radio returned a nonsense frequency (%s Hz) — check the radio model in the settings.",
+ "rigctld je nastavený na %s, v MCL je %s — sjednoť model, jinak příkazy nemusí fungovat.": "rigctld is set to %s, MCL to %s — make the model the same, otherwise commands may not work."
 }

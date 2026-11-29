@@ -115,6 +115,14 @@ The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-r
 A serial port (rig, Winkeyer, foot switch, OTRSP) that was configured but cannot be found now (an unplugged
 USB adapter) is shown with an asterisk, `* /dev/cu.usbserial-…`, and a warning line under its drop-down.
 
+### Connection test
+
+The **CAT log** window (Window → CAT log) has **Test spojení** (Connection test). It checks the active rig step by
+step and gives a piece of advice for each step that fails: the serial port exists, rigctld answers, the radio
+answers, a frequency is read, and the model rigctld reports is the one set in MCL — a daemon set to another radio
+(say a TS-590SG while MCL has an FTDX-101D) is a warning. The test only reads (`f`, `m`, `\dump_caps`), never
+transmits, and does not start rigctld: when the app starts it, connect CAT (TRX) first.
+
 ### Running rigctld on the network
 
 The **rigctld v síti** (rigctld on the network) group of the Hardware tab lists the running `rigctld` daemons:

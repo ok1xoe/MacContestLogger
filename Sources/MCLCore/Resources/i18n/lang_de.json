@@ -3122,5 +3122,20 @@
  "plugin překročil časový limit %s ms — ukončen": "das Plugin hat das Zeitlimit von %s ms überschritten — beendet",
  "Zobrazit RBN spoty této stanice (%s)": "RBN-Spots dieser Station anzeigen (%s)",
  "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Zu viele Spots auf einmal: die ältesten %s entfernt, %s behalten (Limit %s)",
- "Po startu připojit CAT, pokud byl připojený při ukončení": "CAT beim Start verbinden, wenn es beim Beenden verbunden war"
+ "Po startu připojit CAT, pokud byl připojený při ukončení": "CAT beim Start verbinden, wenn es beim Beenden verbunden war",
+ "Test spojení": "Verbindungstest",
+ "Ověří po krocích port, rigctld, rádio, kmitočet a model (jen čtení, nic nevysílá)": "Prüft Schritt für Schritt Port, rigctld, Funkgerät, Frequenz und Modell (nur lesend, sendet nie)",
+ "Testuji spojení…": "Teste die Verbindung…",
+ "přeskočeno": "übersprungen",
+ "rigctld odpovídá": "rigctld antwortet",
+ "Rádio odpovídá": "Das Funkgerät antwortet",
+ "Kmitočet načten": "Frequenz gelesen",
+ "Model rádia": "Gerätemodell",
+ "Není vybraný sériový port — vyber ho v Nastavení → Hardware → Set.": "Kein serieller Port gewählt — wähle ihn in Einstellungen → Hardware → Set.",
+ "Port %s nebyl nalezen — zkontroluj kabel a USB převodník (případně jeho ovladač) a vyber port znovu.": "Port %s wurde nicht gefunden — prüfe Kabel und USB-Adapter (ggf. dessen Treiber) und wähle den Port erneut.",
+ "rigctld spouští aplikace až při připojení CATu — stiskni TRX a test zopakuj.": "Die App startet rigctld erst beim Verbinden von CAT — drücke TRX und wiederhole den Test.",
+ "Na %s:%s neodpovídá rigctld — spusť ho, nebo v Nastavení zvol, že ho spouští aplikace.": "Unter %s:%s antwortet kein rigctld — starte ihn oder wähle in den Einstellungen, dass die App ihn startet.",
+ "rigctld běží, ale rádio neodpovídá (%s) — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld läuft, aber das Funkgerät antwortet nicht (%s) — prüfe Stromversorgung, Kabel, Port und Geschwindigkeit (muss zum Menü des Geräts passen).",
+ "Rádio vrátilo nesmyslný kmitočet (%s Hz) — zkontroluj model rádia v nastavení.": "Das Funkgerät lieferte eine unsinnige Frequenz (%s Hz) — prüfe das Gerätemodell in den Einstellungen.",
+ "rigctld je nastavený na %s, v MCL je %s — sjednoť model, jinak příkazy nemusí fungovat.": "rigctld ist auf %s eingestellt, MCL auf %s — gleiche das Modell an, sonst funktionieren Befehle eventuell nicht."
 }
