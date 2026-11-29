@@ -29,6 +29,14 @@ public protocol DevicePort: Sendable {
 
 /// „Vyzkoušet" of the fldigi modem: `FldigiClient(host, port)`, then `version()` and `modemName()`.
 /// Blocks (up to the client's timeouts); the model calls it on a thread of its own. Errors are the client's.
+/// Finds running `rigctld` daemons (Settings → Hardware); both calls block.
+public protocol RigctldDiscoveryPort: Sendable {
+    /// The daemons on this Mac.
+    func local() -> [RigctldInstance]
+    /// The daemons on the other hosts of the local network.
+    func network() -> [RigctldInstance]
+}
+
 public protocol FldigiProbePort: Sendable {
     func probe(host: String, port: Int) throws -> (version: String, modem: String)
 }
@@ -40,19 +48,23 @@ public struct SettingsToolPorts: Sendable {
     public var rigScan: any RigScanPort
     public var devices: any DevicePort
     public var fldigi: any FldigiProbePort
+    public var rigctld: any RigctldDiscoveryPort
 
     public init(rigList: any RigListPort = NoRigList(), rigScan: any RigScanPort = NoRigScan(),
-                devices: any DevicePort = NoDevices(), fldigi: any FldigiProbePort = NoFldigi()) {
+                devices: any DevicePort = NoDevices(), fldigi: any FldigiProbePort = NoFldigi(),
+                rigctld: any RigctldDiscoveryPort = NoRigctldDiscovery()) {
         self.rigList = rigList
         self.rigScan = rigScan
         self.devices = devices
         self.fldigi = fldigi
+        self.rigctld = rigctld
     }
 
-    /// The running app: hamlib, IOKit, CoreAudio and fldigi. The scan's CAT disconnect reaches the app's rig model
+    /// The running app: hamlib, IOKit, CoreAudio, fldigi and the rigctld search. The scan's CAT disconnect reaches the app's rig model
     /// once `bootstrap` has linked it (`LiveRigScan.link`).
     public static var live: SettingsToolPorts {
-        SettingsToolPorts(rigList: LiveRigList(), rigScan: LiveRigScan(), devices: LiveDevices(), fldigi: LiveFldigi())
+        SettingsToolPorts(rigList: LiveRigList(), rigScan: LiveRigScan(), devices: LiveDevices(), fldigi: LiveFldigi(),
+                          rigctld: LiveRigctldDiscovery())
     }
 }
 
@@ -77,6 +89,12 @@ public struct NoDevices: DevicePort {
     public func serialPorts() -> [String] { [] }
     public func outputDevices() -> [String] { [] }
     public func inputDevices() -> [String] { [] }
+}
+
+public struct NoRigctldDiscovery: RigctldDiscoveryPort {
+    public init() {}
+    public func local() -> [RigctldInstance] { [] }
+    public func network() -> [RigctldInstance] { [] }
 }
 
 public struct NoFldigi: FldigiProbePort {
@@ -121,6 +139,16 @@ struct LiveDevices: DevicePort {
 
     func inputDevices() -> [String] {
         SoundCard.inputDevices()
+    }
+}
+
+struct LiveRigctldDiscovery: RigctldDiscoveryPort {
+    func local() -> [RigctldInstance] {
+        RigctldDiscovery.scan(RigctldDiscovery.localTargets())
+    }
+
+    func network() -> [RigctldInstance] {
+        RigctldDiscovery.scan(RigctldDiscovery.networkTargets(addresses: RigctldDiscovery.interfaceAddresses()))
     }
 }
 

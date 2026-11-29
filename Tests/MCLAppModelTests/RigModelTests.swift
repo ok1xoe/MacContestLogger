@@ -23,6 +23,10 @@ import Testing
         #expect(tools.rigList is NoRigList)
         #expect(tools.devices is NoDevices)
         #expect(tools.fldigi is NoFldigi)
+        #expect(tools.rigctld is NoRigctldDiscovery)
+        // An inert network looks for no rigctld either, even with the hardware live.
+        #expect(AppModel.Environment.production(processEnvironment: ["MCL_INERT_NETWORK": "1"])
+            .settingsToolPorts.rigctld is NoRigctldDiscovery)
     }
 
     /// An inert switch is a safeguard: any value it is present with means inert, only an absent variable or exactly

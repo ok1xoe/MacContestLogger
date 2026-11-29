@@ -119,6 +119,10 @@ public final class AppModel {
             // serial or CoreAudio listing).
             environment.settingsToolPorts = environment.hardware.isInert ? SettingsToolPorts() : .live
             environment.network = .production(environment: processEnvironment)
+            // With `MCL_INERT_NETWORK=1` no rigctld is looked for either.
+            if environment.network.isInert {
+                environment.settingsToolPorts.rigctld = NoRigctldDiscovery()
+            }
             // The maintainers' screenshot demo (`MCL_DEMO_DIR`, only together with both inert switches).
             if let demo = DemoMode.from(processEnvironment) {
                 environment.hardware = demo.hardware()
