@@ -3121,5 +3121,6 @@
  "Neplatné WSJT-X magic: %s": "Ungültiges WSJT-X-Magic: %s",
  "plugin překročil časový limit %s ms — ukončen": "das Plugin hat das Zeitlimit von %s ms überschritten — beendet",
  "Zobrazit RBN spoty této stanice (%s)": "RBN-Spots dieser Station anzeigen (%s)",
- "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Zu viele Spots auf einmal: die ältesten %s entfernt, %s behalten (Limit %s)"
+ "Příliš mnoho spotů najednou: %s nejstarších odstraněno, ponecháno %s (limit %s)": "Zu viele Spots auf einmal: die ältesten %s entfernt, %s behalten (Limit %s)",
+ "Po startu připojit CAT, pokud byl připojený při ukončení": "CAT beim Start verbinden, wenn es beim Beenden verbunden war"
 }

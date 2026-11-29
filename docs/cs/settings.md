@@ -104,6 +104,9 @@ Skupina **Volby rádia** v listu rádia obsahuje volby N1MM pro jednotlivá rád
   po uvolnění PTT (hamlib `MICGAIN`; např. Elecraft K3, Ten-Tec Orion). Používejte jen tehdy, když zvuk zprávy
   vstupuje do rádia linkovým / datovým vstupem, ne mikrofonním. Rádia bez `MICGAIN` se volba
   netýká.
+- **Po startu připojit CAT, pokud byl připojený při ukončení** (výchozí zapnuto) — aplikace si při ukončení zapamatuje,
+  jestli byl CAT (rig 1 nebo rig 2) připojený, a při dalším startu ho připojí znovu, takže není třeba klikat na TRX.
+  Vypnuto: CAT zůstane odpojený, dokud nestisknete TRX.
 - **Vedlejší přijímač stále zapnutý** — zapne dual watch hamlibu (`DUAL_WATCH`)
   při každém připojení rádia (K3 s vedlejším přijímačem, řada FT-1000, rodina IC-756…). Rádio bez této funkce
   příkaz ignoruje. S touto volbou **Alt+F12** přepíná vedlejší přijímač (přepínač Dual Receive v N1MM); bez

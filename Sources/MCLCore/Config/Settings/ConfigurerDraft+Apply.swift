@@ -301,6 +301,7 @@ extension ConfigurerDraft {
         config.callHistoryLookupEnabled = callHistoryLookupEnabled
         config.callHistoryShowUserInfo = callHistoryShowUserInfo
         config.scpSuggestionsEnabled = scpSuggestionsEnabled
+        config.catAutoConnect = catAutoConnect
         config.nPlusOneEnabled = nPlusOneEnabled
         config.preferredCallbook = CallbookService(configValue: preferredCallbook).rawValue
         config.dupesheetSortBySuffix = dupesheetSortBySuffix

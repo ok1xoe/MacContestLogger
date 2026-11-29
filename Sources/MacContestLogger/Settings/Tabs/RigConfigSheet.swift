@@ -341,6 +341,8 @@ private struct RigOptionsGroup: View {
                              isOn: $draft.muteMicOnVoice)
             SettingsCheckbox(label: language.tr("Vedlejší přijímač stále zapnutý (dual watch po připojení)"),
                              isOn: $draft.subReceiverOn)
+            SettingsCheckbox(label: language.tr("Po startu připojit CAT, pokud byl připojený při ukončení"),
+                             isOn: $draft.catAutoConnect)
             SettingsCaption(language.tr(
                 "CI-V adresa se předá rigctld spuštěnému aplikací (prázdné = výchozí hamlib). Když spojení s rigem vypadne a do timeoutu se neobnoví, bandmapa ukáže upozornění s tlačítkem Reset Radio."))
         }

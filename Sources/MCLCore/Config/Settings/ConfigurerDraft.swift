@@ -139,6 +139,8 @@ public struct ConfigurerDraft: Sendable, Equatable {
     public var callHistoryLookupEnabled: Bool = true
     public var callHistoryShowUserInfo: Bool = true
     public var scpSuggestionsEnabled: Bool = true
+    /// Connect CAT at start when it was connected at the last quit (`AppConfig.catAutoConnect`, MCL-148).
+    public var catAutoConnect: Bool = true
     public var nPlusOneEnabled: Bool = true
     /// The online callbook of the entry window's lookup button (`CallbookService.rawValue`).
     public var preferredCallbook: String = CallbookService.hamQth.rawValue
@@ -523,6 +525,7 @@ extension ConfigurerDraft {
         callHistoryLookupEnabled = config.callHistoryLookupEnabled
         callHistoryShowUserInfo = config.callHistoryShowUserInfo
         scpSuggestionsEnabled = config.scpSuggestionsEnabled
+        catAutoConnect = config.catAutoConnect
         nPlusOneEnabled = config.nPlusOneEnabled
         preferredCallbook = config.preferredCallbook
         dupesheetSortBySuffix = config.dupesheetSortBySuffix

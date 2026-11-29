@@ -16,6 +16,7 @@ extension AppModel {
         model.updates = UpdateCheckModel(config: model.config, status: model.status, network: environment.network,
                                          appVersion: environment.appVersion)
         model.updates.checkAtStartIfEnabled()
+        model.connectCatAtStartIfEnabled()
         let announcements = AnnouncementsModel(config: model.config, language: model.language,
                                                post: environment.announce)
         model.announcements = announcements
@@ -24,6 +25,16 @@ extension AppModel {
         }
         model.rig.onSplitChanged = { [weak announcements] on in
             announcements?.note(.split(on: on))
+        }
+    }
+
+    /// MCL-148: CAT connects at start when it was connected at the last quit and the option is on (Settings →
+    /// Hardware → Set); rig 2 too in SO2R. Before, CAT stayed off until the TRX button was pressed.
+    public func connectCatAtStartIfEnabled() {
+        guard config.config.catAutoConnect, config.config.catConnectedAtQuit else { return }
+        let vfos: [Int] = rig.vfo.so2r ? [0, 1] : [0]
+        for vfo in vfos where !rig.connected(vfo: vfo) {
+            rig.toggle(vfo: vfo)
         }
     }
 }
