@@ -123,6 +123,10 @@ načte a model, který hlásí rigctld, odpovídá nastavení v MCL — rigctld 
 zatímco MCL má FTDX-101D) je varování. Test jen čte (`f`, `m`, `\dump_caps`), nikdy nevysílá a rigctld nespouští:
 když ho spouští aplikace, nejdřív připojte CAT (TRX).
 
+CAT log také průběžně vysvětluje připojení: které rádio odpovědělo a na jakém kmitočtu, a co zkontrolovat, když se
+připojení nepovede nebo rádio vůbec neodpoví. U rigctld, který spouštíte sami (**Připojit k běžícímu**), se hned po
+připojení porovná model, který hlásí, s modelem v MCL; jiné rádio je varování ve stavovém řádku.
+
 ### Běžící rigctld v síti
 
 Skupina **rigctld v síti** na kartě Hardware ukazuje běžící `rigctld`: ty na tomto Macu (porty 4532–4540) se

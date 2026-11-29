@@ -278,6 +278,7 @@ public final class RigModel {
     }
 
     fileprivate func applySnapshot(_ index: Int, _ snapshot: CatSession.Snapshot) {
+        diagnose(index, before: index == 0 ? cat1 : cat2, after: snapshot)
         let previous: RigState? = index == 0 ? cat1.state : cat2.state
         if index == 0 {
             cat1 = snapshot
