@@ -110,6 +110,70 @@ import Testing
         #expect(WindowLayout.of(applied).openWindows == applied.openWindows)
     }
 
+    @Test func layoutsKeepWhenAndInWhichContestAndReadOlderFiles() throws {
+        let dir = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let layouts = WindowLayouts(dataDir: dir)
+        let saved = WindowLayout(openWindows: ["log"], windowGeometry: [:], savedAt: Date(timeIntervalSince1970: 1_800),
+                                 contestId: "cq-ww-ssb", contestName: "CQ WW DX Contest — SSB")
+        try layouts.save(saved, name: "New")
+        #expect(try layouts.load(name: "New") == saved)
+        let text = try String(contentsOf: layouts.dir.appendingPathComponent("New.json"), encoding: .utf8)
+        #expect(text.contains("\"savedAt\" : \"1970-01-01T00:30:00Z\""))
+
+        // A file of the earlier version: no time, no contest; the file's date stands in.
+        try FileManager.default.createDirectory(at: layouts.dir, withIntermediateDirectories: true)
+        let old: URL = layouts.dir.appendingPathComponent("Old.json")
+        try Data(#"{"openWindows":["bandmap"],"windowGeometry":{}}"#.utf8).write(to: old)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 900)], ofItemAtPath: old.path)
+        let entries = try layouts.entries()
+        #expect(entries.map(\.name) == ["New", "Old"])
+        #expect(entries[1].layout.savedAt == nil)
+        #expect(entries[1].layout.contestName == nil)
+        #expect(entries[1].savedAt == Date(timeIntervalSince1970: 900))
+    }
+
+    @Test func layoutsAreRenamedAndDeleted() throws {
+        let dir = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let layouts = WindowLayouts(dataDir: dir)
+        let layout = WindowLayout(openWindows: ["log"], windowGeometry: [:])
+        try layouts.save(layout, name: "A")
+        try layouts.save(layout, name: "B")
+        #expect(throws: WindowLayouts.RenameError.exists) { try layouts.rename("A", to: "B") }
+        #expect(throws: WindowLayouts.RenameError.blankName) { try layouts.rename("A", to: "  ") }
+        #expect(throws: WindowLayouts.RenameError.missing) { try layouts.rename("Nobody", to: "C") }
+        try layouts.rename("A", to: "Home/Field")
+        try layouts.rename("B", to: "b")
+        #expect(try layouts.names() == ["Home_Field", "b"])
+        try layouts.delete(name: "b")
+        try layouts.delete(name: "Nobody")
+        #expect(try layouts.names() == ["Home_Field"])
+    }
+
+    @Test func previewScalesTheWindowsIntoAUnitSquare() {
+        let layout = WindowLayout(
+            openWindows: ["log", "bandmap", "score"],
+            windowGeometry: [
+                "main": WindowGeometry(x: 100, y: 50, width: 0, height: 0),
+                "log": WindowGeometry(x: 100, y: 420, width: 820, height: 400),
+                "bandmap": WindowGeometry(x: 920, y: 50, width: 400, height: 770),
+                // Open but never placed: not drawn.
+            ])
+        let preview = WindowLayoutPreview(layout)
+        #expect(preview.items.map(\.id) == ["log", "bandmap", "main"])
+        // 100…1320 × 50…820: 1220 × 770.
+        #expect(preview.aspectRatio == 1220.0 / 770.0)
+        let main = try? #require(preview.items.last)
+        #expect(main?.x == 0)
+        #expect(main?.y == 0)
+        #expect(main?.width == 820.0 / 1220.0)
+        #expect(main?.height == 370.0 / 770.0)
+        #expect(preview.items[1].x == 820.0 / 1220.0)
+        #expect(preview.items[1].height == 1)
+        #expect(WindowLayoutPreview(WindowLayout(openWindows: [], windowGeometry: [:])).items.isEmpty)
+    }
+
     // MARK: - data folder
 
     @Test func relaunchPassesThePathsAsParameters() {

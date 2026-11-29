@@ -79,12 +79,19 @@ extension ProfilesModel {
         return (try? await BlockingQueue.run { try layouts.names() }) ?? []
     }
 
+    /// Reads the saved layouts (with their previews' data) off the main thread.
+    public func refreshLayouts() async {
+        let layouts = WindowLayouts(dataDir: dataDir)
+        self.layouts = (try? await BlockingQueue.run { try layouts.entries() }) ?? []
+    }
+
     /// N1MM „Save Window Positions": the open windows and their places under `name` (the operator's call by
-    /// default).
-    public func saveLayout(name: String) async {
+    /// default), with the time and the contest open now (`contestId` / `contestName`, `nil` outside a contest).
+    public func saveLayout(name: String, contestId: String? = nil, contestName: String? = nil,
+                           now: Date = Date()) async {
         guard WindowLayouts.fileName(name) != nil else { return }
         let layouts = WindowLayouts(dataDir: dataDir)
-        let layout: WindowLayout = .of(config.config)
+        let layout: WindowLayout = .of(config.config, savedAt: now, contestId: contestId, contestName: contestName)
         let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             try await BlockingQueue.run { try layouts.save(layout, name: trimmed) }
@@ -92,6 +99,42 @@ extension ProfilesModel {
         } catch {
             status.show("Rozložení oken nejde uložit: %s", .string(ErrorText.message(error)))
         }
+        await refreshLayouts()
+    }
+
+    /// Deletes a saved layout.
+    public func deleteLayout(name: String) async {
+        let layouts = WindowLayouts(dataDir: dataDir)
+        do {
+            try await BlockingQueue.run { try layouts.delete(name: name) }
+            status.show("Rozložení oken „%s“ smazáno", .string(name))
+        } catch {
+            status.show("Rozložení oken nejde smazat: %s", .string(ErrorText.message(error)))
+        }
+        await refreshLayouts()
+    }
+
+    /// Renames a saved layout; `false` = not renamed (the reason is in the status line).
+    @discardableResult
+    public func renameLayout(_ name: String, to newName: String) async -> Bool {
+        let layouts = WindowLayouts(dataDir: dataDir)
+        let trimmed: String = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var renamed = false
+        do {
+            try await BlockingQueue.run { try layouts.rename(name, to: trimmed) }
+            status.show("Rozložení oken „%s“ přejmenováno na „%s“", .string(name), .string(trimmed))
+            renamed = true
+        } catch WindowLayouts.RenameError.exists {
+            status.show("Rozložení oken „%s“ už existuje", .string(trimmed))
+        } catch WindowLayouts.RenameError.blankName {
+            status.show("Zadej jméno rozložení")
+        } catch WindowLayouts.RenameError.missing {
+            status.show("Rozložení oken „%s“ neexistuje", .string(name))
+        } catch {
+            status.show("Rozložení oken nejde přejmenovat: %s", .string(ErrorText.message(error)))
+        }
+        await refreshLayouts()
+        return renamed
     }
 
     /// N1MM „Restore Window Positions": the layout's places go into the configuration (the open windows move there
