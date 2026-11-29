@@ -69,6 +69,7 @@ public final class CallDataModel {
     @ObservationIgnored private let dataDir: URL
     /// Where `downloadScp()` downloads from (Kotlin `ScpDownloader.DEFAULT_URI`; tests pass a local server).
     @ObservationIgnored private let scpSource: String
+    @ObservationIgnored private let scpFetch: ScpDownloader.Fetch?
     @ObservationIgnored private var scpGeneration: Int = 0
     @ObservationIgnored private var callHistoryGeneration: Int = 0
     /// The trimmed paths of the last started loads (`observePaths()` reloads only on a change).
@@ -84,12 +85,15 @@ public final class CallDataModel {
     @ObservationIgnored private var tasks: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored private var nextTaskId: Int = 0
 
+    /// - Parameter scpFetch: where the download reads `master.scp` from; `nil` = the network (`JavaHttpClient`).
+    ///   Tests pass an in-memory source, so the model's tests never wait on a socket (MCL-173).
     public init(config: ConfigModel, status: StatusModel, dataDir: URL,
-                scpSource: String = ScpDownloader.defaultURI) {
+                scpSource: String = ScpDownloader.defaultURI, scpFetch: ScpDownloader.Fetch? = nil) {
         self.config = config
         self.status = status
         self.dataDir = dataDir
         self.scpSource = scpSource
+        self.scpFetch = scpFetch
     }
 
     // MARK: - loading
@@ -299,12 +303,13 @@ public final class CallDataModel {
             ? dataDir.appendingPathComponent("MASTER.SCP").path
             : configured
         let source: String = scpSource
+        let fetch: ScpDownloader.Fetch? = scpFetch
         status.show("Stahuji master.scp…")
         track { [weak self] in
             let outcome: Result<ScpDownloader.Result, any Error>
             do {
                 outcome = .success(try await BlockingQueue.run {
-                    try ScpDownloader().download(source, to: target)
+                    try (fetch.map { ScpDownloader(fetch: $0) } ?? ScpDownloader()).download(source, to: target)
                 })
             } catch {
                 outcome = .failure(error)
