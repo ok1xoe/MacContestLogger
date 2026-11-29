@@ -3154,5 +3154,7 @@
  "Připojit k běžícímu rigctld": "Connect to a running rigctld",
  "Uložit, připojit a ověřit": "Save, connect and check",
  "Uložit a připojit": "Save and connect",
- "Uloženo. Až se CAT připojí, ověř spojení testem.": "Saved. Once CAT is connected, check the connection with the test."
+ "Uloženo. Až se CAT připojí, ověř spojení testem.": "Saved. Once CAT is connected, check the connection with the test.",
+ "Řešení potíží…": "Troubleshooting…",
+ "Nejčastější příčiny, proč se rádio nepřipojí, a co s nimi": "The most common reasons why the radio does not connect, and what to do"
 }

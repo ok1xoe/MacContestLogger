@@ -17,6 +17,7 @@ slightly different, but the controls and their meaning are the same.
 
 - [Getting started](zaciname.md)
 - [Settings (Configurer)](settings.md)
+- [Radio does not connect](radio-troubleshooting.md)
 - [Entry window](entry-window.md)
 - [Entry window keyboard shortcuts](keyboard-shortcuts.md)
 - [Text commands in the callsign field](text-commands.md)

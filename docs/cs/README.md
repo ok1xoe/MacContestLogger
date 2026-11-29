@@ -16,6 +16,7 @@ v dřívější javové verzi aplikace; současná nativní verze pro macOS vypa
 
 - [Začínáme](zaciname.md)
 - [Nastavení (Configurer)](settings.md)
+- [Rádio se nepřipojí](radio-troubleshooting.md)
 - [Zadávací okno](entry-window.md)
 - [Klávesové zkratky zadávacího okna](keyboard-shortcuts.md)
 - [Textové příkazy v poli volačky](text-commands.md)

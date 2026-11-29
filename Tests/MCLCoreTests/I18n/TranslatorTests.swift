@@ -231,10 +231,11 @@ import Testing
         // 1 keys of the CAT connect at start and
         // 15 keys of the CAT connection test and
         // 4 keys of the CAT diagnostics and
-        // 13 keys of the first-run radio guide.
-        #expect(map.count == 3_156)
+        // 13 keys of the first-run radio guide and
+        // 2 keys of the radio troubleshooting link.
+        #expect(map.count == 3_158)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_156)
+        #expect(german.count == 3_158)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
