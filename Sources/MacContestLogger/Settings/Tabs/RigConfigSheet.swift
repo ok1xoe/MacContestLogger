@@ -12,7 +12,8 @@ import SwiftUI
 struct RigConfigSheet: View {
     let app: AppModel
     @Binding var draft: ConfigurerDraft
-    let onDone: () -> Void
+    /// Closes the sheet; `true` = the whole Settings window closes after it (a successful „Uložit a připojit").
+    let onDone: (_ closeSettings: Bool) -> Void
 
     @StateObject private var fontSizeState = ViewState<Int>(WindowFont.defaultSize)
     private var fontSize: Int {
@@ -96,17 +97,16 @@ struct RigConfigSheet: View {
         let title: String = connected ? language.tr("Uložit a znovu připojit TRX") : language.tr("Uložit a připojit TRX")
         return HStack(spacing: 8) {
             SettingsButton(title) {
-                // The sheet goes first so the window it hangs on can close after a successful save.
+                // The sheet goes first; the window it hangs on closes when the sheet is gone (`HardwareTab`).
                 Task {
                     if await settings.commit(reconnectRig: true) {
-                        onDone()
-                        settings.cancel()
+                        onDone(true)
                     }
                 }
             }
             .disabled(settings.isSaving || settings.draft == nil)
             Spacer(minLength: 0)
-            Button(action: onDone) {
+            Button { onDone(false) } label: {
                 Text(verbatim: language.tr("Hotovo"))
             }
             .buttonStyle(.borderedProminent)

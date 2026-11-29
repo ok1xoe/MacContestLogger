@@ -15,6 +15,8 @@ struct HardwareTab: View {
         get { showRigState.value }
         nonmutating set { showRigState.value = newValue }
     }
+    /// „Uložit a připojit" saved: Settings close once the sheet is gone (see `closeAfterSheet`).
+    @StateObject private var closeSettingsState = ViewState<Bool>(false)
 
     private var language: LanguageModel { app.language }
 
@@ -31,9 +33,21 @@ struct HardwareTab: View {
             }
         }
         .onAppear { app.settingsTools.loadSerialPorts() }
-        .sheet(isPresented: $showRigState.value) {
-            RigConfigSheet(app: app, draft: $draft) { showRig = false }
+        .sheet(isPresented: $showRigState.value, onDismiss: closeAfterSheet) {
+            RigConfigSheet(app: app, draft: $draft) { closeSettings in
+                closeSettingsState.value = closeSettings
+                showRig = false
+            }
         }
+    }
+
+    /// The Settings window is closed only after the sheet has been dismissed. Dropping the draft while the sheet
+    /// still hung on the window left the window open (the dismissal did not take) with no draft, so it showed a
+    /// progress view forever.
+    private func closeAfterSheet() {
+        guard closeSettingsState.value else { return }
+        closeSettingsState.value = false
+        app.settings.cancel()
     }
 
     private var radioModes: some View {
