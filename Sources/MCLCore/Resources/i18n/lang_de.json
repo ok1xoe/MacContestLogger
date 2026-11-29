@@ -3141,5 +3141,18 @@
  "Připojeno k %s, %s kHz": "Verbunden mit %s, %s kHz",
  "CAT se nepřipojil — zkontroluj port, model a rychlost v Nastavení → Hardware → Set; po krocích to ověří Test spojení.": "CAT hat sich nicht verbunden — prüfe Port, Modell und Geschwindigkeit in Einstellungen → Hardware → Set; der Verbindungstest prüft es Schritt für Schritt.",
  "rigctld běží, ale rádio neodpovídá — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld läuft, aber das Funkgerät antwortet nicht — prüfe Stromversorgung, Kabel, Port und Geschwindigkeit (muss zum Menü des Geräts passen).",
- "Pozor: rigctld je nastavený na %s, v MCL je %s — sjednoť model (Nastavení → Hardware → Set).": "Achtung: rigctld ist auf %s eingestellt, MCL auf %s — gleiche das Modell an (Einstellungen → Hardware → Set)."
+ "Pozor: rigctld je nastavený na %s, v MCL je %s — sjednoť model (Nastavení → Hardware → Set).": "Achtung: rigctld ist auf %s eingestellt, MCL auf %s — gleiche das Modell an (Einstellungen → Hardware → Set).",
+ "Průvodce nastavením rádia": "Funkgerät-Einrichtungsassistent",
+ "Průvodce nastavením rádia…": "Funkgerät-Einrichtungsassistent…",
+ "Tři kroky k připojenému rádiu: vyber rádio, port a ověř spojení. Vše jde později změnit v Nastavení → Hardware.": "Drei Schritte zum verbundenen Funkgerät: Gerät wählen, Port wählen und Verbindung prüfen. Alles lässt sich später in Einstellungen → Hardware ändern.",
+ "Hledat model (např. IC-7300, FT-991, TS-590)": "Modell suchen (z. B. IC-7300, FT-991, TS-590)",
+ "Načítám seznam rádií z Hamlibu…": "Lade die Geräteliste von Hamlib…",
+ "Linka podle Hamlibu: %s Bd, %s": "Leitung laut Hamlib: %s Bd, %s",
+ "Rádio na sériovém portu (rigctld spouští aplikace)": "Funkgerät an einem seriellen Port (die App startet rigctld)",
+ "— vyber port —": "— Port wählen —",
+ "Žádný sériový port nenalezen — připoj rádio (USB kabel), případně nainstaluj ovladač převodníku.": "Kein serieller Port gefunden — verbinde das Funkgerät (USB-Kabel) oder installiere den Treiber des Adapters.",
+ "Připojit k běžícímu rigctld": "Mit laufendem rigctld verbinden",
+ "Uložit, připojit a ověřit": "Speichern, verbinden und prüfen",
+ "Uložit a připojit": "Speichern und verbinden",
+ "Uloženo. Až se CAT připojí, ověř spojení testem.": "Gespeichert. Sobald CAT verbunden ist, prüfe die Verbindung mit dem Test."
 }

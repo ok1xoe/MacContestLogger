@@ -63,6 +63,14 @@ struct MacContestLoggerApp: App {
         .defaultSize(width: 480, height: 380)
         .commandsRemoved()
 
+        Window(Text(verbatim: host.model?.language.tr("Průvodce nastavením rádia") ?? "Průvodce nastavením rádia"),
+               id: RigGuideWindowView.id) {
+            RigGuideWindowView(host: host)
+                .modifier(AppearanceApplier(host: host))
+        }
+        .defaultSize(width: 620, height: 640)
+        .commandsRemoved()
+
         Window(Text(verbatim: host.model?.language.tr("Rozložení oken") ?? "Rozložení oken"),
                id: LayoutGalleryWindowView.id) {
             LayoutGalleryWindowView(host: host)

@@ -60,6 +60,10 @@ final class AppHost {
                 TwoKeyboardDispatcher.shared.keyboards = twoKeyboards
                 twoKeyboards.start()
                 QuitTrace.write("ready")
+                // MCL-149: the radio guide, once, while no rig is set up yet (never under the inert hardware).
+                if !inert && app.rigGuideDueAtStart {
+                    app.openRigGuide()
+                }
                 Self.demoEntry(app)
                 #if DEBUG
                 Self.smokeLanguageSwitch(app)

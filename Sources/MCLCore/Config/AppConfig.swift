@@ -302,6 +302,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var catAutoConnect = true
     /// CAT (rig 1 or rig 2) was connected when the app last quit; written by the quit (MCL-148). Swift-only key.
     public var catConnectedAtQuit = false
+    /// The first-run radio guide has been shown (it opens once at start while no rig is set up, MCL-149). Swift-only
+    /// key.
+    public var rigGuideShown = false
     /// N1MM „Program announcements for blind operators": VoiceOver announcements of a dupe, a new multiplier, an
     /// incomplete exchange and the split (off by default). Swift-only key.
     public var accessibilityAnnouncements = false
@@ -412,7 +415,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case showUnmatchedCallMark
         case callHistoryFile, callHistoryLookupEnabled, callHistoryExtraFiles, callHistoryShowUserInfo
         case checkUpdatesAtStart, accessibilityAnnouncements, qtcSetup, rotorSetup, spectrumSetup, so2rSetup
-        case catAutoConnect, catConnectedAtQuit
+        case catAutoConnect, catConnectedAtQuit, rigGuideShown
         case builtinModemSetup, windowSetup
         case databasesDir, lastDatabase, windowGeometry, openWindows, goals
     }
@@ -563,6 +566,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         checkUpdatesAtStart = c.value(.checkUpdatesAtStart, default: d.checkUpdatesAtStart)
         catAutoConnect = c.value(.catAutoConnect, default: d.catAutoConnect)
         catConnectedAtQuit = c.value(.catConnectedAtQuit, default: d.catConnectedAtQuit)
+        rigGuideShown = c.value(.rigGuideShown, default: d.rigGuideShown)
         accessibilityAnnouncements = c.value(.accessibilityAnnouncements, default: d.accessibilityAnnouncements)
         qtcSetup = QtcSetup(c.value(.qtcSetup, default: d.qtcSetup)).values
         rotorSetup = RotorSetup(c.value(.rotorSetup, default: d.rotorSetup)).values

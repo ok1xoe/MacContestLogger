@@ -191,6 +191,12 @@ public final class SettingsToolsModel {
     /// A rig model was picked: hamlib's serial line of the model (`rigctl --dump-caps`, off the main thread) fills
     /// the draft's speed (the model's highest, hamlib's default), data bits, parity, stop bits and flow control —
     /// unless another model was picked meanwhile. A model hamlib does not know on a serial line changes nothing.
+    /// Hamlib's serial line of a model, read off the main thread (`nil` = unknown or not on a serial line).
+    public func serialLine(model: Int) async -> HamlibRigCaps.SerialLine? {
+        let rigList: any RigListPort = ports.rigList
+        return await OwnThread.run("rig-caps") { rigList.serialLine(model: model) }
+    }
+
     public func modelPicked(_ model: Int) {
         rigSerialLine = nil
         let rigList: any RigListPort = ports.rigList

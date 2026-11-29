@@ -3141,5 +3141,18 @@
  "Připojeno k %s, %s kHz": "Connected to %s, %s kHz",
  "CAT se nepřipojil — zkontroluj port, model a rychlost v Nastavení → Hardware → Set; po krocích to ověří Test spojení.": "CAT did not connect — check the port, the model and the speed in Settings → Hardware → Set; the Connection test checks it step by step.",
  "rigctld běží, ale rádio neodpovídá — zkontroluj napájení rádia, kabel, port a rychlost (musí odpovídat menu rádia).": "rigctld runs, but the radio does not answer — check the radio's power, the cable, the port and the speed (it must match the radio's menu).",
- "Pozor: rigctld je nastavený na %s, v MCL je %s — sjednoť model (Nastavení → Hardware → Set).": "Warning: rigctld is set to %s, MCL to %s — make the model the same (Settings → Hardware → Set)."
+ "Pozor: rigctld je nastavený na %s, v MCL je %s — sjednoť model (Nastavení → Hardware → Set).": "Warning: rigctld is set to %s, MCL to %s — make the model the same (Settings → Hardware → Set).",
+ "Průvodce nastavením rádia": "Radio setup guide",
+ "Průvodce nastavením rádia…": "Radio setup guide…",
+ "Tři kroky k připojenému rádiu: vyber rádio, port a ověř spojení. Vše jde později změnit v Nastavení → Hardware.": "Three steps to a connected radio: choose the radio, the port and check the connection. Everything can be changed later in Settings → Hardware.",
+ "Hledat model (např. IC-7300, FT-991, TS-590)": "Search a model (e.g. IC-7300, FT-991, TS-590)",
+ "Načítám seznam rádií z Hamlibu…": "Loading the radio list from Hamlib…",
+ "Linka podle Hamlibu: %s Bd, %s": "Line from Hamlib: %s Bd, %s",
+ "Rádio na sériovém portu (rigctld spouští aplikace)": "The radio on a serial port (the app starts rigctld)",
+ "— vyber port —": "— choose a port —",
+ "Žádný sériový port nenalezen — připoj rádio (USB kabel), případně nainstaluj ovladač převodníku.": "No serial port found — connect the radio (USB cable), or install the adapter's driver.",
+ "Připojit k běžícímu rigctld": "Connect to a running rigctld",
+ "Uložit, připojit a ověřit": "Save, connect and check",
+ "Uložit a připojit": "Save and connect",
+ "Uloženo. Až se CAT připojí, ověř spojení testem.": "Saved. Once CAT is connected, check the connection with the test."
 }

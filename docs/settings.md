@@ -115,6 +115,13 @@ The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-r
 A serial port (rig, Winkeyer, foot switch, OTRSP) that was configured but cannot be found now (an unplugged
 USB adapter) is shown with an asterisk, `* /dev/cu.usbserial-…`, and a warning line under its drop-down.
 
+### Radio setup guide
+
+At the first start, while no rig is set up yet (hamlib's dummy model and no serial port), the **Průvodce nastavením
+rádia** (Radio setup guide) opens once; later it opens from Settings → Hardware. Three steps: choose the radio from
+hamlib's list (search by model; its serial line is filled from hamlib), choose its serial port — or a rigctld that
+runs already —, then **Uložit a připojit** (Save and connect) and the connection test below.
+
 ### Connection test
 
 The **CAT log** window (Window → CAT log) has **Test spojení** (Connection test). It checks the active rig step by
