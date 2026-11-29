@@ -70,4 +70,23 @@ import Testing
         #expect(t.translateMessage("Zvukové zařízení není dostupné: nepodporovaný formát 8000 Hz")
                 == "The sound device is not available: unsupported format 8000 Hz")
     }
+
+    /// Part 2: the YAML, contest definition and DXCC errors, from the real producers.
+    @Test func theShippedEnglishTranslatesDefinitionErrors() throws {
+        let bytes = try #require(LanguageCatalog.bundledBytes("en"))
+        let t = Translator(language: "en",
+                           translations: LanguageCatalog.Translations(try #require(LanguageJsonReader.read(bytes))))
+        let yaml = YamlError(message: "neuzavřené uvozovky", line: 3, column: 7).description
+        #expect(t.translateMessage(yaml) == "YAML error (line 3, column 7): unclosed quotes")
+        let type = YamlError(kind: .type, message: "„x\" není celé číslo", line: 1, column: 4).description
+        #expect(t.translateMessage(type) == "Wrong value type in YAML (line 1, column 4): “x” is not an integer")
+        #expect(t.translateMessage(ContestDefinitionError.emptyDefinition.description) == "the definition is empty")
+        #expect(t.translateMessage("multiplier 'zones' odkazuje na neexistující sadu 'cq_zones'")
+                == "the multiplier 'zones' refers to the missing set 'cq_zones'")
+        #expect(t.translateMessage("Nelze načíst definici závodu: definice je prázdná")
+                == "Cannot load the contest definition: the definition is empty")
+        #expect(t.translateMessage("za klíčem „name“ chybí dvojtečka") == "the colon after the key “name” is missing")
+        // Czech stays Czech.
+        #expect(Translator.source.translateMessage(yaml) == yaml)
+    }
 }
