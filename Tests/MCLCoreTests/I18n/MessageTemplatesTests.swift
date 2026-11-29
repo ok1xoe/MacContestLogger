@@ -89,4 +89,20 @@ import Testing
         // Czech stays Czech.
         #expect(Translator.source.translateMessage(yaml) == yaml)
     }
+
+    /// Part 3: the audio input, the log database, imports, the menu file, SCP, keying and ports.
+    @Test func theShippedEnglishTranslatesTheRemainingErrors() throws {
+        let bytes = try #require(LanguageCatalog.bundledBytes("en"))
+        let t = Translator(language: "en",
+                           translations: LanguageCatalog.Translations(try #require(LanguageJsonReader.read(bytes))))
+        #expect(t.translateMessage("Zvukový vstup není dostupný: nelze nastavit zvukový vstup: formát zařízení (OSStatus -50)")
+                == "The sound input is not available: cannot set up the sound input: device format (OSStatus -50)")
+        #expect(t.translateMessage("Nelze otevřít deník: /tmp/x.db (disk I/O error)")
+                == "Cannot open the log: /tmp/x.db (disk I/O error)")
+        #expect(t.translateMessage("Nelze načíst Cabrillo: chybí hlavička CONTEST")
+                == "Cannot load the Cabrillo file: the CONTEST header is missing")
+        #expect(t.translateMessage("Stažený soubor nevypadá jako master.scp (12 volaček, 400 jiných řádků) — ponechávám původní")
+                == "The downloaded file does not look like master.scp (12 calls, 400 other lines) — keeping the old one")
+        #expect(t.translateMessage("rigctld odmítl výběr VFO B: RPRT -11") == "rigctld refused selecting VFO B: RPRT -11")
+    }
 }
