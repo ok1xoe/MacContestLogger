@@ -79,6 +79,12 @@ zástupných symbolů; jejich pořadí lze změnit.
 
 ## Volby rádia (Hardware → Set)
 
+Výběr modelu v listu rádia vyplní řádek **Sériový port a linka** podle hamlibu: rychlost (nejvyšší, kterou model
+umí — tu hamlib používá jako výchozí), datové bity, paritu, stop bity a řízení toku tak, jak je pro model vypíše
+`rigctl --dump-caps`; řádek pod portem ukazuje, co hamlib vrátil. Pokud máte v menu rádia nastavenou nižší
+rychlost, změňte ji tady. Model, který hamlib nezná na sériové lince (síťové rádio), řádek nezmění. Samotný port
+se vybírá ze seznamu sériových portů Macu (`/dev/cu.*`).
+
 Skupina **Volby rádia** v listu rádia obsahuje volby N1MM pro jednotlivá rádia:
 
 - **Icom CI-V adresa (hex)** — zobrazí se u modelu Icom. Adresu zadejte jako v N1MM, bez

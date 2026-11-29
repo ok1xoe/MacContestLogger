@@ -141,7 +141,9 @@ private struct RigChoiceGroup: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            RigList(models: tools.filtered(manufacturer: manufacturer, query: query), draft: $draft)
+            RigList(models: tools.filtered(manufacturer: manufacturer, query: query), draft: $draft) { number in
+                tools.modelPicked(number)
+            }
             Text(verbatim: language.tr("Vybráno: %s", .string(draft.rigModelLabel)))
                 .windowFont(14, design: .monospaced)
             scanLine(tools)
@@ -170,6 +172,8 @@ private struct RigChoiceGroup: View {
 private struct RigList: View {
     let models: [HamlibRigModel]
     @Binding var draft: ConfigurerDraft
+    /// A model was clicked (its number): the serial line from hamlib fills the line row (MCL-145).
+    let picked: (Int) -> Void
 
     var body: some View {
         ScrollView {
@@ -196,6 +200,7 @@ private struct RigList: View {
             .onTapGesture {
                 draft.rigModel = model.number
                 draft.rigModelLabel = model.description
+                picked(model.number)
             }
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
@@ -225,8 +230,24 @@ private struct SerialLineGroup: View {
                                  enabled: enabled) { draft.device = $0 }
             }
             MissingPortNote(app: app, port: draft.device)
+            if let picked = app.settingsTools.rigSerialLine, picked.model == draft.rigModel {
+                Text(verbatim: language.tr("Linka podle Hamlibu: %s Bd, %s, %s (rychlost = nejvyšší, kterou rádio umí; když máš v menu rádia jinou, změň ji)",
+                                           .string(String(picked.line.minBaud) + "–" + String(picked.line.maxBaud)),
+                                           .string(picked.line.frame), .string(Self.flowText(picked.line.flow, language))))
+                    .windowFont(11)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             lineRow(language, enabled: enabled)
             pinRow(language, enabled: enabled)
+        }
+    }
+
+    static func flowText(_ flow: FlowControl, _ language: LanguageModel) -> String {
+        switch flow {
+        case .hardware: return "CTS/RTS"
+        case .xonxoff: return "XON/XOFF"
+        case .none, .auto: return language.tr("bez řízení toku")
         }
     }
 

@@ -223,10 +223,11 @@ import Testing
         // 217 keys of the English UI audit (texts that still showed in Czech) and
         // 20 keys of the window layout gallery and
         // 12 keys of the running rigctld search and
-        // 56 keys of the core's CAT, keyer, sound, rotator, cluster, MQTT and session error messages.
-        #expect(map.count == 2_846)
+        // 56 keys of the core's CAT, keyer, sound, rotator, cluster, MQTT and session error messages and
+        // 2 keys of the serial line from Hamlib.
+        #expect(map.count == 2_848)
         let german = try Self.bundled("de")
-        #expect(german.count == 2_846)
+        #expect(german.count == 2_848)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

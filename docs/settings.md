@@ -79,6 +79,12 @@ placeholders; their order may be rearranged.
 
 ## Rig options (Hardware → Set)
 
+Picking a model in the rig sheet fills the **Sériový port a linka** (Serial port and line) row from hamlib: the
+speed (the highest the model supports, which is hamlib's default), the data bits, parity, stop bits and flow
+control, as `rigctl --dump-caps` lists them for the model; a line under the port shows what hamlib gave. If the
+radio's menu is set to a lower speed, change it here. A model hamlib does not know on a serial line (a network rig)
+leaves the row as it was. The port itself is chosen from the list of the Mac's serial ports (`/dev/cu.*`).
+
 The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-radio options:
 
 - **Icom CI-V adresa (hex)** (Icom Addr) — shown for an Icom model. Enter the address as N1MM does, without

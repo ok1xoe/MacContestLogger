@@ -5,6 +5,12 @@ import MCLCore
 /// thread of its own.
 public protocol RigListPort: Sendable {
     func list() -> [HamlibRigModel]
+    /// The serial line hamlib knows for a model (`rigctl --dump-caps`); `nil` = unknown or not on a serial line.
+    func serialLine(model: Int) -> HamlibRigCaps.SerialLine?
+}
+
+extension RigListPort {
+    public func serialLine(model: Int) -> HamlibRigCaps.SerialLine? { nil }
 }
 
 /// The rig scan of the „Nastavení TCVR" sheet. Tests pass fakes; the scan is never run by scripted runs.
@@ -109,6 +115,10 @@ public struct NoFldigi: FldigiProbePort {
 struct LiveRigList: RigListPort {
     func list() -> [HamlibRigModel] {
         HamlibRigList.list()
+    }
+
+    func serialLine(model: Int) -> HamlibRigCaps.SerialLine? {
+        HamlibRigCaps.serialLine(model: model)
     }
 }
 
