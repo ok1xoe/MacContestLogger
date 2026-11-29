@@ -138,9 +138,12 @@ Obdoba Tools → Save / Restore Window Positions v N1MM:
 
 - **Nástroje → Uložit rozložení oken…** uloží otevřená okna a jejich místa
   pod jménem — nabídne se značka operátora, takže každý operátor může mít své rozložení
-  (`layouts/<name>.json` v datovém adresáři).
-- **Nástroje → Obnovit rozložení oken…** přesune otevřená okna na uložená místa a
-  otevře okna rozložení, která jsou zavřená (žádné okno se nezavře).
+  (`layouts/<name>.json` v datovém adresáři). Uloží se s ním i čas a otevřený závod.
+- **Nástroje → Obnovit rozložení oken…** otevře galerii **Rozložení oken**: každé uložené rozložení jako karta
+  se schematickým náhledem oken, jménem a údajem, kdy a v jakém závodě bylo uloženo. Klik na náhled ho zvětší
+  i s názvy oken. **Použít** přesune otevřená okna na uložená místa a otevře okna rozložení, která jsou zavřená
+  (žádné okno se nezavře) — v právě otevřeném závodě. Rozložení jde také přejmenovat nebo smazat a aktuální
+  rozložení uložit přímo z galerie.
 - **Okno → Přesunout ztracená okna na hlavní obrazovku** přenese
   každé okno, které je mimo všechny připojené displeje (odpojený monitor), do levého horního rohu hlavního
   displeje — obdoba obnovení přes Ctrl+Shift+klik v N1MM.

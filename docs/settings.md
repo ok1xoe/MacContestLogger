@@ -138,9 +138,12 @@ N1MM's Tools → Save / Restore Window Positions:
 
 - **Nástroje → Uložit rozložení oken…** (Tools → Save window layout) saves the open windows and their places
   under a name — the operator's call is offered, so each operator can keep a layout
-  (`layouts/<name>.json` in the data directory).
-- **Nástroje → Obnovit rozložení oken…** (Restore window layout) moves the open windows to the saved places and
-  opens the layout's windows that are closed (no window is closed).
+  (`layouts/<name>.json` in the data directory). The time and the open contest are saved with it.
+- **Nástroje → Obnovit rozložení oken…** (Restore window layout) opens the **Rozložení oken** (Window layouts)
+  gallery: every saved layout as a card with a schematic preview of its windows, its name, when and in which
+  contest it was saved. A click on the preview enlarges it with the window titles. **Použít** (Apply) moves the
+  open windows to the layout's places and opens its windows that are closed (no window is closed) — in whatever
+  contest is open now. A layout can also be renamed or deleted, and the current layout saved from the gallery.
 - **Okno → Přesunout ztracená okna na hlavní obrazovku** (Window → Move lost windows to the main display) brings
   every window that is off all connected displays (a monitor that was unplugged) to the top left of the main
   display — N1MM's Ctrl+Shift+click recovery.
