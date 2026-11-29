@@ -53,7 +53,30 @@ extension Trait where Self == TimeLimitTrait {
         var dataDir: URL { dir.child("data") }
     }
 
-    private static func fixture(scpSource: String = "http://127.0.0.1:9/none",
+    /// `master.scp` from memory for the download tests (MCL-173): the model's handling of a download is tested
+    /// without a socket or a timeout; the HTTP side is `ScpDownloaderTests`'.
+    final class ScpSource: @unchecked Sendable {
+        private let lock = NSLock()
+        private let routes: [String: (status: Int, body: String)]
+        private var requested: [String] = []
+
+        init(_ routes: [String: (status: Int, body: String)]) {
+            self.routes = routes
+        }
+
+        var requestedPaths: [String] { lock.withLock { requested } }
+
+        var fetch: ScpDownloader.Fetch {
+            { [self] uri in
+                let path: String = URL(string: uri)?.path ?? uri
+                lock.withLock { requested.append(path) }
+                let route = routes[path] ?? (404, "no")
+                return (route.status, Data(route.body.utf8))
+            }
+        }
+    }
+
+    private static func fixture(scpSource: String = "http://127.0.0.1:9/none", source: ScpSource? = nil,
                                 configure: (inout AppConfig, TempDir) throws -> Void = { _, _ in }) throws -> Fixture {
         let dir = try TempDir("mcl-call-data")
         var config = AppConfig()
@@ -65,7 +88,7 @@ extension Trait where Self == TimeLimitTrait {
         let configModel = ConfigModel(config: config, store: ConfigStore(file: file), writer: ConfigWriter(file: file),
                                       status: status)
         let model = CallDataModel(config: configModel, status: status, dataDir: dir.child("data"),
-                                  scpSource: scpSource)
+                                  scpSource: scpSource, scpFetch: source?.fetch)
         return Fixture(dir: dir, config: configModel, status: status, model: model)
     }
 
@@ -196,9 +219,8 @@ extension Trait where Self == TimeLimitTrait {
     }
 
     @Test func downloadWithoutConfiguredFileUsesTheDataDirectory() async throws {
-        let server = try LocalHttpServer(routes: ["/MASTER.SCP": .init(body: Self.masterScp(1500))])
-        defer { server.stop() }
-        let fixture = try Self.fixture(scpSource: server.url("/MASTER.SCP"))
+        let server = ScpSource(["/MASTER.SCP": (200, Self.masterScp(1500))])
+        let fixture = try Self.fixture(scpSource: "http://scp.test/MASTER.SCP", source: server)
         let model: CallDataModel = fixture.model
         model.downloadScp()
         #expect(fixture.status.message == "Stahuji master.scp…")
@@ -215,9 +237,8 @@ extension Trait where Self == TimeLimitTrait {
     }
 
     @Test func downloadIntoTheConfiguredFile() async throws {
-        let server = try LocalHttpServer(routes: ["/MASTER.SCP": .init(body: Self.masterScp(1200))])
-        defer { server.stop() }
-        let fixture = try Self.fixture(scpSource: server.url("/MASTER.SCP")) { config, dir in
+        let server = ScpSource(["/MASTER.SCP": (200, Self.masterScp(1200))])
+        let fixture = try Self.fixture(scpSource: "http://scp.test/MASTER.SCP", source: server) { config, dir in
             try Self.write("OLD1\n", to: dir.child("my.scp"))
             config.scpFile = dir.child("my.scp").path
         }
@@ -234,9 +255,8 @@ extension Trait where Self == TimeLimitTrait {
     }
 
     @Test func failedDownloadKeepsTheOldFile() async throws {
-        let server = try LocalHttpServer(routes: ["/error.html": .init(body: "<html><body>Not here</body></html>")])
-        defer { server.stop() }
-        let fixture = try Self.fixture(scpSource: server.url("/MASTER.SCP")) { config, dir in
+        let server = ScpSource(["/error.html": (200, "<html><body>Not here</body></html>")])
+        let fixture = try Self.fixture(scpSource: "http://scp.test/MASTER.SCP", source: server) { config, dir in
             try Self.write("OLD1\n", to: dir.child("my.scp"))
             config.scpFile = dir.child("my.scp").path
         }
@@ -253,9 +273,8 @@ extension Trait where Self == TimeLimitTrait {
     }
 
     @Test func downloadOfSomethingElseIsRejected() async throws {
-        let server = try LocalHttpServer(routes: ["/MASTER.SCP": .init(body: "<html><body>Not here</body></html>")])
-        defer { server.stop() }
-        let fixture = try Self.fixture(scpSource: server.url("/MASTER.SCP"))
+        let server = ScpSource(["/MASTER.SCP": (200, "<html><body>Not here</body></html>")])
+        let fixture = try Self.fixture(scpSource: "http://scp.test/MASTER.SCP", source: server)
         fixture.model.downloadScp()
         await fixture.model.settle()
         #expect(fixture.status.message == "Stažení master.scp selhalo: "

@@ -40,14 +40,26 @@ public final class ScpDownloader: Sendable {
         }
     }
 
-    private let http: JavaHttpClient
+    /// One GET of the address: the status and the body; a thrown `JavaHttpError` passes through as it is, any other
+    /// error as an I/O error.
+    public typealias Fetch = @Sendable (_ uri: String) throws -> (status: Int, body: Data)
+
+    private let fetch: Fetch
 
     public convenience init() {
         self.init(http: JavaHttpClient(connectTimeout: 10, redirect: .normal))
     }
 
-    init(http: JavaHttpClient) {
-        self.http = http
+    convenience init(http: JavaHttpClient) {
+        self.init(fetch: { uri in
+            let response = try http.send(method: "GET", url: uri, requestTimeout: 60)
+            return (response.status, response.body)
+        })
+    }
+
+    /// Over another source of the file (the app model's tests: no network, no timing — MCL-173).
+    public init(fetch: @escaping Fetch) {
+        self.fetch = fetch
     }
 
     /// Java `download(uri, target)`: errors as Java exceptions — network (`JavaHttpClient`), status ≠ 200
@@ -60,7 +72,16 @@ public final class ScpDownloader: Sendable {
         } catch {
             throw .io(error)
         }
-        let response = try http.send(method: "GET", url: uri, requestTimeout: 60)
+        let response: (status: Int, body: Data)
+        do {
+            response = try fetch(uri)
+        } catch let error as JavaHttpError {
+            throw error
+        } catch let error as JavaIOError {
+            throw .io(error)
+        } catch {
+            throw .io(JavaIOError(ErrorText.message(error)))
+        }
         if response.status != 200 {
             throw .io(JavaIOError("Server vrátil HTTP " + String(response.status)))
         }
