@@ -334,7 +334,7 @@ public final class QtcModel {
                 }
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             await contest.reloadQtcs(contestId: contestId)
             return false
         }
@@ -373,7 +373,7 @@ public final class QtcModel {
                 try access.repository.deleteQtc(id: id)
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
         await contest.reloadQtcs(contestId: contestId)
     }

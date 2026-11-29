@@ -77,7 +77,7 @@ public final class ClusterDirectoryModel {
                                     parts: [.message(Self.text(failure))])
         } catch {
             result = ContestMessage("Aktualizace seznamu clusterů selhala: %s (zůstává dosavadní seznam)",
-                                    parts: [.message(ContestMessage.verbatim(ErrorText.message(error)))])
+                                    parts: [.message(ContestMessage.runtime(ErrorText.message(error)))])
         }
     }
 

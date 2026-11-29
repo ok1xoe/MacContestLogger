@@ -16,23 +16,28 @@ public struct ContestMessage: Error, Equatable, Sendable {
     public let parts: [Part]
     /// `false` = the text is not translated (`key` is shown as is).
     public let translatable: Bool
+    /// A finished Czech text of the core (`runtime`): translated by its templates (`Translator.translateMessage`).
+    public let runtime: Bool
 
     public init(_ key: String, _ args: Translator.Arg...) {
         self.key = key
         self.parts = args.map { Part.value($0) }
         self.translatable = true
+        self.runtime = false
     }
 
     public init(_ key: String, parts: [Part]) {
         self.key = key
         self.parts = parts
         self.translatable = true
+        self.runtime = false
     }
 
-    private init(verbatim text: String) {
+    private init(verbatim text: String, runtime: Bool = false) {
         self.key = text
         self.parts = []
         self.translatable = false
+        self.runtime = runtime
     }
 
     /// A text shown without translation.
@@ -40,9 +45,18 @@ public struct ContestMessage: Error, Equatable, Sendable {
         ContestMessage(verbatim: text)
     }
 
+    /// A finished Czech text of the core (an error message): shown in the UI language through the templates of
+    /// `Translator.translateMessage`, as it is in Czech.
+    public static func runtime(_ text: String) -> ContestMessage {
+        ContestMessage(verbatim: text, runtime: true)
+    }
+
     /// The text in the given language: without arguments Kotlin `tr(cs)` (no formatting), otherwise
     /// `tr(cs, args)` with nested messages translated first.
     public func text(_ translator: Translator, decimalSeparator: String = ".") -> String {
+        if runtime {
+            return translator.translateMessage(key)
+        }
         if !translatable {
             return key
         }

@@ -38,12 +38,12 @@ extension LogbookModel {
         let inserted: Int
         switch outcome {
         case .refused(let error):
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return 0
         case .stored(let count, _, let error):
             inserted = count
             if let error {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         }
         let restored: [Int64] = entries.prefix(inserted).map(\.archiveId)

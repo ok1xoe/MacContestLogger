@@ -60,7 +60,7 @@ extension DataToolsModel {
             }
             return
         } catch {
-            report(Self.failed(ContestMessage.verbatim(ErrorText.message(error))), message: true)
+            report(Self.failed(ContestMessage.runtime(ErrorText.message(error))), message: true)
             return
         }
         if manual {

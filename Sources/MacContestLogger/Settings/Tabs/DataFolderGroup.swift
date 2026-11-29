@@ -54,7 +54,7 @@ struct DataFolderGroup: View {
         do {
             try process.run()
         } catch {
-            app.status.show("Restart nejde spustit: %s", .string(ErrorText.message(error)))
+            app.status.show("Restart nejde spustit: %s", .message(ErrorText.message(error)))
             return
         }
         AppQuit.request()

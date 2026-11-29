@@ -120,7 +120,7 @@ public final class DataToolsModel {
         guard let outcome = await logbook.refillDxcc(dxcc) else { return 0 }
         if let error = outcome.error {
             // Kotlin lets a failed write escape (a crash); the message goes to the status line.
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return outcome.changed
         }
         await recordDxccStampAfterRefill()

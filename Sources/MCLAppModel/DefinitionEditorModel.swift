@@ -256,7 +256,7 @@ public final class DefinitionEditorModel {
         }
         switch converted {
         case .failure(let error):
-            showStatus(ContestMessage("Import UDC: %s", .string(ErrorText.message(error))))
+            showStatus(ContestMessage("Import UDC: %s", .message(ErrorText.message(error))))
         case .success(let result):
             if !result.sets.isEmpty {
                 refresh()
@@ -302,7 +302,7 @@ public final class DefinitionEditorModel {
             refresh()
             await contest.reloadContestData()
         case .failure(let error):
-            showStatus(ContestMessage("Import okresů: %s", .string(ErrorText.message(error))))
+            showStatus(ContestMessage("Import okresů: %s", .message(ErrorText.message(error))))
         }
     }
 
@@ -341,7 +341,7 @@ public final class DefinitionEditorModel {
             }
             status = .joined(parts, separator: "")
         case .failure(let error):
-            showStatus(ContestMessage("Uložení selhalo: %s", .string(ErrorText.message(error))))
+            showStatus(ContestMessage("Uložení selhalo: %s", .message(ErrorText.message(error))))
         }
     }
 

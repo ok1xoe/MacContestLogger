@@ -110,7 +110,7 @@ public final class GoalsModel {
             try await config.saveNow(config.config)
             status.showVerbatim(GoalEditing.savedText(hours: goals.entries.count, translate: translator))
         } catch {
-            status.showVerbatim(GoalEditing.saveFailedText(ErrorText.message(error), translate: translator))
+            status.showMessage(GoalEditing.saveFailedText(ErrorText.message(error), translate: translator))
         }
         info.recompute()
         return true
@@ -143,7 +143,7 @@ public final class GoalsModel {
             contests = summaries
         case .failure(let failure):
             error = translator.translate("Databázi se nepodařilo otevřít (%s)",
-                                         [.string(ErrorText.message(failure))])
+                                         [.message(ErrorText.message(failure))])
         }
     }
 
@@ -164,7 +164,7 @@ public final class GoalsModel {
         }
         switch result {
         case .failure(let failure):
-            error = translator.translate("Deník se nepodařilo přečíst (%s)", [.string(ErrorText.message(failure))])
+            error = translator.translate("Deník se nepodařilo přečíst (%s)", [.message(ErrorText.message(failure))])
         case .success(let goals):
             // The quit may have started during the read: nothing is written after it.
             if isShuttingDown() { return }
@@ -174,7 +174,7 @@ public final class GoalsModel {
                 status.showVerbatim(GoalEditing.fromLogStatus(contestName: summary.name ?? "", hours: goals.entries.count,
                                                               band: filter, translate: translator))
             } catch {
-                status.showVerbatim(GoalEditing.saveFailedText(ErrorText.message(error), translate: translator))
+                status.showMessage(GoalEditing.saveFailedText(ErrorText.message(error), translate: translator))
             }
             info.recompute()
             imported = true
