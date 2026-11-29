@@ -53,6 +53,8 @@ public final class SettingsToolsModel {
     /// A scan thread is still running — also after the sheet closed, until its current candidate ended. No new scan
     /// starts meanwhile, so two `rigctld` never share the rig's serial port (Kotlin allows it after a reopen).
     public private(set) var scanInFlight: Bool = false
+    /// The serial line hamlib gave for the model picked last (MCL-145) and that model's number; `nil` = none read.
+    public private(set) var rigSerialLine: (model: Int, line: HamlibRigCaps.SerialLine)?
     /// The running `rigctld` daemons found (Settings → Hardware), this Mac's first.
     public private(set) var rigctldInstances: [RigctldInstance] = []
     /// A rigctld search runs (`network` = the local network too).
@@ -181,6 +183,28 @@ public final class SettingsToolsModel {
             guard let self, generation == self.windowGeneration else { return }
             self.serialPorts = listed
             self.serialPortsListed = true
+        }
+    }
+
+    // MARK: - the picked model's serial line (MCL-145)
+
+    /// A rig model was picked: hamlib's serial line of the model (`rigctl --dump-caps`, off the main thread) fills
+    /// the draft's speed (the model's highest, hamlib's default), data bits, parity, stop bits and flow control —
+    /// unless another model was picked meanwhile. A model hamlib does not know on a serial line changes nothing.
+    public func modelPicked(_ model: Int) {
+        rigSerialLine = nil
+        let rigList: any RigListPort = ports.rigList
+        let settings: SettingsModel = self.settings
+        track { [weak self] in
+            let line: HamlibRigCaps.SerialLine? = await OwnThread.run("rig-caps") { rigList.serialLine(model: model) }
+            guard let self, let line, var draft = settings.draft, draft.rigModel == model else { return }
+            draft.baud = line.defaultBaud
+            draft.dataBits = line.dataBits
+            draft.parity = line.parity
+            draft.stopBits = line.stopBits
+            draft.flow = line.flow
+            settings.draft = draft
+            self.rigSerialLine = (model, line)
         }
     }
 

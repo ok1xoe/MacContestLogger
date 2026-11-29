@@ -42,10 +42,17 @@ final class ToolEvents: @unchecked Sendable {
 struct FakeRigList: RigListPort {
     let models: [HamlibRigModel]
     let events: ToolEvents
+    /// The serial lines hamlib would give, by model number.
+    var lines: [Int: HamlibRigCaps.SerialLine] = [:]
 
     func list() -> [HamlibRigModel] {
         events.add("list main=" + String(Thread.isMainThread))
         return models
+    }
+
+    func serialLine(model: Int) -> HamlibRigCaps.SerialLine? {
+        events.add("caps \(model) main=" + String(Thread.isMainThread))
+        return lines[model]
     }
 }
 
@@ -180,11 +187,11 @@ final class HeldCounter: @unchecked Sendable {
     static let ic7300 = HamlibRigModel(number: 3073, mfg: "Icom", model: "IC-7300")
 
     static func app(scan: FakeRigScan? = nil, fldigi: FakeFldigi? = nil, events: ToolEvents = ToolEvents(),
-                    clock: ManualClock? = nil,
+                    clock: ManualClock? = nil, lines: [Int: HamlibRigCaps.SerialLine] = [:],
                     configure: @escaping (inout AppConfig, URL) throws -> Void = { _, _ in }) async throws -> TestApp {
         try await TestApp.make(configure: configure, adjust: { environment in
             environment.settingsToolPorts = SettingsToolPorts(
-                rigList: FakeRigList(models: [ts590, ic7300], events: events),
+                rigList: FakeRigList(models: [ts590, ic7300], events: events, lines: lines),
                 rigScan: scan ?? FakeRigScan(events: events, answerAt: nil, gated: false),
                 devices: FakeDevices(events: events),
                 fldigi: fldigi ?? FakeFldigi(events: events))
@@ -208,6 +215,42 @@ final class HeldCounter: @unchecked Sendable {
     }
 
     // MARK: - rig list, ports, devices
+
+    /// Picking a model fills the line row from hamlib's serial line, read off the main thread (MCL-145); a model
+    /// hamlib knows no serial line for changes nothing, and a reply for a model no longer picked is dropped.
+    @Test(.mainActorSafetyNet) func pickingAModelFillsTheSerialLine() async throws {
+        let events = ToolEvents()
+        let yaesu = HamlibRigCaps.SerialLine(minBaud: 4_800, maxBaud: 38_400, dataBits: 8, parity: .none, stopBits: 2,
+                                             flow: .hardware)
+        let app = try await Self.app(events: events, lines: [1035: yaesu])
+        let tools: SettingsToolsModel = app.model.settingsTools
+        var draft = try await Self.draft(app)
+        draft.flow = .auto
+        draft.stopBits = 1
+        draft.rigModel = 1035
+        app.model.settings.draft = draft
+        tools.modelPicked(1035)
+        await untilObserved { tools.rigSerialLine != nil }
+        let filled = try #require(app.model.settings.draft)
+        #expect(filled.baud == 38_400)
+        #expect(filled.stopBits == 2)
+        #expect(filled.dataBits == 8)
+        #expect(filled.parity == .none)
+        #expect(filled.flow == .hardware)
+        #expect(tools.rigSerialLine?.model == 1035)
+        #expect(events.all.contains("caps 1035 main=false"))
+
+        // Unknown to hamlib: the line stays as it is.
+        draft = filled
+        draft.rigModel = 3073
+        draft.baud = 9_600
+        app.model.settings.draft = draft
+        tools.modelPicked(3073)
+        await tools.settle()
+        #expect(events.all.contains("caps 3073 main=false"))
+        #expect(app.model.settings.draft?.baud == 9_600)
+        #expect(tools.rigSerialLine == nil)
+    }
 
     @Test func theSheetListsTheModelsThenThePortsOffTheMainThread() async throws {
         let events = ToolEvents()

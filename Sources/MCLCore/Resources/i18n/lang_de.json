@@ -2844,5 +2844,7 @@
  "Začátek sezení mimo 00:00–23:59": "Sitzungsbeginn außerhalb 00:00–23:59",
  "Sezení musí trvat aspoň %s minut": "Eine Sitzung muss mindestens %s Minuten dauern",
  "Chybí vestavěný jazyk: lang_en.json": "Die eingebaute Sprache fehlt: lang_en.json",
- "Neplatné jméno profilu: %s": "Ungültiger Profilname: %s"
+ "Neplatné jméno profilu: %s": "Ungültiger Profilname: %s",
+ "Linka podle Hamlibu: %s Bd, %s, %s (rychlost = nejvyšší, kterou rádio umí; když máš v menu rádia jinou, změň ji)": "Leitung laut Hamlib: %s Bd, %s, %s (Geschwindigkeit = die höchste, die das Gerät kann; steht im Menü des Geräts eine andere, ändere sie)",
+ "bez řízení toku": "ohne Flusssteuerung"
 }
