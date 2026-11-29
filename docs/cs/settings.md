@@ -115,6 +115,13 @@ Skupina **Volby rádia** v listu rádia obsahuje volby N1MM pro jednotlivá rád
 Sériový port (rádio, Winkeyer, nožní spínač, OTRSP), který byl nastaven, ale teď ho nelze najít (odpojený
 USB adaptér), se zobrazí s hvězdičkou, `* /dev/cu.usbserial-…`, a pod jeho rozbalovací nabídkou je řádek s varováním.
 
+### Průvodce nastavením rádia
+
+Při prvním spuštění, dokud není nastavené žádné rádio (model Hamlib Dummy a žádný sériový port), se jednou otevře
+**Průvodce nastavením rádia**; později ho otevřete z Nastavení → Hardware. Tři kroky: vyberte rádio ze seznamu
+hamlibu (hledání podle modelu; sériová linka se vyplní z hamlibu), vyberte jeho sériový port — nebo běžící
+rigctld —, pak **Uložit a připojit** a test spojení pod tím.
+
 ### Test spojení
 
 Okno **CAT log** (Okno → CAT log) má tlačítko **Test spojení**. Ověří aktivní rádio po krocích a u každého

@@ -230,10 +230,11 @@ import Testing
         // 2 keys of the RBN spot count and the spot overload report and
         // 1 keys of the CAT connect at start and
         // 15 keys of the CAT connection test and
-        // 4 keys of the CAT diagnostics.
-        #expect(map.count == 3_143)
+        // 4 keys of the CAT diagnostics and
+        // 13 keys of the first-run radio guide.
+        #expect(map.count == 3_156)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_143)
+        #expect(german.count == 3_156)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

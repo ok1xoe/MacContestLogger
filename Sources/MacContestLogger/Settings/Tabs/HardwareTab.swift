@@ -22,7 +22,12 @@ struct HardwareTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SettingsCaption(language.tr("Řádek 1 = tvůj rig. Klikni na Set pro kompletní nastavení TRX."))
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                SettingsCaption(language.tr("Řádek 1 = tvůj rig. Klikni na Set pro kompletní nastavení TRX."))
+                Spacer(minLength: 0)
+                // MCL-149: the first-run guide, any time.
+                SettingsButton(language.tr("Průvodce nastavením rádia…")) { app.openRigGuide() }
+            }
             radioModes
             HardwareGridHeader(language: language)
             rigRow

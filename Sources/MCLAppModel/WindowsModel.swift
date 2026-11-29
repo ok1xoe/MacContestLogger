@@ -25,7 +25,7 @@ public final class WindowsModel {
         "log", "defeditor", "profiles", "catLog", "rotator", "cwkeyboard", "cwreader", "digitalinterface", "waterfall",
         "digitalinterface2", "cwreader2", "waterfall2", "availMult2",
         "dxCluster", "bandmap", "availMult", "blacklist", "netstatus", "chat", "partner", "wsjtxdecodes", "hamqthLog",
-        "keyboards", "layouts",
+        "keyboards", "layouts", "rigGuide",
     ]).union(infoToolWindows)
 
     /// The info and tool windows: the Info window (`rate`), the goal editor and the goals from an
@@ -72,7 +72,7 @@ public final class WindowsModel {
     /// (`showProfiles`, `AS:2491`), the simulator and the two goal windows. They are open in `openIds` for this run
     /// only.
     public static let notPersisted: Set<String> = ["profiles", "simulator", "goals", "goals-from-log", "keyboards",
-                                                   "layouts"]
+                                                   "layouts", "rigGuide"]
 
     /// Open window ids (Kotlin `config.openWindows`).
     public private(set) var openIds: [String]
