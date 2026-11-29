@@ -237,6 +237,8 @@ struct StatusBarView: View {
             if let sent = line.sentExchange {
                 Text(verbatim: app.language.tr("Předávaný kód: %s", .string(sent)))
                     .windowFont(12)
+                    .lineLimit(1)
+                    .layoutPriority(1)
             }
             Spacer(minLength: 8)
             // The message must not widen the window (its size follows the content): no ideal width of its own.
@@ -249,10 +251,14 @@ struct StatusBarView: View {
                 Text(verbatim: name)
                     .windowFont(12, weight: .bold)
                     .foregroundStyle(Color.accentColor)
+                    .lineLimit(1)
                     .padding(.leading, 16)
+                    .layoutPriority(1)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
+        // Nor does the whole line widen the window: it takes the window's width and its texts truncate.
+        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -73,8 +73,9 @@ final class ShotDemo {
         try? FileManager.default.removeItem(at: dir)
     }
 
-    /// The demo app in `language` (`cs` or `en`) with the demo log, rig state and spots.
-    static func make(language: String) async throws -> ShotDemo {
+    /// The demo app in `language` (`cs` or `en`) with the demo log, rig state and spots. With `withCty`, the DXCC
+    /// directory gets the test `cty.dat` too (entity coordinates: bearings and distances).
+    static func make(language: String, withCty: Bool = false) async throws -> ShotDemo {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mcl-shots-" + UUID().uuidString)
         let dataDir: URL = dir.appendingPathComponent("data")
         let dxccDir: URL = dir.appendingPathComponent("dxcc-json")
@@ -83,6 +84,11 @@ final class ShotDemo {
         try FileManager.default.copyItem(
             at: repository.appendingPathComponent("Tests/MCLCoreTests/Fixtures/scorecheck-reference/dxcc-json/dxcc.json"),
             to: dxccDir.appendingPathComponent("dxcc.json"))
+        if withCty {
+            try FileManager.default.copyItem(
+                at: repository.appendingPathComponent("Tests/MCLCoreTests/Fixtures/scorecheck-reference/cty/cty.dat"),
+                to: dxccDir.appendingPathComponent("cty.dat"))
+        }
         var config = AppConfig()
         config.contestDataDir = repository.appendingPathComponent("contest-data").path
         config.language = language
