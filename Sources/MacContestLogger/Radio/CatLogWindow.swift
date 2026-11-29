@@ -46,6 +46,10 @@ struct CatLogWindowView: View {
             .trailingFontStepper(size: $session.fontSize, language: language)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            // MCL-147: the step-by-step connection test of the active rig.
+            CatConnectionTestView(app: app)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             Divider()
             DigitalRxTextView(text: Self.lines(app.catLog.lines), accessibilityText: app.language.tr("CAT log"),
                               inset: NSSize(width: 12, height: 2))

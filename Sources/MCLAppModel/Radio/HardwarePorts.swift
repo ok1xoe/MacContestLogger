@@ -108,6 +108,9 @@ public struct HardwarePorts: Sendable {
     /// Whether the app may record from the microphone (asks the user the first time; `false` = denied). Inert and
     /// tests: allowed, the recording port decides what happens next.
     public var microphoneAccess: @Sendable () async -> Bool = { true }
+    /// The CAT connection test (MCL-147): inert = no port found and no rigctld reached.
+    public var catTest = CatConnectionTest.Environment(portExists: { _ in false },
+                                                       open: { _, _ in throw InertHardwareError() })
     /// `MacSpeech(cacheDir, voice).synthesize(text)` (`say`; blocks; called on the voice lane); `nil` = failed.
     public var synthesize: @Sendable (_ cacheDir: JavaPath, _ voice: String, _ text: String) -> JavaPath? = { _, _, _ in
         nil
@@ -179,6 +182,7 @@ public struct HardwarePorts: Sendable {
         }
         ports.recordMessage = { target, device in try SoundCard.record(target: target, deviceName: device) }
         ports.microphoneAccess = { await MicrophoneAccess.request() }
+        ports.catTest = .live
         ports.synthesize = { cacheDir, voice, text in MacSpeech(cacheDir: cacheDir, voice: voice).synthesize(text) }
         ports.makeFldigi = { host, port in try FldigiClient(host: host, port: port) }
         ports.openModemOutput = { device, rate, pull in

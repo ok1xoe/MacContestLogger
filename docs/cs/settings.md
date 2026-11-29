@@ -115,6 +115,14 @@ Skupina **Volby rádia** v listu rádia obsahuje volby N1MM pro jednotlivá rád
 Sériový port (rádio, Winkeyer, nožní spínač, OTRSP), který byl nastaven, ale teď ho nelze najít (odpojený
 USB adaptér), se zobrazí s hvězdičkou, `* /dev/cu.usbserial-…`, a pod jeho rozbalovací nabídkou je řádek s varováním.
 
+### Test spojení
+
+Okno **CAT log** (Okno → CAT log) má tlačítko **Test spojení**. Ověří aktivní rádio po krocích a u každého
+neúspěšného kroku poradí, co zkontrolovat: sériový port existuje, rigctld odpovídá, rádio odpovídá, kmitočet se
+načte a model, který hlásí rigctld, odpovídá nastavení v MCL — rigctld nastavený na jiné rádio (třeba TS-590SG,
+zatímco MCL má FTDX-101D) je varování. Test jen čte (`f`, `m`, `\dump_caps`), nikdy nevysílá a rigctld nespouští:
+když ho spouští aplikace, nejdřív připojte CAT (TRX).
+
 ### Běžící rigctld v síti
 
 Skupina **rigctld v síti** na kartě Hardware ukazuje běžící `rigctld`: ty na tomto Macu (porty 4532–4540) se

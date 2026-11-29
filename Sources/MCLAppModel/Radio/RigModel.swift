@@ -165,6 +165,11 @@ public final class RigModel {
     @ObservationIgnored var footswitchKeyed: @MainActor () -> Void = {}
     /// The spot buffer and the exchange prediction of `tuneToSpot` (wired by the app).
     @ObservationIgnored var spotSources = SpotSources()
+    /// What the CAT connection test touches (MCL-147).
+    @ObservationIgnored let catTest: CatConnectionTest.Environment
+    /// The last connection test's steps (`nil` = not run) and whether one runs now.
+    public internal(set) var connectionTestSteps: [CatConnectionTest.Step]?
+    public internal(set) var connectionTestRunning = false
 
     struct Dependencies {
         let hardware: HardwarePorts
@@ -180,6 +185,7 @@ public final class RigModel {
     }
 
     init(_ dependencies: Dependencies) {
+        catTest = dependencies.hardware.catTest
         if !dependencies.hardware.isInert {
             pluginCat = PluginCatChannel(log: dependencies.catLog)
             freshPttRelease = { host, port in
