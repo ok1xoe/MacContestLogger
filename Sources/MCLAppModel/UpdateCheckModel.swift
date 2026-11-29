@@ -201,7 +201,7 @@ public final class UpdateCheckModel {
                 }
                 return
             } catch {
-                let detail: [ContestMessage.Part] = [.value(.string(ErrorText.message(error)))]
+                let detail: [ContestMessage.Part] = [.value(.message(ErrorText.message(error)))]
                 let text = html ? ContestMessage("Uložení HTML manuálu selhalo: %s", parts: detail)
                     : ContestMessage("Uložení PDF manuálu selhalo: %s", parts: detail)
                 status.show(text)

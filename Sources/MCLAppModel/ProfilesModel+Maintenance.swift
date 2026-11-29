@@ -30,7 +30,7 @@ extension ProfilesModel {
         do {
             read = try await BlockingQueue.run { try backups.read(entry) }
         } catch {
-            status.show("Zálohu nastavení nejde načíst: %s", .string(ErrorText.message(error)))
+            status.show("Zálohu nastavení nejde načíst: %s", .message(ErrorText.message(error)))
             return
         }
         guard await replaceConfig(read, keepStation: false, now: now) else { return }
@@ -54,7 +54,7 @@ extension ProfilesModel {
         do {
             _ = try await BlockingQueue.run { try backups.backupNow(snapshot, now: now) }
         } catch {
-            status.show("Záloha nastavení selhala, nic se nezměnilo: %s", .string(ErrorText.message(error)))
+            status.show("Záloha nastavení selhala, nic se nezměnilo: %s", .message(ErrorText.message(error)))
             return false
         }
         let base: AppConfig = config.config
@@ -97,7 +97,7 @@ extension ProfilesModel {
             try await BlockingQueue.run { try layouts.save(layout, name: trimmed) }
             status.show("Rozložení oken „%s“ uloženo", .string(trimmed))
         } catch {
-            status.show("Rozložení oken nejde uložit: %s", .string(ErrorText.message(error)))
+            status.show("Rozložení oken nejde uložit: %s", .message(ErrorText.message(error)))
         }
         await refreshLayouts()
     }
@@ -146,7 +146,7 @@ extension ProfilesModel {
         do {
             layout = try await BlockingQueue.run { try layouts.load(name: trimmed) }
         } catch {
-            status.show("Rozložení oken nejde načíst: %s", .string(ErrorText.message(error)))
+            status.show("Rozložení oken nejde načíst: %s", .message(ErrorText.message(error)))
             return nil
         }
         guard let layout else {

@@ -520,7 +520,7 @@ public final class InfoModel {
             }
             switch read {
             case .failure(let error):
-                self.status.show("Cíle se nepodařilo přečíst (%s)", .string(ErrorText.message(error)))
+                self.status.show("Cíle se nepodařilo přečíst (%s)", .message(ErrorText.message(error)))
             case .success(let lines):
                 if band == nil {
                     let bands: [String] = GoalFileParser.parse(lines, nil).bands
@@ -576,7 +576,7 @@ public final class InfoModel {
         do {
             try await config.saveNow(config.config)
         } catch {
-            status.showVerbatim(GoalEditing.saveFailedText(ErrorText.message(error), translate: language.translator))
+            status.showMessage(GoalEditing.saveFailedText(ErrorText.message(error), translate: language.translator))
             return
         }
         status.showVerbatim(GoalEditing.importStatus(result, band: band, translate: language.translator))
@@ -614,7 +614,7 @@ public final class InfoModel {
                 }
             }
             if let written {
-                self.status.show("Export cílů selhal (%s)", .string(ErrorText.message(written)))
+                self.status.show("Export cílů selhal (%s)", .message(ErrorText.message(written)))
             } else {
                 self.status.show("Cíle uloženy do %s", .string(path))
             }

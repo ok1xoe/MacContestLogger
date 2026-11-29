@@ -801,7 +801,7 @@ public final class EntryModel {
                 } else {
                     // L7: the earlier county-line copies are stored. The form is not restored (a re-submit would log
                     // them twice) and their serial stays used.
-                    status.showVerbatim(work.call + ": " + ErrorText.message(error))
+                    status.showMessage(work.call + ": " + ErrorText.message(error))
                 }
                 return
             }

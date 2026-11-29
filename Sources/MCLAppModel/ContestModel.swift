@@ -304,7 +304,7 @@ public final class ContestModel {
                                                     station: station, configStore: store, store: access.contests)
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return false
         }
         guard await activateAndAnnounce(created) else { return false }
@@ -341,7 +341,7 @@ public final class ContestModel {
                 try ContestActivation.openContest(contestId: contestId, store: access.contests)
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return false
         }
         return await activateAndAnnounce(found)
@@ -460,7 +460,7 @@ public final class ContestModel {
                 return count
             }
         } catch {
-            status.show("Smazání závodu selhalo: %s", .string(ErrorText.message(error)))
+            status.show("Smazání závodu selhalo: %s", .message(ErrorText.message(error)))
             return false
         }
         guard let count = deleted ?? nil else {
@@ -603,7 +603,7 @@ public final class ContestModel {
                     try access.repository.findQtcs(contestId: contestId)
                 }
             } catch {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
         }
         qtcs = records
@@ -628,7 +628,7 @@ public final class ContestModel {
                     ContestRuntime.replayLogged(ContestActivation.replayOrder(qsos), into: fresh)
                 }
             } catch {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
                 return
             }
             await afterActivationReplay?()
@@ -879,7 +879,7 @@ public final class ContestModel {
                 try ContestActivation.openContest(contestId: contestId, store: access.contests)
             }
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return
         }
         switch found {
@@ -930,7 +930,7 @@ public final class ContestModel {
         do {
             try await body()
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 

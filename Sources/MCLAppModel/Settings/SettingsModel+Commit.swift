@@ -273,7 +273,7 @@ extension SettingsModel {
                 try DigiFreqFile.write(dir, bandData.table)
             }
         } catch {
-            status.show(SettingsTexts.bandDataSaveFailed, .string(ErrorText.message(error)))
+            status.show(SettingsTexts.bandDataSaveFailed, .message(ErrorText.message(error)))
         }
     }
 }

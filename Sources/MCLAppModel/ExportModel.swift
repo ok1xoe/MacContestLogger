@@ -70,7 +70,7 @@ extension ImportExportModel {
             }
             status.show("Exportováno do %s", .string(file.path))
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 
@@ -90,7 +90,7 @@ extension ImportExportModel {
         do {
             qsos = try await readLog()
         } catch {
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
             return false
         }
         let built: Result<CabrilloExporter.Result, CabrilloFailure> = (try? await BlockingQueue.run {
@@ -110,7 +110,7 @@ extension ImportExportModel {
                 try Self.writeAscii(text, to: file)
             }
         } catch {
-            status.show("Cabrillo: zápis selhal (%s)", .string(ErrorText.message(error)))
+            status.show("Cabrillo: zápis selhal (%s)", .message(ErrorText.message(error)))
             return false
         }
         messages.add(result.warningMessages.map { "Cabrillo: " + $0.text(language.translator) }, at: now())

@@ -42,7 +42,7 @@ public final class CopyContestModel {
             databases = try await database.list().filter { $0 != current }
         } catch {
             databases = []
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
         if targetExisting.isEmpty || databases?.contains(targetExisting) != true {
             targetExisting = databases?.first ?? ""
@@ -90,7 +90,7 @@ public final class CopyContestModel {
         } catch let error as ContestCopier.CopyError {
             status.show(error.message)
         } catch {
-            status.show("Kopírování do databáze %s selhalo: %s", .string(name), .string(ErrorText.message(error)))
+            status.show("Kopírování do databáze %s selhalo: %s", .string(name), .message(ErrorText.message(error)))
         }
     }
 

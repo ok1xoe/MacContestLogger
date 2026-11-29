@@ -63,7 +63,7 @@ public final class ProfilesModel {
             }
             status.show("Profil „%s“ uložen", .string(trimmed))
         } catch {
-            status.showVerbatim("Profil: " + ErrorText.message(error))
+            status.showMessage("Profil: " + ErrorText.message(error))
         }
         await refresh()
     }
@@ -110,7 +110,7 @@ public final class ProfilesModel {
                 return (data, ProfilesModel.hasAntennasKey(data))
             }
         } catch {
-            status.showVerbatim(SettingsTexts.profileFailurePrefix + ErrorText.message(error))
+            status.showMessage(SettingsTexts.profileFailurePrefix + ErrorText.message(error))
             await refresh()
             return
         }

@@ -108,7 +108,7 @@ public final class DxccOverridesModel {
             }
             return true
         } catch {
-            status.show("Uložení přiřazení selhalo: %s", .string(ErrorText.message(error)))
+            status.show("Uložení přiřazení selhalo: %s", .message(ErrorText.message(error)))
             reload()
             return false
         }

@@ -45,7 +45,7 @@ extension DataToolsModel {
         } catch let error as CallHistorySaveError {
             status.show("Export call history selhal: %s", .string(error.message))
         } catch {
-            status.show("Export call history selhal: %s", .string(ErrorText.message(error)))
+            status.show("Export call history selhal: %s", .message(ErrorText.message(error)))
         }
     }
 
@@ -137,7 +137,7 @@ extension DataToolsModel {
             status.show("Vymazání call history selhalo: %s", .string(error.message))
             return
         } catch {
-            status.show("Vymazání call history selhalo: %s", .string(ErrorText.message(error)))
+            status.show("Vymazání call history selhalo: %s", .message(ErrorText.message(error)))
             return
         }
         callData.adoptCallHistory(emptied, path: path)

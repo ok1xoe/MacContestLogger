@@ -275,7 +275,7 @@ public final class DialogsModel {
             databaseNames = try await database.list()
         } catch {
             databaseNames = []
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 

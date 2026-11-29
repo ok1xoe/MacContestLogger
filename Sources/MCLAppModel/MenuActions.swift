@@ -123,7 +123,7 @@ public enum MenuActions {
                 do {
                     try Data(ExchangeAbbreviations.template.utf8).write(to: url, options: .atomic)
                 } catch {
-                    app.status.show("Soubor zkratek nejde založit: %s", .string(ErrorText.message(error)))
+                    app.status.show("Soubor zkratek nejde založit: %s", .message(ErrorText.message(error)))
                     return nil
                 }
             }

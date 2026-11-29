@@ -294,7 +294,7 @@ public final class ClusterSyncModel {
     }
 
     private func showFailure(_ error: any Error) {
-        status.show("Cluster: připojení selhalo (%s) — pokračuji lokálně", .string(ErrorText.message(error)))
+        status.show("Cluster: připojení selhalo (%s) — pokračuji lokálně", .message(ErrorText.message(error)))
     }
 
     // MARK: - the state loop
@@ -700,7 +700,7 @@ public final class ClusterSyncModel {
             try await reload()
         } catch {
             if !closed {
-                status.showVerbatim(ErrorText.message(error))
+                status.showMessage(ErrorText.message(error))
             }
             return
         }

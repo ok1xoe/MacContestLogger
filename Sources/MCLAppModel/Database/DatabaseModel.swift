@@ -115,7 +115,7 @@ public final class DatabaseModel {
             return try DatabaseCatalog(databasesDir: dir).create(trimmed)
         }
         if case .failure(let error) = created {
-            status.show("Nelze založit databázi %s (%s)", .string(trimmed), .string(ErrorText.message(error)))
+            status.show("Nelze založit databázi %s (%s)", .string(trimmed), .message(ErrorText.message(error)))
             return
         }
         await open(trimmed)
@@ -136,7 +136,7 @@ public final class DatabaseModel {
         case .success(let value):
             newHandle = value
         case .failure(let error):
-            status.show("Nelze otevřít databázi %s (%s)", .string(name), .string(ErrorText.message(error)))
+            status.show("Nelze otevřít databázi %s (%s)", .string(name), .message(ErrorText.message(error)))
             return
         }
         await drain?()
@@ -176,7 +176,7 @@ public final class DatabaseModel {
         case .success(nil):
             return nil
         case .failure(let error):
-            status.show("Údaje stanice databáze nejde uložit / načíst (%s)", .string(ErrorText.message(error)))
+            status.show("Údaje stanice databáze nejde uložit / načíst (%s)", .message(ErrorText.message(error)))
             return nil
         }
     }
@@ -196,7 +196,7 @@ public final class DatabaseModel {
             await open(name)
         case .failure(let error):
             // Kotlin lets the exception escape; the status line keeps the dialog open with a reason.
-            status.showVerbatim(ErrorText.message(error))
+            status.showMessage(ErrorText.message(error))
         }
     }
 
@@ -238,7 +238,7 @@ public final class DatabaseModel {
             lastBackupRevision = revision
             lastBackupAt = now
         } catch {
-            status.show("Automatická záloha selhala: %s", .string(ErrorText.message(error)))
+            status.show("Automatická záloha selhala: %s", .message(ErrorText.message(error)))
         }
     }
 
