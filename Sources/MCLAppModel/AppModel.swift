@@ -1350,6 +1350,8 @@ public final class AppModel {
     /// pending window geometry is written and the config writes are awaited.
     public func shutdown() async {
         isShuttingDown = true
+        // Whether CAT was connected now, for the connect at the next start (MCL-148); saved with the config below.
+        config.config.catConnectedAtQuit = rig.connected(vfo: 0) || rig.connected(vfo: 1)
         // The plugins hear of the quit first (APP_QUITTING); its run is a lane job, and the quit deadline starts here.
         plugins?.appQuitting(contestId: contest.activeId, name: contest.activeName)
         // The window plugins got that event too; no further one follows and their input ends.

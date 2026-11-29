@@ -104,6 +104,9 @@ The **Volby rádia** (Radio options) group of the rig sheet holds the N1MM per-r
   after the PTT is released (hamlib `MICGAIN`; e.g. Elecraft K3, Ten-Tec Orion). Use it only when the message
   audio enters the rig through a line / data input, not the microphone input. A rig without `MICGAIN` is left
   alone.
+- **Po startu připojit CAT, pokud byl připojený při ukončení** (Connect CAT at start if it was connected at the last
+  quit, on by default) — the app remembers at quit whether CAT (rig 1 or rig 2) was connected and connects it again
+  at the next start, so the TRX button needs no click. Off: CAT stays off until the TRX button is pressed.
 - **Vedlejší přijímač stále zapnutý** (Sub receiver always on) — switches hamlib's dual watch (`DUAL_WATCH`)
   on every time the rig connects (K3 with a sub receiver, FT-1000 series, IC-756 family…). A rig without it
   ignores the command. With this option **Alt+F12** toggles the sub receiver (N1MM's Dual Receive toggle); without

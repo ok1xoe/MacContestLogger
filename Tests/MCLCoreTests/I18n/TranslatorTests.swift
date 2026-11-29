@@ -227,10 +227,11 @@ import Testing
         // 2 keys of the serial line from Hamlib and
         // 221 keys of the YAML, contest definition, multiplier set, expression, band plan, regex and DXCC error messages and
         // 52 keys of the audio input, log database, Cabrillo/ADIF import, menu, SCP, keying and port error messages and
-        // 2 keys of the RBN spot count and the spot overload report.
-        #expect(map.count == 3_123)
+        // 2 keys of the RBN spot count and the spot overload report and
+        // 1 keys of the CAT connect at start.
+        #expect(map.count == 3_124)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_123)
+        #expect(german.count == 3_124)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
