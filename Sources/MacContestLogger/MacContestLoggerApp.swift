@@ -63,6 +63,14 @@ struct MacContestLoggerApp: App {
         .defaultSize(width: 480, height: 380)
         .commandsRemoved()
 
+        Window(Text(verbatim: host.model?.language.tr("Rozložení oken") ?? "Rozložení oken"),
+               id: LayoutGalleryWindowView.id) {
+            LayoutGalleryWindowView(host: host)
+                .modifier(AppearanceApplier(host: host))
+        }
+        .defaultSize(width: 760, height: 520)
+        .commandsRemoved()
+
         // The radio tool windows: opened from menu.json's Window menu (`window.*`), Ctrl+K and DEBUGCAT through
         // `WindowsModel`, reopened from `config.openWindows`; not listed in the Window menu.
         toolWindow("CAT log", id: CatLogWindowView.id, size: CGSize(width: 740, height: 440)) {

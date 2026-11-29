@@ -17,6 +17,8 @@ public final class ProfilesModel {
     public private(set) var names: [String] = []
     /// The daily settings backups, newest first (`ConfigBackups`; read by `refreshBackups`).
     public internal(set) var backups: [ConfigBackups.Entry] = []
+    /// The saved window layouts, newest first (`WindowLayouts.entries`; read by `refreshLayouts`).
+    public internal(set) var layouts: [WindowLayouts.Entry] = []
 
     @ObservationIgnored private let profiles: ConfigProfiles<AppConfig>
     @ObservationIgnored let config: ConfigModel
