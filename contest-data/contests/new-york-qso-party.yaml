@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: new-york-qso-party
+metadata:
+  name: "New York QSO Party (NYQP)"
+  organizer: "New York QSO Party"
+  description: "third Saturday of October, 1400 UTC to 0159 UTC. New York stations send RS(T) + county (3-letter NYQP abbreviation), others RS(T) + state/province or DX. New York stations work everyone, others work New York only. Phone 1 point, CW 2 points, RTTY/digital 3 points; a station may be worked once per band and mode (a mobile or portable again from every county). Multipliers once: others count the 62 New York counties; New York stations count the counties, 50 states (the first New York county counts as NY) and 13 provinces, DX is no multiplier. In-state / out-of-state follows the ARRL section in the station data (ENY, NLI, NNY, WNY). Simplifications by the 2026 rules (v1.1): SSB and FM on one band are separate QSOs; set ROVERQTH to your county (New York) or state/province (elsewhere) — it is what is sent. A county line QSO is logged as DUT/PUT (one QSO per county)."
+  officialUrl: "https://nyqp.org/wordpress/nyqp-rules/"
+period: { durationHours: 12, startWeekday: SAT, startTime: "1400" }
+bands: [160m, 80m, 60m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm, 23cm]
+modes: [CW, SSB, FM, DIGITAL]
+
+inState:
+  sections: [ENY, NLI, NNY, WNY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: qth, type: TEXT, source: ROVER_QTH }      # my county (in New York), state/province or DX
+  received:
+    - { id: rst, type: RST,  required: true }
+    - { id: qth, type: TEXT, required: true, split: true }
+
+# New York stations work everyone, others work New York stations only
+workable:
+  anyOf:
+    - { inState: true }
+    - { fieldMatches: { field: qth, regex: "^(ALB|ALL|BRX|BRM|CAT|CAY|CHA|CHE|CGO|CLI|COL|COR|DEL|DUT|ERI|ESS|FRA|FUL|GEN|GRE|HAM|HER|JEF|KIN|LEW|LIV|MAD|MON|MTG|NAS|NEW|NIA|ONE|ONO|ONT|ORA|ORL|OSW|OTS|PUT|QUE|REN|RIC|ROC|SAR|SCH|SCO|SCU|SEN|STL|STE|SUF|SUL|TIO|TOM|ULS|WAR|WAS|WAY|WES|WYO|YAT)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { mode: CW },      value: { fixed: 2 } }
+      - { when: { mode: DIGITAL }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: counties, set: nyqp_counties, from: qth, scope: ONCE,
+      when: { fieldMatches: { field: qth, regex: "^(ALB|ALL|BRX|BRM|CAT|CAY|CHA|CHE|CGO|CLI|COL|COR|DEL|DUT|ERI|ESS|FRA|FUL|GEN|GRE|HAM|HER|JEF|KIN|LEW|LIV|MAD|MON|MTG|NAS|NEW|NIA|ONE|ONO|ONT|ORA|ORL|OSW|OTS|PUT|QUE|REN|RIC|ROC|SAR|SCH|SCO|SCU|SEN|STL|STE|SUF|SUL|TIO|TOM|ULS|WAR|WAS|WAY|WES|WYO|YAT)$" } } }
+  # New York stations: states (a New York county counts as NY) and provinces; DX stations are no multiplier
+  - { id: states,   set: nyqp_qth,      from: qth, scope: ONCE,
+      when: { allOf: [ { inState: true }, { entityIn: [291, 1, 6, 110] } ] } }
+
+dupe: { scope: PER_BAND_MODE, byField: qth }
+
+cabrillo: { contestName: NY-QSO-PARTY, sentOrder: [rst, qth], receivedOrder: [rst, qth] }
+ui:
+  entryOrder: [call, qth]
+  logColumns: [time, call, band, mode, rst, qth, points, mult]

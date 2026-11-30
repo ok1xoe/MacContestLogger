@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: miqp_mults
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "MiQP: multipliers of Michigan stations", description: "The official multiplier list of Michigan stations: 83 Michigan counties, 49 states, DC, 13 provinces and DX." }
+valuesFile: miqp_mults.csv

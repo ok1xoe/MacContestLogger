@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ohqp_mults
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "OhQP: multipliers of Ohio stations", description: "The official multiplier list of Ohio stations: 88 Ohio counties, 49 states, DC, 11 provinces (NT = Yukon, NWT and Nunavut) and DX." }
+valuesFile: ohqp_mults.csv

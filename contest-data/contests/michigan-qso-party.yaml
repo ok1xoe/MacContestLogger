@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: michigan-qso-party
+metadata:
+  name: "Michigan QSO Party (MiQP)"
+  organizer: "Mad River Radio Club"
+  description: "third full weekend of April, 1600 UTC Saturday to 0400 UTC Sunday. Michigan stations send RST + county (MiQP abbreviation), other W/VE stations RST + state/province, others RST + DX. Michigan stations work everyone, others work Michigan only. SSB 1 point, CW 2 points; a station may be worked once per band and mode (a mobile or rover again from every county). Multipliers once per mode: others count the 83 Michigan counties; Michigan stations count the official list for Michigan stations — 83 counties, 49 states, DC, 13 provinces and DX. In-state / out-of-state follows the ARRL section in the station data (MI). Rules of 2026; set ROVERQTH to your county (Michigan) or state/province (elsewhere) — it is what is sent. A county line QSO is logged as OAKL/WAYN (one QSO per county)."
+  officialUrl: "https://miqp.org/index.php/rules/"
+period: { durationHours: 12, startWeekday: SAT, startTime: "1600" }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+inState:
+  sections: [MI]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: qth, type: TEXT, source: ROVER_QTH }      # my county (in Michigan), state/province or DX
+  received:
+    - { id: rst, type: RST,  required: true }
+    - { id: qth, type: TEXT, required: true, split: true }
+
+# Michigan stations work everyone, others work Michigan stations only
+workable:
+  anyOf:
+    - { inState: true }
+    - { fieldMatches: { field: qth, regex: "^(ALCO|ALGE|ALLE|ALPE|ANTR|AREN|BARA|BARR|BAY|BENZ|BERR|BRAN|CALH|CASS|CHAR|CHEB|CHIP|CLAR|CLIN|CRAW|DELT|DICK|EATO|EMME|GENE|GLAD|GOGE|GRAT|GRTR|HILL|HOUG|HURO|INGH|IONI|IOSC|IRON|ISAB|JACK|KALK|KENT|KEWE|KZOO|LAKE|LAPE|LEEL|LENA|LIVI|LUCE|MACK|MACO|MANI|MARQ|MASO|MCLM|MECO|MENO|MIDL|MISS|MONR|MTMO|MUSK|NEWA|OAKL|OCEA|OGEM|ONTO|OSCE|OSCO|OTSE|OTTA|PRES|ROSC|SAGI|SANI|SCHO|SHIA|STCL|STJO|TUSC|VANB|WASH|WAYN|WEXF)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { mode: CW }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Michigan stations: the official list of their multipliers (counties, states, DC, provinces and DX)
+  - { id: mults,    set: miqp_mults, from: qth, scope: PER_MODE, when: { inState: true } }
+  - { id: counties, set: miqp_counties, from: qth, scope: PER_MODE, when: { inState: false } }
+
+dupe: { scope: PER_BAND_MODE, byField: qth }
+
+cabrillo: { contestName: MI-QSO-PARTY, sentOrder: [rst, qth], receivedOrder: [rst, qth] }
+ui:
+  entryOrder: [call, qth]
+  logColumns: [time, call, band, mode, rst, qth, points, mult]
