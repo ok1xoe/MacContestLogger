@@ -28,7 +28,7 @@ scoring:
 
 multipliers:
   - { id: zones,     set: cq_zones,      from: zone,     scope: PER_BAND }
-  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND }   # DXCC + WAE (MCL-174)
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND, when: { not: { workedMaritimeMobile: true } } }   # DXCC + WAE (MCL-174); /MM: zone only (MCL-177)
 
 dupe: { scope: PER_BAND }
 

@@ -5,5 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata:
   name: "OK/OM okresy"
-  description: "District codes of OK (76 districts + Prague 1-10) and OM (79 districts) from the CRK database; names not verified."
+  description: "District codes of OK (76 districts + Prague 1-10) and OM (79 districts), from the official table in the contest rules."
 valuesFile: ok_om_districts.csv

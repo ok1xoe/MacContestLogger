@@ -69,6 +69,20 @@ import Testing
         #expect(try s.log(call: "W1AW", band: "20m", mode: mode, receivedRaw: dx("3")).points == 5)    // other continent
     }
 
+    /// Rule 6.3: a /MM station always scores 5 points and is no multiplier (MCL-177).
+    @Test(arguments: ["ok-om-dx-cw", "ok-om-dx-ssb"])
+    func maritimeMobileScoresFiveWithoutMultiplier(_ id: String) throws {
+        let mode = id.hasSuffix("cw") ? "CW" : "SSB"
+        for myCall in ["OK1XOE", "DL1XYZ"] {
+            let s = try session(id, myCall: myCall)
+            let r = try s.log(call: "DL2ABC/MM", band: "20m", mode: mode, receivedRaw: dx("1"))
+            #expect(r.points == 5, "\(myCall)")
+            #expect(try s.score().multTotal == 0, "\(myCall)")
+            _ = try s.log(call: "DL2ABC", band: "20m", mode: mode, receivedRaw: dx("2"))
+            #expect(try s.score().multTotal == 1, "\(myCall): the same call without /MM is a country")
+        }
+    }
+
     @Test func multipliersAreDistrictsPlusDxccAndWaeCountries() throws {
         let s = try session("ok-om-dx-cw", myCall: "DL1XYZ")
         _ = try s.log(call: "OK1ABC", band: "20m", mode: "CW", receivedRaw: okom("BPZ"))
@@ -81,5 +95,36 @@ import Testing
         #expect(score.multTotal == 3 + 4)
         #expect(score.qsoPoints == 10 * 3 + 3 * 2)
         #expect(score.total == Int64(score.qsoPoints) * Int64(score.multTotal))
+    }
+}
+
+/// `workedMaritimeMobile` (MCL-177): the worked call ends with `/MM`; CQ WW counts such a station only for its zone.
+@Suite struct MaritimeMobileTests {
+
+    @Test func recognisesMaritimeMobileCalls() {
+        #expect(ConditionEvaluator.isMaritimeMobile("DL2ABC/MM"))
+        #expect(ConditionEvaluator.isMaritimeMobile(" dl2abc/mm "))
+        #expect(!ConditionEvaluator.isMaritimeMobile("DL2ABC/M"))
+        #expect(!ConditionEvaluator.isMaritimeMobile("DL2ABC/P"))
+        #expect(!ConditionEvaluator.isMaritimeMobile("MM0ABC"))
+        #expect(!ConditionEvaluator.isMaritimeMobile(nil))
+    }
+
+    @Test func decodesTheKey() throws {
+        let yes = try YamlDecoder.decode(ContestDefinition.Condition.self, from: "workedMaritimeMobile: true")
+        #expect(yes?.workedMaritimeMobile == true)
+        let none = try YamlDecoder.decode(ContestDefinition.Condition.self, from: "ownDxcc: true")
+        #expect(none?.workedMaritimeMobile == nil)
+    }
+
+    @Test(arguments: ["cq-ww-cw", "cq-ww-ssb"])
+    func cqWwCountsAMaritimeMobileOnlyForItsZone(_ id: String) throws {
+        let t = try OkOmDxScoringTests()
+        let d = try #require(t.defs.first { JavaText.equals(id, $0.id) })
+        let s = ContestSession(definition: d, dxcc: t.dxcc, registry: t.registry, myCall: "OK1XOE", myGrid: nil)
+        let mode = id.hasSuffix("cw") ? "CW" : "SSB"
+        _ = try s.log(call: "W1AW/MM", band: "20m", mode: mode,
+                      receivedRaw: SessionFixture.raw(("rst", mode == "CW" ? "599" : "59"), ("zone", "8")))
+        #expect(try s.score().multTotal == 1, "zone 8 only")
     }
 }

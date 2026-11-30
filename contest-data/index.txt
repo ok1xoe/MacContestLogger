@@ -5,6 +5,9 @@
 #   multipliers/last_letters.yaml, multipliers/worked_calls.yaml (algorithms lastLetter, callsign) and the
 #   contests that use them: contests/ea-qrp-cw.yaml, contests/ok-dx-rtty.yaml, contests/ok1wc-memorial.yaml,
 #   contests/russian-yl-om.yaml.
+#   Also left out: the definitions whose rules use the condition key workedMaritimeMobile, which rc1 would ignore
+#   (the condition would hold for every QSO): contests/cq-ww-cw.yaml, contests/cq-ww-ssb.yaml,
+#   contests/cq-ww-rtty.yaml, contests/ok-om-dx-cw.yaml, contests/ok-om-dx-ssb.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -45,9 +48,6 @@ contests/cq-m.yaml
 contests/cq-wpx-cw.yaml
 contests/cq-wpx-rtty.yaml
 contests/cq-wpx-ssb.yaml
-contests/cq-ww-cw.yaml
-contests/cq-ww-rtty.yaml
-contests/cq-ww-ssb.yaml
 contests/cq-ww-vhf-digi.yaml
 contests/cq-ww-vhf.yaml
 contests/cwops-cw-open.yaml
@@ -111,8 +111,6 @@ contests/nrau-baltic-ssb.yaml
 contests/oceania-dx-cw.yaml
 contests/oceania-dx-ssb.yaml
 contests/ok-kvpa.yaml
-contests/ok-om-dx-cw.yaml
-contests/ok-om-dx-ssb.yaml
 contests/ok-polni-den.yaml
 contests/ok-vhf-activity.yaml
 contests/pa-beker.yaml

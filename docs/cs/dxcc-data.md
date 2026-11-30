@@ -24,7 +24,8 @@ Shetlandy (GM/s), Bear Island (JW/b), Vienna Intl Ctr (4U1V), African Italy (IG9
 Jeho definice používají sadu násobičů `cqww_countries`, která je počítá jako samostatné země bez ohledu na zdroj
 DXCC: položky WAE bere z importovaného seznamu zemí, jinak z `~/dxcc-json/cty.dat`, jinak z kopie vestavěné do
 aplikace (Club Log `cty.xml` ani `dxcc.json` je nemají). Závod, který počítá jen entity DXCC, používá
-`dxcc_entities`.
+`dxcc_entities`, která značku z WAE počítá pod její entitou DXCC (Sicílii jako Itálii, Shetlandy jako Skotsko), i když
+ji `cty.dat` vede zvlášť.
 
 ## Varování: deník byl vyplněn starší tabulkou zemí
 
