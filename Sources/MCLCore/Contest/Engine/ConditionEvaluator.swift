@@ -117,6 +117,9 @@ public enum ConditionEvaluator {
         if let wanted = c.inState, wanted != ctx.ownInState {
             return false
         }
+        if let wanted = c.workedMaritimeMobile, wanted != isMaritimeMobile(ctx.call) {
+            return false
+        }
         if let matches = c.fieldMatches {
             guard let regex = matches.regex, let pattern = try? JavaRegexCache.shared.regex(regex),
                   let value = ctx.fieldCanonical(matches.field), pattern.matches(JavaText.trim(value).uppercased()) else {
@@ -128,6 +131,12 @@ public enum ConditionEvaluator {
 
     /// `timeBetween: "HHMM-HHMM"` (UTC, both ends included; a window ending before it starts wraps midnight). An
     /// unreadable window never matches.
+    /// A maritime mobile call: it ends with `/MM` (any case, surrounding spaces ignored).
+    static func isMaritimeMobile(_ call: String?) -> Bool {
+        guard let call else { return false }
+        return JavaText.trim(call).uppercased().hasSuffix("/MM")
+    }
+
     static func inWindow(_ window: String, _ date: Date) -> Bool {
         guard let (from, to) = parseWindow(window) else { return false }
         let seconds = Int64(date.timeIntervalSince1970.rounded(.down))

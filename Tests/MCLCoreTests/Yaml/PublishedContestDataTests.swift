@@ -60,8 +60,8 @@ import Testing
         "multipliers/ok_om_districts.csv", "multipliers/ok_om_districts.yaml",
     ]
 
-    /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`) instead of the DXCC set
-    /// (MCL-174); the rest of each file is the Java definition.
+    /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`, no country for a /MM
+    /// station) instead of the DXCC set (MCL-174, MCL-177); the rest of each file is the Java definition.
     static let waeCountriesAfterPort: Set<String> = [
         "contests/cq-ww-cw.yaml", "contests/cq-ww-ssb.yaml", "contests/cq-ww-rtty.yaml",
     ]
@@ -72,7 +72,8 @@ import Testing
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
-        "{ id: countries, set: cqww_countries, from: callsign, scope: PER_BAND }   # DXCC + WAE (MCL-174)"
+        "{ id: countries, set: cqww_countries, from: callsign, scope: PER_BAND, "
+        + "when: { not: { workedMaritimeMobile: true } } }   # DXCC + WAE (MCL-174); /MM: zone only (MCL-177)"
 
     static var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -106,7 +107,15 @@ import Testing
         "multipliers/last_letters.yaml", "multipliers/worked_calls.yaml",
         "contests/ea-qrp-cw.yaml", "contests/ok-dx-rtty.yaml", "contests/ok1wc-memorial.yaml",
         "contests/russian-yl-om.yaml",
+        // rules with `workedMaritimeMobile` (MCL-177), see `rc1UnknownConditionKeys`
+        "contests/cq-ww-cw.yaml", "contests/cq-ww-ssb.yaml", "contests/cq-ww-rtty.yaml",
+        "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
     ]
+
+    /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
+    /// condition holds for every QSO (and its `not` for none). A definition using one is left out of `index.txt`.
+    /// (The Swift-only keys from before this guard, e.g. `ownEntityIn`, are still published to rc1.)
+    static let rc1UnknownConditionKeys: [String] = ["workedMaritimeMobile"]
 
     /// Algorithms of `kind: ALGORITHM` sets the released v0.9.0-rc1 builds; any other fails its whole `loadDir`.
     static let rc1Algorithms: Set<String> = ["wpx"]
@@ -179,7 +188,9 @@ import Testing
             let text = try String(contentsOf: url, encoding: .utf8)
             let check = DefinitionEditing.check(text, fileId: url.deletingPathExtension().lastPathComponent,
                                                 knownSets: known)
-            if check.hasErrors { problems.append(path) }
+            if check.hasErrors || Self.rc1UnknownConditionKeys.contains(where: { text.contains($0 + ":") }) {
+                problems.append(path)
+            }
         }
         return problems.sorted()
     }

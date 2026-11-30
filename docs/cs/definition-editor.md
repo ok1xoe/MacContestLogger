@@ -61,6 +61,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 
 | Klíč | Co dělá | N1MM UDC |
 |---|---|---|
+| `when: { workedMaritimeMobile: true }` | podmínka, která platí, když značka protistanice končí na `/MM` (např. námořní mobilní stanice nemá násobič země: `when: { not: { workedMaritimeMobile: true } }` u násobiče) | — |
 | `when: { timeBetween: "2200-0559" }` | podmínka, která platí pro QSO v tomto okně UTC (obě minuty včetně, může přecházet přes půlnoc) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | body QSO se násobí faktorem každé položky, jejíž podmínka platí (čas, pásmo, mód, kontinent, země…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |
@@ -149,7 +150,9 @@ Zveřejněná složka nese dva seznamy souborů:
   zbývajících sad násobičů zastaví u první sady, kterou načíst nedokážou.
   Sady `last_letters` a `worked_calls` (algoritmy `lastLetter`, `callsign`)
   a závody, které je používají (EA QRP CW, OK DX RTTY, OK1WC Memorial,
-  Russian YL-OM), jsou proto uvedené jen v `index-v2.txt`.
+  Russian YL-OM), jsou proto uvedené jen v `index-v2.txt`, stejně jako definice s podmínkou
+  `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB): tyto verze by ji
+  ignorovaly a pravidlo by platilo pro každé QSO.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie
 `contest-data` poskytovaná odjinud), aplikace se vrátí k `index.txt`.

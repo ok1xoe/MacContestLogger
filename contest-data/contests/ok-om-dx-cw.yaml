@@ -27,6 +27,7 @@ scoring:
     default: 0
     # Rules 2026, 6.1-6.2 (okomdx.crk.cz). OK and OM are different DXCC entities: an OK-OM QSO is 3 points.
     rules:
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 5 } }   # 6.3: /MM always 5 points
       - { when: { ownDxccIn: [CZ, SK, OK, OM], ownDxcc: true },        value: { fixed: 2 } }
       - { when: { ownDxccIn: [CZ, SK, OK, OM], sameContinent: true },  value: { fixed: 3 } }
       - { when: { ownDxccIn: [CZ, SK, OK, OM], otherContinent: true }, value: { fixed: 5 } }
@@ -37,8 +38,9 @@ scoring:
   total: "qsoPoints * multTotal"
 
 multipliers:
-  - { id: districts, set: ok_om_districts, from: district, scope: PER_BAND }
-  - { id: countries, set: cqww_countries,  from: callsign, scope: PER_BAND }   # DXCC + WAE (rules 8)
+  # 6.3: a /MM station is no multiplier
+  - { id: districts, set: ok_om_districts, from: district, scope: PER_BAND, when: { not: { workedMaritimeMobile: true } } }
+  - { id: countries, set: cqww_countries,  from: callsign, scope: PER_BAND, when: { not: { workedMaritimeMobile: true } } }   # DXCC + WAE (rules 8)
 
 dupe: { scope: PER_BAND }
 
