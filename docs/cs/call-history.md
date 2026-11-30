@@ -193,6 +193,17 @@ VFO B) vedle řádku callbooku pro napsanou volačku:
 
 U volačky bez záznamu se nezobrazí nic.
 
+## Varování při nesouhlasu
+
+Když vyplněné pole přijaté výměny nesouhlasí s call history, pod poli se zobrazí oranžový řádek, například
+`Nesouhlasí s call history: EXCH 456 ≠ 123 (patří DL1ABC)`. Funguje v závodě se zapnutým dohledáváním call history:
+
+- **Jiná hodnota:** záznam značky dává poli jinou hodnotu, podle stejných pravidel jako předvyplnění.
+- **Cizí číslo:** hodnota s číslicí, třeba členské číslo, patří v call history jiným značkám. Zobrazí se až tři
+  z nich, i když napsaná značka v call history není.
+
+Report a pořadové číslo se nekontrolují. Řádek je jen varování: QSO se zapíše tak, jak je vyplněné.
+
 ## Zpětné hledání
 
 Obdoba N1MM **Reverse Call History Lookup**

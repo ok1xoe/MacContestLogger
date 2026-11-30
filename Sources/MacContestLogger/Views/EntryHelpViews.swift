@@ -94,6 +94,37 @@ struct CallHistoryLineView: View {
     }
 }
 
+/// Swift-only (MCL-207): a warning when a typed exchange field disagrees with the call history („MBR 456 ≠ 123
+/// (patří W1XYZ)") — a member number given to the wrong call. Logging is not blocked.
+struct CallHistoryMismatchView: View {
+    let app: AppModel
+    let panel: EntryPanel
+
+    var body: some View {
+        let mismatches: [CallHistoryMismatch] = panel.suggestions.callHistoryMismatches
+        if !mismatches.isEmpty {
+            let text: String = app.language.tr("Nesouhlasí s call history: %s",
+                                               .string(Self.describe(mismatches, language: app.language)))
+            Text(verbatim: text)
+                .windowFont(11, weight: .semibold)
+                .foregroundStyle(Color.orange)
+                .lineLimit(1)
+                .accessibilityIdentifier("entry.callHistoryMismatch")
+        }
+    }
+
+    static func describe(_ mismatches: [CallHistoryMismatch], language: LanguageModel) -> String {
+        mismatches.map { item in
+            var part: String = item.field.uppercased() + " " + item.typed
+            if let listed = item.listed { part += " ≠ " + listed }
+            if !item.owners.isEmpty {
+                part += " (" + language.tr("patří %s", .string(item.owners.joined(separator: ", "))) + ")"
+            }
+            return part
+        }.joined(separator: "; ")
+    }
+}
+
 /// The UserText of the typed call's call history record in blue (N1MM shows it even when the lookup is disabled).
 struct UserTextLineView: View {
     let app: AppModel
