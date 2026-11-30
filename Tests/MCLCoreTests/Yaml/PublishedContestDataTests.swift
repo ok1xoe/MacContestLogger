@@ -58,6 +58,8 @@ import Testing
     /// OK-OM DX district codes). The fixture keeps the bytes the parity references were measured over.
     static let replacedAfterPort: Set<String> = [
         "multipliers/ok_om_districts.csv", "multipliers/ok_om_districts.yaml",
+        // MCL-191: the open set of RDXC oblasts, enumerated from the RDXC list
+        "multipliers/rda_oblasts.yaml",
     ]
 
     /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`, no country for a /MM
@@ -72,6 +74,8 @@ import Testing
         // sets with a YAML list as their values file (MCL-179) and the contests that use them
         "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
         "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
+        "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
+        "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
@@ -116,6 +120,8 @@ import Testing
         // sets with a YAML list as their values file (MCL-179) and the contests that use them
         "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
         "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
+        "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
+        "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
