@@ -17,6 +17,15 @@ a `CONT` v deníku a jeho exportech, mapu, řádky okna Info a rozbor spotů.
 Datová složka je `~/Library/Application Support/MacContestLogger` (nebo složka v `MCL_DATA_DIR`).
 Bez kteréhokoli z nich není jádro závodů k dispozici (viz [Začínáme](zaciname.md)).
 
+## Země WAE v CQ WW
+
+CQ WW (CW, SSB i RTTY) počítá za země entity DXCC **a navíc** seznam WAE (Worked All Europe): Sicílie (IT9),
+Shetlandy (GM/s), Bear Island (JW/b), Vienna Intl Ctr (4U1V), African Italy (IG9/IH9) a evropské Turecko (TA1).
+Jeho definice používají sadu násobičů `cqww_countries`, která je počítá jako samostatné země bez ohledu na zdroj
+DXCC: položky WAE bere z importovaného seznamu zemí, jinak z `~/dxcc-json/cty.dat`, jinak z kopie vestavěné do
+aplikace (Club Log `cty.xml` ani `dxcc.json` je nemají). Závod, který počítá jen entity DXCC, používá
+`dxcc_entities`.
+
 ## Varování: deník byl vyplněn starší tabulkou zemí
 
 Obdoba varování N1MM, které se zobrazí při otevření databáze, jejíž tabulka zemí je starší než
