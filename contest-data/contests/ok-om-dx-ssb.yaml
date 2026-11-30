@@ -25,16 +25,20 @@ scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
+    # Rules 2026, 6.1-6.2 (okomdx.crk.cz). OK and OM are different DXCC entities: an OK-OM QSO is 3 points.
     rules:
-      - { when: { ownDxcc: true },        value: { fixed: 0 } }
-      - { when: { workedClass: okom },    value: { fixed: 5 } }    # QSO s OK/OM (POZN: ověřit)
-      - { when: { otherContinent: true }, value: { fixed: 3 } }
-      - { when: { sameContinent: true },  value: { fixed: 1 } }
+      - { when: { ownDxccIn: [CZ, SK, OK, OM], ownDxcc: true },        value: { fixed: 2 } }
+      - { when: { ownDxccIn: [CZ, SK, OK, OM], sameContinent: true },  value: { fixed: 3 } }
+      - { when: { ownDxccIn: [CZ, SK, OK, OM], otherContinent: true }, value: { fixed: 5 } }
+      - { when: { workedClass: okom },    value: { fixed: 10 } }
+      - { when: { ownDxcc: true },        value: { fixed: 1 } }
+      - { when: { sameContinent: true },  value: { fixed: 3 } }
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
   - { id: districts, set: ok_om_districts, from: district, scope: PER_BAND }
-  - { id: countries, set: dxcc_entities,   from: callsign, scope: PER_BAND }
+  - { id: countries, set: cqww_countries,  from: callsign, scope: PER_BAND }   # DXCC + WAE (rules 8)
 
 dupe: { scope: PER_BAND }
 
