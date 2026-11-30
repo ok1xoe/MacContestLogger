@@ -58,4 +58,21 @@ import Testing
         #expect(!ConditionEvaluator.wholeMatch(".*", nil))
         #expect(ConditionEvaluator.wholeMatch("A.C", " abc "))
     }
+
+    /// `ownCategoryMatches` (MCL-201): the setup's Cabrillo category.
+    @Test func myCategory() throws {
+        let yaml = Self.yaml.replacingOccurrences(
+            of: "- { when: { callMatches: \"RI1AN.*\" }, value: { fixed: 10 } }",
+            with: "- { when: { ownCategoryMatches: { field: POWER, regex: \"QRP|LOW\" } }, value: { fixed: 10 } }")
+        let s = try SessionFixture.session(yaml)
+        func points(_ call: String) throws -> Int32 {
+            try s.log(call: call, band: "20m", mode: "CW", receivedRaw: SessionFixture.raw(("rst", "599"), ("nr", "1")),
+                      exchangeSent: "599 OK").points
+        }
+        #expect(try points("DL1AAA") == 1)                       // no category set
+        s.setCategory(["CATEGORY-POWER": " qrp "])
+        #expect(try points("DL2AAA") == 10)
+        s.setCategory(["POWER": "HIGH", "OVERLAY": "ROOKIE"])
+        #expect(try points("DL3AAA") == 1)
+    }
 }

@@ -257,6 +257,14 @@ public enum ScoreCheck {
             // Swift-only scoring.powerFactor: the CATEGORY-POWER of the header (other definitions never read it).
             session.setPowerCategory(try text.header("CATEGORY-POWER"))
         }
+        // The CATEGORY-* headers for `ownCategoryMatches` (MCL-201).
+        var category: [String: String] = [:]
+        for key in ["POWER", "OVERLAY", "STATION", "OPERATOR", "BAND", "MODE", "TRANSMITTER", "ASSISTED", "TIME"] {
+            if let value = try text.header("CATEGORY-" + key) {
+                category[key] = value
+            }
+        }
+        session.setCategory(category)
         var unresolved: [String] = []
 
         for line in text.lines {

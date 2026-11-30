@@ -210,7 +210,7 @@ import Testing
 
     @Test func unsupportedRulesBecomeTodoComments() throws {
         let result = Self.convert(Self.file("""
-            POINTS_FIELD_BAND_MODE=CONFIG->POWER:^QRP$;ALL;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;3
             POINTS_FIELD_BAND_MODE=FX(1==1);ALL;ALL;ALL;4
             POINTS_FIELD_BAND_MODE=ALL;DEST->DXCC:^I;ALL;ALL;5
             POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;RECINFO2
@@ -222,9 +222,9 @@ import Testing
         let check = Self.check(result)
         #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
         #expect(check.definition?.scoring?.qsoPoints?.rules?.count == 1)
-        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->POWER condition", "FX() expression",
+        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->STATE condition", "FX() expression",
                                                   "DXCC regex that is not a plain prefix list", "points expression"])
-        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->POWER:^QRP$;ALL;ALL;ALL;3 — CONFIG->POWER condition"))
+        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;3 — CONFIG->STATE condition"))
         #expect(result.yaml.hasPrefix("# Imported from a DXLog.net contest definition"))
         #expect(result.yaml.contains("# TODO(dxlog): MULT1_FX"))
         #expect(check.definition?.multipliers == nil)
@@ -463,6 +463,26 @@ import Testing
         #expect(result.notes.map(\.construct) == ["MULT exception -> REMOVE_DXCC"], "\(result.notes)")
     }
 
+    @Test func ownStationConditions() throws {
+        let result = Self.convert(Self.file("""
+            POINTS_FIELD_BAND_MODE=CONFIG->CLASS:QRP;ALL;ALL;ALL;5
+            POINTS_FIELD_BAND_MODE=CONFIG->OVERLAY:^TRC;ALL;ALL;ALL;4
+            POINTS_FIELD_BAND_MODE=CONFIG->DXCC:^VE$;ALL;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->CALL:/[AM]M$;ALL;ALL;ALL;2
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """), countries: DxlogImport.Countries(["VE": 1, "K": 291]))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("{ ownCategoryMatches: { field: POWER, regex: \"QRP\" } }, value: { fixed: 5 } }"))
+        #expect(result.yaml.contains("{ ownCategoryMatches: { field: OVERLAY, regex: \".*(?:^TRC).*\" } }"))
+        #expect(result.yaml.contains("value: { fixed: 3 } }"))
+        #expect(result.yaml.contains("{ ownCallMatches: \".*(?:/[AM]M$).*\" }, value: { fixed: 2 } }"))
+        // An ARRL Field Day class has no equivalent.
+        let fieldDay = Self.convert(Self.file("POINTS_FIELD_BAND_MODE=CONFIG->CLASS:^5;ALL;ALL;ALL;2"))
+        #expect(fieldDay.notes.map(\.construct) == ["CONFIG->CLASS condition"])
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {
@@ -540,7 +560,7 @@ import Testing
         try Data(Self.okomLike.utf8).write(to: input.appendingPathComponent("TESTOKOM.txt"))
         try Data(Self.file("POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1").utf8)
             .write(to: input.appendingPathComponent("MINI.txt"))
-        try Data(Self.file("MULT1_TYPE=DXCC\nPOINTS_FIELD_BAND_MODE=CONFIG->CLASS:^QRP$;ALL;ALL;ALL;2").utf8)
+        try Data(Self.file("MULT1_TYPE=DXCC\nPOINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;2").utf8)
             .write(to: input.appendingPathComponent("QRP.txt"))
         let files = try FileManager.default.contentsOfDirectory(at: input, includingPropertiesForKeys: nil)
         let summary = try DxlogBatch.run(inputs: files, outDir: out,
@@ -548,10 +568,10 @@ import Testing
         #expect(summary.rows.map(\.id) == ["mini", "qrp", "testokom"])
         #expect(summary.rows.map(\.status) == [.ok, .partial, .partial], "\(summary.rows)")
         #expect(summary.count(.partial) == 2)
-        #expect(summary.constructs.map(\.construct) == ["CONFIG->CLASS condition", "QSO_NUMBER"])
+        #expect(summary.constructs.map(\.construct) == ["CONFIG->STATE condition", "QSO_NUMBER"])
         let tsv = try String(contentsOf: out.appendingPathComponent("summary.tsv"), encoding: .utf8)
         #expect(tsv.hasPrefix("file\tid\tstatus\tunsupported\terrors\tconstructs\n"))
-        #expect(tsv.contains("QRP.txt\tqrp\tpartial\t1\t\tCONFIG->CLASS condition\n"))
+        #expect(tsv.contains("QRP.txt\tqrp\tpartial\t1\t\tCONFIG->STATE condition\n"))
         #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("contests/testokom.yaml").path))
         #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("multipliers/dxlog_testokom.yml").path))
     }

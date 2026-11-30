@@ -445,6 +445,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// `DX`" — `sentMatches: { field: exch, regex: "DX" }` (DXLog `CONFIG->EXCHANGE`; MCL-201). False without a
         /// sent value. Swift-only key.
         public var sentMatches: FieldMatches?
+        /// My contest category (the setup's Cabrillo category, e.g. `POWER`, `OVERLAY`, `STATION`) matches the
+        /// regex as a whole: `ownCategoryMatches: { field: POWER, regex: "QRP|LOW" }` (DXLog `CONFIG->CLASS`,
+        /// `CONFIG->OVERLAY`…; MCL-201). False when the category is not set. Swift-only key.
+        public var ownCategoryMatches: FieldMatches?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -510,6 +514,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             callMatches = object.string("callMatches")
             ownCallMatches = object.string("ownCallMatches")
             sentMatches = object.decode("sentMatches", as: FieldMatches.self)
+            ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
         }
     }
 

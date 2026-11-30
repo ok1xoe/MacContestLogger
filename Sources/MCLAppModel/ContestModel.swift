@@ -546,6 +546,7 @@ public final class ContestModel {
             case .setSessionExtras(let tour, let bonusStations):
                 runtime.setSessionExtras(tour: tour, bonusStations: bonusStations)
                 runtime.setPowerCategory(plan.setup?.category["POWER"])
+                runtime.setCategory(plan.setup?.category ?? [:])
             case .activateDefinition:
                 let previous: (id: String?, name: String?) = (runtime.activeId, runtime.activeName)
                 defer {
@@ -796,6 +797,9 @@ public final class ContestModel {
             activeSetup = setup
             if runtime.powerCategory != setup.category["POWER"] {
                 runtime.setPowerCategory(setup.category["POWER"])
+            }
+            if runtime.category != setup.category {
+                runtime.setCategory(setup.category)
             }
             sync()
         }
