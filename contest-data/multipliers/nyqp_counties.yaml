@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nyqp_counties
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "New York counties (NYQP)", description: "The 62 New York counties as NYQP three-letter abbreviations (MON, SUF)." }
+valuesFile: nyqp_counties.csv

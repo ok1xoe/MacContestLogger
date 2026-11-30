@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ohqp_counties
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Ohio counties (OhQP)", description: "The 88 Ohio counties as OhQP abbreviations (CUYA, FRAN): the multipliers of stations outside Ohio." }
+valuesFile: ohqp_counties.csv

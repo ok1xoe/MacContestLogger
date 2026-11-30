@@ -1,0 +1,57 @@
+schemaVersion: 1
+id: pennsylvania-qso-party
+metadata:
+  name: "Pennsylvania QSO Party (PAQP)"
+  organizer: "PA QSO Party Association"
+  description: "second full weekend of October, 1600 UTC Saturday to 0400 UTC Sunday and 1300 to 2200 UTC Sunday. Pennsylvania stations send serial number + county (3-letter PAQP code), others serial + ARRL/RAC section or DX. Pennsylvania stations work everyone, others work Pennsylvania only. Phone 1 point, CW 2 points; a station may be worked once per band and mode (a mobile or rover again from every county). Multipliers once: others count the 67 Pennsylvania counties; Pennsylvania stations count the counties, ARRL and RAC sections and 1 DX. Bonus station (2026: K3ZMC, set it with BONUS): 200 points per QSO. QRP entries double the QSO points (scoring.powerFactor, which also doubles the bonus points). In-state / out-of-state follows the ARRL section in the station data (EPA, WPA). Simplifications by the 2026 rules: the break on Sunday morning is not checked, the EPA and WPA multipliers the organisers add to every Pennsylvania log and the 500-point mobile/rover county bonus are not counted, and SSB and FM on one band are separate QSOs; set ROVERQTH to your county (Pennsylvania) or section (elsewhere) — it is what is sent. A county line QSO is logged as CAR/LEH (one QSO per county)."
+  officialUrl: "https://www.paqso.org/files/PAQSO_Rules.pdf"
+period: { durationHours: 30, startWeekday: SAT, startTime: "1600" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, FM]
+
+inState:
+  sections: [EPA, WPA]
+
+exchange:
+  sent:
+    - { id: nr,  type: SERIAL, source: AUTO_SERIAL }
+    - { id: qth, type: TEXT,   source: ROVER_QTH }      # my county (in Pennsylvania), ARRL/RAC section or DX
+  received:
+    - { id: nr,  type: SERIAL, required: true }
+    - { id: qth, type: TEXT,   required: true, split: true }
+
+# Pennsylvania stations work everyone, others work Pennsylvania stations only
+workable:
+  anyOf:
+    - { inState: true }
+    - { fieldMatches: { field: qth, regex: "^(ADA|ALL|ARM|BEA|BED|BER|BLA|BRA|BUX|BUT|CMB|CRN|CAR|CEN|CHE|CLA|CLE|CLI|COL|CRA|CUM|DAU|DCO|ELK|ERI|FAY|FUL|FOR|FRA|GRE|HUN|INN|JEF|JUN|LAC|LAN|LAW|LEB|LEH|LUZ|LYC|MCK|MER|MIF|MOE|MGY|MTR|NHA|NUM|PER|PHI|PIK|POT|SCH|SNY|SOM|SUL|SUS|TIO|UNI|VEN|WAR|WAS|WAY|WES|WYO|YOR)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { mode: CW }, value: { fixed: 2 } }
+  bonuses:
+    # the bonus station (BONUS command): 200 points for every valid QSO
+    - { id: bonus, when: { bonusStation: true }, value: { fixed: 200 }, scope: PER_BAND_MODE }
+  powerFactor: { QRP: 2 }
+  total: "qsoPoints * multTotal + bonusPoints"
+
+multipliers:
+  - { id: counties, set: paqp_counties, from: qth, scope: ONCE,
+      when: { fieldMatches: { field: qth, regex: "^(ADA|ALL|ARM|BEA|BED|BER|BLA|BRA|BUX|BUT|CMB|CRN|CAR|CEN|CHE|CLA|CLE|CLI|COL|CRA|CUM|DAU|DCO|ELK|ERI|FAY|FUL|FOR|FRA|GRE|HUN|INN|JEF|JUN|LAC|LAN|LAW|LEB|LEH|LUZ|LYC|MCK|MER|MIF|MOE|MGY|MTR|NHA|NUM|PER|PHI|PIK|POT|SCH|SNY|SOM|SUL|SUS|TIO|UNI|VEN|WAR|WAS|WAY|WES|WYO|YOR)$" } } }
+  # Pennsylvania stations: the ARRL/RAC sections and one DX multiplier
+  - { id: sections, set: arrl_sections, from: qth, scope: ONCE,
+      when: { allOf: [ { inState: true },
+                       { not: { fieldMatches: { field: qth, regex: "^(ADA|ALL|ARM|BEA|BED|BER|BLA|BRA|BUX|BUT|CMB|CRN|CAR|CEN|CHE|CLA|CLE|CLI|COL|CRA|CUM|DAU|DCO|ELK|ERI|FAY|FUL|FOR|FRA|GRE|HUN|INN|JEF|JUN|LAC|LAN|LAW|LEB|LEH|LUZ|LYC|MCK|MER|MIF|MOE|MGY|MTR|NHA|NUM|PER|PHI|PIK|POT|SCH|SNY|SOM|SUL|SUS|TIO|UNI|VEN|WAR|WAS|WAY|WES|WYO|YOR)$" } } },
+                       { not: { fieldMatches: { field: qth, regex: "^DX$" } } } ] } }
+  - { id: dx,       set: dx_flag,       from: qth, scope: ONCE,
+      when: { allOf: [ { inState: true }, { fieldMatches: { field: qth, regex: "^DX$" } } ] } }
+
+dupe: { scope: PER_BAND_MODE, byField: qth }
+
+cabrillo: { contestName: PA-QSO-PARTY, sentOrder: [nr, qth], receivedOrder: [nr, qth] }
+ui:
+  entryOrder: [call, nr, qth]
+  logColumns: [time, call, band, mode, nr, qth, points, mult]

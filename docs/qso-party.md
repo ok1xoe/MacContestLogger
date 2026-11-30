@@ -157,8 +157,9 @@ table.
 
 ## Built-in QSO parties
 
-The California (CQP), Florida (FQP), New England (NEQP), 7th Call Area (7QP), Indiana (INQP) and Delaware (DEQP)
-QSO parties are built in, with their county lists.
+The California (CQP), Florida (FQP), New England (NEQP), 7th Call Area (7QP), Indiana (INQP), Delaware (DEQP),
+Pennsylvania (PAQP), Texas (TQP), Ohio (OhQP), Michigan (MiQP) and New York (NYQP) QSO parties are built in, with
+their county lists.
 
 - **In-state or out-of-state** follows the **ARRL section** in the station data (like N1MM): a section of the
   party's state makes you an in-state station (for CQP the California sections EB, LAX, ORG, SB, SCV, SDG, SF, SJV,
@@ -176,11 +177,21 @@ QSO parties are built in, with their county lists.
 | Indiana | 92, `IN` + county (`INMRN`) | 2 per CW or phone QSO | everyone: counties once per mode; inside also the other 49 states and 13 provinces (no DX) |
 | New England | 68, state + county (`MAMID`) | phone 1, CW and digital 2 | outside: counties once; inside: states, provinces and DXCC countries once |
 | Delaware | 3: `NDE` New Castle, `KDE` Kent, `SDE` Sussex | inside: phone 1, CW and digital 2; outside: 10 and 20 | per band: outside counties; inside states, provinces and DXCC countries; × power (QRP 3, LOW 2, HIGH 1) |
+| Pennsylvania | 67, 3 letters (`BUX`, `MGY`); exchange serial + county or section | phone 1, CW 2; bonus station 200 per QSO (`BONUS`) | outside: counties once; inside: counties, ARRL/RAC sections and 1 DX once; QRP × 2 |
+| Texas | 254, 3–4 letters (`HARR`, `BEE`) | phone 2, CW and digital 3 | outside: counties once; inside: counties, the other 49 states (DC as MD), 13 provinces and DXCC countries once |
+| Ohio | 88, 4 letters (`CUYA`) | SSB 1, CW 2 | once per mode: outside counties; inside the official list (counties, 49 states, DC, 11 provinces, DX) |
+| Michigan | 83, 3–4 letters (`OAKL`, `BAY`) | SSB 1, CW 2 | once per mode: outside counties; inside the official list (counties, 49 states, DC, 13 provinces, DX) |
+| New York | 62, 3 letters (`MON`, `SUF`) | phone 1, CW 2, digital 3 | outside: counties once; inside: counties, 50 states (the first county counts as NY) and 13 provinces once, no DX |
 
 In-state stations of 7QP, Indiana and Delaware also get the counties of the other parties of that weekend right: a
 county such as `ORDES`, `INMRN`, `MAMID` or `NDE` counts as its state (the set `qp_weekend_qth`). The Delaware
 definition leaves out the 50-point electronic log bonus, the in-state 6 m-and-up contacts and the FT8/FT4 log,
 which the rules want as a separate file with the Field Day exchange.
+
+The Pennsylvania, Texas, Ohio, Michigan and New York definitions follow the 2026 rules. Their county lists are the
+organisers' abbreviations as published (`contest-data/lists/` names each source). Left out: the EPA and WPA
+multipliers the Pennsylvania organisers add to every Pennsylvania log, the mobile and rover bonuses of Pennsylvania
+and Texas, and the breaks of the two-day parties. The Pennsylvania QRP factor also doubles the bonus station points.
 
 ## Same-weekend combined log (IN7QPNE)
 
@@ -210,7 +221,12 @@ show a single total of all points times all counties.
 Sources: [7QP rules](https://www.7qp.org/) and its county list (States & Counties), [Indiana QSO Party
 rules](https://www.hdxcc.org/inqp/rules.html) and [counties](https://www.hdxcc.org/inqp/counties.html),
 [New England QSO Party rules](https://www.neqp.org/rules), [Delaware QSO Party
-rules](https://www.fsarc.org/qsoparty/rules-2024.html), [N1MM+ QSO party setup](https://n1mmwp.hamdocs.com/manual-supported/contests-setup/setup-qsop-contests/).
+rules](https://www.fsarc.org/qsoparty/rules-2024.html), [Pennsylvania QSO Party
+rules](https://www.paqso.org/files/PAQSO_Rules.pdf) and [counties](https://www.paqso.org/files/PA_QSO_County_Abbreviations.pdf),
+[Texas QSO Party rules](https://www.txqp.net/?page_id=23) and [counties](https://www.txqp.net/?page_id=90), [Ohio QSO
+Party rules](https://www.ohqp.org/index.php/rules/) and its lists of multipliers, [Michigan QSO Party
+rules](https://miqp.org/index.php/rules/) and [multipliers](https://miqp.org/index.php/official-list-of-mults/),
+[New York QSO Party rules](https://nyqp.org/wordpress/nyqp-rules/), [N1MM+ QSO party setup](https://n1mmwp.hamdocs.com/manual-supported/contests-setup/setup-qsop-contests/).
 
 ## Section lists in the contest dialog
 

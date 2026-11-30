@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import MCLCore
 
-/// The built-in QSO parties (CQP, FQP, NEQP): in-state / out-of-state by the ARRL section, who may be worked,
+/// The built-in QSO parties (CQP, FQP, NEQP, PAQP, TQP, OhQP, MiQP, NYQP): in-state / out-of-state by the ARRL section, who may be worked,
 /// county aliases of the state multiplier, and the section list editing of the contest dialog.
 @Suite struct QsoPartyDefinitionsTests {
 
@@ -76,6 +76,104 @@ import Testing
         let score = try session.score()
         #expect(score.multTotal == 2)
         #expect(score.total == 4 * 2 * 3)
+    }
+
+    @Test func paqpOutOfStateCountsCountiesAndTheBonusStation() throws {
+        let session = try Self.session("pennsylvania-qso-party", myCall: "W1AW", section: "CT")
+        session.setBonusStations(["K3ZMC"])
+        try Self.log(session, "K3ABC", ("nr", "1"), ("qth", "BUX"))
+        try Self.log(session, "K3XYZ", ("nr", "2"), ("qth", "MGY"), mode: "SSB")
+        try Self.log(session, "K3ZMC", ("nr", "3"), ("qth", "MGY"), band: "40m")
+        let notWorkable = try Self.log(session, "W2XYZ", ("nr", "4"), ("qth", "ENY"))
+        #expect(!notWorkable.workable)
+        let score = try session.score()
+        #expect(score.multTotal == 2)
+        #expect(score.qsoPoints == 5)
+        #expect(score.total == 5 * 2 + 200)
+    }
+
+    @Test func paqpInStateCountsCountiesSectionsAndOneDx() throws {
+        let session = try Self.session("pennsylvania-qso-party", myCall: "K3ABC", section: "EPA")
+        try Self.log(session, "W1AW", ("nr", "1"), ("qth", "CT"))
+        try Self.log(session, "W1AX", ("nr", "2"), ("qth", "CT"), band: "40m")
+        try Self.log(session, "VE3ABC", ("nr", "3"), ("qth", "ONS"))
+        for county in ExchangeSplit.parts("CAR/LEH") {
+            try Self.log(session, "K3XYZ", ("nr", "4"), ("qth", county))
+        }
+        try Self.log(session, "DL1ABC", ("nr", "5"), ("qth", "DX"))
+        try Self.log(session, "JA1ABC", ("nr", "6"), ("qth", "DX"))
+        // CT, ONS, CAR, LEH (a county line is two QSOs) and one DX.
+        let score = try session.score()
+        #expect(score.multTotal == 5)
+        #expect(score.qsoPoints == 14)
+        session.setPowerCategory("QRP")
+        #expect(try session.score().total == 14 * 5 * 2)
+    }
+
+    @Test func tqpCountsCountiesOutsideAndStatesAndCountriesInside() throws {
+        let outside = try Self.session("texas-qso-party", myCall: "W1AW", section: "CT")
+        try Self.log(outside, "K5ABC", ("rst", "59"), ("qth", "HARR"), mode: "SSB")
+        try Self.log(outside, "K5ABD", ("rst", "599"), ("qth", "TRAV"))
+        #expect(!(try Self.log(outside, "W2XYZ", ("rst", "599"), ("qth", "NY")).workable))
+        #expect(try outside.score().multTotal == 2)
+        #expect(try outside.score().qsoPoints == 5)
+        let inside = try Self.session("texas-qso-party", myCall: "K5ABC", section: "STX")
+        try Self.log(inside, "W1AW", ("rst", "599"), ("qth", "CT"))
+        try Self.log(inside, "W3DC", ("rst", "599"), ("qth", "DC"))
+        try Self.log(inside, "W3MD", ("rst", "599"), ("qth", "MD"))
+        try Self.log(inside, "K5XYZ", ("rst", "599"), ("qth", "BEE"))
+        try Self.log(inside, "DL1ABC", ("rst", "599"), ("qth", "DL"))
+        // CT, MD (DC counts as MD), the county BEE and Germany.
+        #expect(try inside.score().multTotal == 4)
+        #expect(try inside.score().qsoPoints == 15)
+    }
+
+    @Test func ohqpCountsTheOfficialListsPerMode() throws {
+        let outside = try Self.session("ohio-qso-party", myCall: "W1AW", section: "CT")
+        try Self.log(outside, "K8ABC", ("rst", "599"), ("qth", "CUYA"))
+        try Self.log(outside, "K8ABC", ("rst", "59"), ("qth", "CUYA"), mode: "SSB")
+        #expect(!(try Self.log(outside, "W2XYZ", ("rst", "599"), ("qth", "NY")).workable))
+        #expect(try outside.score().multTotal == 2)
+        #expect(try outside.score().qsoPoints == 3)
+        let inside = try Self.session("ohio-qso-party", myCall: "K8ABC", section: "OH")
+        try Self.log(inside, "W1AW", ("rst", "599"), ("qth", "CT"))
+        try Self.log(inside, "W1AW", ("rst", "59"), ("qth", "CT"), mode: "SSB")
+        try Self.log(inside, "K8XYZ", ("rst", "599"), ("qth", "VANW"))
+        try Self.log(inside, "VE4ABC", ("rst", "599"), ("qth", "MB"))
+        try Self.log(inside, "DL1ABC", ("rst", "599"), ("qth", "DX"))
+        // CT on CW and on SSB, VANW, MB and DX.
+        #expect(try inside.score().multTotal == 5)
+    }
+
+    @Test func miqpCountsTheOfficialListsPerMode() throws {
+        let outside = try Self.session("michigan-qso-party", myCall: "W1AW", section: "CT")
+        try Self.log(outside, "K8ABC", ("rst", "599"), ("qth", "OAKL"))
+        try Self.log(outside, "K8ABD", ("rst", "599"), ("qth", "BAY"), band: "40m")
+        #expect(try outside.score().multTotal == 2)
+        #expect(try outside.score().qsoPoints == 4)
+        let inside = try Self.session("michigan-qso-party", myCall: "K8ABC", section: "MI")
+        try Self.log(inside, "W8ABC", ("rst", "59"), ("qth", "OH"), mode: "SSB")
+        try Self.log(inside, "K8XYZ", ("rst", "59"), ("qth", "GRTR"), mode: "SSB")
+        try Self.log(inside, "VY1ABC", ("rst", "59"), ("qth", "YT"), mode: "SSB")
+        #expect(try inside.score().multTotal == 3)
+        #expect(try inside.score().qsoPoints == 3)
+    }
+
+    @Test func nyqpCountsTheFirstCountyAsNewYorkAndNoDx() throws {
+        let outside = try Self.session("new-york-qso-party", myCall: "W1AW", section: "CT")
+        for county in ExchangeSplit.parts("DUT/PUT") {
+            try Self.log(outside, "K2ABC", ("rst", "599"), ("qth", county), mode: "DIGITAL")
+        }
+        #expect(try outside.score().multTotal == 2)
+        #expect(try outside.score().qsoPoints == 6)
+        let inside = try Self.session("new-york-qso-party", myCall: "K2ABC", section: "WNY")
+        try Self.log(inside, "K2XYZ", ("rst", "599"), ("qth", "MON"))
+        try Self.log(inside, "K2XYY", ("rst", "599"), ("qth", "SUF"))
+        try Self.log(inside, "W1AW", ("rst", "599"), ("qth", "CT"))
+        try Self.log(inside, "DL1ABC", ("rst", "599"), ("qth", "DX"))
+        // MON, SUF, NY (the first county), CT; DX scores points only.
+        #expect(try inside.score().multTotal == 4)
+        #expect(try inside.score().qsoPoints == 8)
     }
 
     @Test func partyMessageFollowsTheSection() throws {
