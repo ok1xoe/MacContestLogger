@@ -1,0 +1,68 @@
+# Kontrolní seznamy závodů
+
+Řada závodů potřebuje **kontrolní seznam**:
+
+- **Kódy s názvy**, třeba okresy OK-OM DX Contestu (`APA` = Praha 1). Jsou to hodnoty sady násobičů.
+- **Značky s číslem nebo kódem**, třeba členská čísla klubu nebo okres každé značky OK/OM. Předvyplňují výměnu jako
+  [call history](call-history.md).
+
+Oba druhy mají jeden formát YAML, který se snadno upravuje ručně a dobře se porovnávají jeho verze. Nástroj
+`mcl-lists` do něj převádí soubory, které zveřejňují pořadatelé.
+
+## Formát
+
+```yaml
+schemaVersion: 1
+id: ok_om_districts
+type: CODES                 # CODES (kódy s názvy) nebo MEMBERS (značky s číslem nebo kódem)
+metadata:
+  name: "OK-OM DX districts"
+  source: "http://okomdx.crk.cz/index.php?page=CW-rules-english"
+  updated: 2026-11-30
+columns: [code, name]       # MEMBERS: [call, nr] a případně další sloupce (name, qth…)
+entries:
+  - [APA, Praha 1]
+  - [APB, Praha 2]
+```
+
+- Jeden řádek = jedna položka. První sloupec je klíč (`code` nebo `call`). Řádek může vynechat sloupce na konci.
+- Řádek lze zapsat i jako mapu (`- { code: APA, name: Praha 1 }`). Komentáře (`#`) jsou povolené.
+- Hodnotu, která začíná nulou, obsahuje čárku nebo vypadá jako číslo či `yes`/`no`, dejte do uvozovek (`"007"`).
+- Bez `columns` platí `[code, name]` pro `CODES` a `[call, nr]` pro `MEMBERS`.
+
+## Kde se seznam použije
+
+- **Sada násobičů:** `valuesFile: <seznam>.yml` v YAML sady načte seznam `CODES`. Klíč je první sloupec, popisek
+  `name` a ostatní sloupce jsou atributy. Soubory CSV (`KLÍČ,Název`) fungují dál. Sada se seznamem YAML se zveřejňuje
+  jen v `index-v2.txt`, protože v0.9.0-rc1 čte každý soubor hodnot jako CSV.
+- **Call history:** seznam `MEMBERS` vybraný jako soubor call history (Nastavení → Závod → Call history, nebo vlastní
+  soubor závodu). `call` je značka. `nr` jde do Exch1, a když žádný sloupec není výměna, jde tam druhý sloupec.
+  `name`, `state`, `sect`, `loc`, `cqzone` a podobné sloupce odpovídají sloupcům N1MM a každý další jde do UserText.
+
+## `mcl-lists`
+
+```bash
+# seznam CSV (KLÍČ,Název) → CODES
+swift run mcl-lists convert --type CODES --from csv okresy.csv --id ok_om_districts \
+    --name "OK-OM DX districts" --source "http://okomdx.crk.cz/" -o ok_om_districts.yml
+# databáze ZNAČKA=KÓD (databáze OK-OM DX, databáze DXLog) → MEMBERS
+swift run mcl-lists convert --type MEMBERS --from eq OK-OM_db.txt --id okom_calls --columns call,district -o okom_calls.yml
+# soubor call history N1MM → MEMBERS (řádek !!Order!! pojmenuje sloupce; Exch1 se stane nr)
+swift run mcl-lists convert --type MEMBERS --from n1mm AGCW.txt --id agcw_members -o agcw_members.yml
+# zpět do CSV nebo call history N1MM
+swift run mcl-lists export --to n1mm okom_calls.yml -o okom_calls.txt
+# kontrola: prázdné nebo opakované klíče, značky, které nevypadají jako značky
+swift run mcl-lists check ok_om_districts.yml okom_calls.yml
+```
+
+Vstupní formáty `convert --from`:
+
+| Formát | Řádky |
+|---|---|
+| `csv` | `KLÍČ,Název,…` (uvozovky `"…"` povolené) |
+| `n1mm` | call history N1MM: `!!Order!!,Call,…` a pak řádky (`,` nebo `;`) |
+| `eq` | `ZNAČKA=KÓD` |
+| `tsv` | sloupce oddělené tabulátorem |
+
+`--columns` pojmenuje sloupce vstupu `csv`, `eq` a `tsv`. Řádky začínající `#` se přeskočí. Soubor, který není
+v UTF-8, se čte jako Windows-1250.
