@@ -64,10 +64,10 @@ import Testing
         let s = ContestSession(definition: d, dxcc: t.dxcc, registry: t.registry, myCall: "OK1XOE", myGrid: nil)
         s.setTour(Tour.fromDefinition(d))
         _ = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start)
-        _ = try Self.log(s, "OK3XYZ", "APB", band: "80m", mode: "CW", at: Self.start + 60)
+        _ = try Self.log(s, "OK3XYZ", "BBN", band: "80m", mode: "CW", at: Self.start + 60)
         let again = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start + 3_700)
         #expect(again.dupe)
-        let other = try Self.log(s, "OK2ABC", "APB", band: "80m", mode: "CW", at: Self.start + 3_760)
+        let other = try Self.log(s, "OK2ABC", "BBN", band: "80m", mode: "CW", at: Self.start + 3_760)
         #expect(SessionFixture.newMultipliers(other) == 1)   // multipliers still reset in the second stage
     }
 }
