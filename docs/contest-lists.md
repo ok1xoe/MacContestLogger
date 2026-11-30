@@ -30,6 +30,9 @@ entries:
 - A row may also be written as a mapping (`- { code: APA, name: Praha 1 }`). Comments (`#`) are allowed.
 - Quote a value that starts with a zero, contains a comma, or looks like a number or `yes`/`no` (`"007"`).
 - Defaults when `columns` is missing: `[code, name]` for `CODES` and `[call, nr]` for `MEMBERS`.
+- **Other spellings of a code:** add an `aliases` column to a `CODES` list. It holds the other spellings,
+  separated by spaces (`columns: [code, name, aliases]`, `- [NK, Norwich, NR]`). A QSO with `NR` counts as the
+  multiplier `NK`. `mcl-lists check` reports an alias that is also another code or alias.
 
 ## Where a list is used
 

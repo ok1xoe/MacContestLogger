@@ -29,6 +29,9 @@ entries:
 - Řádek lze zapsat i jako mapu (`- { code: APA, name: Praha 1 }`). Komentáře (`#`) jsou povolené.
 - Hodnotu, která začíná nulou, obsahuje čárku nebo vypadá jako číslo či `yes`/`no`, dejte do uvozovek (`"007"`).
 - Bez `columns` platí `[code, name]` pro `CODES` a `[call, nr]` pro `MEMBERS`.
+- **Jiné zápisy kódu:** seznam `CODES` může mít sloupec `aliases` s dalšími zápisy kódu oddělenými mezerou
+  (`columns: [code, name, aliases]`, `- [NK, Norwich, NR]`). Spojení s `NR` se počítá jako násobič `NK`.
+  `mcl-lists check` ohlásí alias, který je zároveň jiným kódem nebo aliasem.
 
 ## Kde se seznam použije
 

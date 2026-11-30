@@ -142,4 +142,38 @@ import Testing
         #expect(ContestListCommand.run(["bogus"], read: read, write: write).code == 2)
         #expect(ContestListCommand.run(["check", "nope.yaml"], read: read, write: write).code == 1)
     }
+
+    @Test func aliasesCountAsTheirCode() throws {
+        let list = try ContestList.parse("""
+            schemaVersion: 1
+            id: towns
+            type: CODES
+            columns: [code, name, aliases]
+            entries:
+              - [NK, Norwich, "NR NOR"]
+              - [OX, Oxford]
+            """)
+        #expect(list.aliases(list.entries[0]) == ["NR", "NOR"])
+        let values = list.multiplierValues()
+        #expect(values.map(\.key) == ["NK", "NR", "NOR", "OX"])
+        #expect(values[1].attributes == ["countsAs": "NK"])
+        #expect(values[1].label == "Norwich")
+        let set = try FixedMultiplierSet(id: "towns", keyType: .TEXT, values: values, keyPattern: nil)
+        #expect(set.normalize("nor") == .valid("NK"))
+        #expect(set.values.map(\.key) == ["NK", "OX"])
+        #expect(list.problems().isEmpty)
+    }
+
+    @Test func anAliasThatIsAlsoACodeIsAProblem() throws {
+        let list = try ContestList.parse("""
+            schemaVersion: 1
+            id: towns
+            type: CODES
+            columns: [code, name, aliases]
+            entries:
+              - [NK, Norwich, NR]
+              - [NR, Newry]
+            """)
+        #expect(list.problems() == ["řádek 2: NR už je na řádku 1"])
+    }
 }
