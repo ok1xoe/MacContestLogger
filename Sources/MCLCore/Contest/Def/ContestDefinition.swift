@@ -461,6 +461,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// Swift-only keys.
         public var prefixAreaMatches: String?
         public var ownPrefixAreaMatches: String?
+        /// The distance to the worked locator (`field`) meets the expression of `km`:
+        /// `distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" }` (DXLog `QRB>…`; MCL-202). False
+        /// without a distance. Swift-only key.
+        public var distanceMatches: DistanceMatches?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -529,6 +533,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
             prefixAreaMatches = object.string("prefixAreaMatches")
             ownPrefixAreaMatches = object.string("ownPrefixAreaMatches")
+            distanceMatches = object.decode("distanceMatches", as: DistanceMatches.self)
         }
     }
 
@@ -542,6 +547,22 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
 
         static func == (lhs: ConditionBox, rhs: ConditionBox) -> Bool {
             lhs.value == rhs.value
+        }
+    }
+
+    /// `distanceMatches: { field: grid, expr: "km > 500" }`.
+    public struct DistanceMatches: YamlRecord, Equatable, Sendable {
+        public var field: String?
+        public var expr: String?
+
+        public init(field: String?, expr: String?) {
+            self.field = field
+            self.expr = expr
+        }
+
+        public init(yaml object: YamlObject) {
+            field = object.string("field")
+            expr = object.string("expr")
         }
     }
 
@@ -810,8 +831,12 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var round: String?
         public var min: Int?
         public var max: Int?
+        /// Points as an expression of the distance `km` instead of `km × factor`: `formula: "1 + floor(km / 500)"`
+        /// (DXLog `POINTS_CALC_F`; MCL-202); `round`, `min` and `max` apply to its result. Swift-only key.
+        public var formula: String?
 
-        public init(field: String?, factor: Double, round: String?, min: Int?, max: Int?) {
+        public init(field: String?, factor: Double, round: String?, min: Int?, max: Int?, formula: String? = nil) {
+            self.formula = formula
             self.field = field
             self.factor = factor
             self.round = round
@@ -825,6 +850,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             round = object.string("round")
             min = object.int("min").map(Int.init)
             max = object.int("max").map(Int.init)
+            formula = object.string("formula")
         }
     }
 
@@ -953,6 +979,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
+        "distanceMatches", "formula",
     ]
 
     /// `requires`: the definition language level the definition needs.

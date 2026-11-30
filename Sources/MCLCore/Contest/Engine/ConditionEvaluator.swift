@@ -139,6 +139,14 @@ public enum ConditionEvaluator {
         if let regex = c.ownPrefixAreaMatches, !wholeMatch(regex, prefixArea(ctx.ownEntity, ctx.ownCall)) {
             return false
         }
+        if let distance = c.distanceMatches {
+            let km = Maidenhead.distanceKm(ctx.ownGrid, ctx.fieldCanonical(distance.field))
+            var variables = JavaLinkedMap<ExpressionValue>()
+            variables.put("km", .number(km))
+            guard km >= 0, let expr = distance.expr, (try? Expression.eval(expr, variables)).map({ $0 != 0 }) == true else {
+                return false
+            }
+        }
         if let matches = c.ownCategoryMatches {
             guard let regex = matches.regex, let key = matches.field,
                   wholeMatch(regex, ctx.ownCategory[key.uppercased()]) else {
