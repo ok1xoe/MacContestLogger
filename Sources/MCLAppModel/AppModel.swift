@@ -461,6 +461,12 @@ public final class AppModel {
         callData.contestCallHistoryFile = { [weak contest] in
             contest?.activeSetup?.callHistoryFile
         }
+        callData.contestMemberList = { [weak contest, weak config] in
+            guard let contest, let config else { return nil }
+            let root: URL = ContestDataPaths.root(contestDataDir: config.config.contestDataDir,
+                                                  default: dataDir.appendingPathComponent("contest-data"))
+            return ContestDataPaths.contestMemberList(contest.definition?.callHistory, root: root)?.path
+        }
         callData.contestScpFile = { [weak contest] in
             contest?.activeSetup?.scpFile
         }

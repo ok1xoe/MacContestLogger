@@ -67,6 +67,38 @@ import Testing
         #expect(app.model.callData.callHistory.lookup("W1AW")?["name"] == "Global")
     }
 
+    /// MCL-195: the definition's member list (`callHistory`) is merged while the contest is open, after the primary
+    /// file and before the configured additional ones; "Update from the log" never writes it.
+    @Test func theDefinitionsMemberListIsMergedWhileTheContestIsOpen() async throws {
+        var primary = ""
+        let app = try await TestApp.make { config, dataDir in
+            let copy: URL = dataDir.deletingLastPathComponent().appendingPathComponent("contest-data-copy")
+            try FileManager.default.copyItem(at: Fixtures.contestData, to: copy)
+            config.contestDataDir = copy.path
+            let definition: URL = copy.appendingPathComponent("contests/cq-ww-cw.yaml")
+            let text: String = try String(contentsOf: definition, encoding: .utf8)
+            try Data((text + "\ncallHistory: club_members.yml\n").utf8).write(to: definition)
+            let members = ContestList(id: "club_members", type: .MEMBERS, entries: [["W1AW", "5"], ["DL1ABC", "14"]])
+            try Data(members.yaml().utf8).write(to: copy.appendingPathComponent("multipliers/club_members.yml"))
+            primary = try Self.write("!!Order!!,Call,Name\nW1AW,Hiram\n", "primary.txt", in: dataDir)
+            config.callHistoryFile = primary
+            config.callHistoryExtraFiles = [try Self.write("!!Order!!,Call,Exch1\nDL1ABC,15\n", "extra.txt", in: dataDir)]
+        }
+        await Self.settle(app)
+        let callData: CallDataModel = app.model.callData
+        #expect(callData.callHistory.lookup("W1AW")?["exch1"] == nil)
+        try await app.startCqWwCw()
+        await Self.settle(app)
+        #expect(callData.callHistory.lookup("W1AW")?["exch1"] == "5")
+        #expect(callData.callHistory.lookup("W1AW")?["name"] == "Hiram")
+        #expect(callData.callHistory.lookup("DL1ABC")?["exch1"] == "15", "the operator's additional file comes last")
+        #expect(callData.primaryCallHistoryPath == primary)
+        #expect(callData.primaryCallHistory.size == 1)
+        app.model.contest.deactivate()
+        await Self.settle(app)
+        #expect(callData.callHistory.lookup("W1AW")?["exch1"] == nil)
+    }
+
     // MARK: - #CONTEST
 
     private static func lookupAfterOpening(_ file: String, enabled: Bool) async throws -> TestApp {

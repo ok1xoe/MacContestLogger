@@ -81,6 +81,15 @@ při otevření jiného závodu se logger přepne zpět. Soubor se pamatuje s na
 závodu a nabídne se znovu, až se bude stejný závod zakládat příště. Pro závod,
 který už je otevřený, použijte **Přiřadit závodu…** v Nastavení → Závod → Call history.
 
+## Seznam členů závodu
+
+Definice může jmenovat seznam členů svého klubu (`callHistory: cwops_members.yml` v CWT, seznam v
+`contest-data/multipliers/`, viz [seznamy závodů](contest-lists.md#seznamy-členů-klubů)). Dokud je závod otevřený,
+seznam se přimíchá jako další soubor: po hlavním souboru a před dalšími soubory z Nastavení, takže tam, kde vaše
+soubory říkají něco jiného, platí ony. Do seznamu se nikdy nezapisuje: **Aktualizovat z deníku** a **Vymazat call
+history** mění jen hlavní soubor. Seznam obsahuje jen značky a čísla; číslo dostane pole pojmenované `exch`, `exch1`,
+`nr` nebo `number` (v CWT pole `exch`) a pole jména se z něj nevyplní.
+
 ## Více souborů v jedné tabulce
 
 Obdoba N1MM **File → Import → Import Call History** s více vybranými soubory:

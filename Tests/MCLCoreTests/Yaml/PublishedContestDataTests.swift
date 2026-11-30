@@ -327,4 +327,37 @@ import Testing
         }
         #expect(missing.isEmpty, "\(missing)")
     }
+
+    /// MCL-195: a definition's `callHistory` names a published `MEMBERS` list that passes `mcl-lists check`, holds
+    /// only a call and a number (no names or places of members), and loads as a call history that fills the
+    /// contest's exchange field. CWT names the CWops list.
+    @Test func memberListsOfDefinitionsArePublished() throws {
+        var named: [String: String] = [:]
+        for definition in try ContestCatalog.fromDir(Self.root.appendingPathComponent("contests")) {
+            guard let name = definition.callHistory else { continue }
+            named[definition.id ?? ""] = name
+            let url = try #require(ContestDataPaths.contestMemberList(name, root: Self.root), "\(name)")
+            let list = try ContestList.parse(String(contentsOf: url, encoding: .utf8))
+            #expect(list.type == .MEMBERS, "\(name)")
+            #expect(list.columns == ["call", "nr"], "\(name): call and number only")
+            #expect(list.problems() == [], "\(name)")
+            #expect(list.metadata.source != nil, "\(name): the source is named")
+            let history = CallHistory.load(url.path)
+            #expect(history.size == list.entries.count, "\(name)")
+            let received = (definition.exchange?.received ?? []).compactMap { $0 }
+            let first = try #require(list.entries.first)
+            #expect(history.prefill(first[0], received).entries.map(\.value) == [first[1].uppercased()], "\(name)")
+        }
+        #expect(named["cwops-cwt"] == "cwops_members.yml")
+    }
+
+    /// A member list name is a plain list file name in `multipliers/`; a path or another file type is not resolved.
+    @Test func memberListNamesStayInTheMultipliersDirectory() {
+        let root = URL(fileURLWithPath: "/data/contest-data")
+        #expect(ContestDataPaths.contestMemberList(" cwops_members.yml ", root: root)?.path
+                == "/data/contest-data/multipliers/cwops_members.yml")
+        for bad in [nil, "", "../x.yml", "sub/x.yml", "..yml", "members.csv", "/etc/x.yaml"] {
+            #expect(ContestDataPaths.contestMemberList(bad, root: root) == nil, "\(bad ?? "nil")")
+        }
+    }
 }

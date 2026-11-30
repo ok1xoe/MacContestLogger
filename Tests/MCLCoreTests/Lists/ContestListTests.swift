@@ -101,6 +101,84 @@ import Testing
         #expect(list.entries == [["OK1XOE", "123", "Tomas"]])
     }
 
+    /// MCL-195: a spreadsheet roster (title rows, a header with a cell spanning lines, more columns than wanted)
+    /// gives only the selected columns; a row repeated word for word is kept once.
+    @Test func selectsColumnsByHeader() throws {
+        let roster = """
+            ,CLUB MEMBER ROSTER,,,
+            ,,Last Update,20261130,
+            ,"Paid
+            Thru",Callsign,Number,"First or
+            Nick Name"
+            ,LIFE,ok1xoe,123,Tomas
+            ,2027,W1AW,"4,5",Hiram
+            ,2027,W1AW,"4,5",Hiram
+            """
+        let list = try ContestListConverter.convert(roster, format: .csv, type: .MEMBERS, id: "club",
+                                                    select: ContestListConverter.Selection.parse("Callsign=call, number=nr"))
+        #expect(list.columns == ["call", "nr"])
+        #expect(list.entries == [["OK1XOE", "123"], ["W1AW", "4,5"]])
+        #expect(list.problems() == [])
+        // no row holds every selected header
+        #expect(throws: ContestList.Failure.self) {
+            try ContestListConverter.convert(roster, format: .csv, type: .MEMBERS, id: "club",
+                                             select: ContestListConverter.Selection.parse("Callsign=call,Name=name"))
+        }
+    }
+
+    /// MCL-195: `--delimiter` reads a `|`-separated export (the SKCC list), `--select` picks its columns by header.
+    @Test func commandReadsOtherDelimiters() {
+        var files: [String: String] = [
+            "skcc.txt": "skccnr|call|name|city|state\n1|KC9ECI|Tom|Galesville|WI\n2C|ki4cia|Melinda|Fayette|AL\n",
+            "semi.csv": "OK1XOE;123\nOK2ABC;456\n",
+        ]
+        let read: (String) throws -> String = { path in
+            guard let text = files[path] else { throw ContestList.Failure("missing \(path)") }
+            return text
+        }
+        let write: (String, String) throws -> Void = { path, text in files[path] = text }
+        let skcc = ContestListCommand.run(["convert", "--type", "MEMBERS", "--from", "csv", "--delimiter", "|",
+                                           "skcc.txt", "--select", "call,skccnr=nr", "--id", "skcc"],
+                                          read: read, write: write)
+        #expect(skcc.code == 0)
+        #expect(skcc.text.contains("columns: [call, nr]\nentries:\n  - [KC9ECI, \"1\"]\n  - [KI4CIA, 2C]\n"))
+        let semi = ContestListCommand.run(["convert", "--type", "MEMBERS", "--from", "csv", "--delimiter", ";",
+                                           "semi.csv", "--id", "s"], read: read, write: write)
+        #expect(semi.text.contains("  - [OK2ABC, \"456\"]"))
+        #expect(ContestListCommand.run(["convert", "--type", "MEMBERS", "--from", "csv", "--delimiter", "||",
+                                        "semi.csv", "--id", "s"], read: read, write: write).code == 2)
+    }
+
+    static func field(_ id: String) -> ContestDefinition.ExchangeField {
+        ContestDefinition.ExchangeField(id: id, type: .TEXT, required: true, source: nil, appliesWhen: nil,
+                                        validation: nil, estimate: nil)
+    }
+
+    /// MCL-195: with a field named after Exch1 (CWT's `exch`), a member number goes only there; the `TEXT` name
+    /// field is not filled from Exch1. Without such a field, Java's rules stand (the only free field takes Exch1).
+    @Test func memberNumberGoesToTheExchangeField() throws {
+        let history = CallHistory.parse(ContestList(id: "m", type: .MEMBERS, entries: [["W1AW", "123"]]).n1mmLines())
+        let cwt: [ContestDefinition.ExchangeField] = [
+            Self.field("name"),
+            Self.field("exch"),
+        ]
+        let filled = history.prefill("W1AW", cwt)
+        #expect(filled["exch"] == "123")
+        #expect(filled["name"] == nil)
+        #expect(history.reverse(JavaLinkedMap([("exch", "123")]), cwt, limit: 5) == ["W1AW"])
+        #expect(history.reverse(JavaLinkedMap([("name", "123")]), cwt, limit: 5) == [])
+        // with a Name column (an operator's own file) each field takes its own column
+        let named = CallHistory.parse(["!!Order!!,Call,Name,Exch1", "W1AW,Hiram,123"]).prefill("W1AW", cwt)
+        #expect(named["name"] == "HIRAM")
+        #expect(named["exch"] == "123")
+        // Java: two free TEXT fields without an Exch1 field both take Exch1
+        let other: [ContestDefinition.ExchangeField] = [
+            Self.field("name"),
+            Self.field("qth"),
+        ]
+        #expect(history.prefill("W1AW", other)["qth"] == "123")
+    }
+
     /// A multiplier set reads a `CODES` list as its `valuesFile`; a call history file can be a `MEMBERS` list.
     @Test func setsAndCallHistoryReadListFiles() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

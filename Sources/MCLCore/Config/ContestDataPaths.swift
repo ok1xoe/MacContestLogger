@@ -22,6 +22,16 @@ public enum ContestDataPaths {
         return root
     }
 
+    /// The member list a definition names in `callHistory` (MCL-195): `<root>/multipliers/<name>`. Only a plain
+    /// `.yml` / `.yaml` file name counts (no directory, no `..`); anything else, or a blank name, gives `nil`.
+    public static func contestMemberList(_ name: String?, root: URL) -> URL? {
+        let trimmed: String = KotlinStrings.trim(name ?? "")
+        let lower: String = trimmed.lowercased()
+        guard !trimmed.isEmpty, !trimmed.contains("/"), !trimmed.contains("\\"), !trimmed.hasPrefix("."),
+              lower.hasSuffix(".yml") || lower.hasSuffix(".yaml") else { return nil }
+        return root.appendingPathComponent("multipliers").appendingPathComponent(trimmed)
+    }
+
     /// The target of "Update call history from log" (`AppState.updateCallHistoryFromLog`): the trimmed configured
     /// file (Kotlin `trim()`), or `<data>/CALLHISTORY.txt` when it is blank — then `persist` is `true`: after a
     /// successful save the path goes into `config.callHistoryFile` and the configuration is saved.

@@ -1063,6 +1063,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public var adif: YamlOrderedMap<String>?
     /// The generic text export (Swift-only key): `export: { text: "{date:10} {time:4} {call:13} {nr:-4}" }`.
     public var export: Export?
+    /// The contest's member list (Swift-only key): a `MEMBERS` list file in the contest data's `multipliers/`
+    /// directory (`callHistory: cwops_members.yml`), merged into the call history while the contest is open. An
+    /// older app ignores the key, so it needs no `requires`.
+    public var callHistory: String?
 
     public struct Export: YamlRecord, Equatable, Sendable {
         public var text: String?
@@ -1165,5 +1169,6 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         inState = object.decode("inState", as: InState.self)
         adif = object.map("adif", of: String.self)
         export = object.decode("export", as: Export.self)
+        callHistory = object.string("callHistory")
     }
 }

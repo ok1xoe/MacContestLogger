@@ -46,6 +46,27 @@ entries:
 - **Call history:** seznam `MEMBERS` vybraný jako soubor call history (Nastavení → Závod → Call history, nebo vlastní
   soubor závodu). `call` je značka. `nr` jde do Exch1, a když žádný sloupec není výměna, jde tam druhý sloupec.
   `name`, `state`, `sect`, `loc`, `cqzone` a podobné sloupce odpovídají sloupcům N1MM a každý další jde do UserText.
+- **Seznam členů závodu:** definice jmenuje seznam `MEMBERS` v `contest-data/multipliers/` klíčem
+  `callHistory: <seznam>.yml`. Dokud je závod otevřený, seznam se přimíchá do call history jako další soubor (viz
+  [call history](call-history.md#seznam-členů-závodu)), takže číslo člena vyplní výměnu. Aktualizace v aplikaci
+  seznam stáhne spolu s definicemi.
+
+## Seznamy členů klubů
+
+Zveřejněný seznam členů obsahuje **jen značku a členské číslo** (`columns: [call, nr]`), nikdy jména ani místa.
+Do `contest-data/` patří seznam jen tehdy, když ho klub zveřejňuje otevřeně; jinak si příkazem níže uděláte vlastní
+kopii a vyberete ji jako další soubor call history (Nastavení → Závod → Call history).
+
+| Klub | Závody | V `contest-data/` | Vlastní kopie |
+|---|---|---|---|
+| CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | viz níže |
+| SKCC | Sprintathon, WES, QSO Party (zatím bez definic) | ne | viz níže |
+| Feld Hell Club | Feld Hell Sprints (zatím bez definic) | ne | viz níže |
+
+Příkazy (`curl` a `mcl-lists convert`) jsou v [anglické stránce](../contest-lists.md#club-member-lists): CWops
+`--select "Callsign=call,Number=nr"`, SKCC `--delimiter '|' --select "call,skccnr=nr"` (číslo si nechá příponu
+C/T/S, bývalá značka má /SK nebo /EX), Feld Hell `--select "CALLSIGN=call,FHC#=nr"`. Seznam Feld Hell má pár řádků,
+které nejsou jedna značka (`OS2AD (ON2AD, OO2AD …)`, `RESERVED`); `mcl-lists check` je ohlásí.
 
 ## `mcl-lists`
 
@@ -75,3 +96,11 @@ Vstupní formáty `convert --from`:
 
 `--columns` pojmenuje sloupce vstupu `csv`, `eq` a `tsv`. Řádky začínající `#` se přeskočí. Soubor, který není
 v UTF-8, se čte jako Windows-1250.
+
+- `--delimiter <znak>` odděluje buňky vstupu `csv` (výchozí `,`): `--delimiter '|'`, `--delimiter ';'`,
+  `--delimiter tab`. Buňka v uvozovkách může mít víc řádků (export z tabulky).
+- `--select Hlavička=sloupec,…` čte soubor s řádkem hlaviček: hlavičkou je první řádek, který obsahuje všechny
+  jmenované hlavičky (na velikosti písmen a mezerách nezáleží), řádky nad ním se přeskočí a zůstanou jen tyto
+  sloupce v daném pořadí a pod danými jmény (`--select "Callsign=call,Number=nr"`; samotné `call` si jméno nechá).
+  Tak se vynechají jména a adresy.
+- Řádek opakovaný slovo od slova zůstane jednou.

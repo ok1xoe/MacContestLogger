@@ -55,6 +55,9 @@ public final class CallDataModel {
     @ObservationIgnored public var contestContext: @MainActor () -> ContestContext? = { nil }
     /// The active contest's own call history file (`ContestSetup.callHistoryFile`; wired by the app).
     @ObservationIgnored public var contestCallHistoryFile: @MainActor () -> String? = { nil }
+    /// The active contest's member list (the definition's `callHistory`, resolved in the contest data; wired by the
+    /// app): merged like an additional file, before the configured additional files (MCL-195).
+    @ObservationIgnored public var contestMemberList: @MainActor () -> String? = { nil }
     /// The active contest's own master.scp (`ContestSetup.scpFile`, N1MM Associated Files; wired by the app).
     @ObservationIgnored public var contestScpFile: @MainActor () -> String? = { nil }
 
@@ -128,7 +131,8 @@ public final class CallDataModel {
         let own: String = KotlinStrings.trim(contestCallHistoryFile() ?? "")
         let primary: String = own.isEmpty ? KotlinStrings.trim(config.config.callHistoryFile) : own
         var extras: [String] = []
-        for raw in config.config.callHistoryExtraFiles {
+        // The contest's member list (the definition's `callHistory`) comes first, the operator's own files after it.
+        for raw in [contestMemberList() ?? ""] + config.config.callHistoryExtraFiles {
             let path: String = KotlinStrings.trim(raw)
             if !path.isEmpty && path != primary && !extras.contains(path) {
                 extras.append(path)
@@ -251,6 +255,7 @@ public final class CallDataModel {
             _ = config.config.callHistoryFile
             _ = config.config.callHistoryExtraFiles
             _ = contestCallHistoryFile()
+            _ = contestMemberList()
             _ = contestScpFile()
             _ = contestContext()
         } onChange: { [weak self] in

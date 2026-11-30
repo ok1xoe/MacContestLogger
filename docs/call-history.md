@@ -81,6 +81,15 @@ logger switches back when another contest is opened. The file is remembered with
 contest's setup and offered again the next time the same contest is created. For a contest
 that is already open, use **Přiřadit závodu…** in Settings → Contest → Call history.
 
+## A contest's member list
+
+A definition can name its club's member list (`callHistory: cwops_members.yml` in CWT, a list in
+`contest-data/multipliers/`, see [contest lists](contest-lists.md#club-member-lists)). While that contest is open,
+the list is merged like an additional file: after the main file and before the additional files of Settings, so your
+own files win where they say something else. It is never written to: **Update from the log** and **Clear call
+history** change only the main file. The list holds only calls and numbers; a field named `exch`, `exch1`, `nr` or
+`number` takes the number (in CWT the `exch` field), and a name field is not filled from it.
+
 ## Several files in one table
 
 Equivalent of N1MM's **File → Import → Import Call History** with several files selected:
