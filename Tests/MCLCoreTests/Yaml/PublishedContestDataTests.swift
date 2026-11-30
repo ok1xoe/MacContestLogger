@@ -23,11 +23,18 @@ import Testing
         #expect(Set(fixtureFiles).isSubset(of: Set(publishedFiles)))
         // The indexes list the published files (more than the fixture's); the index tests below check them.
         for path in publishedFiles where fixtureFiles.contains(path) && !path.hasPrefix("index") {
-            let a = try Data(contentsOf: published.appendingPathComponent(path))
+            var a = try Data(contentsOf: published.appendingPathComponent(path))
             let b = try Data(contentsOf: fixture.appendingPathComponent(path))
             if Self.replacedAfterPort.contains(path) {
                 // A placeholder of the Java corpus, replaced by the real data since; checked by its own test.
                 continue
+            }
+            if Self.waeCountriesAfterPort.contains(path) {
+                // CQ WW counts the WAE entities besides DXCC (MCL-174): only the countries line names the new set.
+                let text = String(decoding: a, as: UTF8.self)
+                #expect(text.components(separatedBy: Self.waeCountriesLine).count == 2,
+                        "\(path): the countries line is expected once")
+                a = Data(text.replacingOccurrences(of: Self.waeCountriesLine, with: Self.dxccCountriesLine).utf8)
             }
             if Self.operatingAddedAfterPort.contains(path) {
                 // The Java definition unchanged, followed only by the `operating` block verified since (MCL-28).
@@ -51,6 +58,15 @@ import Testing
     static let replacedAfterPort: Set<String> = [
         "multipliers/ok_om_districts.csv", "multipliers/ok_om_districts.yaml",
     ]
+
+    /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`) instead of the DXCC set
+    /// (MCL-174); the rest of each file is the Java definition.
+    static let waeCountriesAfterPort: Set<String> = [
+        "contests/cq-ww-cw.yaml", "contests/cq-ww-ssb.yaml", "contests/cq-ww-rtty.yaml",
+    ]
+    static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
+    static let waeCountriesLine: String =
+        "{ id: countries, set: cqww_countries, from: callsign, scope: PER_BAND }   # DXCC + WAE (MCL-174)"
 
     static var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

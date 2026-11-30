@@ -173,6 +173,7 @@ multipliers/arci_spc.yaml
 multipliers/arrl_sections.csv
 multipliers/arrl_sections.yaml
 multipliers/cq_zones.yaml
+multipliers/cqww_countries.yaml
 multipliers/cqp_counties.csv
 multipliers/cqp_counties.yaml
 multipliers/cqp_qth.yaml
