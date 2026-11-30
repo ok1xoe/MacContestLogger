@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: xe_states
+type: CODES
+metadata:
+  name: "Mexican states (ARRL contest multipliers)"
+  source: "https://contests.arrl.org/contestmultipliers.php?a=xe"
+  updated: "2026-11-30"
+columns: [code, name]
+entries:
+  - [AGS, Aguascalientes]
+  - [BAC, Baja California]
+  - [BCS, Baja California Sur]
+  - [CAM, Campeche]
+  - [CHH, Chihuahua]
+  - [CHI, Chiapas]
+  - [CMX, Ciudad de México]
+  - [COA, Coahuila]
+  - [COL, Colima]
+  - [DGO, Durango]
+  - [EMX, Estado de México]
+  - [GRO, Guerrero]
+  - [GTO, Guanajuato]
+  - [HGO, Hidalgo]
+  - [JAL, Jalisco]
+  - [MIC, Michoacán]
+  - [MOR, Morelos]
+  - [NAY, Nayarit]
+  - [NLE, Nuevo León]
+  - [OAX, Oaxaca]
+  - [PUE, Puebla]
+  - [QRO, Querétaro]
+  - [QUI, Quintana Roo]
+  - [SIN, Sinaloa]
+  - [SLP, San Luis Potosí]
+  - [SON, Sonora]
+  - [TAB, Tabasco]
+  - [TAM, Tamaulipas]
+  - [TLX, Tlaxcala]
+  - [VER, Veracruz]
+  - [YUC, Yucatán]
+  - [ZAC, Zacatecas]

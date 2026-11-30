@@ -84,3 +84,26 @@ import Testing
         #expect(!set.isExpected("ABC"))
     }
 }
+
+/// The Mexican states (MCL-193): the ARRL abbreviations, and the FMRE ones for the XE RTTY Contest.
+@Suite struct XeStatesTests {
+
+    @Test func arrlAndFmreListsDiffer() throws {
+        let registry = try HrCountiesTests.registry()
+        let arrl = try registry.get("xe_states")
+        let fmre = try registry.get("xe_states_fmre")
+        #expect(arrl.enumerable && fmre.enumerable)
+        #expect(arrl.values.count == 32 && fmre.values.count == 32)
+        for (a, f) in [("BAC", "BC"), ("CHI", "CHS"), ("CMX", "CDMX"), ("NLE", "NL"), ("QUI", "QTR"), ("TAM", "TMS")] {
+            #expect(arrl.isExpected(a) && !arrl.isExpected(f), "\(a)")
+            #expect(fmre.isExpected(f) && !fmre.isExpected(a), "\(f)")
+        }
+        #expect(arrl.values.first { $0.key == "CMX" }?.label == "Ciudad de México")
+    }
+
+    @Test func xeRttyUsesTheFmreList() throws {
+        let text = try String(contentsOf: PublishedContestDataTests.root.appendingPathComponent("contests/xe-rtty.yaml"),
+                              encoding: .utf8)
+        #expect(text.contains("set: xe_states_fmre"))
+    }
+}

@@ -259,6 +259,9 @@ multipliers/ww_digi_grid.csv
 multipliers/xe_call_areas.csv
 multipliers/xe_call_areas.yaml
 multipliers/xe_states.yaml
+multipliers/xe_states.yml
+multipliers/xe_states_fmre.yaml
+multipliers/xe_states_fmre.yml
 multipliers/yo_counties.csv
 multipliers/yo_counties.yaml
 multipliers/yu_counties.csv

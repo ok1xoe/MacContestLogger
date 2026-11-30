@@ -1,0 +1,10 @@
+schemaVersion: 1
+id: xe_states_fmre
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata:
+  name: "Mexican states (FMRE)"
+  description: "The 32 Mexican states and Ciudad de México with the abbreviations of the FMRE XE RTTY Contest rules (BC, CHS, CDMX, NL, QTR, TMS differ from the ARRL list)."
+validation: { keyPattern: "^[A-Z]{2,4}$" }
+valuesFile: xe_states_fmre.yml
