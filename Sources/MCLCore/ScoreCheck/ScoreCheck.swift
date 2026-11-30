@@ -315,14 +315,29 @@ public enum ScoreCheck {
         }
         // The QSO's date and time for the DXCC lookup (Club Log data are date-ranged; the other sources ignore it).
         let date: Date? = qsoDate(text.string(tok[2]), text.string(tok[3]))
+        // My sent exchange of the line (after `sentCall`) in the order of the definition's sent fields, for the
+        // conditions on my own sent values (`receivedEqualsSent`, MCL-199).
+        let sentTokens: [String] = (0..<sent).map { text.string(tok[5 + $0]) }
+        let exchangeSent: String = sentFlat(session.definition, sentTokens)
         do {
             // Java 4-argument `log` with `Instant.now()` (without TOUR the time is irrelevant)
             try session.log(call: hisCall, band: band(text.string(tok[0])), mode: mode(text.string(tok[1])),
-                            receivedRaw: received, dxccAt: date)
+                            receivedRaw: received, dxccAt: date, exchangeSent: exchangeSent)
         } catch {
             throw Failure(error)
         }
         return (hisCall, date)
+    }
+
+    /// The Cabrillo sent tokens (in `cabrillo.sentOrder`) as the stored flat sent exchange (in the order of
+    /// `exchange.sent`; a field missing from the line is `-`).
+    static func sentFlat(_ definition: ContestDefinition, _ tokens: [String]) -> String {
+        let order: [String?] = definition.cabrillo?.sentOrder ?? []
+        let fields = definition.exchange?.sent ?? []
+        return fields.map { field -> String in
+            guard let id = field?.id, let index = order.firstIndex(of: id), index < tokens.count else { return "-" }
+            return tokens[index]
+        }.joined(separator: " ")
     }
 
     /// Cabrillo `yyyy-mm-dd` + `hhmm` (UTC); `nil` when either does not read.

@@ -77,8 +77,10 @@ extension EntryModel {
             && isShown(.bandButtons)
         let exchange: String = form.contestExchange.entries.map { ($0.0 ?? "") + "=" + ($0.1 ?? "") }
             .joined(separator: "\u{1}")
+        let sent: String? = wanted ? previewSent : nil
         let key: String? = wanted ? [form.call, form.mode.rawValue, exchange, contest.activeId ?? "",
-                                     String(logbook.revision), previewQth ?? ""].joined(separator: "\u{2}") : nil
+                                     String(logbook.revision), previewQth ?? "", sent ?? ""]
+            .joined(separator: "\u{2}") : nil
         guard key != bandStatusKey || (key == nil && !bandStatuses.isEmpty) else { return }
         bandStatusKey = key
         var next: [Band: CallBandStatus] = [:]
@@ -87,7 +89,8 @@ extension EntryModel {
             let at: Date = now()
             for row in EntryGrid.of(contest).rows {
                 if let result = contest.runtime.peek(call: form.call, band: row.band.adif, mode: mode,
-                                                     exchange: effectiveExchange, ownQth: previewQth, at: at) {
+                                                     exchange: effectiveExchange, ownQth: previewQth, at: at,
+                                                     exchangeSent: sent) {
                     next[row.band] = CallBandStatus(result)
                 }
             }

@@ -426,6 +426,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// The worked station is maritime mobile (its call ends with `/MM`), e.g. OK-OM DX 6.3 or CQ WW, where it
         /// is no country multiplier (MCL-177). Swift-only key.
         public var workedMaritimeMobile: Bool?
+        /// The received field equals my own sent value of a sent field, both trimmed and upper-cased: my own
+        /// district is no multiplier (OK CW, DXLog `OWN_MULT_VALID=NO`; MCL-199). False when either is missing.
+        /// Swift-only key.
+        public var receivedEqualsSent: ReceivedEqualsSent?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -487,6 +491,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             inState = object.bool("inState")
             fieldMatches = object.decode("fieldMatches", as: FieldMatches.self)
             workedMaritimeMobile = object.bool("workedMaritimeMobile")
+            receivedEqualsSent = object.decode("receivedEqualsSent", as: ReceivedEqualsSent.self)
         }
     }
 
@@ -500,6 +505,22 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
 
         static func == (lhs: ConditionBox, rhs: ConditionBox) -> Bool {
             lhs.value == rhs.value
+        }
+    }
+
+    /// `receivedEqualsSent: { field: district, sent: out }` — a received field id and a sent field id.
+    public struct ReceivedEqualsSent: YamlRecord, Equatable, Sendable {
+        public var field: String?
+        public var sent: String?
+
+        public init(field: String?, sent: String?) {
+            self.field = field
+            self.sent = sent
+        }
+
+        public init(yaml object: YamlObject) {
+            field = object.string("field")
+            sent = object.string("sent")
         }
     }
 

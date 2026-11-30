@@ -229,8 +229,10 @@ public final class ContestModel {
 
     /// Kotlin `contest.preview(...)` while typing (dupe and multiplier highlighting); an engine error keeps the
     /// previous preview.
-    public func preview(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>, ownQth: String?) {
-        try? runtime.preview(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth)
+    public func preview(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>, ownQth: String?,
+                        exchangeSent: String? = nil) {
+        try? runtime.preview(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth,
+                             exchangeSent: exchangeSent)
         lastPreview = runtime.lastPreview
     }
 
@@ -238,10 +240,11 @@ public final class ContestModel {
     /// goes to the status line.
     @discardableResult
     public func log(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>, ownQth: String?,
-                    at: Date = Date()) -> ContestSession.LogResult? {
+                    at: Date = Date(), exchangeSent: String? = nil) -> ContestSession.LogResult? {
         defer { sync() }
         do {
-            return try runtime.log(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth, at: at)
+            return try runtime.log(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth, at: at,
+                                   exchangeSent: exchangeSent)
         } catch {
             status.showVerbatim(error.description)
             return nil
@@ -252,9 +255,10 @@ public final class ContestModel {
     /// `"<source>: import selhal (…)"`); an engine error is thrown, the status line is not touched.
     @discardableResult
     func logOrThrow(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>, ownQth: String?,
-                    at: Date) throws(ContestSessionError) -> ContestSession.LogResult? {
+                    at: Date, exchangeSent: String? = nil) throws(ContestSessionError) -> ContestSession.LogResult? {
         defer { sync() }
-        return try runtime.log(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth, at: at)
+        return try runtime.log(call: call, band: band, mode: mode, exchange: exchange, ownQth: ownQth, at: at,
+                               exchangeSent: exchangeSent)
     }
 
     /// Menu `contest.none` (Kotlin `contest.deactivate()`): free logging. **A deliberate divergence from Kotlin**,

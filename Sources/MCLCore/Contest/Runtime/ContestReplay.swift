@@ -90,7 +90,8 @@ public enum ContestReplay {
                 // `exchangeRcvd`/`exchangeSent` "" behaves like Java `null` (both → no tokens).
                 let result = try fresh.replayLogged(call: q.call, band: band.adif, mode: q.mode?.rawValue ?? "",
                                                     exchangeRcvdFlat: q.exchangeRcvd, serialRcvd: q.serialRcvd,
-                                                    at: q.timestampUtc ?? now(), ownQth: fresh.ownQthFromSent(q.exchangeSent))
+                                                    at: q.timestampUtc ?? now(), ownQth: fresh.ownQthFromSent(q.exchangeSent),
+                                                    exchangeSent: q.exchangeSent)
                 listener(q, result)
                 replayed += 1
             } catch {

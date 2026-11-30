@@ -349,6 +349,31 @@ import Testing
         #expect(result.notes.isEmpty, "\(result.notes)")
     }
 
+    @Test func ownMultiplierIsExcludedByMySentExchange() throws {
+        let body = """
+            CABRILLO_LINE=FREQ;MODE;DATE;TIME;MYCALL;SENT;EXCHANGE;CALL;RCVD1;RCVD2
+            FIELD_RCVD_TYPE=MULT
+            MULT1_TYPE=CUSTOM
+            MULT1_FIELD=RCVD
+            MULT1_COUNT=PER_BAND
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            [MULTIPLIERS START]
+            APA=Praha 1
+            APB=Praha 2
+            [MULTIPLIERS END]
+            """
+        let result = Self.convert(Self.file(body))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        let binding = try #require(check.definition?.multipliers?.first ?? nil)
+        let field = try #require(binding.from)
+        #expect(binding.when?.not?.receivedEqualsSent == .init(field: field, sent: "exch"))
+        #expect(!result.notes.map(\.construct).contains("OWN_MULT_VALID"), "\(result.notes)")
+        // OWN_MULT_VALID=YES: my own district counts.
+        let valid = Self.convert(Self.file("OWN_MULT_VALID=YES\n" + body))
+        #expect(Self.check(valid).definition?.multipliers?.first??.when == nil)
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {

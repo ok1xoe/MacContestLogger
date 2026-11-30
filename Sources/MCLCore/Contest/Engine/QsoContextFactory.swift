@@ -98,8 +98,10 @@ public final class QsoContextFactory: Sendable {
     /// - Parameters:
     ///   - ownQth: my county (rover / county line), otherwise `nil`
     ///   - date: the QSO time for the DXCC lookup (`nil` = now; only Club Log data use it)
+    ///   - sent: my sent exchange of the QSO, field id → value (`ContestSession.sentFromFlat`)
     public func build(call: String?, band: String?, mode: String?, receivedRaw: JavaLinkedMap<String>?,
-                      ownQth: String? = nil, at date: Date? = nil) throws(QsoContextError) -> QsoContext {
+                      ownQth: String? = nil, at date: Date? = nil,
+                      sent: JavaLinkedMap<String> = JavaLinkedMap()) throws(QsoContextError) -> QsoContext {
         let worked = dxcc.resolve(call, at: date)
         let workedClass: String?
         do {
@@ -128,6 +130,7 @@ public final class QsoContextFactory: Sendable {
                                  ownItuZone: ownItuZone, ownQth: qth, bonusStation: call.map { isBonus($0) } ?? false,
                                  date: date)
         context.ownInState = ownInState
+        context.sent = sent
         return context
     }
 }

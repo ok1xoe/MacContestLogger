@@ -206,6 +206,8 @@ public enum DxlogImport {
         var dxBands: [String] = []
         var bands: [String] = []
         var sent: [Field] = []
+        /// `OWN_MULT_VALID=NO` became a `receivedEqualsSent` exception on the multipliers.
+        var ownMultMapped = false
         var received: [Field] = []
         var slots: [String: [SlotField]] = [:]
         var classes: [(id: String, when: Cond)] = []
@@ -657,6 +659,11 @@ public enum DxlogImport {
         mutating func multipliers() -> [String] {
             var lines: [String] = []
             var customSet: String?
+            // OWN_MULT_VALID=NO (the DXLog default): my own exchange multiplier (the value in my sent exchange
+            // field) does not count. Only listed / field multipliers, not derived ones (DXCC, WPX, zones).
+            let ownSent: String? = sent.first(where: { $0.id == "exch" && $0.source == "FROM_STATION" })?.id
+            let ownExcluded: Bool = !yes("OWN_MULT_VALID") && ownSent != nil
+            var ownApplied = false
             for index in 1...3 {
                 let type = value("MULT\(index)_TYPE").uppercased()
                 guard !type.isEmpty else { continue }
@@ -724,6 +731,10 @@ public enum DxlogImport {
                 multId = uniqueId(multId, among: Array(multIds.values))
                 let scope = multScope(value("MULT\(index)_COUNT"), index: index)
                 var when = Cond()
+                if ownExcluded, let ownSent, ["CUSTOM", "FIELD", "NUM"].contains(type) {
+                    when = when.and(Cond("receivedEqualsSent", "{ field: \(from), sent: \(ownSent) }").negated())
+                    ownApplied = true
+                }
                 for exception in file.values("MULT\(index)_EXCEPTION") {
                     guard let semicolon = exception.lastIndex(of: ";") else {
                         note("MULT exception", "MULT\(index)_EXCEPTION=\(exception) is unreadable.")
@@ -759,6 +770,7 @@ public enum DxlogImport {
                 lines.append(text + " }")
                 multIds[index] = multId
             }
+            ownMultMapped = ownApplied
             if value("MULT_SUM").uppercased() == "NO" {
                 // Multipliers are only shown (e.g. a worked-DXCC window), the score is the QSO points.
             } else if !value("MULT_SUM").isEmpty, value("MULT_SUM").uppercased() != "ALL" {
@@ -1079,7 +1091,7 @@ public enum DxlogImport {
                 note("QTC", "QTC traffic is not mapped (add scoring.qtc by hand).")
             }
             let fieldMultipliers = (1...3).contains { ["CUSTOM", "FIELD", "NUM"].contains(value("MULT\($0)_TYPE").uppercased()) }
-            if fieldMultipliers && !yes("OWN_MULT_VALID") {
+            if fieldMultipliers && !yes("OWN_MULT_VALID") && !ownMultMapped {
                 note("OWN_MULT_VALID", "OWN_MULT_VALID is NO: a station with my own exchange multiplier counts in "
                      + "DXLog as no multiplier; not mapped.")
             }
