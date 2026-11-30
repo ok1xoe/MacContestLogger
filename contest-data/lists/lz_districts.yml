@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: lz_districts
+type: CODES
+metadata:
+  name: "Bulgarian districts (LZ DX Contest)"
+  description: "LZ DX Contest districts, official BFRA rules (lzdx.bfra.bg)"
+  source: "https://lzdx.bfra.bg/rulesen.html"
+columns: [code, name]
+entries:
+  - [BU, BURGAS]
+  - [BL, BLAGOEVGRAD]
+  - [VN, VARNA]
+  - [VT, VELIKO TARNOVO]
+  - [VD, VIDIN]
+  - [VR, VRATSA]
+  - [GA, GABROVO]
+  - [DO, DOBRICH]
+  - [KA, KARDZHALI]
+  - [KD, KYUSTENDIL]
+  - [LV, LOVECH]
+  - [MN, MONTANA]
+  - [PA, PAZARDZHIK]
+  - [PK, PERNIK]
+  - [PL, PLEVEN]
+  - [PD, PLOVDIV]
+  - [RZ, RAZGRAD]
+  - [RS, RUSE]
+  - [SS, SILISTRA]
+  - [SL, SLIVEN]
+  - [SM, SMOLYAN]
+  - [SF, "SOFIA (CITY)"]
+  - [SO, "SOFIA (DISTRICT)"]
+  - [SZ, STARA ZAGORA]
+  - [TA, TARGOVISHTE]
+  - [HA, HASKOVO]
+  - [SN, SHUMEN]
+  - [YA, YAMBOL]

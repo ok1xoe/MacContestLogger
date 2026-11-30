@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: yu_counties
+type: CODES
+metadata:
+  name: "Serbian counties (YUDX)"
+  description: "Serbian counties (okrugi), official YUDX HF Contest rules 2026"
+  source: "https://yudx.yu1srs.org.rs/"
+columns: [code, name]
+entries:
+  - [BGD, Beograd]
+  - [BOR, Borski]
+  - [BRA, Braničevski]
+  - [JAB, Jablanički]
+  - [JBB, Južnobački]
+  - [JBN, Južnobanatski]
+  - [KMO, Kosovsko-mitrovački]
+  - [KOL, Kolubarski]
+  - [KOS, Kosovski]
+  - [KPO, Kosovsko-pomoravski]
+  - [MAC, Mačvanski]
+  - [MOR, Moravički]
+  - [NIS, Nišavski]
+  - [PCI, Pčinjski]
+  - [PEC, Pećki]
+  - [PIR, Pirotski]
+  - [POD, Podunavski]
+  - [POM, Pomoravski]
+  - [PRI, Prizrenski]
+  - [RAN, Rasinski]
+  - [RAS, Raški]
+  - [SBB, Severnobački]
+  - [SBN, Srednjebanatski]
+  - [SBT, Severnobanatski]
+  - [SRM, Sremski]
+  - [SUM, Šumadijski]
+  - [TOP, Toplički]
+  - [ZAJ, Zaječarski]
+  - [ZBB, Zapadnobački]
+  - [ZLA, Zlatiborski]

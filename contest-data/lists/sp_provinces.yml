@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: sp_provinces
+type: CODES
+metadata:
+  name: "Polish voivodeships (SP DX Contest)"
+  description: "Polish voivodeships: the one-letter codes of the SP DX Contest"
+  source: "https://spdxcontest.pzk.org.pl/"
+columns: [code, name]
+entries:
+  - [B, Podlaskie]
+  - [C, Kujawsko-Pomorskie]
+  - [D, Dolnośląskie]
+  - [F, Lubuskie]
+  - [G, Pomorskie]
+  - [J, Świętokrzyskie]
+  - [K, Małopolskie]
+  - [L, Lubelskie]
+  - [M, Mazowieckie]
+  - [O, Opolskie]
+  - [P, Wielkopolskie]
+  - [R, Podkarpackie]
+  - [S, Śląskie]
+  - [T, Łódzkie]
+  - [U, Warmińsko-Mazurskie]
+  - [Z, Zachodniopomorskie]
