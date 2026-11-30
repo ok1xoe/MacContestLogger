@@ -9,7 +9,8 @@
 #   (the condition would hold for every QSO): contests/cq-ww-cw.yaml, contests/cq-ww-ssb.yaml,
 #   contests/cq-ww-rtty.yaml, contests/ok-om-dx-cw.yaml, contests/ok-om-dx-ssb.yaml.
 #   Also left out: multiplier sets whose values file is a YAML list (rc1 reads values files as CSV) and the
-#   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml.
+#   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml,
+#   multipliers/kda_districts.yaml, contests/un-dx.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -154,7 +155,6 @@ contests/uba-spring.yaml
 contests/ukei-dx.yaml
 contests/ukrainian-dx.yaml
 contests/uksmg-summer.yaml
-contests/un-dx.yaml
 contests/ure-municipalities.yaml
 contests/vhf-dx.yaml
 contests/vhf-serial.yaml
@@ -207,7 +207,7 @@ multipliers/it_provinces.yaml
 multipliers/itu_zones.yaml
 multipliers/ja_prefectures.csv
 multipliers/ja_prefectures.yaml
-multipliers/kda_districts.yaml
+multipliers/kda_districts.yml
 multipliers/licence_years.yaml
 multipliers/licence_years_2d.yaml
 multipliers/lz_districts.csv

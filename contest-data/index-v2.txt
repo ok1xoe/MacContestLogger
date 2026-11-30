@@ -211,6 +211,7 @@ multipliers/itu_zones.yaml
 multipliers/ja_prefectures.csv
 multipliers/ja_prefectures.yaml
 multipliers/kda_districts.yaml
+multipliers/kda_districts.yml
 multipliers/last_letters.yaml
 multipliers/licence_years.yaml
 multipliers/licence_years_2d.yaml
