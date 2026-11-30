@@ -73,6 +73,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `dupe: { reworkMinutes: 30 }` | stejnou stanici (v rámci `scope`) lze znovu pracovat 30 minut po posledním započítaném QSO | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | přijaté pole je součástí dupe: mobilní stanice nebo rover v jiném okrese / čtverci je nová stanice | `DupeSqlString` |
 | `period.sessions: { start: "1200", minutes: 60, resetMultipliers: true }` | v každém sezení se násobiče počítají znovu | `ResetMultsEverySession` |
+| `period.sessions: { …, resetDupes: false }` | stanice spojená v dřívějším sezení zůstává opakovaným spojením (výchozí je, že se v každém sezení pracuje znovu); se `start: "0000", minutes: 1440` jsou sezení dny UTC | — |
 | `numbering: { perBand: true }` | pořadové číslo běží na každém pásmu zvlášť; s `multiOpOnly: true` jen v kategorii s více vysílači (`MULTI-OP` s `UNLIMITED` / `DISTRIBUTED`) | `QsoNumbersByBand 1` / `2` |
 | `workable: { continentIs: EU }` | koho lze pracovat (libovolná podmínka); QSO mimo se zapíše s varováním a nemá body ani násobiče | `IsWorkable` |
 | přijaté pole `prefill: [ { when: { entityIn: [223] }, value: "400" }, { value: "100" } ]` | mezerník při opuštění pole volačky vloží do pole, dokud je prázdné, hodnotu prvního pravidla, jehož podmínka platí pro pracovanou stanici (pravidlo bez `when` platí vždy); napsaná hodnota se nikdy nenahradí. Definice ARRL DX (W/VE a DX) to používají pro výchozí výkon DX stanice (100 W; 200 W UA/UA2/UA9/UK/UN/UR; 400 W G/GM/GI/GD/GW; 500 W I/IS) | výchozí výkon ARRL DX |

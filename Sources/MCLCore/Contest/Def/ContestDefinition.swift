@@ -210,17 +210,23 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var minutes: Int?
         /// N1MM `ResetMultsEverySession`: the multipliers count anew in every session (Swift-only key).
         public var resetMultipliers: Bool?
+        /// `false`: a station worked in an earlier session is still a dupe (the sessions only reset the multipliers,
+        /// DXLog `MULTn_COUNT=PER_PERIOD` with `DOUBLE_QSO=PER_BAND`). `nil`/`true`: each session is worked anew, as
+        /// N1MM TOUR (MCL-201). Swift-only key.
+        public var resetDupes: Bool?
 
-        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil) {
+        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil, resetDupes: Bool? = nil) {
             self.start = start
             self.minutes = minutes
             self.resetMultipliers = resetMultipliers
+            self.resetDupes = resetDupes
         }
 
         public init(yaml object: YamlObject) {
             start = object.string("start")
             minutes = object.int("minutes").map(Int.init)
             resetMultipliers = object.bool("resetMultipliers")
+            resetDupes = object.bool("resetDupes")
         }
     }
 

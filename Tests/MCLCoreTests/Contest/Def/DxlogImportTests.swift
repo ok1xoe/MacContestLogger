@@ -130,14 +130,15 @@ import Testing
             ("PER_MODE", .PER_MODE, nil, false),
             ("PER_BAND_MODE_RCVD", .PER_BAND_MODE, "exch", false),
             ("PER_PERIOD_BAND", .PER_BAND, nil, true),
-            ("PER_BAND_DAY", .PER_BAND, nil, true),
+            ("PER_BAND_DAY", .PER_BAND, nil, false),   // one-day sessions (MCL-201)
         ]
         for (kind, scope, byField, noted) in cases {
             let result = Self.convert(Self.file("DOUBLE_QSO=\(kind)"))
             let definition = try #require(Self.check(result).definition, "\(kind)")
             #expect(definition.dupe?.scope == scope, "\(kind)")
             #expect(definition.dupe?.byField == byField, "\(kind)")
-            #expect(result.notes.contains { $0.construct.hasPrefix("DOUBLE_QSO") } == noted, "\(kind)")
+            // per period without contest periods: a TODO (PERIOD)
+            #expect(!result.notes.isEmpty == noted, "\(kind) \(result.notes)")
         }
         let numbered = try #require(Self.check(Self.convert(Self.file("QSO_NUMBER=PER_BAND"))).definition)
         #expect(numbered.numbering?.perBand == true)
@@ -397,6 +398,32 @@ import Testing
         #expect(definition.exchange?.sent?.last??.id == "exch")
         #expect(definition.exchange?.sent?.last??.source == .FROM_STATION)
         #expect(definition.cabrillo?.sentOrder?.contains("exch") == false)
+    }
+
+    @Test func periodsMapToSessions() throws {
+        let base = "PERIOD=ON\nPERIOD_LENGTH=60\nCONTEST_FIRST_HOUR=4\nMULT1_TYPE=DXCC\nMULT1_FIELD=FROM_DXCC\n"
+            + "POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1\n"
+        // Dupes and multipliers per period.
+        let both = Self.convert(Self.file(base + "DOUBLE_QSO=PER_PERIOD_BAND\nMULT1_COUNT=PER_PERIOD_BAND"))
+        #expect(!Self.check(both).hasErrors, "\(Self.check(both).issues)")
+        #expect(both.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetMultipliers: true }"))
+        #expect(both.yaml.contains("dupe: { scope: PER_BAND }"))
+        #expect(both.notes.isEmpty, "\(both.notes)")
+        // Multipliers per period, dupes over the contest.
+        let mults = Self.convert(Self.file(base + "DOUBLE_QSO=PER_BAND\nMULT1_COUNT=PER_PERIOD"))
+        #expect(mults.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetMultipliers: true, resetDupes: false }"))
+        #expect(mults.notes.isEmpty, "\(mults.notes)")
+        // Neither: the periods only structure the contest.
+        let none = Self.convert(Self.file(base + "DOUBLE_QSO=PER_BAND\nMULT1_COUNT=PER_BAND"))
+        #expect(none.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetDupes: false }"))
+        // Dupes per UTC day without periods.
+        let day = Self.convert(Self.file("DOUBLE_QSO=PER_BAND_DAY\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))
+        #expect(!Self.check(day).hasErrors, "\(Self.check(day).issues)")
+        #expect(day.yaml.contains("sessions: { start: \"0000\", minutes: 1440 }"))
+        #expect(day.notes.isEmpty, "\(day.notes)")
+        // Per period without periods: still a TODO.
+        let missing = Self.convert(Self.file("DOUBLE_QSO=PER_PERIOD_BAND\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))
+        #expect(missing.notes.map(\.construct) == ["PERIOD"])
     }
 
     // MARK: whole file

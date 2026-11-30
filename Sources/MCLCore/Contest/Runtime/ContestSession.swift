@@ -377,10 +377,13 @@ public final class ContestSession: Sendable {
 
     /// TOUR session: dupe only within a session. Applies to further writes — when it changes the
     /// contest must be recomputed (a new session).
+    /// With `sessions.resetDupes: false` the sessions do not reset the dupe check (only the multipliers, when
+    /// `resetMultipliers` says so; MCL-201).
     public func setTour(_ tour: Tour?) {
+        let dupesPerSession: Bool = definition.period?.sessions?.resetDupes ?? true
         state.withLock {
             $0.tour = tour
-            $0.dupe.tour = tour
+            $0.dupe.tour = dupesPerSession ? tour : nil
         }
     }
 
