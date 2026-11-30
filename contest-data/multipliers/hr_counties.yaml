@@ -2,8 +2,9 @@ schemaVersion: 1
 id: hr_counties
 kind: FIXED
 keyType: TEXT
-enumerable: false
+enumerable: true
 metadata:
   name: "Croatian licence-plate areas (9A DX)"
-  description: "Open set: two-letter licence-plate area abbreviation sent by 9A stations in the 9A DX Contest (ZG, ST, RI…; diacritics written without them, e.g. KZ, SI, ZU). The official list is published only as an image, so it is not enumerated here."
+  description: "The 34 licence-plate area abbreviations 9A stations send in the 9A DX Contest (ZG, ST, RI…), from the official rules (9adx-contest.com/rules.php)."
 validation: { keyPattern: "^[A-Z]{2}$" }
+valuesFile: hr_counties.yml

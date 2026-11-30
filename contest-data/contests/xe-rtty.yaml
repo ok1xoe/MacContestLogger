@@ -3,7 +3,7 @@ id: xe-rtty
 metadata:
   name: "Mexico RTTY International Contest"
   organizer: "FMRE (Federación Mexicana de Radioexperimentadores)"
-  description: "February, 1200 UTC Saturday to 2359 UTC Sunday (36 hours; 2026: 7-8 February), Baudot RTTY only, 80-10 m without WARC. Mexican stations send RST + state, others RST + serial. Points: QSO in the same country 2, with a different country 3, with any XE station 4. Multipliers per band: the 32 Mexican states (incl. Ciudad de México) and DXCC countries. Score = points x multipliers. Simplified: the state abbreviation list of the rules was not verified, so any 2-4 letter code is accepted (open set xe_states); an XE entrant working XE is taken as 4 points."
+  description: "February, 1200 UTC Saturday to 2359 UTC Sunday (36 hours; 2026: 7-8 February), Baudot RTTY only, 80-10 m without WARC. Mexican stations send RST + state, others RST + serial. Points: QSO in the same country 2, with a different country 3, with any XE station 4. Multipliers per band: the 32 Mexican states (incl. Ciudad de México) and DXCC countries. Score = points x multipliers. States use the abbreviations of the rules (set xe_states_fmre). Simplified: an XE entrant working XE is taken as 4 points."
   officialUrl: "https://rtty.fmre.mx/reglas.html"
 period: { durationHours: 36, startWeekday: SAT, startTime: "1200" }
 bands: [80m, 40m, 20m, 15m, 10m]
@@ -32,7 +32,7 @@ scoring:
   total: "qsoPoints * multTotal"
 
 multipliers:
-  - { id: states,    set: xe_states,     from: state,    scope: PER_BAND, appliesWhen: { workedClass: xe } }
+  - { id: states,    set: xe_states_fmre, from: state,    scope: PER_BAND, appliesWhen: { workedClass: xe } }
   - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
 
 dupe: { scope: PER_BAND }

@@ -9,6 +9,7 @@ let package = Package(
         .executable(name: "mcl-scorecheck", targets: ["mcl-scorecheck"]),
         .executable(name: "MacContestLogger", targets: ["MacContestLogger"]),
         .executable(name: "mcl-manual", targets: ["mcl-manual"]),
+        .executable(name: "mcl-lists", targets: ["mcl-lists"]),
     ],
     targets: [
         .target(name: "MCLCore", dependencies: ["ModemKit", "RTTYModem"], resources: [.process("Resources")]),
@@ -47,6 +48,8 @@ let package = Package(
         .executableTarget(name: "mcl-synthlog", dependencies: ["MCLCore"]),
         // DXLog.net contest definition files → draft contest definitions (logic in `DxlogImport` / `DxlogBatch`).
         .executableTarget(name: "mcl-dxlog", dependencies: ["MCLCore"]),
+        // Contest control lists (MCL-179): converts organisers' lists into the common list format, exports, checks.
+        .executableTarget(name: "mcl-lists", dependencies: ["MCLCore"]),
         .testTarget(
             name: "MCLCoreTests",
             dependencies: ["MCLCore", "MCLManual", "RTTYSignalKit"],

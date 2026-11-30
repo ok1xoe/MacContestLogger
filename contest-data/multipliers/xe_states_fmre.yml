@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: xe_states_fmre
+type: CODES
+metadata:
+  name: "Mexican states (FMRE XE RTTY)"
+  source: "https://rtty.fmre.mx/reglas/Reglas_FMRE_RTTY_2026.pdf"
+  updated: "2026-11-30"
+columns: [code, name]
+entries:
+  - [AGS, Aguascalientes]
+  - [BC, Baja California]
+  - [BCS, Baja California Sur]
+  - [CAM, Campeche]
+  - [CDMX, Ciudad de México]
+  - [CHH, Chihuahua]
+  - [CHS, Chiapas]
+  - [COA, Coahuila]
+  - [COL, Colima]
+  - [DGO, Durango]
+  - [EMX, Estado de México]
+  - [GRO, Guerrero]
+  - [GTO, Guanajuato]
+  - [HGO, Hidalgo]
+  - [JAL, Jalisco]
+  - [MIC, Michoacán]
+  - [MOR, Morelos]
+  - [NAY, Nayarit]
+  - [NL, Nuevo León]
+  - [OAX, Oaxaca]
+  - [PUE, Puebla]
+  - [QRO, Querétaro]
+  - [QTR, Quintana Roo]
+  - [SIN, Sinaloa]
+  - [SLP, San Luis Potosí]
+  - [SON, Sonora]
+  - [TAB, Tabasco]
+  - [TLX, Tlaxcala]
+  - [TMS, Tamaulipas]
+  - [VER, Veracruz]
+  - [YUC, Yucatán]
+  - [ZAC, Zacatecas]

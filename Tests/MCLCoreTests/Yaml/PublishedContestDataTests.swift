@@ -58,6 +58,8 @@ import Testing
     /// OK-OM DX district codes). The fixture keeps the bytes the parity references were measured over.
     static let replacedAfterPort: Set<String> = [
         "multipliers/ok_om_districts.csv", "multipliers/ok_om_districts.yaml",
+        // MCL-191: the open set of RDXC oblasts, enumerated from the RDXC list
+        "multipliers/rda_oblasts.yaml",
     ]
 
     /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`, no country for a /MM
@@ -69,6 +71,14 @@ import Testing
     /// `OkOmDxScoringTests`); the fixture keeps the Java definition.
     static let rescoredAfterPort: Set<String> = [
         "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
+        // sets with a YAML list as their values file (MCL-179) and the contests that use them
+        "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
+        "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
+        "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
+        "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
+        "multipliers/sp_poviats.yaml", "contests/sp-dx-rtty.yaml",
+        "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
+        "contests/xe-rtty.yaml",
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
@@ -110,6 +120,14 @@ import Testing
         // rules with `workedMaritimeMobile` (MCL-177), see `rc1UnknownConditionKeys`
         "contests/cq-ww-cw.yaml", "contests/cq-ww-ssb.yaml", "contests/cq-ww-rtty.yaml",
         "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
+        // sets with a YAML list as their values file (MCL-179) and the contests that use them
+        "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
+        "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
+        "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
+        "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
+        "multipliers/sp_poviats.yaml", "contests/sp-dx-rtty.yaml",
+        "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
+        "contests/xe-rtty.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
@@ -175,6 +193,11 @@ import Testing
                     }
                 default:
                     break
+                }
+                // rc1 reads every `valuesFile` as CSV: a list in the common format (MCL-179) would load as garbage.
+                if let values = definition.valuesFile?.lowercased(), values.hasSuffix(".yaml") || values.hasSuffix(".yml") {
+                    problems.append(path)
+                    continue
                 }
             }
             try FileManager.default.copyItem(at: root.appendingPathComponent(path),

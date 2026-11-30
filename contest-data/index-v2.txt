@@ -174,10 +174,10 @@ multipliers/arci_spc.yaml
 multipliers/arrl_sections.csv
 multipliers/arrl_sections.yaml
 multipliers/cq_zones.yaml
-multipliers/cqww_countries.yaml
 multipliers/cqp_counties.csv
 multipliers/cqp_counties.yaml
 multipliers/cqp_qth.yaml
+multipliers/cqww_countries.yaml
 multipliers/cwt_exchange.yaml
 multipliers/deqp_counties.yaml
 multipliers/dme_municipalities.yaml
@@ -199,6 +199,7 @@ multipliers/hb_cantons.csv
 multipliers/hb_cantons.yaml
 multipliers/holyland_areas.yaml
 multipliers/hr_counties.yaml
+multipliers/hr_counties.yml
 multipliers/iaru_hq.csv
 multipliers/iaru_hq.yaml
 multipliers/inqp_counties.csv
@@ -210,6 +211,7 @@ multipliers/itu_zones.yaml
 multipliers/ja_prefectures.csv
 multipliers/ja_prefectures.yaml
 multipliers/kda_districts.yaml
+multipliers/kda_districts.yml
 multipliers/last_letters.yaml
 multipliers/licence_years.yaml
 multipliers/licence_years_2d.yaml
@@ -233,12 +235,15 @@ multipliers/pt_districts.csv
 multipliers/pt_districts.yaml
 multipliers/qp_weekend_qth.yaml
 multipliers/rda_districts.yaml
+multipliers/rda_districts.yml
 multipliers/rda_oblasts.yaml
+multipliers/rda_oblasts.yml
 multipliers/ref_departments.csv
 multipliers/ref_departments.yaml
 multipliers/sevenqp_counties.csv
 multipliers/sevenqp_counties.yaml
 multipliers/sp_poviats.yaml
+multipliers/sp_poviats.yml
 multipliers/sp_provinces.csv
 multipliers/sp_provinces.yaml
 multipliers/uba_section_codes.yaml
@@ -254,6 +259,9 @@ multipliers/ww_digi_grid.csv
 multipliers/xe_call_areas.csv
 multipliers/xe_call_areas.yaml
 multipliers/xe_states.yaml
+multipliers/xe_states.yml
+multipliers/xe_states_fmre.yaml
+multipliers/xe_states_fmre.yml
 multipliers/yo_counties.csv
 multipliers/yo_counties.yaml
 multipliers/yu_counties.csv

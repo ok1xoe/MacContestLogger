@@ -188,9 +188,29 @@ public final class MultiplierSetRegistry: Sendable {
             return out
         }
         if let valuesFile = definition.valuesFile {
-            return try loadCsvFile(RawFileSystem.resolve(baseDir, valuesFile))
+            let path = RawFileSystem.resolve(baseDir, valuesFile)
+            let lower = valuesFile.lowercased()
+            if lower.hasSuffix(".yaml") || lower.hasSuffix(".yml") {
+                return try loadListFile(path)
+            }
+            return try loadCsvFile(path)
         }
         return []
+    }
+
+    /// A `CODES` list in the common list format (MCL-179) as the set's values.
+    private func loadListFile(_ path: String) throws(MultiplierError) -> [MultiplierValue] {
+        guard !path.utf8.contains(0) else { throw .failure("Nelze načíst valuesFile: " + path) }
+        let list: ContestList
+        do {
+            list = try ContestList.load(URL(fileURLWithPath: path))
+        } catch {
+            throw .failure("Nelze načíst valuesFile: " + path + " (" + error.description + ")")
+        }
+        guard list.type == .CODES else {
+            throw .failure("valuesFile " + path + " není seznam typu CODES")
+        }
+        return list.multiplierValues()
     }
 
     /// Java `loadCsvFile`: `Files.newBufferedReader(path, UTF_8)` — a missing

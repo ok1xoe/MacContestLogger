@@ -56,6 +56,12 @@ public struct CallHistory: Sendable {
         }
         let bytes = [UInt8](data)
         let text: String = JavaUtf8.strict(bytes) ?? latin1(bytes)
+        // A list in the common list format (MCL-179), e.g. a club's member numbers: its N1MM lines.
+        let lower = path.lowercased()
+        if lower.hasSuffix(".yaml") || lower.hasSuffix(".yml") {
+            guard let list = try? ContestList.parse(text) else { return empty }
+            return parse(list.n1mmLines())
+        }
         return parse(JavaLines.split(text))
     }
 

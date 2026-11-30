@@ -8,10 +8,15 @@
 #   Also left out: the definitions whose rules use the condition key workedMaritimeMobile, which rc1 would ignore
 #   (the condition would hold for every QSO): contests/cq-ww-cw.yaml, contests/cq-ww-ssb.yaml,
 #   contests/cq-ww-rtty.yaml, contests/ok-om-dx-cw.yaml, contests/ok-om-dx-ssb.yaml.
+#   Also left out: multiplier sets whose values file is a YAML list (rc1 reads values files as CSV) and the
+#   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml,
+#   multipliers/kda_districts.yaml, contests/un-dx.yaml, multipliers/rda_districts.yaml,
+#   multipliers/rda_oblasts.yaml, contests/rda-contest.yaml, contests/rdxc.yaml, contests/russian-160.yaml,
+#   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml,
+#   multipliers/xe_states.yaml, multipliers/xe_states_fmre.yaml, contests/arrl-10m.yaml, contests/xe-rtty.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
-contests/9a-dx.yaml
 contests/agcw-happy-new-year.yaml
 contests/agcw-qrp.yaml
 contests/all-asian-dx-cw.yaml
@@ -19,7 +24,6 @@ contests/all-asian-dx-ssb.yaml
 contests/arci-holiday-spirits.yaml
 contests/ari-dx.yaml
 contests/arrl-10ghz.yaml
-contests/arrl-10m.yaml
 contests/arrl-160m.yaml
 contests/arrl-222.yaml
 contests/arrl-dx-cw-wve.yaml
@@ -116,8 +120,6 @@ contests/ok-vhf-activity.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml
 contests/portugal-day.yaml
-contests/rda-contest.yaml
-contests/rdxc.yaml
 contests/ref-cw.yaml
 contests/ref-ssb.yaml
 contests/rsgb-160m.yaml
@@ -133,13 +135,10 @@ contests/rsgb-autumn-series-ssb.yaml
 contests/rsgb-club-calls.yaml
 contests/rsgb-commonwealth.yaml
 contests/rsgb-low-power.yaml
-contests/russian-160.yaml
-contests/russian-ww-rtty.yaml
 contests/sac-cw.yaml
 contests/sac-ssb.yaml
 contests/scc-rtty.yaml
 contests/school-club-roundup.yaml
-contests/sp-dx-rtty.yaml
 contests/sp-dx.yaml
 contests/stew-perry.yaml
 contests/ten-ten-qso-party.yaml
@@ -153,7 +152,6 @@ contests/uba-spring.yaml
 contests/ukei-dx.yaml
 contests/ukrainian-dx.yaml
 contests/uksmg-summer.yaml
-contests/un-dx.yaml
 contests/ure-municipalities.yaml
 contests/vhf-dx.yaml
 contests/vhf-serial.yaml
@@ -162,7 +160,6 @@ contests/wae-rtty.yaml
 contests/wae-ssb.yaml
 contests/winter-field-day.yaml
 contests/ww-digi.yaml
-contests/xe-rtty.yaml
 contests/yo-dx.yaml
 contests/yu-dx.yaml
 digi_frequencies.yaml
@@ -171,10 +168,10 @@ multipliers/arci_spc.yaml
 multipliers/arrl_sections.csv
 multipliers/arrl_sections.yaml
 multipliers/cq_zones.yaml
-multipliers/cqww_countries.yaml
 multipliers/cqp_counties.csv
 multipliers/cqp_counties.yaml
 multipliers/cqp_qth.yaml
+multipliers/cqww_countries.yaml
 multipliers/cwt_exchange.yaml
 multipliers/deqp_counties.yaml
 multipliers/dme_municipalities.yaml
@@ -195,7 +192,7 @@ multipliers/ha_counties.yaml
 multipliers/hb_cantons.csv
 multipliers/hb_cantons.yaml
 multipliers/holyland_areas.yaml
-multipliers/hr_counties.yaml
+multipliers/hr_counties.yml
 multipliers/iaru_hq.csv
 multipliers/iaru_hq.yaml
 multipliers/inqp_counties.csv
@@ -206,7 +203,7 @@ multipliers/it_provinces.yaml
 multipliers/itu_zones.yaml
 multipliers/ja_prefectures.csv
 multipliers/ja_prefectures.yaml
-multipliers/kda_districts.yaml
+multipliers/kda_districts.yml
 multipliers/licence_years.yaml
 multipliers/licence_years_2d.yaml
 multipliers/lz_districts.csv
@@ -228,13 +225,13 @@ multipliers/pa_qsl_regions.yaml
 multipliers/pt_districts.csv
 multipliers/pt_districts.yaml
 multipliers/qp_weekend_qth.yaml
-multipliers/rda_districts.yaml
-multipliers/rda_oblasts.yaml
+multipliers/rda_districts.yml
+multipliers/rda_oblasts.yml
 multipliers/ref_departments.csv
 multipliers/ref_departments.yaml
 multipliers/sevenqp_counties.csv
 multipliers/sevenqp_counties.yaml
-multipliers/sp_poviats.yaml
+multipliers/sp_poviats.yml
 multipliers/sp_provinces.csv
 multipliers/sp_provinces.yaml
 multipliers/uba_section_codes.yaml
@@ -248,7 +245,8 @@ multipliers/wpx_prefixes.yaml
 multipliers/ww_digi_grid.csv
 multipliers/xe_call_areas.csv
 multipliers/xe_call_areas.yaml
-multipliers/xe_states.yaml
+multipliers/xe_states.yml
+multipliers/xe_states_fmre.yml
 multipliers/yo_counties.csv
 multipliers/yo_counties.yaml
 multipliers/yu_counties.csv
