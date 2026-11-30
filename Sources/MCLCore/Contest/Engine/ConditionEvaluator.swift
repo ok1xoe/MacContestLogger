@@ -133,6 +133,12 @@ public enum ConditionEvaluator {
         if let regex = c.ownCallMatches, !wholeMatch(regex, ctx.ownCall) {
             return false
         }
+        if let regex = c.prefixAreaMatches, !wholeMatch(regex, prefixArea(ctx.workedEntity, ctx.call)) {
+            return false
+        }
+        if let regex = c.ownPrefixAreaMatches, !wholeMatch(regex, prefixArea(ctx.ownEntity, ctx.ownCall)) {
+            return false
+        }
         if let matches = c.ownCategoryMatches {
             guard let regex = matches.regex, let key = matches.field,
                   wholeMatch(regex, ctx.ownCategory[key.uppercased()]) else {
@@ -155,6 +161,16 @@ public enum ConditionEvaluator {
 
     /// `timeBetween: "HHMM-HHMM"` (UTC, both ends included; a window ending before it starts wraps midnight). An
     /// unreadable window never matches.
+    /// The prefix area (DXLog `PFX_AREA`, MCL-202): the entity's main prefix, `.` and the call area digit — the first
+    /// digit after the call's first character (`SM0ABC` → `SM.0`, `OH0DX` → `OH0.0`); `nil` without an entity or a
+    /// digit.
+    public static func prefixArea(_ entity: DxccEntity?, _ call: String?) -> String? {
+        guard let prefix = entity?.primaryPrefix ?? entity?.countryCode, let call else { return nil }
+        let base = Expression.callBaseOf(JavaText.trim(call).uppercased())
+        guard let digit = base.dropFirst().first(where: { $0.isASCII && $0.isNumber }) else { return nil }
+        return prefix.uppercased() + "." + String(digit)
+    }
+
     /// The value (trimmed, upper-cased) matches the regex as a whole; `nil`, blank or a bad regex never match.
     static func wholeMatch(_ regex: String, _ value: String?) -> Bool {
         guard let value, !JavaText.isBlank(value), let pattern = try? JavaRegexCache.shared.regex(regex) else {

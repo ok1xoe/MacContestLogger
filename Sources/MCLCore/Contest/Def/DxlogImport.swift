@@ -737,6 +737,11 @@ public enum DxlogImport {
                     return fieldId(source, prefer: prefer)
                 }
                 switch type {
+                case "PFX_AREA", "CONT":
+                    // The prefix area (`SM.0`) / the continent of the worked station (MCL-202).
+                    (multId, from) = (type == "CONT" ? "continents" : "areas", "callsign")
+                    keyExpression = type == "CONT" ? "continent" : "prefixArea"
+                    set = openSet("\(Self.setBase(id))_mult\(index)", name: "\(value("CONTESTNAME")) multiplier \(index)")
                 case "FX":
                     // A multiplier computed by an expression over a field or the call (MCL-202).
                     if source == "CALLSIGN" {
@@ -850,6 +855,9 @@ public enum DxlogImport {
                         alternative = ("dxcc_entities", "from: callsign")
                     case "WPX":
                         alternative = ("wpx_prefixes", "from: callsign")
+                    case "PFX_AREA":
+                        alternative = (openSet("\(Self.setBase(id))_areas", name: "\(value("CONTESTNAME")) prefix areas"),
+                                       "from: callsign, key: prefixArea")
                     case "CUSTOM_MULT_LIST":
                         let listField = type == "CUSTOM" ? from : fieldId("RCVD", prefer: "MULT")?.id
                         if let listField, from != "callsign" || type != "CUSTOM" {
@@ -1445,6 +1453,9 @@ public enum DxlogImport {
             case ("SOURCE", "CALL"):
                 guard (try? JavaRegex(right)) != nil else { return .unsupported("SOURCE->CALL condition") }
                 cond = Cond("ownCallMatches", quote(Self.wholeValue(right)))
+            case (_, "PFX_AREA"):
+                guard (try? JavaRegex(right)) != nil else { return .unsupported("\(origin)->PFX_AREA condition") }
+                cond = Cond(origin == "SOURCE" ? "ownPrefixAreaMatches" : "prefixAreaMatches", quote(Self.wholeValue(right)))
             case ("DEST", "TIME_HOUR"):
                 let hours = (0..<24).filter { Self.search(right, String($0)) }
                 guard !hours.isEmpty else { return .unsupported("TIME_HOUR regex without an hour") }

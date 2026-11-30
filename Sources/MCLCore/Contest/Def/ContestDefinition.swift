@@ -456,6 +456,11 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// regex as a whole: `ownCategoryMatches: { field: POWER, regex: "QRP|LOW" }` (DXLog `CONFIG->CLASS`,
         /// `CONFIG->OVERLAY`…; MCL-201). False when the category is not set. Swift-only key.
         public var ownCategoryMatches: FieldMatches?
+        /// The worked / my own prefix area — the main DXCC prefix, `.` and the call area digit (`SM.0`, `EA.7`,
+        /// `OH0.0`) — matches the regex as a whole (DXLog `DEST->PFX_AREA` / `SOURCE->PFX_AREA`; MCL-202).
+        /// Swift-only keys.
+        public var prefixAreaMatches: String?
+        public var ownPrefixAreaMatches: String?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -522,6 +527,8 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             ownCallMatches = object.string("ownCallMatches")
             sentMatches = object.decode("sentMatches", as: FieldMatches.self)
             ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
+            prefixAreaMatches = object.string("prefixAreaMatches")
+            ownPrefixAreaMatches = object.string("ownPrefixAreaMatches")
         }
     }
 
@@ -945,7 +952,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
-        "countsAs", "ownCategoryMatches", "key", "normalize",
+        "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
     ]
 
     /// `requires`: the definition language level the definition needs.

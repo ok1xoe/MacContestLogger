@@ -114,6 +114,10 @@ public struct MultiplierEvaluator: Sendable {
             var variables = JavaLinkedMap<ExpressionValue>()
             variables.put("value", .text((fromCallsign ? context.call : context.fieldRaw(binding.from)) ?? ""))
             variables.put("call", .text(context.call ?? ""))
+            // The worked entity's main prefix and continent, and the prefix area (`SM.0`).
+            variables.put("dxcc", .text(context.workedEntity?.primaryPrefix ?? context.workedEntity?.countryCode ?? ""))
+            variables.put("continent", .text(context.workedContinent ?? ""))
+            variables.put("prefixArea", .text(ConditionEvaluator.prefixArea(context.workedEntity, context.call) ?? ""))
             if let text = try? Expression.evalText(expression, variables), !JavaText.isBlank(text) {
                 resolution = set.normalize(text)
             } else {
