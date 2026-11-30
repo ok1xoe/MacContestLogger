@@ -29,6 +29,18 @@ import Testing
         #expect(set.values.first { $0.key == "NIT" }?.label == "Nitra")
     }
 
+    /// Names by the official table of the contest rules (MCL-178): pairs that are easy to swap.
+    @Test func namesFollowTheOfficialTable() throws {
+        let set = try Self.published()
+        let expected: [String: String] = [
+            "GBR": "Břeclav", "GBV": "Brno-venkov", "LEV": "Levoča", "LVC": "Levice", "SEN": "Senec", "SEA": "Senica",
+            "BAA": "Bratislava 1", "KED": "Košice 4",
+        ]
+        for (code, name) in expected {
+            #expect(set.values.first { $0.key == code }?.label == name, "\(code)")
+        }
+    }
+
     @Test func noPlaceholderIsLeft() throws {
         let dir = PublishedContestDataTests.root.appendingPathComponent("multipliers")
         for file in ["ok_om_districts.csv", "ok_om_districts.yaml"] {

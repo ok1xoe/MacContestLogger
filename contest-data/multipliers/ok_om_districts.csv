@@ -1,6 +1,6 @@
 # OK-OM DX Contest districts (key,label): the three-letter district codes OK and OM stations send.
-# Codes: the CRK database okomdx.crk.cz/misc/OK-OM_db.txt (2021-11-09) plus LEV (Levice), which it lacks.
-# The CRK publishes no code-to-name list: the names are not verified against an official source.
+# Source: the official rules page of the contest (okomdx.crk.cz, CW-rules-english, "OK/OL Districts" and
+# "OM Districts", CRK and SZR); names with diacritics.
 # Czech Republic (76 districts + Prague 1-10)
 APA,Praha 1
 APB,Praha 2
@@ -65,8 +65,8 @@ FTR,Trutnov
 FUO,Ústí nad Orlicí
 GBL,Blansko
 GBM,Brno-město
-GBR,Brno-venkov
-GBV,Břeclav
+GBR,Břeclav
+GBV,Brno-venkov
 GHO,Hodonín
 GJI,Jihlava
 GKR,Kroměříž
@@ -89,11 +89,11 @@ HPR,Přerov
 HSU,Šumperk
 HVS,Vsetín
 # Slovakia (79 districts)
-BAA,Bratislava I
-BAB,Bratislava II
-BAC,Bratislava III
-BAD,Bratislava IV
-BAE,Bratislava V
+BAA,Bratislava 1
+BAB,Bratislava 2
+BAC,Bratislava 3
+BAD,Bratislava 4
+BAE,Bratislava 5
 MAL,Malacky
 PEZ,Pezinok
 SEN,Senec
@@ -114,7 +114,7 @@ PRI,Prievidza
 PUC,Púchov
 TNC,Trenčín
 KOM,Komárno
-LEV,Levice
+LEV,Levoča
 NIT,Nitra
 NZA,Nové Zámky
 SAL,Šaľa
@@ -147,7 +147,7 @@ ZIH,Žiar nad Hronom
 BAR,Bardejov
 HUM,Humenné
 KEZ,Kežmarok
-LVC,Levoča
+LVC,Levice
 MED,Medzilaborce
 POP,Poprad
 PRE,Prešov
@@ -157,10 +157,10 @@ SLU,Stará Ľubovňa
 STR,Stropkov
 SVI,Svidník
 VRT,Vranov nad Topľou
-KEA,Košice I
-KEB,Košice II
-KEC,Košice III
-KED,Košice IV
+KEA,Košice 1
+KEB,Košice 2
+KEC,Košice 3
+KED,Košice 4
 KEO,Košice-okolie
 GEL,Gelnica
 MIC,Michalovce
