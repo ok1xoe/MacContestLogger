@@ -71,6 +71,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |
 | `when: { not: { ownDxcc: true } }` u násobiče | násobič se počítá jen u QSO splňujících podmínku — např. ne pro vlastní zemi, jen pro některé země (`dxccIn`) nebo kontinenty | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
 | `countsAs: <id>` a `value: DX` u násobiče | výjimka násobiče: druhá vazba s vlastním `when`, sadou a zdrojem (nebo pevnou hodnotou `value`), která se počítá do násobiče `<id>` — např. státy USA a jednou `DX` za všechny ostatní stanice | — |
+| `key: "left(value, 4)"` u násobiče | hodnota násobiče se spočítá výrazem nad zdrojem (`value` = pole, nebo značka u `from: callsign`; `call` = značka protistanice). Textové funkce: `left(x, n)`, `right(x, n)`, `skip(x, n)`, `pad(x, n)` (nuly zleva), `upper(x)`, `lastLetter(x)`, `digits(x)`, `concat(a, b)`, `callArea(x)` (první číslice za prefixem) | — |
 | `dupe: { none: true }` | žádná kontrola dupe, stanici lze pracovat libovolněkrát | `DupeType 4` |
 | `dupe: { reworkMinutes: 30 }` | stejnou stanici (v rámci `scope`) lze znovu pracovat 30 minut po posledním započítaném QSO | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | přijaté pole je součástí dupe: mobilní stanice nebo rover v jiném okrese / čtverci je nová stanice | `DupeSqlString` |
@@ -187,7 +188,7 @@ Zveřejněná složka nese dva seznamy souborů:
   ignorovaly a pravidlo by platilo pro každé QSO.
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
-`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, u sezení
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs` či `key`, u sezení
 `resetDupes`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 

@@ -191,7 +191,7 @@ The published directory carries two lists of files:
   OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW and OK SSB): those versions would ignore it and apply the rule to every QSO.
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
-`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, the sessions'
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs` or `key`, the sessions'
 `resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
