@@ -167,6 +167,11 @@ import Testing
                 default:
                     break
                 }
+                // rc1 reads every `valuesFile` as CSV: a list in the common format (MCL-179) would load as garbage.
+                if let values = definition.valuesFile?.lowercased(), values.hasSuffix(".yaml") || values.hasSuffix(".yml") {
+                    problems.append(path)
+                    continue
+                }
             }
             try FileManager.default.copyItem(at: root.appendingPathComponent(path),
                                              to: dir.appendingPathComponent(path))

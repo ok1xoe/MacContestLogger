@@ -62,6 +62,7 @@ v dřívější javové verzi aplikace; současná nativní verze pro macOS vypa
 - [Import a export](import-export.md)
 - [Data DXCC a Club Log](dxcc-data.md)
 - [Editor definic závodů](definition-editor.md)
+- [Kontrolní seznamy závodů](contest-lists.md)
 - [Skripty a pluginy](scripting.md)
 - [Okna pluginů](plugin-windows.md)
 
