@@ -127,6 +127,17 @@ public enum ConditionEvaluator {
                 return false
             }
         }
+        if let regex = c.callMatches, !wholeMatch(regex, ctx.call) {
+            return false
+        }
+        if let regex = c.ownCallMatches, !wholeMatch(regex, ctx.ownCall) {
+            return false
+        }
+        if let matches = c.sentMatches {
+            guard let regex = matches.regex, let id = matches.field, wholeMatch(regex, ctx.sent[id]) else {
+                return false
+            }
+        }
         if let matches = c.fieldMatches {
             guard let regex = matches.regex, let pattern = try? JavaRegexCache.shared.regex(regex),
                   let value = ctx.fieldCanonical(matches.field), pattern.matches(JavaText.trim(value).uppercased()) else {
@@ -138,6 +149,14 @@ public enum ConditionEvaluator {
 
     /// `timeBetween: "HHMM-HHMM"` (UTC, both ends included; a window ending before it starts wraps midnight). An
     /// unreadable window never matches.
+    /// The value (trimmed, upper-cased) matches the regex as a whole; `nil`, blank or a bad regex never match.
+    static func wholeMatch(_ regex: String, _ value: String?) -> Bool {
+        guard let value, !JavaText.isBlank(value), let pattern = try? JavaRegexCache.shared.regex(regex) else {
+            return false
+        }
+        return pattern.matches(JavaText.trim(value).uppercased())
+    }
+
     /// A maritime mobile call: it ends with `/MM` (any case, surrounding spaces ignored).
     static func isMaritimeMobile(_ call: String?) -> Bool {
         guard let call else { return false }

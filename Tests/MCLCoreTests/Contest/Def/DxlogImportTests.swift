@@ -209,7 +209,7 @@ import Testing
 
     @Test func unsupportedRulesBecomeTodoComments() throws {
         let result = Self.convert(Self.file("""
-            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;ALL;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->POWER:^QRP$;ALL;ALL;ALL;3
             POINTS_FIELD_BAND_MODE=FX(1==1);ALL;ALL;ALL;4
             POINTS_FIELD_BAND_MODE=ALL;DEST->DXCC:^I;ALL;ALL;5
             POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;RECINFO2
@@ -221,9 +221,9 @@ import Testing
         let check = Self.check(result)
         #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
         #expect(check.definition?.scoring?.qsoPoints?.rules?.count == 1)
-        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->EXCHANGE condition", "FX() expression",
+        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->POWER condition", "FX() expression",
                                                   "DXCC regex that is not a plain prefix list", "points expression"])
-        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;ALL;ALL;ALL;3 — CONFIG->EXCHANGE condition"))
+        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->POWER:^QRP$;ALL;ALL;ALL;3 — CONFIG->POWER condition"))
         #expect(result.yaml.hasPrefix("# Imported from a DXLog.net contest definition"))
         #expect(result.yaml.contains("# TODO(dxlog): MULT1_FX"))
         #expect(check.definition?.multipliers == nil)
@@ -372,6 +372,31 @@ import Testing
         // OWN_MULT_VALID=YES: my own district counts.
         let valid = Self.convert(Self.file("OWN_MULT_VALID=YES\n" + body))
         #expect(Self.check(valid).definition?.multipliers?.first??.when == nil)
+    }
+
+    @Test func callAndOwnExchangeConditions() throws {
+        let result = Self.convert(Self.file("""
+            CABRILLO_LINE=FREQ;MODE;DATE;TIME;MYCALL;SENT;NR;CALL;RCVD1;RCVD2
+            FIELD_RCVD_TYPE=MULT
+            POINTS_FIELD_BAND_MODE=ALL;DEST->CALL:^RI1AN;ALL;ALL;10
+            POINTS_FIELD_BAND_MODE=SOURCE->CALL:/(P|M)$;ALL;ALL;ALL;4
+            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;!DEST->CALL:/Q;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:DEST->RCVD;ALL;ALL;ALL;0
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("{ callMatches: \".*(?:^RI1AN).*\" }, value: { fixed: 10 } }"))
+        #expect(result.yaml.contains("{ ownCallMatches: \".*(?:/(P|M)$).*\" }, value: { fixed: 4 } }"))
+        #expect(result.yaml.contains("sentMatches: { field: exch, regex: \"^DX$\" }"))
+        #expect(result.yaml.contains("not: { callMatches: \".*(?:/Q).*\" }"))
+        #expect(result.yaml.contains("receivedEqualsSent: { field: "))
+        // The Cabrillo line has no exchange column: exch is a sent field from the station data, not a column.
+        let definition = try #require(check.definition)
+        #expect(definition.exchange?.sent?.last??.id == "exch")
+        #expect(definition.exchange?.sent?.last??.source == .FROM_STATION)
+        #expect(definition.cabrillo?.sentOrder?.contains("exch") == false)
     }
 
     // MARK: whole file
