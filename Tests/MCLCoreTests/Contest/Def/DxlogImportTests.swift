@@ -216,7 +216,7 @@ import Testing
             POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;RECINFO2
             POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
             MULT1_TYPE=FX
-            MULT1_FX=$FIELDVALUE.Substring(0,2)
+            MULT1_FX=Helpers.GetOblast($FIELDVALUE)
             MULT1_FIELD=RCVD
             """))
         let check = Self.check(result)
@@ -512,6 +512,36 @@ import Testing
         #expect(states.entries.map { $0[0] } == ["AL", "AK"])
         let counties = try ContestList.parse(try #require(result.files["dxlog_qp_2.yml"]))
         #expect(counties.entries.map { $0[0] } == ["ADA", "BEA"])
+    }
+
+    @Test func csharpMultiplierExpressions() {
+        #expect(DxlogImport.csharpKey("$FIELDVALUE.Substring(0,4)") == "left(value, 4)")
+        #expect(DxlogImport.csharpKey("$FIELDVALUE") == "value")
+        #expect(DxlogImport.csharpKey("$FIELDVALUE.Substring(2)") == "skip(value, 2)")
+        #expect(DxlogImport.csharpKey("$FIELDVALUE.Substring(1,2)") == "left(skip(value, 1), 2)")
+        #expect(DxlogImport.csharpKey("$FIELDVALUE.PadLeft(2, '0').Substring(0,2)") == "left(pad(value, 2), 2)")
+        #expect(DxlogImport.csharpKey("\"0\"+$FIELDVALUE") == "concat('0', value)")
+        #expect(DxlogImport.csharpKey("Helpers.GetLastLetter($FIELDVALUE)") == "lastLetter(value)")
+        #expect(DxlogImport.csharpKey("Helpers.GetOblast($FIELDVALUE)") == nil)
+        #expect(DxlogImport.csharpKey("$FIELDVALUE.Replace('/','0')") == nil)
+    }
+
+    @Test func fxMultiplierBecomesAKeyExpression() throws {
+        let result = Self.convert(Self.file("""
+            FIELD_RECINFO_TYPE=LOCATOR
+            FIELD_RECINFO_VISIBLE=YES
+            MULT1_TYPE=FX
+            MULT1_FIELD=RECINFO
+            MULT1_FX=$FIELDVALUE.Substring(0,4)
+            MULT1_COUNT=PER_BAND
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        let binding = try #require(check.definition?.multipliers?.first ?? nil)
+        #expect(binding.key == "left(value, 4)")
+        #expect(binding.set == "dxlog_test_mult1")
+        #expect(!result.notes.map(\.construct).contains("MULT FX"), "\(result.notes)")
     }
 
     // MARK: whole file

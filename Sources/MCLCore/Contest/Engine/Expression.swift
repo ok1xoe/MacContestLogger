@@ -113,6 +113,14 @@ public enum Expression {
         return try ExpressionProgramCache.shared.program(expression).evaluate(variables)
     }
 
+    /// The expression's value as text — for the multiplier key expressions (`key: "left(value, 4)"`, MCL-202).
+    /// A `nil` or blank expression is empty text.
+    public static func evalText(_ expression: String?,
+                                _ variables: JavaLinkedMap<ExpressionValue>) throws(ExpressionError) -> String {
+        guard let expression, !JavaText.isBlank(expression) else { return "" }
+        return try ExpressionProgramCache.shared.program(expression).evaluateText(variables)
+    }
+
     /// Translates the expression text into a tree (without a cache). A parse error is not thrown right away — it is
     /// part of the tree and surfaces on evaluation at the Java place.
     static func compile(_ expression: String) -> Program {
@@ -187,6 +195,11 @@ public enum Expression {
         func evaluate(_ variables: JavaLinkedMap<ExpressionValue>) throws(ExpressionError) -> Double {
             number(try root.evaluate(variables))
         }
+
+        /// The result as text (`text` conversion of a number): for the text functions (MCL-202).
+        func evaluateText(_ variables: JavaLinkedMap<ExpressionValue>) throws(ExpressionError) -> String {
+            text(try root.evaluate(variables))
+        }
     }
 
     /// Chain operator `+ - * /` (precedence is carried by the tree shape, not the operator).
@@ -200,6 +213,8 @@ public enum Expression {
 
     fileprivate enum Function: Sendable {
         case min, max, round, floor, ceil, matches
+        // Text functions (Swift-only, MCL-202): the result is text.
+        case left, right, skip, pad, upper, lastLetter, digits, concat, callArea
     }
 
     /// Tree node. Chains (`||`, `&&`, `+ -`, `* /`) are arrays, not left-nested binary
@@ -313,7 +328,40 @@ public enum Expression {
             case .floor: return .number(number(first).rounded(.down))
             case .ceil: return .number(number(first).rounded(.up))
             case .matches: return bool(try find(pattern: text(second), in: text(first)))
+            case .left: return .text(String(text(first).prefix(max(0, Int(number(second))))))
+            case .right: return .text(String(text(first).suffix(max(0, Int(number(second))))))
+            case .skip: return .text(String(text(first).dropFirst(max(0, Int(number(second))))))
+            case .pad:
+                // Left-pads with zeros to the length (`pad("7", 3)` = `007`); one argument: unchanged.
+                let value = JavaText.trim(text(first))
+                let width = secondNode == nil ? 0 : Int(number(second))
+                return .text(value.count >= width ? value : String(repeating: "0", count: width - value.count) + value)
+            case .upper: return .text(text(first).uppercased())
+            case .lastLetter:
+                // The last letter of a call without a `/…` suffix (`OK1ABC/P` → `C`).
+                let call = JavaText.trim(text(first)).uppercased()
+                let base: String = Self.callBase(call)
+                return .text(base.last(where: { $0.isLetter }).map(String.init) ?? "")
+            case .digits: return .text(String(text(first).filter { $0.isASCII && $0.isNumber }))
+            case .concat: return .text(text(first) + (secondNode == nil ? "" : text(second)))
+            case .callArea:
+                // The call area: the first digit after the prefix letters (`W6ABC` → `6`, `VE3XYZ` → `3`).
+                let call = JavaText.trim(text(first)).uppercased()
+                let base: String = Self.callBase(call)
+                return .text(base.dropFirst().first(where: { $0.isASCII && $0.isNumber }).map(String.init) ?? "")
             }
+        }
+
+        /// The longest `/`-separated part of a call (the call without a portable prefix or suffix).
+        static func callBase(_ call: String) -> String {
+            let parts: [Substring] = call.split(separator: Character("/"))
+            var best: Substring = Substring(call)
+            var bestCount = -1
+            for part in parts where part.count > bestCount {
+                best = part
+                bestCount = part.count
+            }
+            return String(best)
         }
 
         /// `Pattern.compile(pattern).matcher(text).find()`. The translated pattern (also a translation error)
@@ -540,6 +588,15 @@ public enum Expression {
             case "floor": return .function(.floor, first, second)
             case "ceil": return .function(.ceil, first, second)
             case "matches": return .function(.matches, first, second)
+            case "left": return .function(.left, first, second)
+            case "right": return .function(.right, first, second)
+            case "skip": return .function(.skip, first, second)
+            case "pad": return .function(.pad, first, second)
+            case "upper": return .function(.upper, first, second)
+            case "lastLetter": return .function(.lastLetter, first, second)
+            case "digits": return .function(.digits, first, second)
+            case "concat": return .function(.concat, first, second)
+            case "callArea": return .function(.callArea, first, second)
             default: return .fail(arguments, illegal("Neznámá funkce: " + name))
             }
         }
