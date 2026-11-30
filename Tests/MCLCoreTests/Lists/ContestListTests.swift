@@ -179,6 +179,36 @@ import Testing
         #expect(history.prefill("W1AW", other)["qth"] == "123")
     }
 
+    /// MCL-206: "Update call history from log" in CWT (`name` and `exch`, both TEXT) writes the member number to Exch1,
+    /// where prefill reads it from, and the name to Name; the updated history prefills both fields back.
+    @Test func updateFromTheLogWritesTheCwtExchangeToExch1() throws {
+        let dxcc = try SessionFixture.dxcc()
+        let registry = try MultiplierSetRegistry(dxcc: dxcc)
+            .loadDir(PublishedContestDataTests.root.appendingPathComponent("multipliers"))
+        let defs = try ContestCatalog.fromDir(PublishedContestDataTests.root.appendingPathComponent("contests"))
+        let cwt = try #require(defs.first { $0.id == "cwops-cwt" })
+        let session = ContestSession(definition: cwt, dxcc: dxcc, registry: registry, myCall: "OK1XOE", myGrid: nil)
+        var qso = Qso()
+        qso.timestampUtc = Date(timeIntervalSince1970: 1_795_867_200)
+        qso.call = "W1AW"
+        qso.freqHz = 14_025_000
+        qso.mode = .cw
+        qso.exchangeRcvd = "HIRAM 123"
+
+        let updates = try CallHistoryUpdater.updates(session, [qso], .empty)
+        let record = try #require(updates["W1AW"])
+        #expect(record["name"] == "HIRAM")
+        #expect(record["exch1"] == "123")
+        let updated = CallHistory.empty.withUpdates(updates)
+        let received: [ContestDefinition.ExchangeField] = (cwt.exchange?.received ?? []).compactMap { $0 }
+        let filled = updated.prefill("W1AW", received)
+        #expect(filled["name"] == "HIRAM")
+        #expect(filled["exch"] == "123")
+        // A file with its own Exch column keeps it (the column named like the field wins).
+        let own = try CallHistoryUpdater.updates(session, [qso], CallHistory.parse(["!!Order!!,Call,Name,Exch"]))
+        #expect(own["W1AW"]?["exch"] == "123")
+    }
+
     /// A multiplier set reads a `CODES` list as its `valuesFile`; a call history file can be a `MEMBERS` list.
     @Test func setsAndCallHistoryReadListFiles() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
