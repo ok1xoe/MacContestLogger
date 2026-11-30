@@ -109,6 +109,16 @@ public struct MultiplierEvaluator: Sendable {
         let resolution: Resolution
         if let value = binding.value {
             resolution = set.normalize(value)
+        } else if let expression = binding.key {
+            // The key expression over the source value (MCL-202); an expression error = an invalid value.
+            var variables = JavaLinkedMap<ExpressionValue>()
+            variables.put("value", .text((fromCallsign ? context.call : context.fieldRaw(binding.from)) ?? ""))
+            variables.put("call", .text(context.call ?? ""))
+            if let text = try? Expression.evalText(expression, variables), !JavaText.isBlank(text) {
+                resolution = set.normalize(text)
+            } else {
+                resolution = set.normalize(nil)
+            }
         } else if fromCallsign {
             resolution = set.deriveFromCallsign(context.call, at: context.date)
         } else {

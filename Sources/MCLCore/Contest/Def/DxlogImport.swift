@@ -194,6 +194,11 @@ public enum DxlogImport {
         let dxType: String
     }
 
+    /// A DXLog `MULTn_FX` C# expression as an MCL key expression, `nil` when it is not supported (MCL-202).
+    static func csharpKey(_ fx: String) -> String? {
+        Converter.csharpKey(fx)
+    }
+
     private struct Converter {
         let file: File
         let id: String
@@ -714,15 +719,31 @@ public enum DxlogImport {
                 var set: String
                 var from: String
                 var appliesWhen: String?
+                var keyExpression: String?
                 if has("MULT\(index)_FX") {
-                    note("MULT FX", "MULT\(index)_FX (a C# expression) is not supported; multiplier \(index) is left out.")
-                    continue
+                    guard let translated = Self.csharpKey(value("MULT\(index)_FX")) else {
+                        note("MULT FX", "MULT\(index)_FX (a C# expression) is not supported; multiplier \(index) is left out.")
+                        continue
+                    }
+                    keyExpression = translated
                 }
                 func slotSource(prefer: String?) -> SlotField? {
                     guard ["RCVD", "RECINFO", "RECINFO2", "RECINFO3"].contains(source) else { return nil }
                     return fieldId(source, prefer: prefer)
                 }
                 switch type {
+                case "FX":
+                    // A multiplier computed by an expression over a field or the call (MCL-202).
+                    if source == "CALLSIGN" {
+                        from = "callsign"
+                    } else if let slot = slotSource(prefer: "MULT") {
+                        from = slot.id
+                    } else {
+                        note("MULT FX from \(source)", "Multiplier \(index) (FX from \(source)) has no equivalent and is left out.")
+                        continue
+                    }
+                    multId = "mult\(index)"
+                    set = openSet("\(Self.setBase(id))_mult\(index)", name: "\(value("CONTESTNAME")) multiplier \(index)")
                 case "DXCC":
                     let wae = comments.uppercased().contains("WAE") && !yes("DXCC_DB_USE_ARRL_LIST")
                     (multId, set, from) = ("countries", wae ? "cqww_countries" : "dxcc_entities", "callsign")
@@ -732,6 +753,15 @@ public enum DxlogImport {
                     (multId, set, from) = ("calls", "worked_calls", "callsign")
                 case "LASTLETTER" where source == "CALLSIGN":
                     (multId, set, from) = ("letters", "last_letters", "callsign")
+                case "CUSTOM" where source == "CALLSIGN" && keyExpression != nil:
+                    // A listed multiplier computed from the call (`Helpers.GetLastLetter`).
+                    (multId, from) = ("mult\(index)", "callsign")
+                    if let existing = customSet {
+                        set = existing
+                    } else {
+                        set = customListSet()
+                        customSet = set
+                    }
                 case "CQZONE", "ITUZONE", "HQ", "CUSTOM", "FIELD", "NUM", "CALLSIGN":
                     let prefer: String? = type == "CQZONE" || type == "ITUZONE" ? type
                         : (type == "HQ" || type == "CALLSIGN" ? nil : "MULT")
@@ -866,6 +896,9 @@ public enum DxlogImport {
                     }
                 }
                 var text = "  - { id: \(multId), set: \(set), from: \(from), scope: \(scope)"
+                if let keyExpression {
+                    text += ", key: " + quote(keyExpression)
+                }
                 if let appliesWhen {
                     text += ", appliesWhen: { workedClass: \(appliesWhen) }"
                 }
@@ -1520,6 +1553,54 @@ public enum DxlogImport {
             default:
                 return nil
             }
+        }
+
+        /// A DXLog `MULTn_FX` C# expression as an MCL key expression (MCL-202), `nil` when it is not one of the
+        /// supported shapes: `$FIELDVALUE` with `.Substring(a[,b])`, `.PadLeft(n,'0')`, `.ToUpper()`, `.Trim()`,
+        /// a `"text"+` prefix, `Helpers.GetLastLetter($FIELDVALUE)`.
+        static func csharpKey(_ fx: String) -> String? {
+            var text = fx.trimmingCharacters(in: .whitespaces)
+            if text == "Helpers.GetLastLetter($FIELDVALUE)" || text == "Helpers.GetLastLetterPure($FIELDVALUE)" {
+                return "lastLetter(value)"
+            }
+            var prefix: String?
+            if let match = text.range(of: #"^"([A-Za-z0-9]*)"\s*\+\s*"#, options: .regularExpression) {
+                prefix = String(text[match]).components(separatedBy: "\"")[1]
+                text = String(text[match.upperBound...])
+            }
+            guard text.hasPrefix("$FIELDVALUE") else { return nil }
+            text.removeFirst("$FIELDVALUE".count)
+            var expression = "value"
+            let method = try? NSRegularExpression(pattern: #"^\.(Substring|PadLeft|ToUpper|Trim)\(([^()]*)\)"#)
+            while !text.isEmpty {
+                guard let method, let match = method.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                      let nameRange = Range(match.range(at: 1), in: text), let argsRange = Range(match.range(at: 2), in: text),
+                      let whole = Range(match.range, in: text) else { return nil }
+                let args = text[argsRange].split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+                switch String(text[nameRange]) {
+                case "Substring":
+                    guard let start = args.first.flatMap({ Int($0) }) else { return nil }
+                    let skipped = start == 0 ? expression : "skip(\(expression), \(start))"
+                    if args.count == 2 {
+                        guard let length = Int(args[1]) else { return nil }
+                        expression = "left(\(skipped), \(length))"
+                    } else {
+                        expression = skipped
+                    }
+                case "PadLeft":
+                    guard args.count == 2, let width = Int(args[0]), args[1] == "'0'" else { return nil }
+                    expression = "pad(\(expression), \(width))"
+                case "ToUpper":
+                    expression = "upper(\(expression))"
+                default:    // Trim: the values are trimmed already
+                    break
+                }
+                text = String(text[whole.upperBound...])
+            }
+            if let prefix {
+                expression = "concat('\(prefix)', \(expression))"
+            }
+            return expression
         }
 
         /// `RCVD`, `RECINFO`, `RECINFO2`, `RECINFO3` (a received slot), otherwise `nil`.

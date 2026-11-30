@@ -857,13 +857,18 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// A fixed multiplier value instead of `from` (DXLog `VALUE:DX`: every DX station is the multiplier `DX`).
         /// Swift-only key.
         public var value: String?
+        /// An expression giving the multiplier value from the source: `value` (the field, or the call with
+        /// `from: callsign`) and `call` (the worked call) — `key: "left(value, 4)"` (DXLog `MULTn_FX`; MCL-202).
+        /// Swift-only key.
+        public var key: String?
 
         /// The multiplier the binding counts into: `countsAs`, otherwise its own id.
         public var trackerId: String? { countsAs ?? id }
 
         public init(id: String?, set: String?, from: String?, scope: Scope?, label: String?,
                     appliesWhen: AppliesWhen?, bandWeights: YamlOrderedMap<Int>? = nil, when: Condition? = nil,
-                    countsAs: String? = nil, value: String? = nil) {
+                    countsAs: String? = nil, value: String? = nil, key: String? = nil) {
+            self.key = key
             self.when = when
             self.countsAs = countsAs
             self.value = value
@@ -886,6 +891,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             when = object.decode("when", as: Condition.self)
             countsAs = object.string("countsAs")
             value = object.string("value")
+            key = object.string("key")
             bandWeights = object.map("bandWeights", of: Int32.self).map { weights in
                 var out = YamlOrderedMap<Int>()
                 for pair in weights.pairs {
@@ -932,7 +938,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
-        "countsAs", "ownCategoryMatches",
+        "countsAs", "ownCategoryMatches", "key",
     ]
 
     /// `requires`: the definition language level the definition needs.
