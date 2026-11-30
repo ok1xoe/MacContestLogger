@@ -203,7 +203,8 @@ import Testing
         #expect(rules.last??.value?.fixed == 1)
         #expect(definition.scoring?.qsoPoints?.mode == .FIRST_MATCH)
         #expect(definition.scoring?.qsoPoints?.factors?.first??.factor == 2)
-        #expect(result.notes.map(\.construct) == ["negative points"])
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("value: { fixed: 0 } }   # DXLog: -1 (QSO does not count)"))
     }
 
     @Test func unsupportedRulesBecomeTodoComments() throws {
@@ -300,16 +301,52 @@ import Testing
         #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
         #expect(check.definition?.multipliers?.first??.set == "dxlog_my_test")
         let setYaml = try #require(result.sets["dxlog_my_test"])
-        #expect(setYaml.contains("valuesFile: dxlog_my_test.csv"))
+        #expect(setYaml.contains("valuesFile: dxlog_my_test.yml"))
         #expect(setYaml.contains("name: \"Counties\""))
-        let csv = try #require(result.files["dxlog_my_test.csv"])
-        let values = MultiplierSetRegistry.parseCsv(csv)
-        #expect(values.map(\.key) == ["AB", "NK", "CD", "EF", "7", "8", "9"])
-        #expect(values.first?.label == "Alpha / Bravo")
-        #expect(Set(result.notes.map(\.construct)) == ["multiplier aliases", "conditional multiplier list",
-                                                      "OWN_MULT_VALID"])
+        let text = try #require(result.files["dxlog_my_test.yml"])
+        let list = try ContestList.parse(text)
+        #expect(list.type == .CODES)
+        #expect(list.columns == ["code", "name", "aliases"])
+        #expect(list.entries.map { $0[0] } == ["AB", "NK", "CD", "EF", "7", "8", "9"])
+        #expect(list.entries[0][1] == "Alpha, Bravo")
+        #expect(list.aliases(list.entries[1]) == ["NR"])
+        #expect(list.aliases(list.entries[3]) == ["EFF"])
+        #expect(list.problems().isEmpty)
+        // NR counts as NK, EFF as EF.
+        let set = try FixedMultiplierSet(id: "x", keyType: .TEXT, values: list.multiplierValues(), keyPattern: nil)
+        #expect(set.normalize("nr") == .valid("NK"))
+        #expect(set.normalize("EFF") == .valid("EF"))
+        #expect(set.values.map(\.key) == ["AB", "NK", "CD", "EF", "7", "8", "9"])
+        #expect(Set(result.notes.map(\.construct)) == ["conditional multiplier list", "OWN_MULT_VALID"])
         let definition = try MultiplierSetLoader.load(Data(setYaml.utf8))
         #expect(definition.id == "dxlog_my_test")
+    }
+
+    @Test func scoreFormulaIfBecomesMax() throws {
+        let result = Self.convert(Self.file("""
+            MULT1_TYPE=DXCC
+            MULT1_FIELD=FROM_DXCC
+            SCORE_TOTAL_FX=$FIELDVALUE.Points*If($FIELDVALUE.Mult1<1,1,$FIELDVALUE.Mult1)
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(check.definition?.scoring?.total == "qsoPoints*max(1,mult.countries)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+    }
+
+    @Test func multSumNoScoresOnlyThePoints() throws {
+        let result = Self.convert(Self.file("""
+            MULT1_TYPE=DXCC
+            MULT1_FIELD=FROM_DXCC
+            MULT_SUM=NO
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(check.definition?.scoring?.total == "qsoPoints")
+        #expect(check.definition?.multipliers?.count == 1)
+        #expect(result.notes.isEmpty, "\(result.notes)")
     }
 
     // MARK: whole file
@@ -402,6 +439,6 @@ import Testing
         #expect(tsv.hasPrefix("file\tid\tstatus\tunsupported\terrors\tconstructs\n"))
         #expect(tsv.contains("QRP.txt\tqrp\tpartial\t1\t\tCONFIG->CLASS condition\n"))
         #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("contests/testokom.yaml").path))
-        #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("multipliers/dxlog_testokom.csv").path))
+        #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("multipliers/dxlog_testokom.yml").path))
     }
 }

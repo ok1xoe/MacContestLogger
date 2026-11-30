@@ -186,6 +186,15 @@ public struct ContestList: Equatable, Sendable {
             } else {
                 seen[normal] = line
             }
+            for alias in aliases(row) {
+                let upper = alias.uppercased()
+                if upper == normal { continue }
+                if let first = seen[upper] {
+                    out.append("řádek \(line): alias \(alias) už je na řádku \(first)")
+                } else {
+                    seen[upper] = line
+                }
+            }
             if type == .MEMBERS && !Self.looksLikeCall(normal) {
                 out.append("řádek \(line): \(key) nevypadá jako volací značka")
             }
@@ -202,15 +211,32 @@ public struct ContestList: Equatable, Sendable {
     // MARK: - multiplier values and call history
 
     /// A `CODES` list as multiplier values: the key, `name` as the label, the other columns as attributes.
+    ///
+    /// The `aliases` column holds other spellings of the code, separated by spaces, commas or semicolons
+    /// (`[NK, Norwich, "NR"]`): each becomes a value with the attribute `countsAs: <code>`, so it counts as that
+    /// multiplier (see `FixedMultiplierSet`).
     public func multiplierValues() -> [MultiplierValue] {
-        entries.compactMap { row in
-            guard let key = row.first?.trimmingCharacters(in: .whitespaces), !key.isEmpty else { return nil }
+        var out: [MultiplierValue] = []
+        for row in entries {
+            guard let key = row.first?.trimmingCharacters(in: .whitespaces), !key.isEmpty else { continue }
+            let label = value(row, "name") ?? key
             var attributes: [String: String] = [:]
-            for (index, column) in columns.enumerated().dropFirst() where column != "name" && index < row.count {
-                if !row[index].isEmpty { attributes[column] = row[index] }
+            for (index, column) in columns.enumerated().dropFirst()
+            where column != "name" && column != "aliases" && index < row.count {
+                if !row[index].isEmpty { attributes[column == "countsas" ? "countsAs" : column] = row[index] }
             }
-            return MultiplierValue(key: key, label: value(row, "name") ?? key, attributes: attributes)
+            out.append(MultiplierValue(key: key, label: label, attributes: attributes))
+            for alias in aliases(row) where alias.uppercased() != key.uppercased() {
+                out.append(MultiplierValue(key: alias, label: label, attributes: ["countsAs": key]))
+            }
         }
+        return out
+    }
+
+    /// The other spellings of a row's code (the `aliases` column).
+    public func aliases(_ row: [String]) -> [String] {
+        guard let text = value(row, "aliases") else { return [] }
+        return text.split(whereSeparator: { $0 == " " || $0 == "," || $0 == ";" }).map(String.init)
     }
 
     /// N1MM call history columns for the list's columns: `call` → Call, `nr` → Exch1, a known N1MM column by its
