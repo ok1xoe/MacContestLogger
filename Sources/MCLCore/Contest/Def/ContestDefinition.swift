@@ -846,10 +846,22 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// The multiplier counts only for QSOs meeting this condition (N1MM `CountMultOnlyFor`,
         /// `DoNotCountMultOnlyFor`, `DoNotCountMeAsMult`: `when: { not: { ownDxcc: true } }`). Swift-only key.
         public var when: Condition?
+        /// The binding counts into the multiplier `countsAs` (its id): an exception of a multiplier for some QSOs
+        /// (DXLog `MULTn_EXCEPTION`: another set, source or a fixed value), still one multiplier. Swift-only key.
+        public var countsAs: String?
+        /// A fixed multiplier value instead of `from` (DXLog `VALUE:DX`: every DX station is the multiplier `DX`).
+        /// Swift-only key.
+        public var value: String?
+
+        /// The multiplier the binding counts into: `countsAs`, otherwise its own id.
+        public var trackerId: String? { countsAs ?? id }
 
         public init(id: String?, set: String?, from: String?, scope: Scope?, label: String?,
-                    appliesWhen: AppliesWhen?, bandWeights: YamlOrderedMap<Int>? = nil, when: Condition? = nil) {
+                    appliesWhen: AppliesWhen?, bandWeights: YamlOrderedMap<Int>? = nil, when: Condition? = nil,
+                    countsAs: String? = nil, value: String? = nil) {
             self.when = when
+            self.countsAs = countsAs
+            self.value = value
             self.id = id
             self.set = set
             self.from = from
@@ -867,6 +879,8 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             label = object.string("label")
             appliesWhen = object.decode("appliesWhen", as: AppliesWhen.self)
             when = object.decode("when", as: Condition.self)
+            countsAs = object.string("countsAs")
+            value = object.string("value")
             bandWeights = object.map("bandWeights", of: Int32.self).map { weights in
                 var out = YamlOrderedMap<Int>()
                 for pair in weights.pairs {

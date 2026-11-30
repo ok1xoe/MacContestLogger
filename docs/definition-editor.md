@@ -69,6 +69,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |
 | a multiplier's `when: { not: { ownDxcc: true } }` | the multiplier counts only for QSOs meeting the condition — e.g. not for my own country, only for some countries (`dxccIn`) or continents | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
+| a multiplier's `countsAs: <id>` and `value: DX` | an exception of a multiplier: a second binding with its own `when`, set and source (or a fixed `value`) that counts into the multiplier `<id>` — e.g. US states, and `DX` once for all other stations | — |
 | `dupe: { none: true }` | no dupe check, a station may be worked any number of times | `DupeType 4` |
 | `dupe: { reworkMinutes: 30 }` | the same station (within `scope`) may be worked again 30 minutes after the last QSO that counted | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | the received field is part of the dupe: a mobile or rover in another county / grid is a new station | `DupeSqlString` |

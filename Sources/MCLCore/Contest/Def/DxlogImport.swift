@@ -769,6 +769,7 @@ public enum DxlogImport {
                     when = when.and(Cond("receivedEqualsSent", "{ field: \(from), sent: \(ownSent) }").negated())
                     ownApplied = true
                 }
+                var extra: [String] = []
                 for exception in file.values("MULT\(index)_EXCEPTION") {
                     guard let semicolon = exception.lastIndex(of: ";") else {
                         note("MULT exception", "MULT\(index)_EXCEPTION=\(exception) is unreadable.")
@@ -776,17 +777,60 @@ public enum DxlogImport {
                     }
                     let result = exception[exception.index(after: semicolon)...].trimmingCharacters(in: .whitespaces)
                     let test = String(exception[..<semicolon])
-                    guard result.uppercased() == "NONE" else {
-                        note("MULT exception -> \(result.split(separator: ":").first.map(String.init) ?? result)",
-                             "MULT\(index)_EXCEPTION=\(exception): only the NONE exception is supported.")
-                        continue
-                    }
+                    let kind = result.split(separator: ":").first.map { String($0).uppercased() } ?? ""
+                    let cond: Cond
                     switch translate(test) {
-                    case .ok(let cond):
-                        when = when.and(cond.negated())
+                    case .ok(let translated):
+                        cond = translated
                     case .unsupported(let construct):
                         note(construct, "MULT\(index)_EXCEPTION=\(exception): \(construct) is not supported.")
+                        continue
                     }
+                    if kind == "NONE" {
+                        when = when.and(cond.negated())
+                        continue
+                    }
+                    // Another source for the QSOs meeting the test: a binding counting into this multiplier.
+                    let alternative: (set: String, source: String)?
+                    switch kind {
+                    case "VALUE" where result.contains(":"):
+                        let fixed = String(result[result.index(after: result.firstIndex(of: ":")!)...])
+                            .trimmingCharacters(in: .whitespaces).uppercased()
+                        if type == "DXCC" && set == "dxcc_entities" {
+                            // A WAE entity counted as its DXCC entity (TA1 → TA): the DXCC set already does it (MCL-176).
+                            alternative = nil
+                            continue
+                        }
+                        alternative = fixed.isEmpty || type == "DXCC" ? nil
+                            : (valueSet(), "value: " + quote(fixed))
+                    case "DXCC":
+                        alternative = ("dxcc_entities", "from: callsign")
+                    case "WPX":
+                        alternative = ("wpx_prefixes", "from: callsign")
+                    case "CUSTOM_MULT_LIST":
+                        let listField = type == "CUSTOM" ? from : fieldId("RCVD", prefer: "MULT")?.id
+                        if let listField, from != "callsign" || type != "CUSTOM" {
+                            let listSet = customSet ?? customListSet()
+                            customSet = listSet
+                            alternative = (listSet, "from: " + listField)
+                        } else {
+                            alternative = nil
+                        }
+                    default:
+                        alternative = nil
+                    }
+                    guard let alternative else {
+                        note("MULT exception -> \(kind)", "MULT\(index)_EXCEPTION=\(exception) is not supported.")
+                        continue
+                    }
+                    when = when.and(cond.negated())
+                    let extraId = "\(multId)_\(extra.count + 1)"
+                    var line = "  - { id: \(extraId), countsAs: \(multId), set: \(alternative.set), \(alternative.source), "
+                        + "scope: \(scope)"
+                    if let appliesWhen {
+                        line += ", appliesWhen: { workedClass: \(appliesWhen) }"
+                    }
+                    extra.append(line + ", when: \(cond.render()) }")
                 }
                 var text = "  - { id: \(multId), set: \(set), from: \(from), scope: \(scope)"
                 if let appliesWhen {
@@ -802,6 +846,7 @@ public enum DxlogImport {
                     lines.append("  # " + comments)
                 }
                 lines.append(text + " }")
+                lines += extra
                 multIds[index] = multId
             }
             ownMultMapped = ownApplied
@@ -964,6 +1009,15 @@ public enum DxlogImport {
                 valuesFile: \(setId).yml
 
                 """
+            return setId
+        }
+
+        /// The open set for the fixed values of the multiplier exceptions (`VALUE:DX`).
+        mutating func valueSet() -> String {
+            let setId = Self.setBase(id) + "_values"
+            if sets[setId] == nil {
+                _ = openSet(setId, name: "\(value("CONTESTNAME")) fixed multiplier values")
+            }
             return setId
         }
 

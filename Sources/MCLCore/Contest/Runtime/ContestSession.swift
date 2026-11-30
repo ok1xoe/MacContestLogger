@@ -307,7 +307,7 @@ public final class ContestSession: Sendable {
         func workedBands(_ key: String?) -> [String] {
             var out: [String] = []
             for (index, band) in bands.enumerated()
-            where scopeKeys[index].contains(where: { tracker.isWorked(binding.id, $0, key) })
+            where scopeKeys[index].contains(where: { tracker.isWorked(binding.trackerId, $0, key) })
                 && !out.contains(band.adif) {
                 out.append(band.adif)
             }
