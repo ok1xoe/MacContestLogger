@@ -82,7 +82,16 @@ public enum PointsCalculator {
         if distance < 0 {
             return perKm.min.map { Int32(truncatingIfNeeded: $0) } ?? 0
         }
-        let raw = distance * perKm.factor
+        var raw = distance * perKm.factor
+        if let expr = perKm.formula {
+            // Points as an expression of the distance (MCL-202); an error gives `min` (or 0).
+            var variables = JavaLinkedMap<ExpressionValue>()
+            variables.put("km", .number(distance))
+            guard let value = try? Expression.eval(expr, variables) else {
+                return perKm.min.map { Int32(truncatingIfNeeded: $0) } ?? 0
+            }
+            raw = value
+        }
         var points: Int64
         switch perKm.round?.uppercased() ?? "ROUND" {
         case "CEIL":

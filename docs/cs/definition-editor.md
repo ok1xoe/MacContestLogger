@@ -67,6 +67,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | podmínka, která platí, když moje odeslaná hodnota pole celá odpovídá regulárnímu výrazu (např. jiné body pro stanici, která posílá `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | podmínka, která platí, když moje kategorie v nastavení závodu (`POWER`, `OVERLAY`, `STATION`…, klíče Cabrilla `CATEGORY-`) celá odpovídá regulárnímu výrazu | — |
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | podmínka na prefixovou oblast protistanice / moji: hlavní prefix DXCC, `.` a číslice oblasti (`SM.0`, `EA.7`, `OH0.0`) | — |
+| `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | podmínka na vzdálenost k lokátoru protistanice a body jako vzorec vzdálenosti (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | podmínka, která platí pro QSO v tomto okně UTC (obě minuty včetně, může přecházet přes půlnoc) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | body QSO se násobí faktorem každé položky, jejíž podmínka platí (čas, pásmo, mód, kontinent, země…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |

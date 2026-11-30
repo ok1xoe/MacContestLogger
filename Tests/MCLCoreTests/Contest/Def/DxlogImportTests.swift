@@ -583,6 +583,23 @@ import Testing
         #expect(result.yaml.contains("ownPrefixAreaMatches: \".*(?:ZS.5).*\""))
     }
 
+    @Test func distanceFormulasBecomeRules() throws {
+        let result = Self.convert(Self.file("""
+            FIELD_RCVD_TYPE=GRID
+            POINTS_TYPE=QRB_EXCHANGE+CALCF
+            POINTS_CALC_F=CONFIG->CLASS:QRP;3+3*Floor(VALUE/500)
+            POINTS_CALC_F=ALL;2;ALL;QRB>=2000&&QRB<4000
+            POINTS_CALC_F=ALL;1+Floor(VALUE/500)
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("formula: \"3+3*floor(km/500)\""))
+        #expect(result.yaml.contains("distanceMatches: { field: grid, expr: \"km>=2000&&km<4000\" }"), "\(result.yaml)")
+        #expect(result.yaml.contains("formula: \"1+floor(km/500)\""))
+        #expect(DxlogImport.distanceExpression("Sin(VALUE)") == nil)
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {

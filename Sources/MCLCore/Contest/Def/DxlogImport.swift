@@ -201,6 +201,11 @@ public enum DxlogImport {
         Converter.csharpKey(fx)
     }
 
+    /// A DXLog distance formula / test as an MCL expression of `km`, `nil` when not supported (MCL-202).
+    static func distanceExpression(_ text: String) -> String? {
+        Converter.distanceExpression(text)
+    }
+
     private struct Converter {
         let file: File
         let id: String
@@ -1166,6 +1171,11 @@ public enum DxlogImport {
                     note("POINTS_TYPE \(type)", "POINTS_TYPE=\(type) needs a received locator field; 1 point per QSO.")
                     return lines + ["    default: 1"]
                 }
+                if type.hasSuffix("+CALCF"), let calc = calcRules(grid: grid.id) {
+                    // POINTS_CALC_F: the first matching formula (MCL-202). QRB_EXCHANGE takes my grid from the
+                    // exchange; MCL uses the station grid (the same in practice).
+                    return lines + ["    default: 0", "    rules:"] + calc + pointFactors()
+                }
                 if type != "QRB" {
                     note("POINTS_TYPE \(type)", "POINTS_TYPE=\(type): the POINTS_CALC_F formulas are not mapped; "
                          + "1 point per km is used.")
@@ -1228,6 +1238,60 @@ public enum DxlogImport {
                 remark = "   # DXLog: \(parts[4]) (QSO does not count)"
             }
             return "      - { when: \(when.render()), value: { fixed: \(points) } }" + remark
+        }
+
+        /// `POINTS_CALC_F=<test>;<points>[;<band>[;<distance test>]]` → FIRST_MATCH rules (MCL-202): the points are
+        /// a number or a formula of the distance (`VALUE` = km), the distance test (`QRB>500&&QRB<=2500`) a
+        /// `distanceMatches`. `nil` when a part has no equivalent (the caller keeps the TODO).
+        mutating func calcRules(grid: String) -> [String]? {
+            var rules: [String] = []
+            for entry in file.values("POINTS_CALC_F") {
+                let parts = entry.split(separator: ";", omittingEmptySubsequences: false)
+                    .map { String($0).trimmingCharacters(in: .whitespaces) }
+                guard parts.count >= 2 else { return nil }
+                var when = Cond()
+                switch translate(parts[0]) {
+                case .ok(let cond): when = when.and(cond)
+                case .unsupported: return nil
+                }
+                if parts.count > 2 {
+                    switch bandCondition(parts[2]) {
+                    case .ok(let cond): when = when.and(cond)
+                    case .unsupported: return nil
+                    }
+                }
+                if parts.count > 3, !parts[3].isEmpty {
+                    guard let test = Self.distanceExpression(parts[3]) else { return nil }
+                    when = when.and(Cond("distanceMatches", "{ field: \(grid), expr: \(quote(test)) }"))
+                }
+                let value: String
+                if let number = Double(parts[1]) {
+                    value = "{ fixed: \(max(0, Int(number.rounded()))) }"
+                } else if parts[1].uppercased() == "VALUE" {
+                    value = "{ perKm: { field: \(grid), factor: 1, round: CEIL, min: 1 } }"
+                } else if let formula = Self.distanceExpression(parts[1]) {
+                    value = "{ perKm: { field: \(grid), factor: 1, formula: \(quote(formula)) } }"
+                } else {
+                    return nil
+                }
+                rules.append("      - { when: \(when.render()), value: \(value) }")
+            }
+            return rules.isEmpty ? nil : rules
+        }
+
+        /// A DXLog distance formula / test in the MCL expression language: `VALUE` / `QRB` → `km`, `Floor`,
+        /// `Ceiling`, `Round`, `Math.` dropped; `nil` for anything else.
+        static func distanceExpression(_ text: String) -> String? {
+            var out = text.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "Math.", with: "")
+            for (from, to) in [("VALUE", "km"), ("QRB", "km"), ("Floor(", "floor("), ("Ceiling(", "ceil("),
+                               ("Round(", "round(")] {
+                out = out.replacingOccurrences(of: from, with: to)
+            }
+            let words = out.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+            guard words.allSatisfy({ ["km", "floor", "ceil", "round"].contains($0) }),
+                  out.unicodeScalars.allSatisfy({ CharacterSet(charactersIn: "0123456789.+-*/()<>=&|! ").contains($0)
+                      || CharacterSet.letters.contains($0) }) else { return nil }
+            return out
         }
 
         mutating func pointFactors() -> [String] {
