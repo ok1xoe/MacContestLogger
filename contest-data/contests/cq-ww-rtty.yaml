@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }   # workedMaritimeMobile (MCL-177)
 id: cq-ww-rtty
 metadata:
   name: "CQ WW RTTY DX Contest"

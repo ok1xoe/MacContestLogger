@@ -16,6 +16,10 @@ public enum ContestValidator {
         if def.schemaVersion <= 0 {
             r.error("schemaVersion musí být kladné")
         }
+        if let need = def.requires?.engine, need > ContestDefinition.engineLevel {
+            r.error("definice vyžaduje novější verzi aplikace (jazyk definic úrovně \(need), "
+                    + "tato verze zná \(ContestDefinition.engineLevel))")
+        }
         if isBlank(def.id) {
             r.error("chybí id závodu")
         }

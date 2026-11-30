@@ -310,6 +310,12 @@ public enum DxlogImport {
             for item in notes {
                 header.append("# TODO(dxlog): " + item.detail)
             }
+            // A draft using a key an older app would get wrong says so (`requires`, MCL-201).
+            let body = lines.joined(separator: "\n")
+            if ContestDefinition.engineLevel2Keys.contains(where: { body.contains($0 + ":") }),
+               let index = lines.firstIndex(of: "schemaVersion: 1") {
+                lines.insert("requires: { engine: 2 }", at: index + 1)
+            }
             let yaml = (header + lines).joined(separator: "\n") + "\n"
             return Result(id: id, yaml: yaml, sets: sets, files: files, notes: notes)
         }
