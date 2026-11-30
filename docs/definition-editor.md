@@ -187,7 +187,7 @@ The published directory carries two lists of files:
   and the contests that use them (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM) are therefore listed only in `index-v2.txt`, and so are the
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
-  OK-OM DX CW and SSB) or `receivedEqualsSent`: those versions would ignore it and apply the rule to every QSO.
+  OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW and OK SSB): those versions would ignore it and apply the rule to every QSO.
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, the sessions'

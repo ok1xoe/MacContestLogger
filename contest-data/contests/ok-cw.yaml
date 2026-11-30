@@ -1,9 +1,10 @@
 schemaVersion: 1
+requires: { engine: 2 }   # receivedEqualsSent (MCL-199)
 id: ok-cw
 metadata:
   name: "OK CW závod (OM CW preteky)"
   organizer: "ČRK / SZR"
-  description: "Czech and Slovak domestic contest: 3rd Saturday in April, 04:00-06:00 UTC in two 1-hour stages, 160 and 80 m (1835-1950 and 3520-3560 kHz). OK and OM stations work each other; the OM CW contest of SZR runs at the same time and counts. Each station once per band and stage. Exchange RS(T) + serial + district (e.g. 599 001 APA). 1 point per QSO; multipliers: districts on each band in each stage. Score = points x multipliers. Simplified: your own district counts as a multiplier (the rules exclude it); the Cabrillo contest name is not given by the rules."
+  description: "Czech and Slovak domestic contest: 3rd Saturday in April, 04:00-06:00 UTC in two 1-hour stages, 160 and 80 m (1835-1950 and 3520-3560 kHz). OK and OM stations work each other; the OM CW contest of SZR runs at the same time and counts. Each station once per band and stage. Exchange RS(T) + serial + district (e.g. 599 001 APA). 1 point per QSO; multipliers: districts on each band in each stage. Score = points x multipliers. Your own district (the district you send) is no multiplier. The Cabrillo contest name is not given by the rules."
   officialUrl: "https://ceskyradioklub.cz/zavody/kv-zavody/podminkykv-zavodu/ok-cw-zavod-memorial-pavla-homoly-ok1ro-a-ok-ssb-zavod-202404181048"
 period:
   durationHours: 2
@@ -29,7 +30,8 @@ scoring:
 
 # with sessions the multipliers and the dupe check run per stage
 multipliers:
-  - { id: districts, set: ok_om_districts, from: district, scope: PER_BAND }
+  - { id: districts, set: ok_om_districts, from: district, scope: PER_BAND,
+      when: { not: { receivedEqualsSent: { field: district, sent: out } } } }   # not my own district (MCL-199)
 
 dupe: { scope: PER_BAND }
 

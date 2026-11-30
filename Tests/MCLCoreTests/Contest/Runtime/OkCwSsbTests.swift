@@ -17,10 +17,10 @@ import Testing
     }
 
     static func log(_ s: ContestSession, _ call: String, _ district: String, band: String, mode: String,
-                    at: Int64) throws -> ContestSession.LogResult {
+                    at: Int64, myDistrict: String = "APB") throws -> ContestSession.LogResult {
         try s.log(call: call, band: band, mode: mode,
                   receivedRaw: SessionFixture.raw(("rst", mode == "CW" ? "599" : "59"), ("nr", "1"), ("district", district)),
-                  atEpochSecond: at)
+                  atEpochSecond: at, exchangeSent: (mode == "CW" ? "599" : "59") + " 001 " + myDistrict)
     }
 
     @Test(arguments: [("ok-cw", "CW"), ("ok-ssb", "SSB")])
@@ -35,6 +35,18 @@ import Testing
         #expect(score.qsoPoints == 5)
         #expect(score.multTotal == 4)   // 80 m: APA, NIT; 160 m: APA; stage 2 80 m: APA
         #expect(score.total == 20)
+    }
+
+    @Test(arguments: ["ok-cw", "ok-ssb"])
+    func myOwnDistrictIsNoMultiplier(_ id: String) throws {
+        let s = try Self.session(id)
+        let mode = id == "ok-cw" ? "CW" : "SSB"
+        let own = try Self.log(s, "OK1ABC", "APB", band: "80m", mode: mode, at: Self.start)
+        #expect(own.points == 1)
+        #expect(SessionFixture.newMultipliers(own) == 0)
+        let other = try Self.log(s, "OK1DEF", "APA", band: "80m", mode: mode, at: Self.start + 60)
+        #expect(SessionFixture.newMultipliers(other) == 1)
+        #expect(try s.score().multTotal == 1)
     }
 
     @Test func aStationOncePerBandAndStage() throws {
@@ -52,10 +64,10 @@ import Testing
         let s = ContestSession(definition: d, dxcc: t.dxcc, registry: t.registry, myCall: "OK1XOE", myGrid: nil)
         s.setTour(Tour.fromDefinition(d))
         _ = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start)
-        _ = try Self.log(s, "OK3XYZ", "APB", band: "80m", mode: "CW", at: Self.start + 60)
+        _ = try Self.log(s, "OK3XYZ", "BBN", band: "80m", mode: "CW", at: Self.start + 60)
         let again = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start + 3_700)
         #expect(again.dupe)
-        let other = try Self.log(s, "OK2ABC", "APB", band: "80m", mode: "CW", at: Self.start + 3_760)
+        let other = try Self.log(s, "OK2ABC", "BBN", band: "80m", mode: "CW", at: Self.start + 3_760)
         #expect(SessionFixture.newMultipliers(other) == 1)   // multipliers still reset in the second stage
     }
 }
