@@ -180,6 +180,7 @@ multipliers/cqp_counties.csv
 multipliers/cqp_counties.yaml
 multipliers/cqp_qth.yaml
 multipliers/cqww_countries.yaml
+multipliers/cwops_members.yml
 multipliers/cwt_exchange.yaml
 multipliers/deqp_counties.yaml
 multipliers/dme_municipalities.yaml
