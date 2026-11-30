@@ -292,9 +292,7 @@ import Testing
             [MULTIPLIERS START]
             AB=Alpha, Bravo
             NK{NK;NR}=Norwich
-            [VALID FOR=CONFIG->EXCHANGE:^X$]
             Group->G1: CD,EF/EFF
-            [END VALID FOR]
             =7-9
             [MULTIPLIERS END]
             """), id: "my-test")
@@ -318,7 +316,7 @@ import Testing
         #expect(set.normalize("nr") == .valid("NK"))
         #expect(set.normalize("EFF") == .valid("EF"))
         #expect(set.values.map(\.key) == ["AB", "NK", "CD", "EF", "7", "8", "9"])
-        #expect(Set(result.notes.map(\.construct)) == ["conditional multiplier list", "OWN_MULT_VALID"])
+        #expect(Set(result.notes.map(\.construct)) == ["OWN_MULT_VALID"])
         let definition = try MultiplierSetLoader.load(Data(setYaml.utf8))
         #expect(definition.id == "dxlog_my_test")
     }
@@ -481,6 +479,39 @@ import Testing
         // An ARRL Field Day class has no equivalent.
         let fieldDay = Self.convert(Self.file("POINTS_FIELD_BAND_MODE=CONFIG->CLASS:^5;ALL;ALL;ALL;2"))
         #expect(fieldDay.notes.map(\.construct) == ["CONFIG->CLASS condition"])
+    }
+
+    @Test func validForPartsBecomeSetsPickedByMyExchange() throws {
+        let result = Self.convert(Self.file("""
+            CABRILLO_LINE=FREQ;MODE;DATE;TIME;MYCALL;SENT;EXCHANGE;CALL;RCVD1;RCVD2
+            FIELD_RCVD_TYPE=MULT
+            OWN_MULT_VALID=YES
+            MULT1_TYPE=CUSTOM
+            MULT1_FIELD=RCVD
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            [MULTIPLIERS START]
+            [VALID FOR=CONFIG->EXCHANGE:^[A-Z]{3}$]
+            AL=Alabama
+            AK=Alaska
+            [END VALID FOR]
+            [VALID FOR=!CONFIG->EXCHANGE:^[A-Z]{3}$]
+            ADA=Ada
+            BEA=Beaverhead
+            [END VALID FOR]
+            [MULTIPLIERS END]
+            """), id: "qp")
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        let bindings = (check.definition?.multipliers ?? []).compactMap { $0 }
+        #expect(bindings.map(\.set) == ["dxlog_qp_1", "dxlog_qp_2"])
+        #expect(bindings[1].countsAs == bindings[0].id)
+        #expect(bindings[0].when?.sentMatches?.regex == "^[A-Z]{3}$")
+        #expect(bindings[1].when?.not?.sentMatches?.regex == "^[A-Z]{3}$")
+        let states = try ContestList.parse(try #require(result.files["dxlog_qp_1.yml"]))
+        #expect(states.entries.map { $0[0] } == ["AL", "AK"])
+        let counties = try ContestList.parse(try #require(result.files["dxlog_qp_2.yml"]))
+        #expect(counties.entries.map { $0[0] } == ["ADA", "BEA"])
     }
 
     // MARK: whole file

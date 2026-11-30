@@ -219,6 +219,8 @@ public enum DxlogImport {
         var dupePerDay = false
         var multPerPeriod: [Int] = []
         var multCount = 0
+        /// The `[VALID FOR=<test>]` parts of the multiplier list: each its own set (MCL-201).
+        var listParts: [(test: String, set: String)] = []
         var received: [Field] = []
         var slots: [String: [SlotField]] = [:]
         var classes: [(id: String, when: Cond)] = []
@@ -832,6 +834,31 @@ public enum DxlogImport {
                     }
                     extra.append(line + ", when: \(cond.render()) }")
                 }
+                if type == "CUSTOM", !listParts.isEmpty {
+                    // `[VALID FOR]`: the first part is this binding, the others count into it.
+                    var tests: [Cond] = []
+                    for part in listParts {
+                        switch translate(part.test) {
+                        case .ok(let cond): tests.append(cond)
+                        case .unsupported(let construct):
+                            note(construct, "[VALID FOR=\(part.test)]: \(construct) is not supported (union used).")
+                        }
+                    }
+                    if tests.count == listParts.count {
+                        set = listParts[0].set
+                        when = when.and(tests[0])
+                        for (offset, part) in listParts.enumerated().dropFirst() {
+                            var line = "  - { id: \(multId)_v\(offset + 1), countsAs: \(multId), set: \(part.set), "
+                                + "from: \(from), scope: \(scope)"
+                            if let appliesWhen {
+                                line += ", appliesWhen: { workedClass: \(appliesWhen) }"
+                            }
+                            extra.append(line + ", when: \(tests[offset].render()) }")
+                        }
+                    } else {
+                        set = unionListSet()
+                    }
+                }
                 var text = "  - { id: \(multId), set: \(set), from: \(from), scope: \(scope)"
                 if let appliesWhen {
                     text += ", appliesWhen: { workedClass: \(appliesWhen) }"
@@ -929,8 +956,47 @@ public enum DxlogImport {
         mutating func customListSet() -> String {
             let setId = Self.setBase(id)
             let name = first(value("WINDOWS_CML_NAME"), value("CONTESTNAME") + " multipliers")
+            // Lines outside a `[VALID FOR]` part, then each part's lines.
+            var common: [String] = []
+            var parts: [(test: String, lines: [String])] = []
+            var inPart = false
+            for line in file.multiplierLines {
+                let upper = line.uppercased()
+                if upper.hasPrefix("[VALID FOR") {
+                    let test = line.drop(while: { $0 != "=" }).dropFirst().trimmingCharacters(in: CharacterSet(charactersIn: " ]"))
+                    parts.append((test, []))
+                    inPart = true
+                    continue
+                }
+                if upper.hasPrefix("[END VALID") {
+                    inPart = false
+                    continue
+                }
+                if inPart {
+                    parts[parts.count - 1].lines.append(line)
+                } else {
+                    common.append(line)
+                }
+            }
+            guard !parts.isEmpty else {
+                return writeList(setId, name: name, lines: common) ?? openSet(setId, name: name)
+            }
+            // Each part with the common lines: its own set; the multipliers() bindings pick by the test.
+            var first: String?
+            for (index, part) in parts.enumerated() {
+                let partId = "\(setId)_\(index + 1)"
+                guard let written = writeList(partId, name: "\(name) (\(index + 1))", lines: common + part.lines) else {
+                    continue
+                }
+                listParts.append((part.test, written))
+                if first == nil { first = written }
+            }
+            return first ?? openSet(setId, name: name)
+        }
+
+        /// Writes a `CODES` list (MCL-179) and its set from multiplier list lines; `nil` for no values.
+        mutating func writeList(_ setId: String, name: String, lines: [String]) -> String? {
             var keys: [(key: String, label: String, aliases: [String])] = []
-            var conditional = false
             func add(_ key: String, _ label: String, aliases: [String] = []) {
                 let clean = key.trimmingCharacters(in: .whitespaces).uppercased()
                 guard !clean.isEmpty else { return }
@@ -945,12 +1011,8 @@ public enum DxlogImport {
                 keys.append((clean, label.trimmingCharacters(in: .whitespaces), others))
             }
             let padding = Int(value("CUSTOM_MULT_LENGTH")) ?? 0
-            for line in file.multiplierLines {
+            for line in lines {
                 let upper = line.uppercased()
-                if upper.hasPrefix("[VALID FOR") || upper.hasPrefix("[END VALID") {
-                    conditional = true
-                    continue
-                }
                 if upper.hasPrefix("GROUP->") {
                     guard let colon = line.firstIndex(of: ":") else { continue }
                     for item in line[line.index(after: colon)...].split(separator: ",") {
@@ -984,12 +1046,7 @@ public enum DxlogImport {
                 }
                 add(key, String(line[line.index(after: eq)...]), aliases: aliases)
             }
-            if keys.isEmpty {
-                return openSet(setId, name: name)
-            }
-            if conditional {
-                note("conditional multiplier list", "The multiplier list has [VALID FOR] parts; their union is used.")
-            }
+            guard !keys.isEmpty else { return nil }
             let withAliases = keys.contains { !$0.aliases.isEmpty }
             let list = ContestList(
                 id: setId, type: .CODES,
@@ -1010,6 +1067,17 @@ public enum DxlogImport {
 
                 """
             return setId
+        }
+
+        /// All parts of a `[VALID FOR]` list as one set (when a part's test has no equivalent).
+        mutating func unionListSet() -> String {
+            let setId = Self.setBase(id)
+            note("conditional multiplier list", "The multiplier list has [VALID FOR] parts; their union is used.")
+            let lines = file.multiplierLines.filter {
+                !$0.uppercased().hasPrefix("[VALID FOR") && !$0.uppercased().hasPrefix("[END VALID")
+            }
+            return writeList(setId, name: first(value("WINDOWS_CML_NAME"), value("CONTESTNAME") + " multipliers"),
+                             lines: lines) ?? openSet(setId, name: setId)
         }
 
         /// The open set for the fixed values of the multiplier exceptions (`VALUE:DX`).
