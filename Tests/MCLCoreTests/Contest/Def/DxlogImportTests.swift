@@ -426,6 +426,43 @@ import Testing
         #expect(missing.notes.map(\.construct) == ["PERIOD"])
     }
 
+    @Test func multiplierExceptionsBecomeBindingsCountingIntoTheMultiplier() throws {
+        let result = Self.convert(Self.file("""
+            FIELD_RCVD_TYPE=MULT
+            OWN_MULT_VALID=YES
+            MULT1_TYPE=CUSTOM
+            MULT1_FIELD=RCVD
+            MULT1_COUNT=PER_BAND
+            MULT1_EXCEPTION=!DEST->DXCC:^(K|VE)$;VALUE:DX
+            MULT2_TYPE=WPX
+            MULT2_FIELD=FROM_DXCC
+            MULT2_EXCEPTION=DEST->DXCC:^(K|VE)$;DXCC
+            MULT3_TYPE=DXCC
+            MULT3_FIELD=FROM_DXCC
+            MULT3_EXCEPTION=DEST->DXCC:^TA1$;VALUE:TA
+            MULT3_EXCEPTION=DEST->RCVD:^(R1)$;REMOVE_DXCC
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            [MULTIPLIERS START]
+            MA=Massachusetts
+            ON=Ontario
+            [MULTIPLIERS END]
+            """), countries: DxlogImport.Countries(["K": 291, "VE": 1, "TA1": 390, "TA": 390, "DL": 230]))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        let bindings = (check.definition?.multipliers ?? []).compactMap { $0 }
+        #expect(bindings.map(\.id) == ["mult1", "mult1_1", "prefixes", "prefixes_1", "countries"])
+        let dx = bindings[1]
+        #expect(dx.countsAs == "mult1")
+        #expect(dx.value == "DX")
+        #expect(dx.scope == .PER_BAND)
+        #expect(result.sets["dxlog_test_values"] != nil)
+        #expect(bindings[3].countsAs == "prefixes")
+        #expect(bindings[3].set == "dxcc_entities")
+        #expect(bindings[0].when != nil && bindings[2].when != nil)
+        // TA1 → TA is the DXCC set's own merge (MCL-176); REMOVE_DXCC is still a TODO.
+        #expect(result.notes.map(\.construct) == ["MULT exception -> REMOVE_DXCC"], "\(result.notes)")
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {

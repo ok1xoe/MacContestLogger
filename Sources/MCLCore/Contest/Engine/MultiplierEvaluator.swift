@@ -106,9 +106,14 @@ public struct MultiplierEvaluator: Sendable {
         let scopeKey = ScopeKey.make(binding.scope, context) + (session.map { "|S\($0)" } ?? "")
         let fromCallsign = JavaChar.equalsIgnoreCase("callsign", binding.from)
 
-        let resolution = fromCallsign
-            ? set.deriveFromCallsign(context.call, at: context.date)
-            : set.normalize(context.fieldRaw(binding.from))
+        let resolution: Resolution
+        if let value = binding.value {
+            resolution = set.normalize(value)
+        } else if fromCallsign {
+            resolution = set.deriveFromCallsign(context.call, at: context.date)
+        } else {
+            resolution = set.normalize(context.fieldRaw(binding.from))
+        }
 
         // Failure: from the callsign = suspicious (a garbled callsign), from a field = invalid format.
         guard resolution.isValid else {
@@ -118,7 +123,7 @@ public struct MultiplierEvaluator: Sendable {
         }
 
         let key = resolution.key
-        let already = tracker.isWorked(binding.id, scopeKey, key)
+        let already = tracker.isWorked(binding.trackerId, scopeKey, key)
         let state: MultiplierEvalResult.MultiplierState
         if set.enumerable && !set.isExpected(key) {
             state = .unknownAccepted
@@ -126,7 +131,7 @@ public struct MultiplierEvaluator: Sendable {
             state = already ? .knownAlreadyWorked : .knownNewMultiplier
         }
         if commit {
-            tracker.add(binding.id, scopeKey, key)
+            tracker.add(binding.trackerId, scopeKey, key)
         }
         return MultiplierEvalResult(bindingId: binding.id, setId: binding.set, key: key, scopeKey: scopeKey,
                                     state: state, countsAsMultiplier: true, isNew: !already)
