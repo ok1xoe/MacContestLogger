@@ -1,0 +1,46 @@
+import Foundation
+import Testing
+@testable import MCLCore
+
+/// OK CW / OK SSB závod (MCL-186): 1 point per QSO, districts per band and stage, each station once per band and stage.
+@Suite struct OkCwSsbTests {
+
+    /// 04:00 UTC on a Saturday.
+    static let start: Int64 = 1_776_484_800
+
+    static func session(_ id: String) throws -> ContestSession {
+        let t = try OkOmDxScoringTests()
+        let d = try #require(t.defs.first { JavaText.equals(id, $0.id) })
+        let s = ContestSession(definition: d, dxcc: t.dxcc, registry: t.registry, myCall: "OK1XOE", myGrid: nil)
+        s.setTour(Tour.fromDefinition(d))
+        return s
+    }
+
+    static func log(_ s: ContestSession, _ call: String, _ district: String, band: String, mode: String,
+                    at: Int64) throws -> ContestSession.LogResult {
+        try s.log(call: call, band: band, mode: mode,
+                  receivedRaw: SessionFixture.raw(("rst", mode == "CW" ? "599" : "59"), ("nr", "1"), ("district", district)),
+                  atEpochSecond: at)
+    }
+
+    @Test(arguments: [("ok-cw", "CW"), ("ok-ssb", "SSB")])
+    func districtsCountPerBandAndStage(_ id: String, _ mode: String) throws {
+        let s = try Self.session(id)
+        #expect(try Self.log(s, "OK1ABC", "APA", band: "80m", mode: mode, at: Self.start).points == 1)
+        _ = try Self.log(s, "OM3ABC", "NIT", band: "80m", mode: mode, at: Self.start + 60)
+        _ = try Self.log(s, "OK2ABC", "APA", band: "80m", mode: mode, at: Self.start + 120)     // APA again: no new mult
+        _ = try Self.log(s, "OK1ABC", "APA", band: "160m", mode: mode, at: Self.start + 180)    // other band
+        _ = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: mode, at: Self.start + 3_700)   // second stage
+        let score = try s.score()
+        #expect(score.qsoPoints == 5)
+        #expect(score.multTotal == 4)   // 80 m: APA, NIT; 160 m: APA; stage 2 80 m: APA
+        #expect(score.total == 20)
+    }
+
+    @Test func aStationOncePerBandAndStage() throws {
+        let s = try Self.session("ok-cw")
+        _ = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start)
+        let dupe = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start + 600)
+        #expect(dupe.dupe)
+    }
+}
