@@ -34,6 +34,10 @@ public struct QsoContext: Sendable {
     /// My sent exchange of this QSO, sent field id → value (trimmed, upper-cased; `-` and blank left out). Read by
     /// `receivedEqualsSent` (MCL-199).
     public var sent: JavaLinkedMap<String> = JavaLinkedMap()
+    /// My own call (trimmed, upper-cased), for `ownCallMatches` (MCL-201).
+    public var ownCall: String?
+    /// My contest category, Cabrillo key without `CATEGORY-` (`POWER`, `OVERLAY`…) → value (MCL-201).
+    public var ownCategory: [String: String] = [:]
 
     /// Map of expression variables, built only on the first read (`expressionVariables`).
     private let variablesCache = VariablesCache()

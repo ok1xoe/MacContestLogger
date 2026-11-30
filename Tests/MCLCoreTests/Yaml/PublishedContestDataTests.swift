@@ -31,8 +31,10 @@ import Testing
                 continue
             }
             if Self.waeCountriesAfterPort.contains(path) {
-                // CQ WW counts the WAE entities besides DXCC (MCL-174): only the countries line names the new set.
-                let text = String(decoding: a, as: UTF8.self)
+                // CQ WW counts the WAE entities besides DXCC (MCL-174): only the countries line names the new set,
+                // and the definition declares the language level of `workedMaritimeMobile` (MCL-201).
+                var text = String(decoding: a, as: UTF8.self)
+                text = text.replacingOccurrences(of: Self.requiresLine, with: "")
                 #expect(text.components(separatedBy: Self.waeCountriesLine).count == 2,
                         "\(path): the countries line is expected once")
                 a = Data(text.replacingOccurrences(of: Self.waeCountriesLine, with: Self.dxccCountriesLine).utf8)
@@ -47,6 +49,9 @@ import Testing
             }
         }
     }
+
+    /// The line the definitions using `workedMaritimeMobile` got after the port (MCL-201).
+    static let requiresLine: String = "requires: { engine: 2 }   # workedMaritimeMobile (MCL-177)\n"
 
     /// Fixture definitions published with an `operating` block appended after the port (MCL-28: the rules verified
     /// against the 2026 contest rules). The fixture keeps the Java bytes the parity references were measured over.
@@ -135,7 +140,7 @@ import Testing
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
     /// condition holds for every QSO (and its `not` for none). A definition using one is left out of `index.txt`.
     /// (The Swift-only keys from before this guard, e.g. `ownEntityIn`, are still published to rc1.)
-    static let rc1UnknownConditionKeys: [String] = ["workedMaritimeMobile", "receivedEqualsSent"]
+    static let rc1UnknownConditionKeys: [String] = ContestDefinition.engineLevel2Keys
 
     /// Algorithms of `kind: ALGORITHM` sets the released v0.9.0-rc1 builds; any other fails its whole `loadDir`.
     static let rc1Algorithms: Set<String> = ["wpx"]
@@ -305,5 +310,21 @@ import Testing
         #expect(try score("DL1ABC").multTotal == 6)
         // OK: DXCC only (OK on 20 and 40 m, US on 20 m).
         #expect(try score("OK1XOE").multTotal == 3)
+    }
+
+    /// A published definition using a key of `ContestDefinition.engineLevel2Keys` declares `requires: { engine: 2 }`,
+    /// so a later app that knows only level 1 would skip it instead of scoring it wrongly (MCL-201).
+    @Test func definitionsUsingNewKeysDeclareTheEngineLevel() throws {
+        let dir = Self.root.appendingPathComponent("contests")
+        var missing: [String] = []
+        for name in try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted() where name.hasSuffix(".yaml") {
+            let text = try String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8)
+            let usesNew = ContestDefinition.engineLevel2Keys.contains { text.contains($0 + ":") }
+            let definition = try ContestDefinitionLoader.load(Data(text.utf8))
+            if usesNew && definition.requires?.engine != 2 {
+                missing.append(name)
+            }
+        }
+        #expect(missing.isEmpty, "\(missing)")
     }
 }

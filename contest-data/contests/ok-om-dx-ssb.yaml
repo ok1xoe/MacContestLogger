@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }   # workedMaritimeMobile (MCL-177)
 id: ok-om-dx-ssb
 metadata:
   name: "OK-OM DX Contest — SSB"

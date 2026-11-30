@@ -130,14 +130,15 @@ import Testing
             ("PER_MODE", .PER_MODE, nil, false),
             ("PER_BAND_MODE_RCVD", .PER_BAND_MODE, "exch", false),
             ("PER_PERIOD_BAND", .PER_BAND, nil, true),
-            ("PER_BAND_DAY", .PER_BAND, nil, true),
+            ("PER_BAND_DAY", .PER_BAND, nil, false),   // one-day sessions (MCL-201)
         ]
         for (kind, scope, byField, noted) in cases {
             let result = Self.convert(Self.file("DOUBLE_QSO=\(kind)"))
             let definition = try #require(Self.check(result).definition, "\(kind)")
             #expect(definition.dupe?.scope == scope, "\(kind)")
             #expect(definition.dupe?.byField == byField, "\(kind)")
-            #expect(result.notes.contains { $0.construct.hasPrefix("DOUBLE_QSO") } == noted, "\(kind)")
+            // per period without contest periods: a TODO (PERIOD)
+            #expect(!result.notes.isEmpty == noted, "\(kind) \(result.notes)")
         }
         let numbered = try #require(Self.check(Self.convert(Self.file("QSO_NUMBER=PER_BAND"))).definition)
         #expect(numbered.numbering?.perBand == true)
@@ -209,7 +210,7 @@ import Testing
 
     @Test func unsupportedRulesBecomeTodoComments() throws {
         let result = Self.convert(Self.file("""
-            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;ALL;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;3
             POINTS_FIELD_BAND_MODE=FX(1==1);ALL;ALL;ALL;4
             POINTS_FIELD_BAND_MODE=ALL;DEST->DXCC:^I;ALL;ALL;5
             POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;RECINFO2
@@ -221,9 +222,9 @@ import Testing
         let check = Self.check(result)
         #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
         #expect(check.definition?.scoring?.qsoPoints?.rules?.count == 1)
-        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->EXCHANGE condition", "FX() expression",
+        #expect(result.notes.map(\.construct) == ["MULT FX", "CONFIG->STATE condition", "FX() expression",
                                                   "DXCC regex that is not a plain prefix list", "points expression"])
-        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;ALL;ALL;ALL;3 — CONFIG->EXCHANGE condition"))
+        #expect(result.yaml.contains("      # TODO(dxlog): POINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;3 — CONFIG->STATE condition"))
         #expect(result.yaml.hasPrefix("# Imported from a DXLog.net contest definition"))
         #expect(result.yaml.contains("# TODO(dxlog): MULT1_FX"))
         #expect(check.definition?.multipliers == nil)
@@ -291,9 +292,7 @@ import Testing
             [MULTIPLIERS START]
             AB=Alpha, Bravo
             NK{NK;NR}=Norwich
-            [VALID FOR=CONFIG->EXCHANGE:^X$]
             Group->G1: CD,EF/EFF
-            [END VALID FOR]
             =7-9
             [MULTIPLIERS END]
             """), id: "my-test")
@@ -317,7 +316,7 @@ import Testing
         #expect(set.normalize("nr") == .valid("NK"))
         #expect(set.normalize("EFF") == .valid("EF"))
         #expect(set.values.map(\.key) == ["AB", "NK", "CD", "EF", "7", "8", "9"])
-        #expect(Set(result.notes.map(\.construct)) == ["conditional multiplier list", "OWN_MULT_VALID"])
+        #expect(Set(result.notes.map(\.construct)) == ["OWN_MULT_VALID"])
         let definition = try MultiplierSetLoader.load(Data(setYaml.utf8))
         #expect(definition.id == "dxlog_my_test")
     }
@@ -372,6 +371,147 @@ import Testing
         // OWN_MULT_VALID=YES: my own district counts.
         let valid = Self.convert(Self.file("OWN_MULT_VALID=YES\n" + body))
         #expect(Self.check(valid).definition?.multipliers?.first??.when == nil)
+    }
+
+    @Test func callAndOwnExchangeConditions() throws {
+        let result = Self.convert(Self.file("""
+            CABRILLO_LINE=FREQ;MODE;DATE;TIME;MYCALL;SENT;NR;CALL;RCVD1;RCVD2
+            FIELD_RCVD_TYPE=MULT
+            POINTS_FIELD_BAND_MODE=ALL;DEST->CALL:^RI1AN;ALL;ALL;10
+            POINTS_FIELD_BAND_MODE=SOURCE->CALL:/(P|M)$;ALL;ALL;ALL;4
+            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:^DX$;!DEST->CALL:/Q;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->EXCHANGE:DEST->RCVD;ALL;ALL;ALL;0
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("{ callMatches: \".*(?:^RI1AN).*\" }, value: { fixed: 10 } }"))
+        #expect(result.yaml.contains("{ ownCallMatches: \".*(?:/(P|M)$).*\" }, value: { fixed: 4 } }"))
+        #expect(result.yaml.contains("sentMatches: { field: exch, regex: \"^DX$\" }"))
+        #expect(result.yaml.contains("not: { callMatches: \".*(?:/Q).*\" }"))
+        #expect(result.yaml.contains("receivedEqualsSent: { field: "))
+        // The Cabrillo line has no exchange column: exch is a sent field from the station data, not a column.
+        let definition = try #require(check.definition)
+        #expect(definition.exchange?.sent?.last??.id == "exch")
+        #expect(definition.exchange?.sent?.last??.source == .FROM_STATION)
+        #expect(definition.cabrillo?.sentOrder?.contains("exch") == false)
+    }
+
+    @Test func periodsMapToSessions() throws {
+        let base = "PERIOD=ON\nPERIOD_LENGTH=60\nCONTEST_FIRST_HOUR=4\nMULT1_TYPE=DXCC\nMULT1_FIELD=FROM_DXCC\n"
+            + "POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1\n"
+        // Dupes and multipliers per period.
+        let both = Self.convert(Self.file(base + "DOUBLE_QSO=PER_PERIOD_BAND\nMULT1_COUNT=PER_PERIOD_BAND"))
+        #expect(!Self.check(both).hasErrors, "\(Self.check(both).issues)")
+        #expect(both.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetMultipliers: true }"))
+        #expect(both.yaml.contains("dupe: { scope: PER_BAND }"))
+        #expect(both.notes.isEmpty, "\(both.notes)")
+        // Multipliers per period, dupes over the contest.
+        let mults = Self.convert(Self.file(base + "DOUBLE_QSO=PER_BAND\nMULT1_COUNT=PER_PERIOD"))
+        #expect(mults.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetMultipliers: true, resetDupes: false }"))
+        #expect(mults.notes.isEmpty, "\(mults.notes)")
+        // Neither: the periods only structure the contest.
+        let none = Self.convert(Self.file(base + "DOUBLE_QSO=PER_BAND\nMULT1_COUNT=PER_BAND"))
+        #expect(none.yaml.contains("sessions: { start: \"0400\", minutes: 60, resetDupes: false }"))
+        // Dupes per UTC day without periods.
+        let day = Self.convert(Self.file("DOUBLE_QSO=PER_BAND_DAY\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))
+        #expect(!Self.check(day).hasErrors, "\(Self.check(day).issues)")
+        #expect(day.yaml.contains("sessions: { start: \"0000\", minutes: 1440 }"))
+        #expect(day.notes.isEmpty, "\(day.notes)")
+        // Per period without periods: still a TODO.
+        let missing = Self.convert(Self.file("DOUBLE_QSO=PER_PERIOD_BAND\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))
+        #expect(missing.notes.map(\.construct) == ["PERIOD"])
+    }
+
+    @Test func multiplierExceptionsBecomeBindingsCountingIntoTheMultiplier() throws {
+        let result = Self.convert(Self.file("""
+            FIELD_RCVD_TYPE=MULT
+            OWN_MULT_VALID=YES
+            MULT1_TYPE=CUSTOM
+            MULT1_FIELD=RCVD
+            MULT1_COUNT=PER_BAND
+            MULT1_EXCEPTION=!DEST->DXCC:^(K|VE)$;VALUE:DX
+            MULT2_TYPE=WPX
+            MULT2_FIELD=FROM_DXCC
+            MULT2_EXCEPTION=DEST->DXCC:^(K|VE)$;DXCC
+            MULT3_TYPE=DXCC
+            MULT3_FIELD=FROM_DXCC
+            MULT3_EXCEPTION=DEST->DXCC:^TA1$;VALUE:TA
+            MULT3_EXCEPTION=DEST->RCVD:^(R1)$;REMOVE_DXCC
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            [MULTIPLIERS START]
+            MA=Massachusetts
+            ON=Ontario
+            [MULTIPLIERS END]
+            """), countries: DxlogImport.Countries(["K": 291, "VE": 1, "TA1": 390, "TA": 390, "DL": 230]))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        let bindings = (check.definition?.multipliers ?? []).compactMap { $0 }
+        #expect(bindings.map(\.id) == ["mult1", "mult1_1", "prefixes", "prefixes_1", "countries"])
+        let dx = bindings[1]
+        #expect(dx.countsAs == "mult1")
+        #expect(dx.value == "DX")
+        #expect(dx.scope == .PER_BAND)
+        #expect(result.sets["dxlog_test_values"] != nil)
+        #expect(bindings[3].countsAs == "prefixes")
+        #expect(bindings[3].set == "dxcc_entities")
+        #expect(bindings[0].when != nil && bindings[2].when != nil)
+        // TA1 → TA is the DXCC set's own merge (MCL-176); REMOVE_DXCC is still a TODO.
+        #expect(result.notes.map(\.construct) == ["MULT exception -> REMOVE_DXCC"], "\(result.notes)")
+    }
+
+    @Test func ownStationConditions() throws {
+        let result = Self.convert(Self.file("""
+            POINTS_FIELD_BAND_MODE=CONFIG->CLASS:QRP;ALL;ALL;ALL;5
+            POINTS_FIELD_BAND_MODE=CONFIG->OVERLAY:^TRC;ALL;ALL;ALL;4
+            POINTS_FIELD_BAND_MODE=CONFIG->DXCC:^VE$;ALL;ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=CONFIG->CALL:/[AM]M$;ALL;ALL;ALL;2
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """), countries: DxlogImport.Countries(["VE": 1, "K": 291]))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        #expect(result.yaml.contains("{ ownCategoryMatches: { field: POWER, regex: \"QRP\" } }, value: { fixed: 5 } }"))
+        #expect(result.yaml.contains("{ ownCategoryMatches: { field: OVERLAY, regex: \".*(?:^TRC).*\" } }"))
+        #expect(result.yaml.contains("value: { fixed: 3 } }"))
+        #expect(result.yaml.contains("{ ownCallMatches: \".*(?:/[AM]M$).*\" }, value: { fixed: 2 } }"))
+        // An ARRL Field Day class has no equivalent.
+        let fieldDay = Self.convert(Self.file("POINTS_FIELD_BAND_MODE=CONFIG->CLASS:^5;ALL;ALL;ALL;2"))
+        #expect(fieldDay.notes.map(\.construct) == ["CONFIG->CLASS condition"])
+    }
+
+    @Test func validForPartsBecomeSetsPickedByMyExchange() throws {
+        let result = Self.convert(Self.file("""
+            CABRILLO_LINE=FREQ;MODE;DATE;TIME;MYCALL;SENT;EXCHANGE;CALL;RCVD1;RCVD2
+            FIELD_RCVD_TYPE=MULT
+            OWN_MULT_VALID=YES
+            MULT1_TYPE=CUSTOM
+            MULT1_FIELD=RCVD
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            [MULTIPLIERS START]
+            [VALID FOR=CONFIG->EXCHANGE:^[A-Z]{3}$]
+            AL=Alabama
+            AK=Alaska
+            [END VALID FOR]
+            [VALID FOR=!CONFIG->EXCHANGE:^[A-Z]{3}$]
+            ADA=Ada
+            BEA=Beaverhead
+            [END VALID FOR]
+            [MULTIPLIERS END]
+            """), id: "qp")
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        let bindings = (check.definition?.multipliers ?? []).compactMap { $0 }
+        #expect(bindings.map(\.set) == ["dxlog_qp_1", "dxlog_qp_2"])
+        #expect(bindings[1].countsAs == bindings[0].id)
+        #expect(bindings[0].when?.sentMatches?.regex == "^[A-Z]{3}$")
+        #expect(bindings[1].when?.not?.sentMatches?.regex == "^[A-Z]{3}$")
+        let states = try ContestList.parse(try #require(result.files["dxlog_qp_1.yml"]))
+        #expect(states.entries.map { $0[0] } == ["AL", "AK"])
+        let counties = try ContestList.parse(try #require(result.files["dxlog_qp_2.yml"]))
+        #expect(counties.entries.map { $0[0] } == ["ADA", "BEA"])
     }
 
     // MARK: whole file
@@ -451,7 +591,7 @@ import Testing
         try Data(Self.okomLike.utf8).write(to: input.appendingPathComponent("TESTOKOM.txt"))
         try Data(Self.file("POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1").utf8)
             .write(to: input.appendingPathComponent("MINI.txt"))
-        try Data(Self.file("MULT1_TYPE=DXCC\nPOINTS_FIELD_BAND_MODE=CONFIG->CLASS:^QRP$;ALL;ALL;ALL;2").utf8)
+        try Data(Self.file("MULT1_TYPE=DXCC\nPOINTS_FIELD_BAND_MODE=CONFIG->STATE:^ROV$;ALL;ALL;ALL;2").utf8)
             .write(to: input.appendingPathComponent("QRP.txt"))
         let files = try FileManager.default.contentsOfDirectory(at: input, includingPropertiesForKeys: nil)
         let summary = try DxlogBatch.run(inputs: files, outDir: out,
@@ -459,10 +599,10 @@ import Testing
         #expect(summary.rows.map(\.id) == ["mini", "qrp", "testokom"])
         #expect(summary.rows.map(\.status) == [.ok, .partial, .partial], "\(summary.rows)")
         #expect(summary.count(.partial) == 2)
-        #expect(summary.constructs.map(\.construct) == ["CONFIG->CLASS condition", "QSO_NUMBER"])
+        #expect(summary.constructs.map(\.construct) == ["CONFIG->STATE condition", "QSO_NUMBER"])
         let tsv = try String(contentsOf: out.appendingPathComponent("summary.tsv"), encoding: .utf8)
         #expect(tsv.hasPrefix("file\tid\tstatus\tunsupported\terrors\tconstructs\n"))
-        #expect(tsv.contains("QRP.txt\tqrp\tpartial\t1\t\tCONFIG->CLASS condition\n"))
+        #expect(tsv.contains("QRP.txt\tqrp\tpartial\t1\t\tCONFIG->STATE condition\n"))
         #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("contests/testokom.yaml").path))
         #expect(FileManager.default.fileExists(atPath: out.appendingPathComponent("multipliers/dxlog_testokom.yml").path))
     }

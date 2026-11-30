@@ -16,6 +16,10 @@ public enum ContestValidator {
         if def.schemaVersion <= 0 {
             r.error("schemaVersion musí být kladné")
         }
+        if let need = def.requires?.engine, need > ContestDefinition.engineLevel {
+            r.error("definice vyžaduje novější verzi aplikace (jazyk definic úrovně \(need), "
+                    + "tato verze zná \(ContestDefinition.engineLevel))")
+        }
         if isBlank(def.id) {
             r.error("chybí id závodu")
         }
@@ -145,7 +149,17 @@ public enum ContestValidator {
             if m.scope == nil {
                 r.error("multiplier '\(id)' nemá scope")
             }
-            if let from = m.from, !JavaText.isBlank(from) {
+            if let target = m.countsAs {
+                let others = (def.multipliers ?? []).compactMap { $0?.id }.filter { $0 != id }
+                if !others.contains(target) {
+                    r.error("multiplier '\(id)' countsAs='\(target)' není id jiného multiplieru")
+                }
+            }
+            if let value = m.value {
+                if JavaText.isBlank(value) {
+                    r.error("multiplier '\(id)' má prázdné value")
+                }
+            } else if let from = m.from, !JavaText.isBlank(from) {
                 if !JavaChar.equalsIgnoreCase("callsign", from) && !recvIds.contains(from) {
                     r.error("multiplier '\(id)' from='\(from)' není 'callsign' ani id přijatého exchange pole")
                 }

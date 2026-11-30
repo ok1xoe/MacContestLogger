@@ -208,6 +208,19 @@ public enum DxlogImport {
         var sent: [Field] = []
         /// `OWN_MULT_VALID=NO` became a `receivedEqualsSent` exception on the multipliers.
         var ownMultMapped = false
+        /// A condition reads my sent exchange (`CONFIG->EXCHANGE`): the sent field `exch` must exist. When the
+        /// Cabrillo line has no exchange column it is added to the sent exchange only (not to `sentOrder`).
+        var usesOwnExchange = false
+        /// The sent fields that are not Cabrillo columns.
+        var sentOnly: [Field] = []
+        /// `DOUBLE_QSO` per period / per UTC day and multipliers counted per period (`MULTn_COUNT=PER_PERIOD…`),
+        /// mapped to `period.sessions` (MCL-201).
+        var dupePerPeriod = false
+        var dupePerDay = false
+        var multPerPeriod: [Int] = []
+        var multCount = 0
+        /// The `[VALID FOR=<test>]` parts of the multiplier list: each its own set (MCL-201).
+        var listParts: [(test: String, set: String)] = []
         var received: [Field] = []
         var slots: [String: [SlotField]] = [:]
         var classes: [(id: String, when: Cond)] = []
@@ -240,6 +253,7 @@ public enum DxlogImport {
             mapSent()
             let multLines: [String] = multipliers()
             let pointLines: [String] = points()
+            addOwnExchangeField()
             let dupeLine: String = dupe()
             let total: String = totalFormula(hasMultipliers: !multIds.isEmpty && value("MULT_SUM").uppercased() != "NO")
             let periodLines: [String] = period()
@@ -296,6 +310,12 @@ public enum DxlogImport {
             for item in notes {
                 header.append("# TODO(dxlog): " + item.detail)
             }
+            // A draft using a key an older app would get wrong says so (`requires`, MCL-201).
+            let body = lines.joined(separator: "\n")
+            if ContestDefinition.engineLevel2Keys.contains(where: { body.contains($0 + ":") }),
+               let index = lines.firstIndex(of: "schemaVersion: 1") {
+                lines.insert("requires: { engine: 2 }", at: index + 1)
+            }
             let yaml = (header + lines).joined(separator: "\n") + "\n"
             return Result(id: id, yaml: yaml, sets: sets, files: files, notes: notes)
         }
@@ -348,18 +368,32 @@ public enum DxlogImport {
                     note("CONTEST_LENGTH", "CONTEST_LENGTH=\(value("CONTEST_LENGTH")) is not whole hours.")
                 }
             }
+            var periods = false
             if value("PERIOD").uppercased() == "ON", let length = Int(value("PERIOD_LENGTH")), length > 0 {
                 // CONTEST_FIRST_HOUR: H, HH, HMM or HHMM; a negative value = from the first QSO (not representable).
                 if let hour = Int(value("CONTEST_FIRST_HOUR")), hour >= 0, length >= 5 {
                     let hhmm = hour < 24 ? hour * 100 : hour
                     if hhmm < 2400 && hhmm % 100 < 60 {
-                        parts.append("sessions: { start: \"" + String(format: "%04d", hhmm) + "\", minutes: \(length) }")
+                        parts.append("sessions: { start: \"" + String(format: "%04d", hhmm) + "\", minutes: \(length)"
+                                     + sessionFlags(perPeriod: true) + " }")
+                        periods = true
                     }
                 }
-                if !parts.contains(where: { $0.hasPrefix("sessions") }) {
+                if !periods {
                     note("PERIOD", "Periods (PERIOD_LENGTH=\(length), CONTEST_FIRST_HOUR=\(value("CONTEST_FIRST_HOUR"))) "
                          + "without a fixed start are not mapped.")
                 }
+            }
+            if !periods && dupePerDay {
+                // Dupes per UTC day: one-day sessions from midnight; the multipliers count over the contest.
+                parts.append("sessions: { start: \"0000\", minutes: 1440 }")
+                if !multPerPeriod.isEmpty {
+                    note("MULT COUNT PER_PERIOD", "Multipliers per period without contest periods are not mapped.")
+                }
+            } else if periods && dupePerDay {
+                note("DOUBLE_QSO DAY", "Dupes per day in a contest with periods are not mapped (dupes per period).")
+            } else if !periods && (dupePerPeriod || !multPerPeriod.isEmpty) {
+                note("PERIOD", "Dupes or multipliers per period without contest periods are not mapped.")
             }
             return parts.isEmpty ? [] : ["period: { " + parts.joined(separator: ", ") + " }"]
         }
@@ -557,6 +591,13 @@ public enum DxlogImport {
             }
         }
 
+        /// A condition reads my sent exchange but the Cabrillo line has no exchange column: `exch` becomes a sent
+        /// field from the station data (not a Cabrillo column).
+        mutating func addOwnExchangeField() {
+            guard usesOwnExchange, !sent.contains(where: { $0.id == "exch" }) else { return }
+            sentOnly.append(Field(id: "exch", type: "TEXT", source: "FROM_STATION"))
+        }
+
         mutating func addSent(_ token: String) {
             let field: Field
             if token.hasPrefix("*") {
@@ -632,7 +673,7 @@ public enum DxlogImport {
                 }
                 return "    - { " + parts.joined(separator: ", ") + " }"
             }
-            return ["exchange:", "  sent:"] + sent.map { render($0, sent: true) }
+            return ["exchange:", "  sent:"] + (sent + sentOnly).map { render($0, sent: true) }
                 + ["  received:"] + received.map { render($0, sent: false) }
         }
 
@@ -729,12 +770,14 @@ public enum DxlogImport {
                     continue
                 }
                 multId = uniqueId(multId, among: Array(multIds.values))
+                multCount += 1
                 let scope = multScope(value("MULT\(index)_COUNT"), index: index)
                 var when = Cond()
                 if ownExcluded, let ownSent, ["CUSTOM", "FIELD", "NUM"].contains(type) {
                     when = when.and(Cond("receivedEqualsSent", "{ field: \(from), sent: \(ownSent) }").negated())
                     ownApplied = true
                 }
+                var extra: [String] = []
                 for exception in file.values("MULT\(index)_EXCEPTION") {
                     guard let semicolon = exception.lastIndex(of: ";") else {
                         note("MULT exception", "MULT\(index)_EXCEPTION=\(exception) is unreadable.")
@@ -742,16 +785,84 @@ public enum DxlogImport {
                     }
                     let result = exception[exception.index(after: semicolon)...].trimmingCharacters(in: .whitespaces)
                     let test = String(exception[..<semicolon])
-                    guard result.uppercased() == "NONE" else {
-                        note("MULT exception -> \(result.split(separator: ":").first.map(String.init) ?? result)",
-                             "MULT\(index)_EXCEPTION=\(exception): only the NONE exception is supported.")
-                        continue
-                    }
+                    let kind = result.split(separator: ":").first.map { String($0).uppercased() } ?? ""
+                    let cond: Cond
                     switch translate(test) {
-                    case .ok(let cond):
-                        when = when.and(cond.negated())
+                    case .ok(let translated):
+                        cond = translated
                     case .unsupported(let construct):
                         note(construct, "MULT\(index)_EXCEPTION=\(exception): \(construct) is not supported.")
+                        continue
+                    }
+                    if kind == "NONE" {
+                        when = when.and(cond.negated())
+                        continue
+                    }
+                    // Another source for the QSOs meeting the test: a binding counting into this multiplier.
+                    let alternative: (set: String, source: String)?
+                    switch kind {
+                    case "VALUE" where result.contains(":"):
+                        let fixed = String(result[result.index(after: result.firstIndex(of: ":")!)...])
+                            .trimmingCharacters(in: .whitespaces).uppercased()
+                        if type == "DXCC" && set == "dxcc_entities" {
+                            // A WAE entity counted as its DXCC entity (TA1 → TA): the DXCC set already does it (MCL-176).
+                            alternative = nil
+                            continue
+                        }
+                        alternative = fixed.isEmpty || type == "DXCC" ? nil
+                            : (valueSet(), "value: " + quote(fixed))
+                    case "DXCC":
+                        alternative = ("dxcc_entities", "from: callsign")
+                    case "WPX":
+                        alternative = ("wpx_prefixes", "from: callsign")
+                    case "CUSTOM_MULT_LIST":
+                        let listField = type == "CUSTOM" ? from : fieldId("RCVD", prefer: "MULT")?.id
+                        if let listField, from != "callsign" || type != "CUSTOM" {
+                            let listSet = customSet ?? customListSet()
+                            customSet = listSet
+                            alternative = (listSet, "from: " + listField)
+                        } else {
+                            alternative = nil
+                        }
+                    default:
+                        alternative = nil
+                    }
+                    guard let alternative else {
+                        note("MULT exception -> \(kind)", "MULT\(index)_EXCEPTION=\(exception) is not supported.")
+                        continue
+                    }
+                    when = when.and(cond.negated())
+                    let extraId = "\(multId)_\(extra.count + 1)"
+                    var line = "  - { id: \(extraId), countsAs: \(multId), set: \(alternative.set), \(alternative.source), "
+                        + "scope: \(scope)"
+                    if let appliesWhen {
+                        line += ", appliesWhen: { workedClass: \(appliesWhen) }"
+                    }
+                    extra.append(line + ", when: \(cond.render()) }")
+                }
+                if type == "CUSTOM", !listParts.isEmpty {
+                    // `[VALID FOR]`: the first part is this binding, the others count into it.
+                    var tests: [Cond] = []
+                    for part in listParts {
+                        switch translate(part.test) {
+                        case .ok(let cond): tests.append(cond)
+                        case .unsupported(let construct):
+                            note(construct, "[VALID FOR=\(part.test)]: \(construct) is not supported (union used).")
+                        }
+                    }
+                    if tests.count == listParts.count {
+                        set = listParts[0].set
+                        when = when.and(tests[0])
+                        for (offset, part) in listParts.enumerated().dropFirst() {
+                            var line = "  - { id: \(multId)_v\(offset + 1), countsAs: \(multId), set: \(part.set), "
+                                + "from: \(from), scope: \(scope)"
+                            if let appliesWhen {
+                                line += ", appliesWhen: { workedClass: \(appliesWhen) }"
+                            }
+                            extra.append(line + ", when: \(tests[offset].render()) }")
+                        }
+                    } else {
+                        set = unionListSet()
                     }
                 }
                 var text = "  - { id: \(multId), set: \(set), from: \(from), scope: \(scope)"
@@ -768,6 +879,7 @@ public enum DxlogImport {
                     lines.append("  # " + comments)
                 }
                 lines.append(text + " }")
+                lines += extra
                 multIds[index] = multId
             }
             ownMultMapped = ownApplied
@@ -808,7 +920,11 @@ public enum DxlogImport {
             case "PER_BAND_MODE": return "PER_BAND_MODE"
             case "ALL", "": return "ONCE"
             case let other:
-                note("MULT COUNT \(other)", "MULT\(index)_COUNT=\(other): periods are not supported.")
+                if other.hasPrefix("PER_PERIOD") {
+                    multPerPeriod.append(index)    // checked in period(): needs sessions
+                } else {
+                    note("MULT COUNT \(other)", "MULT\(index)_COUNT=\(other) is not supported.")
+                }
                 let rest = other.replacingOccurrences(of: "PER_PERIOD", with: "").replacingOccurrences(of: "__", with: "_")
                     .trimmingCharacters(in: CharacterSet(charactersIn: "_"))
                 switch rest {
@@ -818,6 +934,22 @@ public enum DxlogImport {
                 default: return "ONCE"
                 }
             }
+        }
+
+        /// `resetMultipliers` / `resetDupes` of the contest periods: DXLog counts dupes per period only with
+        /// `DOUBLE_QSO=PER_PERIOD…` and multipliers only with `MULTn_COUNT=PER_PERIOD…`.
+        mutating func sessionFlags(perPeriod: Bool) -> String {
+            var flags = ""
+            if !multPerPeriod.isEmpty {
+                flags += ", resetMultipliers: true"
+                if multPerPeriod.count < multCount {
+                    note("MULT COUNT PER_PERIOD", "Only some multipliers count per period; all are reset per period.")
+                }
+            }
+            if !dupePerPeriod {
+                flags += ", resetDupes: false"
+            }
+            return flags
         }
 
         static func setBase(_ id: String) -> String {
@@ -830,8 +962,47 @@ public enum DxlogImport {
         mutating func customListSet() -> String {
             let setId = Self.setBase(id)
             let name = first(value("WINDOWS_CML_NAME"), value("CONTESTNAME") + " multipliers")
+            // Lines outside a `[VALID FOR]` part, then each part's lines.
+            var common: [String] = []
+            var parts: [(test: String, lines: [String])] = []
+            var inPart = false
+            for line in file.multiplierLines {
+                let upper = line.uppercased()
+                if upper.hasPrefix("[VALID FOR") {
+                    let test = line.drop(while: { $0 != "=" }).dropFirst().trimmingCharacters(in: CharacterSet(charactersIn: " ]"))
+                    parts.append((test, []))
+                    inPart = true
+                    continue
+                }
+                if upper.hasPrefix("[END VALID") {
+                    inPart = false
+                    continue
+                }
+                if inPart {
+                    parts[parts.count - 1].lines.append(line)
+                } else {
+                    common.append(line)
+                }
+            }
+            guard !parts.isEmpty else {
+                return writeList(setId, name: name, lines: common) ?? openSet(setId, name: name)
+            }
+            // Each part with the common lines: its own set; the multipliers() bindings pick by the test.
+            var first: String?
+            for (index, part) in parts.enumerated() {
+                let partId = "\(setId)_\(index + 1)"
+                guard let written = writeList(partId, name: "\(name) (\(index + 1))", lines: common + part.lines) else {
+                    continue
+                }
+                listParts.append((part.test, written))
+                if first == nil { first = written }
+            }
+            return first ?? openSet(setId, name: name)
+        }
+
+        /// Writes a `CODES` list (MCL-179) and its set from multiplier list lines; `nil` for no values.
+        mutating func writeList(_ setId: String, name: String, lines: [String]) -> String? {
             var keys: [(key: String, label: String, aliases: [String])] = []
-            var conditional = false
             func add(_ key: String, _ label: String, aliases: [String] = []) {
                 let clean = key.trimmingCharacters(in: .whitespaces).uppercased()
                 guard !clean.isEmpty else { return }
@@ -846,12 +1017,8 @@ public enum DxlogImport {
                 keys.append((clean, label.trimmingCharacters(in: .whitespaces), others))
             }
             let padding = Int(value("CUSTOM_MULT_LENGTH")) ?? 0
-            for line in file.multiplierLines {
+            for line in lines {
                 let upper = line.uppercased()
-                if upper.hasPrefix("[VALID FOR") || upper.hasPrefix("[END VALID") {
-                    conditional = true
-                    continue
-                }
                 if upper.hasPrefix("GROUP->") {
                     guard let colon = line.firstIndex(of: ":") else { continue }
                     for item in line[line.index(after: colon)...].split(separator: ",") {
@@ -885,12 +1052,7 @@ public enum DxlogImport {
                 }
                 add(key, String(line[line.index(after: eq)...]), aliases: aliases)
             }
-            if keys.isEmpty {
-                return openSet(setId, name: name)
-            }
-            if conditional {
-                note("conditional multiplier list", "The multiplier list has [VALID FOR] parts; their union is used.")
-            }
+            guard !keys.isEmpty else { return nil }
             let withAliases = keys.contains { !$0.aliases.isEmpty }
             let list = ContestList(
                 id: setId, type: .CODES,
@@ -910,6 +1072,26 @@ public enum DxlogImport {
                 valuesFile: \(setId).yml
 
                 """
+            return setId
+        }
+
+        /// All parts of a `[VALID FOR]` list as one set (when a part's test has no equivalent).
+        mutating func unionListSet() -> String {
+            let setId = Self.setBase(id)
+            note("conditional multiplier list", "The multiplier list has [VALID FOR] parts; their union is used.")
+            let lines = file.multiplierLines.filter {
+                !$0.uppercased().hasPrefix("[VALID FOR") && !$0.uppercased().hasPrefix("[END VALID")
+            }
+            return writeList(setId, name: first(value("WINDOWS_CML_NAME"), value("CONTESTNAME") + " multipliers"),
+                             lines: lines) ?? openSet(setId, name: setId)
+        }
+
+        /// The open set for the fixed values of the multiplier exceptions (`VALUE:DX`).
+        mutating func valueSet() -> String {
+            let setId = Self.setBase(id) + "_values"
+            if sets[setId] == nil {
+                _ = openSet(setId, name: "\(value("CONTESTNAME")) fixed multiplier values")
+            }
             return setId
         }
 
@@ -1071,7 +1253,16 @@ public enum DxlogImport {
                 }
                 rest = rest.split(separator: "_").joined(separator: "_")
                 let scope = ["BAND": "PER_BAND", "MODE": "PER_MODE", "BAND_MODE": "PER_BAND_MODE"][rest] ?? "ONCE"
-                note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind): periods / days are not supported; dupes \(scope).")
+                if kind.contains("_RCVD") || kind.contains("_RECINFO") {
+                    note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind): the received field is not part of the dupe; "
+                         + "dupes \(scope).")
+                } else if kind.hasPrefix("PER_PERIOD") {
+                    dupePerPeriod = true    // checked in period(): needs sessions
+                } else if kind.hasSuffix("_DAY") {
+                    dupePerDay = true
+                } else {
+                    note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind) is not supported; dupes \(scope).")
+                }
                 parts.append("scope: " + scope)
             }
             for key in ["DOUBLE_QSO_RULE_DURATION", "MIN_VALID_QSO_DIFFERENCE"] {
@@ -1152,16 +1343,29 @@ public enum DxlogImport {
                     cond = Cond("ownDxcc", "true")
                 } else if key == other[1] && pair == ["SOURCE", "DEST"] && key == "CONT" {
                     cond = Cond("sameContinent", "true")
+                } else if pair == ["CONFIG", "DEST"], let received = Self.receivedSlot(origin == "DEST" ? key : other[1]),
+                          (origin == "CONFIG" ? key : other[1]) == "EXCHANGE", let field = fieldId(received) {
+                    // My own exchange equals the received field (`CONFIG->EXCHANGE:DEST->RCVD`).
+                    usesOwnExchange = true
+                    cond = Cond("receivedEqualsSent", "{ field: \(field.id), sent: exch }")
                 } else {
                     return .unsupported("comparison \(origin)->\(key):\(other[0])->\(other[1])")
                 }
                 return .ok(negate ? cond.negated() : cond)
             }
-            if origin == "CONFIG" {
-                return .unsupported("CONFIG->\(key) condition")
-            }
             guard (try? NSRegularExpression(pattern: right)) != nil else {
                 return .unsupported("invalid regex")
+            }
+            if origin == "CONFIG" {
+                if let mapped = configCondition(key, right) {
+                    return .ok(negate ? mapped.negated() : mapped)
+                }
+                guard key == "EXCHANGE", (try? JavaRegex(right)) != nil else {
+                    return .unsupported("CONFIG->\(key) condition")
+                }
+                usesOwnExchange = true
+                cond = Cond("sentMatches", "{ field: exch, regex: \(quote(Self.wholeValue(right))) }")
+                return .ok(negate ? cond.negated() : cond)
             }
             switch (origin, key) {
             case (_, "DXCC"):
@@ -1179,10 +1383,15 @@ public enum DxlogImport {
                 cond = Self.anyOf(continents.count == 7 ? [] : continents.map { Cond(name, $0) })
             case ("DEST", "CALL"):
                 let maritime = ["/[AM]M$", "/MM$", "/(AM|MM)$", "/(MM|AM)$", "/[MA]M$"]
-                guard maritime.contains(right.uppercased()) else {
-                    return .unsupported("DEST->CALL regex")
+                if maritime.contains(right.uppercased()) {
+                    cond = Cond("workedMaritimeMobile", "true")
+                } else {
+                    guard (try? JavaRegex(right)) != nil else { return .unsupported("DEST->CALL regex") }
+                    cond = Cond("callMatches", quote(Self.wholeValue(right)))
                 }
-                cond = Cond("workedMaritimeMobile", "true")
+            case ("SOURCE", "CALL"):
+                guard (try? JavaRegex(right)) != nil else { return .unsupported("SOURCE->CALL condition") }
+                cond = Cond("ownCallMatches", quote(Self.wholeValue(right)))
             case ("DEST", "TIME_HOUR"):
                 let hours = (0..<24).filter { Self.search(right, String($0)) }
                 guard !hours.isEmpty else { return .unsupported("TIME_HOUR regex without an hour") }
@@ -1291,6 +1500,33 @@ public enum DxlogImport {
         }
 
         /// A search regex as a whole-value regex (the definition's regexes must match the whole value).
+        /// A `CONFIG->…` test on my own station other than the exchange: my DXCC entity, my call, or a category of
+        /// the contest setup (`ownCategoryMatches`). `nil` when it has no equivalent.
+        mutating func configCondition(_ key: String, _ regex: String) -> Cond? {
+            guard (try? JavaRegex(regex)) != nil else { return nil }
+            switch key {
+            case "DXCC":
+                guard let prefixes = prefixList(regex) else { return nil }
+                return dxccCondition(prefixes, own: true)
+            case "CALL", "CALLSIGN":
+                return Cond("ownCallMatches", quote(Self.wholeValue(regex)))
+            case "CLASS", "POWER":
+                // DXLog's power class: QRP / LOW / HIGH (other classes, e.g. ARRL Field Day 1A, have no equivalent).
+                let powers = ["QRP", "LOW", "HIGH"].filter { Self.search(regex, $0) }
+                guard !powers.isEmpty, key == "POWER" || regex.uppercased().contains(powers[0]) else { return nil }
+                return Cond("ownCategoryMatches", "{ field: POWER, regex: \(quote(powers.joined(separator: "|"))) }")
+            case "OVERLAY", "STATION":
+                return Cond("ownCategoryMatches", "{ field: \(key), regex: \(quote(Self.wholeValue(regex))) }")
+            default:
+                return nil
+            }
+        }
+
+        /// `RCVD`, `RECINFO`, `RECINFO2`, `RECINFO3` (a received slot), otherwise `nil`.
+        static func receivedSlot(_ key: String) -> String? {
+            ["RCVD", "RECINFO", "RECINFO2", "RECINFO3"].contains(key) ? key : nil
+        }
+
         static func wholeValue(_ regex: String) -> String {
             if regex.hasPrefix("^") && regex.hasSuffix("$") && !regex.contains("|") {
                 return regex

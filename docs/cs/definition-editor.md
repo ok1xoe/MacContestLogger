@@ -63,14 +63,19 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | podmínka, která platí, když značka protistanice končí na `/MM` (např. námořní mobilní stanice nemá násobič země: `when: { not: { workedMaritimeMobile: true } }` u násobiče) | — |
 | `when: { receivedEqualsSent: { field: district, sent: out } }` | podmínka, která platí, když se přijaté pole shoduje s mou odeslanou hodnotou pole `out` (z odeslané výměny spojení). Vlastní okres pak není násobič: `when: { not: { receivedEqualsSent: … } }` u násobiče | — |
+| `when: { callMatches: "RI1AN.*" }`, `when: { ownCallMatches: ".*/P" }` | podmínka, která platí, když značka protistanice / moje značka celá odpovídá regulárnímu výrazu (velkými písmeny) | — |
+| `when: { sentMatches: { field: exch, regex: "DX" } }` | podmínka, která platí, když moje odeslaná hodnota pole celá odpovídá regulárnímu výrazu (např. jiné body pro stanici, která posílá `DX`) | — |
+| `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | podmínka, která platí, když moje kategorie v nastavení závodu (`POWER`, `OVERLAY`, `STATION`…, klíče Cabrilla `CATEGORY-`) celá odpovídá regulárnímu výrazu | — |
 | `when: { timeBetween: "2200-0559" }` | podmínka, která platí pro QSO v tomto okně UTC (obě minuty včetně, může přecházet přes půlnoc) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | body QSO se násobí faktorem každé položky, jejíž podmínka platí (čas, pásmo, mód, kontinent, země…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |
 | `when: { not: { ownDxcc: true } }` u násobiče | násobič se počítá jen u QSO splňujících podmínku — např. ne pro vlastní zemi, jen pro některé země (`dxccIn`) nebo kontinenty | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
+| `countsAs: <id>` a `value: DX` u násobiče | výjimka násobiče: druhá vazba s vlastním `when`, sadou a zdrojem (nebo pevnou hodnotou `value`), která se počítá do násobiče `<id>` — např. státy USA a jednou `DX` za všechny ostatní stanice | — |
 | `dupe: { none: true }` | žádná kontrola dupe, stanici lze pracovat libovolněkrát | `DupeType 4` |
 | `dupe: { reworkMinutes: 30 }` | stejnou stanici (v rámci `scope`) lze znovu pracovat 30 minut po posledním započítaném QSO | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | přijaté pole je součástí dupe: mobilní stanice nebo rover v jiném okrese / čtverci je nová stanice | `DupeSqlString` |
 | `period.sessions: { start: "1200", minutes: 60, resetMultipliers: true }` | v každém sezení se násobiče počítají znovu | `ResetMultsEverySession` |
+| `period.sessions: { …, resetDupes: false }` | stanice spojená v dřívějším sezení zůstává opakovaným spojením (výchozí je, že se v každém sezení pracuje znovu); se `start: "0000", minutes: 1440` jsou sezení dny UTC | — |
 | `numbering: { perBand: true }` | pořadové číslo běží na každém pásmu zvlášť; s `multiOpOnly: true` jen v kategorii s více vysílači (`MULTI-OP` s `UNLIMITED` / `DISTRIBUTED`) | `QsoNumbersByBand 1` / `2` |
 | `workable: { continentIs: EU }` | koho lze pracovat (libovolná podmínka); QSO mimo se zapíše s varováním a nemá body ani násobiče | `IsWorkable` |
 | přijaté pole `prefill: [ { when: { entityIn: [223] }, value: "400" }, { value: "100" } ]` | mezerník při opuštění pole volačky vloží do pole, dokud je prázdné, hodnotu prvního pravidla, jehož podmínka platí pro pracovanou stanici (pravidlo bez `when` platí vždy); napsaná hodnota se nikdy nenahradí. Definice ARRL DX (W/VE a DX) to používají pro výchozí výkon DX stanice (100 W; 200 W UA/UA2/UA9/UK/UN/UR; 400 W G/GM/GI/GD/GW; 500 W I/IS) | výchozí výkon ARRL DX |
@@ -180,6 +185,11 @@ Zveřejněná složka nese dva seznamy souborů:
   Russian YL-OM), jsou proto uvedené jen v `index-v2.txt`, stejně jako definice s podmínkou
   `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent` (OK CW a OK SSB): tyto verze by ji
   ignorovaly a pravidlo by platilo pro každé QSO.
+
+Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, u sezení
+`resetDupes`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie
 `contest-data` poskytovaná odjinud), aplikace se vrátí k `index.txt`.

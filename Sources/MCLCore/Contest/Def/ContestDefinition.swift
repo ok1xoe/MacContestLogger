@@ -210,17 +210,23 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var minutes: Int?
         /// N1MM `ResetMultsEverySession`: the multipliers count anew in every session (Swift-only key).
         public var resetMultipliers: Bool?
+        /// `false`: a station worked in an earlier session is still a dupe (the sessions only reset the multipliers,
+        /// DXLog `MULTn_COUNT=PER_PERIOD` with `DOUBLE_QSO=PER_BAND`). `nil`/`true`: each session is worked anew, as
+        /// N1MM TOUR (MCL-201). Swift-only key.
+        public var resetDupes: Bool?
 
-        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil) {
+        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil, resetDupes: Bool? = nil) {
             self.start = start
             self.minutes = minutes
             self.resetMultipliers = resetMultipliers
+            self.resetDupes = resetDupes
         }
 
         public init(yaml object: YamlObject) {
             start = object.string("start")
             minutes = object.int("minutes").map(Int.init)
             resetMultipliers = object.bool("resetMultipliers")
+            resetDupes = object.bool("resetDupes")
         }
     }
 
@@ -430,6 +436,19 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// district is no multiplier (OK CW, DXLog `OWN_MULT_VALID=NO`; MCL-199). False when either is missing.
         /// Swift-only key.
         public var receivedEqualsSent: ReceivedEqualsSent?
+        /// The worked call matches the regex (whole value, trimmed and upper-cased), e.g. `"^RI1AN.*"` or
+        /// `".*/(P|M)"` (DXLog `DEST->CALL`; MCL-201). Swift-only key.
+        public var callMatches: String?
+        /// My own call matches the regex (whole value; DXLog `SOURCE->CALL`; MCL-201). Swift-only key.
+        public var ownCallMatches: String?
+        /// My own sent value of a sent field matches the regex (whole value, trimmed and upper-cased), e.g. "I send
+        /// `DX`" — `sentMatches: { field: exch, regex: "DX" }` (DXLog `CONFIG->EXCHANGE`; MCL-201). False without a
+        /// sent value. Swift-only key.
+        public var sentMatches: FieldMatches?
+        /// My contest category (the setup's Cabrillo category, e.g. `POWER`, `OVERLAY`, `STATION`) matches the
+        /// regex as a whole: `ownCategoryMatches: { field: POWER, regex: "QRP|LOW" }` (DXLog `CONFIG->CLASS`,
+        /// `CONFIG->OVERLAY`…; MCL-201). False when the category is not set. Swift-only key.
+        public var ownCategoryMatches: FieldMatches?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -492,6 +511,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             fieldMatches = object.decode("fieldMatches", as: FieldMatches.self)
             workedMaritimeMobile = object.bool("workedMaritimeMobile")
             receivedEqualsSent = object.decode("receivedEqualsSent", as: ReceivedEqualsSent.self)
+            callMatches = object.string("callMatches")
+            ownCallMatches = object.string("ownCallMatches")
+            sentMatches = object.decode("sentMatches", as: FieldMatches.self)
+            ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
         }
     }
 
@@ -828,10 +851,22 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// The multiplier counts only for QSOs meeting this condition (N1MM `CountMultOnlyFor`,
         /// `DoNotCountMultOnlyFor`, `DoNotCountMeAsMult`: `when: { not: { ownDxcc: true } }`). Swift-only key.
         public var when: Condition?
+        /// The binding counts into the multiplier `countsAs` (its id): an exception of a multiplier for some QSOs
+        /// (DXLog `MULTn_EXCEPTION`: another set, source or a fixed value), still one multiplier. Swift-only key.
+        public var countsAs: String?
+        /// A fixed multiplier value instead of `from` (DXLog `VALUE:DX`: every DX station is the multiplier `DX`).
+        /// Swift-only key.
+        public var value: String?
+
+        /// The multiplier the binding counts into: `countsAs`, otherwise its own id.
+        public var trackerId: String? { countsAs ?? id }
 
         public init(id: String?, set: String?, from: String?, scope: Scope?, label: String?,
-                    appliesWhen: AppliesWhen?, bandWeights: YamlOrderedMap<Int>? = nil, when: Condition? = nil) {
+                    appliesWhen: AppliesWhen?, bandWeights: YamlOrderedMap<Int>? = nil, when: Condition? = nil,
+                    countsAs: String? = nil, value: String? = nil) {
             self.when = when
+            self.countsAs = countsAs
+            self.value = value
             self.id = id
             self.set = set
             self.from = from
@@ -849,6 +884,8 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             label = object.string("label")
             appliesWhen = object.decode("appliesWhen", as: AppliesWhen.self)
             when = object.decode("when", as: Condition.self)
+            countsAs = object.string("countsAs")
+            value = object.string("value")
             bandWeights = object.map("bandWeights", of: Int32.self).map { weights in
                 var out = YamlOrderedMap<Int>()
                 for pair in weights.pairs {
@@ -885,6 +922,29 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             none = object.bool("none")
             reworkMinutes = object.int("reworkMinutes").map(Int.init)
             byField = object.string("byField")
+        }
+    }
+
+    /// The level of the definition language this app knows. 1: v0.9.0-rc1. 2: the keys of
+    /// `engineLevel2Keys` (MCL-177 – MCL-201); a definition using one declares `requires: { engine: 2 }`.
+    public static let engineLevel: Int = 2
+
+    /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
+    public static let engineLevel2Keys: [String] = [
+        "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
+        "countsAs", "ownCategoryMatches",
+    ]
+
+    /// `requires`: the definition language level the definition needs.
+    public struct Requires: YamlRecord, Equatable, Sendable {
+        public var engine: Int?
+
+        public init(engine: Int?) {
+            self.engine = engine
+        }
+
+        public init(yaml object: YamlObject) {
+            engine = object.int("engine").map(Int.init)
         }
     }
 
@@ -938,6 +998,9 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public var multipliers: [MultiplierBinding?]?
     public var dupe: Dupe?
     public var cabrillo: Cabrillo?
+    /// `requires: { engine: 2 }`: the definition needs this level of the definition language
+    /// (`ContestDefinition.engineLevel`); an app that knows a lower level does not load it (MCL-201). Swift-only key.
+    public var requires: Requires?
     public var ui: Ui?
     public var operating: Operating?
     /// N1MM `QsoNumbersByBand`: serial numbering (Swift-only key).
@@ -1047,6 +1110,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         multipliers = object.list("multipliers", of: MultiplierBinding.self)
         dupe = object.decode("dupe", as: Dupe.self)
         cabrillo = object.decode("cabrillo", as: Cabrillo.self)
+        requires = object.decode("requires", as: Requires.self)
         ui = object.decode("ui", as: Ui.self)
         operating = object.decode("operating", as: Operating.self)
         numbering = object.decode("numbering", as: Numbering.self)

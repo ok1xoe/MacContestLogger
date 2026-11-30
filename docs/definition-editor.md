@@ -63,14 +63,19 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | a condition that holds when the worked call ends with `/MM` (e.g. no country multiplier for a maritime mobile station: `when: { not: { workedMaritimeMobile: true } }` on the multiplier) | — |
 | `when: { receivedEqualsSent: { field: district, sent: out } }` | a condition that holds when the received field equals my own sent value of the sent field `out` (from my sent exchange of the QSO). My own district is then no multiplier: `when: { not: { receivedEqualsSent: … } }` on the multiplier | — |
+| `when: { callMatches: "RI1AN.*" }`, `when: { ownCallMatches: ".*/P" }` | a condition that holds when the worked call / my own call matches the regex as a whole (upper case) | — |
+| `when: { sentMatches: { field: exch, regex: "DX" } }` | a condition that holds when my own sent value of the sent field matches the regex as a whole (e.g. different points for a station that sends `DX`) | — |
+| `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | a condition that holds when my category in the contest setup (`POWER`, `OVERLAY`, `STATION`…, the Cabrillo `CATEGORY-` keys) matches the regex as a whole | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |
 | a multiplier's `when: { not: { ownDxcc: true } }` | the multiplier counts only for QSOs meeting the condition — e.g. not for my own country, only for some countries (`dxccIn`) or continents | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
+| a multiplier's `countsAs: <id>` and `value: DX` | an exception of a multiplier: a second binding with its own `when`, set and source (or a fixed `value`) that counts into the multiplier `<id>` — e.g. US states, and `DX` once for all other stations | — |
 | `dupe: { none: true }` | no dupe check, a station may be worked any number of times | `DupeType 4` |
 | `dupe: { reworkMinutes: 30 }` | the same station (within `scope`) may be worked again 30 minutes after the last QSO that counted | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | the received field is part of the dupe: a mobile or rover in another county / grid is a new station | `DupeSqlString` |
 | `period.sessions: { start: "1200", minutes: 60, resetMultipliers: true }` | in every session the multipliers count anew | `ResetMultsEverySession` |
+| `period.sessions: { …, resetDupes: false }` | a station worked in an earlier session is still a dupe (by default each session is worked anew); with `start: "0000", minutes: 1440` the sessions are UTC days | — |
 | `numbering: { perBand: true }` | the serial number runs on each band separately; with `multiOpOnly: true` only in a multi-transmitter category (`MULTI-OP` with `UNLIMITED` / `DISTRIBUTED`) | `QsoNumbersByBand 1` / `2` |
 | `workable: { continentIs: EU }` | who may be worked (any condition); a QSO outside it is logged with a warning and scores no points and no multipliers | `IsWorkable` |
 | received field `prefill: [ { when: { entityIn: [223] }, value: "400" }, { value: "100" } ]` | the space bar leaving the call field puts the value of the first rule whose condition holds for the worked station (a rule without `when` always does) into the field while it is empty; a typed value is never replaced. The ARRL DX (W/VE and DX) definitions use it for the DX station's default power (100 W; 200 W UA/UA2/UA9/UK/UN/UR; 400 W G/GM/GI/GD/GW; 500 W I/IS) | ARRL DX default power |
@@ -183,6 +188,11 @@ The published directory carries two lists of files:
   Russian YL-OM) are therefore listed only in `index-v2.txt`, and so are the
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
   OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW and OK SSB): those versions would ignore it and apply the rule to every QSO.
+
+A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, the sessions'
+`resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of
 `contest-data` served from elsewhere), the app falls back to `index.txt`.

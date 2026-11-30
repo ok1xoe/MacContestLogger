@@ -123,6 +123,8 @@ public final class ContestSession: Sendable {
         var bonusCalls: [String] = []
         /// The Cabrillo power category of the contest setup (`scoring.powerFactor`).
         var powerCategory: String?
+        /// The setup's category (`ownCategoryMatches`), keys upper-cased without `CATEGORY-`.
+        var category: [String: String] = [:]
         /// Points and QSO counts of `scoring.parts`, in definition order.
         var partTallies: [ScoreEngine.PartTally] = []
     }
@@ -307,7 +309,7 @@ public final class ContestSession: Sendable {
         func workedBands(_ key: String?) -> [String] {
             var out: [String] = []
             for (index, band) in bands.enumerated()
-            where scopeKeys[index].contains(where: { tracker.isWorked(binding.id, $0, key) })
+            where scopeKeys[index].contains(where: { tracker.isWorked(binding.trackerId, $0, key) })
                 && !out.contains(band.adif) {
                 out.append(band.adif)
             }
@@ -375,12 +377,30 @@ public final class ContestSession: Sendable {
         state.withLock { $0.powerCategory = category }
     }
 
+    /// The contest category of the setup (`ownCategoryMatches`, MCL-201): Cabrillo keys with or without
+    /// `CATEGORY-`. Applies to further QSOs.
+    public func setCategory(_ category: [String: String]) {
+        var normal: [String: String] = [:]
+        for (key, value) in category where !JavaText.isBlank(value) {
+            var name = JavaText.trim(key).uppercased()
+            if name.hasPrefix("CATEGORY-") {
+                name.removeFirst("CATEGORY-".count)
+            }
+            normal[name] = JavaText.trim(value).uppercased()
+        }
+        let fixed: [String: String] = normal
+        state.withLock { $0.category = fixed }
+    }
+
     /// TOUR session: dupe only within a session. Applies to further writes — when it changes the
     /// contest must be recomputed (a new session).
+    /// With `sessions.resetDupes: false` the sessions do not reset the dupe check (only the multipliers, when
+    /// `resetMultipliers` says so; MCL-201).
     public func setTour(_ tour: Tour?) {
+        let dupesPerSession: Bool = definition.period?.sessions?.resetDupes ?? true
         state.withLock {
             $0.tour = tour
-            $0.dupe.tour = tour
+            $0.dupe.tour = dupesPerSession ? tour : nil
         }
     }
 
@@ -633,8 +653,10 @@ public final class ContestSession: Sendable {
                        _ ownQth: String?, _ date: Date?, _ exchangeSent: String? = nil) throws(ContestSessionError)
         -> QsoContext {
         do {
-            return try factory.build(call: call, band: band, mode: mode, receivedRaw: receivedRaw, ownQth: ownQth,
-                                     at: date, sent: sentFromFlat(exchangeSent))
+            var context = try factory.build(call: call, band: band, mode: mode, receivedRaw: receivedRaw,
+                                            ownQth: ownQth, at: date, sent: sentFromFlat(exchangeSent))
+            context.ownCategory = state.withLock { $0.category }
+            return context
         } catch {
             throw ContestSessionError(error)
         }
