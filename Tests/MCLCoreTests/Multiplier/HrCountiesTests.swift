@@ -45,3 +45,28 @@ import Testing
         #expect(!set.isExpected("Z99"))
     }
 }
+
+/// The RDA districts and RDXC oblasts (MCL-191): enumerated from the official lists.
+@Suite struct RdaListsTests {
+
+    @Test func listsTheRdaDistricts() throws {
+        let set = try HrCountiesTests.registry().get("rda_districts")
+        #expect(set.enumerable)
+        #expect(set.values.count == 2788)
+        #expect(set.values.first { $0.key == "AD01" }?.label == "MAIKOP")
+        #expect(set.values.first { $0.key == "AD01" }?.attributes["region"] == "Republic of Adygeya")
+        #expect(set.isExpected("TB02"))
+        #expect(set.isExpected("DO00"))      // a control number of the RDA Contest
+        #expect(!set.isExpected("AB01"))     // a deleted district
+        #expect(!set.isExpected("TB-02"))
+    }
+
+    @Test func listsTheRdxcOblasts() throws {
+        let set = try HrCountiesTests.registry().get("rda_oblasts")
+        #expect(set.enumerable)
+        #expect(set.values.count == 91)
+        #expect(set.values.first { $0.key == "MA" }?.label == "Moscow city")
+        #expect(set.isExpected("SP") && set.isExpected("FJ"))
+        #expect(!set.isExpected("AB"))       // Aginsky Buryat AO, merged in 2008
+    }
+}
