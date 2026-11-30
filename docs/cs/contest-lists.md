@@ -38,6 +38,11 @@ entries:
 - **Sada násobičů:** `valuesFile: <seznam>.yml` v YAML sady načte seznam `CODES`. Klíč je první sloupec, popisek
   `name` a ostatní sloupce jsou atributy. Soubory CSV (`KLÍČ,Název`) fungují dál. Sada se seznamem YAML se zveřejňuje
   jen v `index-v2.txt`, protože v0.9.0-rc1 čte každý soubor hodnot jako CSV.
+- **Zdroj zveřejněné sady CSV:** každý soubor hodnot CSV v `contest-data/multipliers/` má zdroj v
+  `contest-data/lists/<id sady>.yml` s názvem, popisem a zdrojem seznamu. Sady dál čtou CSV, takže je v0.9.0-rc1
+  dostává i nadále. Seznamy nejsou v žádném indexu a aktualizace je nestahuje. Hodnoty se mění v seznamu a CSV se
+  z něj znovu zapíše příkazem `mcl-lists export --to csv`. Test hlídá, že každé CSV obsahuje stejné hodnoty jako jeho
+  seznam (řádek CSV bez popisku se počítá jako pojmenovaný svým kódem).
 - **Call history:** seznam `MEMBERS` vybraný jako soubor call history (Nastavení → Závod → Call history, nebo vlastní
   soubor závodu). `call` je značka. `nr` jde do Exch1, a když žádný sloupec není výměna, jde tam druhý sloupec.
   `name`, `state`, `sect`, `loc`, `cqzone` a podobné sloupce odpovídají sloupcům N1MM a každý další jde do UserText.
@@ -47,12 +52,13 @@ entries:
 ```bash
 # seznam CSV (KLÍČ,Název) → CODES
 swift run mcl-lists convert --type CODES --from csv okresy.csv --id ok_om_districts \
-    --name "OK-OM DX districts" --source "http://okomdx.crk.cz/" -o ok_om_districts.yml
+    --name "OK-OM DX districts" --description "District codes" --source "http://okomdx.crk.cz/" -o ok_om_districts.yml
 # databáze ZNAČKA=KÓD (databáze OK-OM DX, databáze DXLog) → MEMBERS
 swift run mcl-lists convert --type MEMBERS --from eq OK-OM_db.txt --id okom_calls --columns call,district -o okom_calls.yml
 # soubor call history N1MM → MEMBERS (řádek !!Order!! pojmenuje sloupce; Exch1 se stane nr)
 swift run mcl-lists convert --type MEMBERS --from n1mm AGCW.txt --id agcw_members -o agcw_members.yml
 # zpět do CSV nebo call history N1MM
+swift run mcl-lists export --to csv contest-data/lists/lz_districts.yml -o contest-data/multipliers/lz_districts.csv
 swift run mcl-lists export --to n1mm okom_calls.yml -o okom_calls.txt
 # kontrola: prázdné nebo opakované klíče, značky, které nevypadají jako značky
 swift run mcl-lists check ok_om_districts.yml okom_calls.yml

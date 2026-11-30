@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: pa_provinces
+type: CODES
+metadata:
+  name: "Dutch provinces (PACC)"
+  description: "Dutch provinces, PACC rules 2026 section 9.1"
+columns: [code, name]
+entries:
+  - [DR, Drenthe]
+  - [FL, Flevoland]
+  - [FR, Friesland]
+  - [GD, Gelderland]
+  - [GR, Groningen]
+  - [LB, Limburg]
+  - [NB, Noord-Brabant]
+  - [NH, Noord-Holland]
+  - [OV, Overijssel]
+  - [UT, Utrecht]
+  - [ZH, Zuid-Holland]
+  - [ZL, Zeeland]

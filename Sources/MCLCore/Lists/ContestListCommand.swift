@@ -13,7 +13,7 @@ public enum ContestListCommand {
     public static let usage: String = """
     Usage:
       mcl-lists convert --type CODES|MEMBERS --from csv|n1mm|eq|tsv <input> --id <id>
-                        [--columns code,name] [--name <name>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
+                        [--columns code,name] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
       mcl-lists export --to csv|n1mm <list.yaml> [-o <out>]
       mcl-lists check <list.yaml>…
     """
@@ -43,7 +43,8 @@ public enum ContestListCommand {
                       let typeText = options["--type"], let type = ContestList.ListType(rawValue: typeText.uppercased()),
                       let formatText = options["--from"], let format = ContestListConverter.InputFormat(rawValue: formatText.lowercased())
                 else { return Output(text: "", errors: usage, code: 2) }
-                let metadata = ContestList.Metadata(name: options["--name"], source: options["--source"],
+                let metadata = ContestList.Metadata(name: options["--name"], description: options["--description"],
+                                                    source: options["--source"],
                                                     updated: options["--updated"])
                 let columns = options["--columns"].map { $0.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) } }
                 let list = try ContestListConverter.convert(try read(input), format: format, type: type, id: id,

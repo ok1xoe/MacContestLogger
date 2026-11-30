@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: ur_oblasts
+type: CODES
+metadata:
+  name: "Ukrainian oblasts (Ukrainian DX Contest)"
+  description: "Ukrainian oblasts, Ukrainian DX Contest abbreviations - urdxc.org oblast map"
+columns: [code, name]
+entries:
+  - [SU, Sumska]
+  - [TE, Ternopilska]
+  - [CH, Cherkaska]
+  - [ZA, Zakarpatska]
+  - [DN, Dnipropetrovska]
+  - [OD, Odeska]
+  - [HE, Khersonska]
+  - [PO, Poltavska]
+  - [DO, Donetska]
+  - [KR, Avtonomna Respublika Krym]
+  - [SL, Sevastopol city]
+  - [RI, Rivnenska]
+  - [HA, Kharkivska]
+  - [LU, Luhanska]
+  - [VI, Vinnytska]
+  - [VO, Volynska]
+  - [ZP, Zaporizka]
+  - [CR, Chernihivska]
+  - [IF, Ivano-Frankivska]
+  - [HM, Khmelnytska]
+  - [KO, Kyivska]
+  - [KV, Kyiv city]
+  - [KI, Kirovohradska]
+  - [LV, Lvivska]
+  - [ZH, Zhytomyrska]
+  - [CN, Chernivetska]
+  - [NI, Mykolaivska]

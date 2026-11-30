@@ -233,6 +233,31 @@ public struct ContestList: Equatable, Sendable {
         return out
     }
 
+    /// Where the multiplier values of the list differ from those of a set's `valuesFile` CSV (`key,label[,calls]`),
+    /// one line each; empty = the CSV is an exact copy of the list. Guards the CSV copies v0.9.0-rc1 reads. A CSV row
+    /// without a label matches its code: the list format names a code without a name by the code.
+    public func valueDifferences(csv text: String) -> [String] {
+        let fromList = multiplierValues()
+        let fromCsv = MultiplierSetRegistry.parseCsv(text).map { value in
+            value.label?.isEmpty == true ? MultiplierValue(key: value.key, label: value.key, attributes: value.attributes)
+                                         : value
+        }
+        var out: [String] = []
+        for index in 0..<max(fromList.count, fromCsv.count) {
+            let a = index < fromList.count ? fromList[index] : nil
+            let b = index < fromCsv.count ? fromCsv[index] : nil
+            guard a != b else { continue }
+            out.append("row \(index + 1): list \(Self.describe(a)), CSV \(Self.describe(b))")
+        }
+        return out
+    }
+
+    private static func describe(_ value: MultiplierValue?) -> String {
+        guard let value else { return "-" }
+        let attributes = value.attributes.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+        return ([value.key ?? "", value.label ?? ""] + attributes).joined(separator: " | ")
+    }
+
     /// The other spellings of a row's code (the `aliases` column).
     public func aliases(_ row: [String]) -> [String] {
         guard let text = value(row, "aliases") else { return [] }
@@ -282,14 +307,18 @@ public struct ContestList: Equatable, Sendable {
         return lines
     }
 
-    /// The list as `KEY,Name` CSV lines (the `valuesFile` format of a multiplier set).
+    /// The list as `KEY,Name` CSV lines (the `valuesFile` format of a multiplier set). A `CODES` list with a `calls`
+    /// column writes it as the third column (`KEY,Name,CALL;CALL`).
     public func csvLines() -> [String] {
-        var lines: [String] = ["# " + (metadata.name ?? id) + " (key,label)"]
+        let calls: Bool = type == .CODES && columns.contains("calls")
+        var lines: [String] = ["# " + (metadata.name ?? id) + (calls ? " (key,label,calls)" : " (key,label)")]
         if let source = metadata.source { lines.append("# source: " + source) }
         for row in entries {
             let key = row.first ?? ""
             let label = value(row, type == .CODES ? "name" : (columns.count > 1 ? columns[1] : "")) ?? key
-            lines.append(Self.csvCell(key) + "," + Self.csvCell(label))
+            var line = Self.csvCell(key) + "," + Self.csvCell(label)
+            if calls, let text = value(row, "calls") { line += "," + Self.csvCell(text) }
+            lines.append(line)
         }
         return lines
     }

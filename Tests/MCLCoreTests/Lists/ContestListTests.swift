@@ -139,6 +139,14 @@ import Testing
         #expect(ContestListCommand.run(["check", "d.yaml"], read: read, write: write).code == 0)
         let exported = ContestListCommand.run(["export", "--to", "csv", "d.yaml"], read: read, write: write)
         #expect(exported.text.contains("APA,Praha 1\nAPB,Praha 2"))
+        // MCL-196: a description, and a calls column exported as the third CSV column
+        files["hq.csv"] = "AA,Alpha,AA1A;AA2A\nBB,Bravo\n"
+        #expect(ContestListCommand.run(["convert", "--type", "CODES", "--from", "csv", "hq.csv", "--id", "hq",
+                                        "--columns", "code,name,calls", "--description", "HQ stations", "-o", "hq.yaml"],
+                                       read: read, write: write).code == 0)
+        #expect(files["hq.yaml"]?.contains("  description: \"HQ stations\"") == true)
+        #expect(ContestListCommand.run(["export", "--to", "csv", "hq.yaml"], read: read, write: write).text
+                .hasSuffix("AA,Alpha,AA1A;AA2A\nBB,Bravo\n"))
         #expect(ContestListCommand.run(["bogus"], read: read, write: write).code == 2)
         #expect(ContestListCommand.run(["check", "nope.yaml"], read: read, write: write).code == 1)
     }

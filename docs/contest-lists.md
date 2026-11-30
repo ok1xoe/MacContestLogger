@@ -39,6 +39,11 @@ entries:
 - **A multiplier set:** `valuesFile: <list>.yml` in the set's YAML reads a `CODES` list. The key is the first column,
   the label is `name`, and the other columns become attributes. CSV files (`KEY,Name`) keep working. A set using a
   YAML list is published only in `index-v2.txt`: v0.9.0-rc1 reads every values file as CSV.
+- **The source of a published CSV set:** each CSV values file in `contest-data/multipliers/` has its source in
+  `contest-data/lists/<set id>.yml`, with the list's name, description and source. The sets keep reading the CSV, so
+  v0.9.0-rc1 still gets them. The lists are not in an index, and the updater does not download them. To change the
+  values, edit the list and write the CSV again with `mcl-lists export --to csv`. A test checks that each CSV holds
+  the same values as its list (a CSV row without a label counts as named by its code).
 - **A call history:** a `MEMBERS` list chosen as a call history file (Settings → Contest → Call history, or a
   contest's own file). `call` becomes the call. `nr` becomes Exch1, or the second column when no column is an
   exchange. `name`, `state`, `sect`, `loc`, `cqzone` and similar columns map to N1MM's columns, and any other column
@@ -49,12 +54,13 @@ entries:
 ```bash
 # a CSV list (KEY,Name) → CODES
 swift run mcl-lists convert --type CODES --from csv districts.csv --id ok_om_districts \
-    --name "OK-OM DX districts" --source "http://okomdx.crk.cz/" -o ok_om_districts.yml
+    --name "OK-OM DX districts" --description "District codes" --source "http://okomdx.crk.cz/" -o ok_om_districts.yml
 # a CALL=CODE database (the OK-OM DX database, DXLog database files) → MEMBERS
 swift run mcl-lists convert --type MEMBERS --from eq OK-OM_db.txt --id okom_calls --columns call,district -o okom_calls.yml
 # an N1MM call history file → MEMBERS (the !!Order!! line names the columns; Exch1 becomes nr)
 swift run mcl-lists convert --type MEMBERS --from n1mm AGCW.txt --id agcw_members -o agcw_members.yml
-# back to CSV or N1MM call history
+# back to CSV (the values file of a set) or N1MM call history
+swift run mcl-lists export --to csv contest-data/lists/lz_districts.yml -o contest-data/multipliers/lz_districts.csv
 swift run mcl-lists export --to n1mm okom_calls.yml -o okom_calls.txt
 # check: empty or repeated keys, calls that do not look like calls
 swift run mcl-lists check ok_om_districts.yml okom_calls.yml
