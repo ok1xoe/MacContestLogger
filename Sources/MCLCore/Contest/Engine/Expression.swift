@@ -121,6 +121,11 @@ public enum Expression {
         return try ExpressionProgramCache.shared.program(expression).evaluateText(variables)
     }
 
+    /// The longest `/`-separated part of a call (the call without a portable prefix or suffix).
+    public static func callBaseOf(_ call: String) -> String {
+        Node.callBase(call)
+    }
+
     /// Translates the expression text into a tree (without a cache). A parse error is not thrown right away — it is
     /// part of the tree and surfaces on evaluation at the Java place.
     static func compile(_ expression: String) -> Program {

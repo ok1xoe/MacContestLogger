@@ -562,6 +562,27 @@ import Testing
         #expect(conditional.notes.map(\.construct).contains("FIELD FX"))
     }
 
+    @Test func prefixAreasAndContinents() throws {
+        let result = Self.convert(Self.file("""
+            MULT1_TYPE=CONT
+            MULT1_FIELD=FROM_DXCC
+            MULT2_TYPE=PFX_AREA
+            MULT2_FIELD=FROM_DXCC
+            MULT2_COUNT=PER_BAND
+            POINTS_FIELD_BAND_MODE=ALL;DEST->PFX_AREA:^(SM.0|OH.2);ALL;ALL;3
+            POINTS_FIELD_BAND_MODE=SOURCE->PFX_AREA:ZS.5;ALL;ALL;ALL;2
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(result.notes.isEmpty, "\(result.notes)")
+        let bindings = (check.definition?.multipliers ?? []).compactMap { $0 }
+        #expect(bindings.map(\.key) == ["continent", "prefixArea"])
+        #expect(bindings.map(\.from) == ["callsign", "callsign"])
+        #expect(result.yaml.contains("prefixAreaMatches: \".*(?:^(SM.0|OH.2)).*\""))
+        #expect(result.yaml.contains("ownPrefixAreaMatches: \".*(?:ZS.5).*\""))
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {
