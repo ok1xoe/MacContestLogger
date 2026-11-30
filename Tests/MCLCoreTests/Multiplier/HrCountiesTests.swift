@@ -30,3 +30,18 @@ import Testing
         #expect(!text.contains("set: dxcc_entities"))
     }
 }
+
+/// The UN DX KDA districts (MCL-190): the 212 codes of the official list, read from a YAML list.
+@Suite struct KdaDistrictsTests {
+
+    @Test func listsTheOfficialDistricts() throws {
+        let set = try HrCountiesTests.registry().get("kda_districts")
+        let keys: [String] = set.values.compactMap(\.key)
+        #expect(set.enumerable)
+        #expect(keys.count == 212)
+        #expect(set.values.first { $0.key == "A01" }?.label == "Beyneuskiy")
+        #expect(set.values.first { $0.key == "Q17" }?.label == "Taldykorgan city")
+        #expect(set.isExpected("L17"))
+        #expect(!set.isExpected("Z99"))
+    }
+}

@@ -71,6 +71,7 @@ import Testing
         "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
         // sets with a YAML list as their values file (MCL-179) and the contests that use them
         "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
+        "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
@@ -114,6 +115,7 @@ import Testing
         "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
         // sets with a YAML list as their values file (MCL-179) and the contests that use them
         "multipliers/hr_counties.yaml", "contests/9a-dx.yaml",
+        "multipliers/kda_districts.yaml", "contests/un-dx.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
