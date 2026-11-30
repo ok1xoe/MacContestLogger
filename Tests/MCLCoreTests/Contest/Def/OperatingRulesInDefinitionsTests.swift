@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import MCLCore
 
-/// Port of the Java `OperatingRulesInDefinitionTest` (2 + 6×2 = 14 cases) and new
+/// Port of the Java `OperatingRulesInDefinitionTest` (2 + 6×2 = 14 cases), the rules added by MCL-28 and new
 /// edge cases of `OperatingRules.resolve` that the Java test does not cover.
 @Suite struct OperatingRulesInDefinitionsTests {
 
@@ -15,8 +15,15 @@ import Testing
     static let cq160 = ["cq-160-cw.yaml", "cq-160-ssb.yaml"]
 
     private func operating(_ file: String, _ category: [String: String]) throws -> ContestDefinition.Operating? {
-        let definition = try ContestDefinitionLoaderTests.bundled(file)
+        let definition = try Self.published(file)
         return OperatingRules.resolve(definition.operating, category)
+    }
+
+    /// The definition as published in `contest-data/` (what the app downloads): the fixture corpus keeps the Java
+    /// bytes, the published files carry the rules verified since (MCL-28).
+    static func published(_ file: String) throws -> ContestDefinition {
+        try ContestDefinitionLoader.loadFile(PublishedContestDataTests.root.appendingPathComponent("contests")
+            .appendingPathComponent(file))
     }
 
     @Test(arguments: wpx)
@@ -65,20 +72,64 @@ import Testing
         }
     }
 
+    // MARK: - MCL-28: the rules verified against the 2026 rules (IARU HF version 1.21)
+
+    static let multiTwo = ["OPERATOR": "MULTI-OP", "TRANSMITTER": "TWO"]
+
+    @Test func iaruHfMultiSingleStaysTenMinutesOnABandOthersAreFree() throws {
+        let multi = try operating("iaru-hf.yaml", Self.multiOne)
+        #expect(multi?.bandChange?.minimumMinutes == 10)
+        #expect(multi?.bandChange?.perHour == nil)
+        for category in [Self.singleOp, Self.multiTwo] {
+            let free = try operating("iaru-hf.yaml", category)
+            #expect(free?.bandChange == nil && free?.offTime == nil, "\(category)")
+        }
+    }
+
+    @Test func cqWwRttyClassicRestsAndMultisChangeBandEightTimesAnHour() throws {
+        let classic = try operating("cq-ww-rtty.yaml", Self.singleClassic)
+        #expect(classic?.offTime?.minimumMinutes == 60)
+        #expect(classic?.offTime?.requiredMinutes == 1440)
+        let single = try operating("cq-ww-rtty.yaml", Self.singleOp)
+        #expect(single?.offTime == nil && single?.bandChange == nil, "Single Operator has no limit")
+        #expect(try operating("cq-ww-rtty.yaml", Self.multiOne)?.bandChange?.perHour == 8)
+        #expect(try operating("cq-ww-rtty.yaml", Self.multiTwo)?.bandChange?.perHour == 8)
+    }
+
+    @Test func cqWpxRttySingleOpRestsEighteenHoursClassicTwentyFour() throws {
+        let single = try operating("cq-wpx-rtty.yaml", Self.singleOp)
+        #expect(single?.offTime?.minimumMinutes == 60)
+        #expect(single?.offTime?.requiredMinutes == 1080, "30 of the 48 hours")
+        #expect(single?.bandChange == nil)
+        // The Classic overlay comes first (the first matching rule applies).
+        #expect(try operating("cq-wpx-rtty.yaml", Self.singleClassic)?.offTime?.requiredMinutes == 1440)
+        #expect(try operating("cq-wpx-rtty.yaml", Self.multiOne)?.bandChange?.perHour == 10)
+        #expect(try operating("cq-wpx-rtty.yaml", Self.multiTwo)?.bandChange?.perHour == 8)
+        #expect(try operating("cq-wpx-rtty.yaml", Self.multiOne)?.offTime == nil, "multi-op may operate 48 hours")
+    }
+
+    @Test func wwDigiLimitsOnlyTheMultiOperatorBandChanges() throws {
+        let single = try operating("ww-digi.yaml", Self.singleOp)
+        #expect(single?.offTime == nil && single?.bandChange == nil)
+        #expect(try operating("ww-digi.yaml", Self.multiOne)?.bandChange?.perHour == 8)
+        #expect(try operating("ww-digi.yaml", Self.multiTwo)?.bandChange?.perHour == 8)
+    }
+
     @Test func definitionsWithoutVerifiedRulesCarryNone() throws {
         // Where the rules are not verified, the block is rather missing — the timers then only
-        // inform instead of showing an invented limit.
-        for file in ["iaru-hf.yaml", "ok-om-dx-cw.yaml", "ww-digi.yaml",
-                     "dx.yaml", "cq-ww-rtty.yaml", "cq-wpx-rtty.yaml"] {
-            let definition = try ContestDefinitionLoaderTests.bundled(file)
+        // inform instead of showing an invented limit. OK-OM DX: the official rules page of the
+        // Czech Radio Club could not be read (only a secondary copy), `dx` is free logging.
+        for file in ["ok-om-dx-cw.yaml", "ok-om-dx-ssb.yaml", "dx.yaml"] {
+            let definition = try Self.published(file)
             #expect(definition.operating == nil, "\(file) has rules that nobody verified")
         }
     }
 
     @Test func everyDefinitionWithRulesStillValidates() throws {
         for file in ["cq-ww-cw.yaml", "cq-ww-ssb.yaml", "cq-wpx-cw.yaml",
-                     "cq-wpx-ssb.yaml", "cq-160-cw.yaml", "cq-160-ssb.yaml"] {
-            let definition = try ContestDefinitionLoaderTests.bundled(file)
+                     "cq-wpx-ssb.yaml", "cq-160-cw.yaml", "cq-160-ssb.yaml",
+                     "iaru-hf.yaml", "cq-ww-rtty.yaml", "cq-wpx-rtty.yaml", "ww-digi.yaml"] {
+            let definition = try Self.published(file)
             #expect(ContestValidator.validate(definition).isValid, Comment(rawValue: file))
         }
     }

@@ -34,3 +34,21 @@ cabrillo: { contestName: WW-DIGI, sentOrder: [grid], receivedOrder: [grid] }
 ui:
   entryOrder: [call, grid]
   logColumns: [time, call, band, mode, rst, grid, points, mult]
+operating:
+  # WW Digi DX Contest, rules 2026 (24 hours). V.A: Single Operator „There is no limit
+  # on band changes." No operating-time limit in any category.
+  rules:
+  # V.B.1 Multi-One: „The transmitted signal may make a maximum of 8 band changes per
+  # clock hour (00 through 59 minutes)."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "ONE"
+    bandChange:
+      perHour: 8
+  # V.B.2 Multi-Two: „Each transmitted signal may make a maximum of 8 band changes in any
+  # clock hour (00 through 59 minutes)."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "TWO"
+    bandChange:
+      perHour: 8

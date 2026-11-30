@@ -25,9 +25,22 @@ import Testing
         for path in publishedFiles where fixtureFiles.contains(path) && !path.hasPrefix("index") {
             let a = try Data(contentsOf: published.appendingPathComponent(path))
             let b = try Data(contentsOf: fixture.appendingPathComponent(path))
-            #expect(a == b, "\(path) differs between contest-data/ and the fixture corpus")
+            if Self.operatingAddedAfterPort.contains(path) {
+                // The Java definition unchanged, followed only by the `operating` block verified since (MCL-28).
+                #expect(a.starts(with: b), "\(path) changed beyond the appended operating block")
+                let tail = String(decoding: a.dropFirst(b.count), as: UTF8.self)
+                #expect(tail.hasPrefix("operating:\n"), "\(path): only an operating block may follow")
+            } else {
+                #expect(a == b, "\(path) differs between contest-data/ and the fixture corpus")
+            }
         }
     }
+
+    /// Fixture definitions published with an `operating` block appended after the port (MCL-28: the rules verified
+    /// against the 2026 contest rules). The fixture keeps the Java bytes the parity references were measured over.
+    static let operatingAddedAfterPort: Set<String> = [
+        "contests/iaru-hf.yaml", "contests/cq-ww-rtty.yaml", "contests/cq-wpx-rtty.yaml", "contests/ww-digi.yaml",
+    ]
 
     static var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
