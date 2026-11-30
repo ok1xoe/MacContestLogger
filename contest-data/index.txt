@@ -14,6 +14,8 @@
 #   multipliers/rda_oblasts.yaml, contests/rda-contest.yaml, contests/rdxc.yaml, contests/russian-160.yaml,
 #   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml,
 #   multipliers/xe_states.yaml, multipliers/xe_states_fmre.yaml, contests/arrl-10m.yaml, contests/xe-rtty.yaml.
+#   Also left out: the definitions using the condition key receivedEqualsSent (rc1 would drop every district
+#   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -114,10 +116,8 @@ contests/nrau-baltic-cw.yaml
 contests/nrau-baltic-ssb.yaml
 contests/oceania-dx-cw.yaml
 contests/oceania-dx-ssb.yaml
-contests/ok-cw.yaml
 contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
-contests/ok-ssb.yaml
 contests/ok-vhf-activity.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml

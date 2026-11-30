@@ -182,7 +182,7 @@ The published directory carries two lists of files:
   and the contests that use them (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM) are therefore listed only in `index-v2.txt`, and so are the
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
-  OK-OM DX CW and SSB) or `receivedEqualsSent`: those versions would ignore it and apply the rule to every QSO.
+  OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW and OK SSB): those versions would ignore it and apply the rule to every QSO.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of
 `contest-data` served from elsewhere), the app falls back to `index.txt`.

@@ -178,7 +178,7 @@ Zveřejněná složka nese dva seznamy souborů:
   Sady `last_letters` a `worked_calls` (algoritmy `lastLetter`, `callsign`)
   a závody, které je používají (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM), jsou proto uvedené jen v `index-v2.txt`, stejně jako definice s podmínkou
-  `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent`: tyto verze by ji
+  `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent` (OK CW a OK SSB): tyto verze by ji
   ignorovaly a pravidlo by platilo pro každé QSO.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie
