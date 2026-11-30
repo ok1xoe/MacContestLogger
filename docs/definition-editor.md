@@ -63,6 +63,8 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | a condition that holds when the worked call ends with `/MM` (e.g. no country multiplier for a maritime mobile station: `when: { not: { workedMaritimeMobile: true } }` on the multiplier) | — |
 | `when: { receivedEqualsSent: { field: district, sent: out } }` | a condition that holds when the received field equals my own sent value of the sent field `out` (from my sent exchange of the QSO). My own district is then no multiplier: `when: { not: { receivedEqualsSent: … } }` on the multiplier | — |
+| `when: { callMatches: "RI1AN.*" }`, `when: { ownCallMatches: ".*/P" }` | a condition that holds when the worked call / my own call matches the regex as a whole (upper case) | — |
+| `when: { sentMatches: { field: exch, regex: "DX" } }` | a condition that holds when my own sent value of the sent field matches the regex as a whole (e.g. different points for a station that sends `DX`) | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |

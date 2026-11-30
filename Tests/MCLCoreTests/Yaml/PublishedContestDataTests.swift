@@ -133,7 +133,8 @@ import Testing
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
     /// condition holds for every QSO (and its `not` for none). A definition using one is left out of `index.txt`.
     /// (The Swift-only keys from before this guard, e.g. `ownEntityIn`, are still published to rc1.)
-    static let rc1UnknownConditionKeys: [String] = ["workedMaritimeMobile", "receivedEqualsSent"]
+    static let rc1UnknownConditionKeys: [String] = ["workedMaritimeMobile", "receivedEqualsSent", "callMatches",
+                                                         "ownCallMatches", "sentMatches"]
 
     /// Algorithms of `kind: ALGORITHM` sets the released v0.9.0-rc1 builds; any other fails its whole `loadDir`.
     static let rc1Algorithms: Set<String> = ["wpx"]

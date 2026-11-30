@@ -430,6 +430,15 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// district is no multiplier (OK CW, DXLog `OWN_MULT_VALID=NO`; MCL-199). False when either is missing.
         /// Swift-only key.
         public var receivedEqualsSent: ReceivedEqualsSent?
+        /// The worked call matches the regex (whole value, trimmed and upper-cased), e.g. `"^RI1AN.*"` or
+        /// `".*/(P|M)"` (DXLog `DEST->CALL`; MCL-201). Swift-only key.
+        public var callMatches: String?
+        /// My own call matches the regex (whole value; DXLog `SOURCE->CALL`; MCL-201). Swift-only key.
+        public var ownCallMatches: String?
+        /// My own sent value of a sent field matches the regex (whole value, trimmed and upper-cased), e.g. "I send
+        /// `DX`" — `sentMatches: { field: exch, regex: "DX" }` (DXLog `CONFIG->EXCHANGE`; MCL-201). False without a
+        /// sent value. Swift-only key.
+        public var sentMatches: FieldMatches?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -492,6 +501,9 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             fieldMatches = object.decode("fieldMatches", as: FieldMatches.self)
             workedMaritimeMobile = object.bool("workedMaritimeMobile")
             receivedEqualsSent = object.decode("receivedEqualsSent", as: ReceivedEqualsSent.self)
+            callMatches = object.string("callMatches")
+            ownCallMatches = object.string("ownCallMatches")
+            sentMatches = object.decode("sentMatches", as: FieldMatches.self)
         }
     }
 

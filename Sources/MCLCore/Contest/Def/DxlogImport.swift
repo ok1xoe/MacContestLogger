@@ -208,6 +208,11 @@ public enum DxlogImport {
         var sent: [Field] = []
         /// `OWN_MULT_VALID=NO` became a `receivedEqualsSent` exception on the multipliers.
         var ownMultMapped = false
+        /// A condition reads my sent exchange (`CONFIG->EXCHANGE`): the sent field `exch` must exist. When the
+        /// Cabrillo line has no exchange column it is added to the sent exchange only (not to `sentOrder`).
+        var usesOwnExchange = false
+        /// The sent fields that are not Cabrillo columns.
+        var sentOnly: [Field] = []
         var received: [Field] = []
         var slots: [String: [SlotField]] = [:]
         var classes: [(id: String, when: Cond)] = []
@@ -240,6 +245,7 @@ public enum DxlogImport {
             mapSent()
             let multLines: [String] = multipliers()
             let pointLines: [String] = points()
+            addOwnExchangeField()
             let dupeLine: String = dupe()
             let total: String = totalFormula(hasMultipliers: !multIds.isEmpty && value("MULT_SUM").uppercased() != "NO")
             let periodLines: [String] = period()
@@ -557,6 +563,13 @@ public enum DxlogImport {
             }
         }
 
+        /// A condition reads my sent exchange but the Cabrillo line has no exchange column: `exch` becomes a sent
+        /// field from the station data (not a Cabrillo column).
+        mutating func addOwnExchangeField() {
+            guard usesOwnExchange, !sent.contains(where: { $0.id == "exch" }) else { return }
+            sentOnly.append(Field(id: "exch", type: "TEXT", source: "FROM_STATION"))
+        }
+
         mutating func addSent(_ token: String) {
             let field: Field
             if token.hasPrefix("*") {
@@ -632,7 +645,7 @@ public enum DxlogImport {
                 }
                 return "    - { " + parts.joined(separator: ", ") + " }"
             }
-            return ["exchange:", "  sent:"] + sent.map { render($0, sent: true) }
+            return ["exchange:", "  sent:"] + (sent + sentOnly).map { render($0, sent: true) }
                 + ["  received:"] + received.map { render($0, sent: false) }
         }
 
@@ -1152,16 +1165,26 @@ public enum DxlogImport {
                     cond = Cond("ownDxcc", "true")
                 } else if key == other[1] && pair == ["SOURCE", "DEST"] && key == "CONT" {
                     cond = Cond("sameContinent", "true")
+                } else if pair == ["CONFIG", "DEST"], let received = Self.receivedSlot(origin == "DEST" ? key : other[1]),
+                          (origin == "CONFIG" ? key : other[1]) == "EXCHANGE", let field = fieldId(received) {
+                    // My own exchange equals the received field (`CONFIG->EXCHANGE:DEST->RCVD`).
+                    usesOwnExchange = true
+                    cond = Cond("receivedEqualsSent", "{ field: \(field.id), sent: exch }")
                 } else {
                     return .unsupported("comparison \(origin)->\(key):\(other[0])->\(other[1])")
                 }
                 return .ok(negate ? cond.negated() : cond)
             }
-            if origin == "CONFIG" {
-                return .unsupported("CONFIG->\(key) condition")
-            }
             guard (try? NSRegularExpression(pattern: right)) != nil else {
                 return .unsupported("invalid regex")
+            }
+            if origin == "CONFIG" {
+                guard key == "EXCHANGE", (try? JavaRegex(right)) != nil else {
+                    return .unsupported("CONFIG->\(key) condition")
+                }
+                usesOwnExchange = true
+                cond = Cond("sentMatches", "{ field: exch, regex: \(quote(Self.wholeValue(right))) }")
+                return .ok(negate ? cond.negated() : cond)
             }
             switch (origin, key) {
             case (_, "DXCC"):
@@ -1179,10 +1202,15 @@ public enum DxlogImport {
                 cond = Self.anyOf(continents.count == 7 ? [] : continents.map { Cond(name, $0) })
             case ("DEST", "CALL"):
                 let maritime = ["/[AM]M$", "/MM$", "/(AM|MM)$", "/(MM|AM)$", "/[MA]M$"]
-                guard maritime.contains(right.uppercased()) else {
-                    return .unsupported("DEST->CALL regex")
+                if maritime.contains(right.uppercased()) {
+                    cond = Cond("workedMaritimeMobile", "true")
+                } else {
+                    guard (try? JavaRegex(right)) != nil else { return .unsupported("DEST->CALL regex") }
+                    cond = Cond("callMatches", quote(Self.wholeValue(right)))
                 }
-                cond = Cond("workedMaritimeMobile", "true")
+            case ("SOURCE", "CALL"):
+                guard (try? JavaRegex(right)) != nil else { return .unsupported("SOURCE->CALL condition") }
+                cond = Cond("ownCallMatches", quote(Self.wholeValue(right)))
             case ("DEST", "TIME_HOUR"):
                 let hours = (0..<24).filter { Self.search(right, String($0)) }
                 guard !hours.isEmpty else { return .unsupported("TIME_HOUR regex without an hour") }
@@ -1291,6 +1319,11 @@ public enum DxlogImport {
         }
 
         /// A search regex as a whole-value regex (the definition's regexes must match the whole value).
+        /// `RCVD`, `RECINFO`, `RECINFO2`, `RECINFO3` (a received slot), otherwise `nil`.
+        static func receivedSlot(_ key: String) -> String? {
+            ["RCVD", "RECINFO", "RECINFO2", "RECINFO3"].contains(key) ? key : nil
+        }
+
         static func wholeValue(_ regex: String) -> String {
             if regex.hasPrefix("^") && regex.hasSuffix("$") && !regex.contains("|") {
                 return regex

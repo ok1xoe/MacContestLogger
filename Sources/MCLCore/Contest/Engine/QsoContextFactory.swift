@@ -40,6 +40,7 @@ public final class QsoContextFactory: Sendable {
     private let dxcc: any DxccLookup
     private let exchange: ExchangeEngine
     private let ownEntity: DxccEntity?
+    private let ownCall: String?
     private let myGrid: String?
     private let ownItuZone: String
     /// `inState.sections` holds my ARRL section.
@@ -63,6 +64,7 @@ public final class QsoContextFactory: Sendable {
         self.dxcc = dxcc
         self.exchange = exchange
         let ownEntity = myCall.flatMap { dxcc.resolve($0) }
+        self.ownCall = myCall.flatMap { JavaText.isBlank($0) ? nil : JavaText.trim($0).uppercased() }
         self.ownEntity = ownEntity
         self.myGrid = myGrid
         // My ITU zone: from the configuration, fallback from the DXCC entity (first zone).
@@ -131,6 +133,7 @@ public final class QsoContextFactory: Sendable {
                                  date: date)
         context.ownInState = ownInState
         context.sent = sent
+        context.ownCall = ownCall
         return context
     }
 }
