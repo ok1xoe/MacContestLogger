@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: paqp_counties
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Pennsylvania counties (PA QSO Party)", description: "The 67 Pennsylvania counties as PA QSO Party abbreviations (BUX, MGY)." }
+valuesFile: paqp_counties.csv

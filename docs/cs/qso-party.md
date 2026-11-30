@@ -156,8 +156,9 @@ varováním.
 
 ## Vestavěné QSO party
 
-Vestavěné jsou QSO party California (CQP), Florida (FQP), New England (NEQP), 7th Call Area (7QP), Indiana (INQP)
-a Delaware (DEQP), včetně seznamů okresů.
+Vestavěné jsou QSO party California (CQP), Florida (FQP), New England (NEQP), 7th Call Area (7QP), Indiana (INQP),
+Delaware (DEQP), Pennsylvania (PAQP), Texas (TQP), Ohio (OhQP), Michigan (MiQP) a New York (NYQP), včetně seznamů
+okresů.
 
 - **Ve státě, nebo mimo stát** se řídí **sekcí ARRL** v datech stanice (jako v N1MM): sekce státu
   party z vás dělá stanici ve státě (pro CQP kalifornské sekce EB, LAX, ORG, SB, SCV, SDG, SF, SJV,
@@ -175,11 +176,21 @@ a Delaware (DEQP), včetně seznamů okresů.
 | Indiana | 92, `IN` + okres (`INMRN`) | 2 za QSO CW nebo fone | všichni: okresy jednou za mód; uvnitř i ostatních 49 států a 13 provincií (bez DX) |
 | New England | 68, stát + okres (`MAMID`) | fone 1, CW a digi 2 | mimo: okresy jednou; uvnitř: státy, provincie a země DXCC jednou |
 | Delaware | 3: `NDE` New Castle, `KDE` Kent, `SDE` Sussex | uvnitř: fone 1, CW a digi 2; mimo: 10 a 20 | za pásmo: mimo okresy; uvnitř státy, provincie a země DXCC; × výkon (QRP 3, LOW 2, HIGH 1) |
+| Pennsylvania | 67, 3 písmena (`BUX`, `MGY`); výměna pořadové číslo + okres nebo sekce | fone 1, CW 2; bonusová stanice 200 za QSO (`BONUS`) | mimo: okresy jednou; uvnitř: okresy, sekce ARRL/RAC a 1 DX jednou; QRP × 2 |
+| Texas | 254, 3–4 písmena (`HARR`, `BEE`) | fone 2, CW a digi 3 | mimo: okresy jednou; uvnitř: okresy, ostatních 49 států (DC jako MD), 13 provincií a země DXCC jednou |
+| Ohio | 88, 4 písmena (`CUYA`) | SSB 1, CW 2 | jednou za mód: mimo okresy; uvnitř oficiální seznam (okresy, 49 států, DC, 11 provincií, DX) |
+| Michigan | 83, 3–4 písmena (`OAKL`, `BAY`) | SSB 1, CW 2 | jednou za mód: mimo okresy; uvnitř oficiální seznam (okresy, 49 států, DC, 13 provincií, DX) |
+| New York | 62, 3 písmena (`MON`, `SUF`) | fone 1, CW 2, digi 3 | mimo: okresy jednou; uvnitř: okresy, 50 států (první okres se počítá jako NY) a 13 provincií jednou, bez DX |
 
 Stanice ve státě u 7QP, Indiany a Delaware správně započítají i okresy ostatních party téhož víkendu:
 okres jako `ORDES`, `INMRN`, `MAMID` nebo `NDE` se počítá jako jeho stát (sada `qp_weekend_qth`). Definice Delaware
 vynechává bonus 50 bodů za elektronický deník, spojení stanic ve státě na 6 m a výš a deník FT8/FT4,
 který pravidla chtějí jako samostatný soubor s výměnou Field Day.
+
+Definice Pennsylvanie, Texasu, Ohia, Michiganu a New Yorku vycházejí z pravidel 2026. Jejich seznamy okresů jsou
+zkratky pořadatelů tak, jak je zveřejnili (`contest-data/lists/` uvádí zdroj každého). Vynecháno: násobiče EPA a WPA,
+které pořadatelé Pennsylvanie přidají každému pensylvánskému deníku, bonusy mobilních stanic a roverů Pennsylvanie
+a Texasu a přestávky dvoudenních party. Koeficient QRP Pennsylvanie zdvojnásobí i body za bonusovou stanici.
 
 ## Společný deník téhož víkendu (IN7QPNE)
 
@@ -209,7 +220,12 @@ ukazují jediný součet všech bodů krát všechny okresy.
 Zdroje: [pravidla 7QP](https://www.7qp.org/) a jeho seznam okresů (States & Counties), [pravidla Indiana QSO
 Party](https://www.hdxcc.org/inqp/rules.html) a [okresy](https://www.hdxcc.org/inqp/counties.html),
 [pravidla New England QSO Party](https://www.neqp.org/rules), [pravidla Delaware QSO
-Party](https://www.fsarc.org/qsoparty/rules-2024.html), [nastavení QSO party v N1MM+](https://n1mmwp.hamdocs.com/manual-supported/contests-setup/setup-qsop-contests/).
+Party](https://www.fsarc.org/qsoparty/rules-2024.html), [pravidla Pennsylvania QSO
+Party](https://www.paqso.org/files/PAQSO_Rules.pdf) a [okresy](https://www.paqso.org/files/PA_QSO_County_Abbreviations.pdf),
+[pravidla Texas QSO Party](https://www.txqp.net/?page_id=23) a [okresy](https://www.txqp.net/?page_id=90), [pravidla
+Ohio QSO Party](https://www.ohqp.org/index.php/rules/) a jeho seznamy násobičů, [pravidla Michigan QSO
+Party](https://miqp.org/index.php/rules/) a [násobiče](https://miqp.org/index.php/official-list-of-mults/),
+[pravidla New York QSO Party](https://nyqp.org/wordpress/nyqp-rules/), [nastavení QSO party v N1MM+](https://n1mmwp.hamdocs.com/manual-supported/contests-setup/setup-qsop-contests/).
 
 ## Seznamy sekcí v dialogu závodu
 

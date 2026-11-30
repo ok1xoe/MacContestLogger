@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: miqp_counties
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Michigan counties (MiQP)", description: "The 83 Michigan counties as MiQP abbreviations (OAKL, WAYN): the multipliers of stations outside Michigan." }
+valuesFile: miqp_counties.csv

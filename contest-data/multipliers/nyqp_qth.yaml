@@ -1,0 +1,134 @@
+schemaVersion: 1
+id: nyqp_qth
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata:
+  name: "NYQP: states and provinces (New York counties count as NY)"
+  description: "The state/province multipliers of a New York station: 50 states and 13 provinces/territories; a New York county counts as NY."
+values:
+  - { key: AL, label: "Alabama" }
+  - { key: AK, label: "Alaska" }
+  - { key: AZ, label: "Arizona" }
+  - { key: AR, label: "Arkansas" }
+  - { key: CA, label: "California" }
+  - { key: CO, label: "Colorado" }
+  - { key: CT, label: "Connecticut" }
+  - { key: DE, label: "Delaware" }
+  - { key: FL, label: "Florida" }
+  - { key: GA, label: "Georgia" }
+  - { key: HI, label: "Hawaii" }
+  - { key: ID, label: "Idaho" }
+  - { key: IL, label: "Illinois" }
+  - { key: IN, label: "Indiana" }
+  - { key: IA, label: "Iowa" }
+  - { key: KS, label: "Kansas" }
+  - { key: KY, label: "Kentucky" }
+  - { key: LA, label: "Louisiana" }
+  - { key: ME, label: "Maine" }
+  - { key: MD, label: "Maryland" }
+  - { key: MA, label: "Massachusetts" }
+  - { key: MI, label: "Michigan" }
+  - { key: MN, label: "Minnesota" }
+  - { key: MS, label: "Mississippi" }
+  - { key: MO, label: "Missouri" }
+  - { key: MT, label: "Montana" }
+  - { key: NE, label: "Nebraska" }
+  - { key: NV, label: "Nevada" }
+  - { key: NH, label: "New Hampshire" }
+  - { key: NJ, label: "New Jersey" }
+  - { key: NM, label: "New Mexico" }
+  - { key: NY, label: "New York" }
+  - { key: NC, label: "North Carolina" }
+  - { key: ND, label: "North Dakota" }
+  - { key: OH, label: "Ohio" }
+  - { key: OK, label: "Oklahoma" }
+  - { key: OR, label: "Oregon" }
+  - { key: PA, label: "Pennsylvania" }
+  - { key: RI, label: "Rhode Island" }
+  - { key: SC, label: "South Carolina" }
+  - { key: SD, label: "South Dakota" }
+  - { key: TN, label: "Tennessee" }
+  - { key: TX, label: "Texas" }
+  - { key: UT, label: "Utah" }
+  - { key: VT, label: "Vermont" }
+  - { key: VA, label: "Virginia" }
+  - { key: WA, label: "Washington" }
+  - { key: WV, label: "West Virginia" }
+  - { key: WI, label: "Wisconsin" }
+  - { key: WY, label: "Wyoming" }
+  - { key: NS, label: "Nova Scotia" }
+  - { key: QC, label: "Quebec" }
+  - { key: ON, label: "Ontario" }
+  - { key: MB, label: "Manitoba" }
+  - { key: SK, label: "Saskatchewan" }
+  - { key: AB, label: "Alberta" }
+  - { key: BC, label: "British Columbia" }
+  - { key: NB, label: "New Brunswick" }
+  - { key: NL, label: "Newfoundland and Labrador" }
+  - { key: PE, label: "Prince Edward Island" }
+  - { key: NT, label: "Northwest Territories" }
+  - { key: YT, label: "Yukon" }
+  - { key: NU, label: "Nunavut" }
+  - { key: ALB, label: "Albany", attributes: { countsAs: NY } }
+  - { key: ALL, label: "Allegany", attributes: { countsAs: NY } }
+  - { key: BRX, label: "Bronx", attributes: { countsAs: NY } }
+  - { key: BRM, label: "Broome", attributes: { countsAs: NY } }
+  - { key: CAT, label: "Cattaraugus", attributes: { countsAs: NY } }
+  - { key: CAY, label: "Cayuga", attributes: { countsAs: NY } }
+  - { key: CHA, label: "Chautauqua", attributes: { countsAs: NY } }
+  - { key: CHE, label: "Chemung", attributes: { countsAs: NY } }
+  - { key: CGO, label: "Chenango", attributes: { countsAs: NY } }
+  - { key: CLI, label: "Clinton", attributes: { countsAs: NY } }
+  - { key: COL, label: "Columbia", attributes: { countsAs: NY } }
+  - { key: COR, label: "Cortland", attributes: { countsAs: NY } }
+  - { key: DEL, label: "Delaware", attributes: { countsAs: NY } }
+  - { key: DUT, label: "Dutchess", attributes: { countsAs: NY } }
+  - { key: ERI, label: "Erie", attributes: { countsAs: NY } }
+  - { key: ESS, label: "Essex", attributes: { countsAs: NY } }
+  - { key: FRA, label: "Franklin", attributes: { countsAs: NY } }
+  - { key: FUL, label: "Fulton", attributes: { countsAs: NY } }
+  - { key: GEN, label: "Genesee", attributes: { countsAs: NY } }
+  - { key: GRE, label: "Greene", attributes: { countsAs: NY } }
+  - { key: HAM, label: "Hamilton", attributes: { countsAs: NY } }
+  - { key: HER, label: "Herkimer", attributes: { countsAs: NY } }
+  - { key: JEF, label: "Jefferson", attributes: { countsAs: NY } }
+  - { key: KIN, label: "Kings", attributes: { countsAs: NY } }
+  - { key: LEW, label: "Lewis", attributes: { countsAs: NY } }
+  - { key: LIV, label: "Livingston", attributes: { countsAs: NY } }
+  - { key: MAD, label: "Madison", attributes: { countsAs: NY } }
+  - { key: MON, label: "Monroe", attributes: { countsAs: NY } }
+  - { key: MTG, label: "Montgomery", attributes: { countsAs: NY } }
+  - { key: NAS, label: "Nassau", attributes: { countsAs: NY } }
+  - { key: NEW, label: "New York", attributes: { countsAs: NY } }
+  - { key: NIA, label: "Niagara", attributes: { countsAs: NY } }
+  - { key: ONE, label: "Oneida", attributes: { countsAs: NY } }
+  - { key: ONO, label: "Onondaga", attributes: { countsAs: NY } }
+  - { key: ONT, label: "Ontario", attributes: { countsAs: NY } }
+  - { key: ORA, label: "Orange", attributes: { countsAs: NY } }
+  - { key: ORL, label: "Orleans", attributes: { countsAs: NY } }
+  - { key: OSW, label: "Oswego", attributes: { countsAs: NY } }
+  - { key: OTS, label: "Otsego", attributes: { countsAs: NY } }
+  - { key: PUT, label: "Putnam", attributes: { countsAs: NY } }
+  - { key: QUE, label: "Queens", attributes: { countsAs: NY } }
+  - { key: REN, label: "Rensselaer", attributes: { countsAs: NY } }
+  - { key: RIC, label: "Richmond", attributes: { countsAs: NY } }
+  - { key: ROC, label: "Rockland", attributes: { countsAs: NY } }
+  - { key: SAR, label: "Saratoga", attributes: { countsAs: NY } }
+  - { key: SCH, label: "Schenectady", attributes: { countsAs: NY } }
+  - { key: SCO, label: "Schoharie", attributes: { countsAs: NY } }
+  - { key: SCU, label: "Schuyler", attributes: { countsAs: NY } }
+  - { key: SEN, label: "Seneca", attributes: { countsAs: NY } }
+  - { key: STL, label: "St. Lawrence", attributes: { countsAs: NY } }
+  - { key: STE, label: "Steuben", attributes: { countsAs: NY } }
+  - { key: SUF, label: "Suffolk", attributes: { countsAs: NY } }
+  - { key: SUL, label: "Sullivan", attributes: { countsAs: NY } }
+  - { key: TIO, label: "Tioga", attributes: { countsAs: NY } }
+  - { key: TOM, label: "Tompkins", attributes: { countsAs: NY } }
+  - { key: ULS, label: "Ulster", attributes: { countsAs: NY } }
+  - { key: WAR, label: "Warren", attributes: { countsAs: NY } }
+  - { key: WAS, label: "Washington", attributes: { countsAs: NY } }
+  - { key: WAY, label: "Wayne", attributes: { countsAs: NY } }
+  - { key: WES, label: "Westchester", attributes: { countsAs: NY } }
+  - { key: WYO, label: "Wyoming", attributes: { countsAs: NY } }
+  - { key: YAT, label: "Yates", attributes: { countsAs: NY } }
