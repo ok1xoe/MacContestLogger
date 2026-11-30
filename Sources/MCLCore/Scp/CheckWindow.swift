@@ -180,13 +180,15 @@ public enum CheckReverseLookup {
     /// The records of a call history for the received fields (the columns that would prefill each field).
     public static func records(_ history: CallHistory, fields: [ContestDefinition.ExchangeField]) -> [Record] {
         let open: [ContestDefinition.ExchangeField] = fields.filter { !CallHistory.isSkipped($0.type) }
+        let owner: String? = CallHistory.exch1Owner(open)
         var out: [Record] = []
         for (key, record) in history.byCall.entries {
             guard let call = key, let record else { continue }
             var values: [String: String] = [:]
             for field in open {
                 guard let id = field.id else { continue }
-                if let value = CallHistory.value(record, id: id, type: field.type, openFields: open.count) {
+                if let value = CallHistory.value(record, id: id, type: field.type, openFields: open.count,
+                                                 exch1Owner: owner) {
                     values[id] = value
                 }
             }

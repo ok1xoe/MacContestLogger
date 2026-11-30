@@ -31,3 +31,5 @@ cabrillo: { contestName: CWOPS-CWT, sentOrder: [name, exch], receivedOrder: [nam
 ui:
   entryOrder: [call, name, exch]
   logColumns: [time, call, band, name, exch, points, mult]
+# Members' numbers for the exchange prefill (call and number from the CWops member roster).
+callHistory: cwops_members.yml

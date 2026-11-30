@@ -147,9 +147,10 @@ public struct CallHistory: Sendable {
             return out
         }
         let open: [ContestDefinition.ExchangeField] = received.filter { !Self.isSkipped($0.type) }
+        let owner: String? = Self.exch1Owner(open)
         for field in open {
             guard let id = field.id else { continue }
-            if let value = Self.value(record, id: id, type: field.type, openFields: open.count),
+            if let value = Self.value(record, id: id, type: field.type, openFields: open.count, exch1Owner: owner),
                Self.fits(JavaText.toUpperCase(value), field) {
                 out.put(id, JavaText.toUpperCase(value))
             }
@@ -174,12 +175,15 @@ public struct CallHistory: Sendable {
         guard !wanted.isEmpty, limit > 0 else {
             return []
         }
-        let openCount: Int = (received ?? []).filter { !Self.isSkipped($0.type) }.count
+        let open: [ContestDefinition.ExchangeField] = (received ?? []).filter { !Self.isSkipped($0.type) }
+        let openCount: Int = open.count
+        let owner: String? = Self.exch1Owner(open)
         var calls: [String] = []
         for (key, record) in byCall.entries {
             guard let call = key, let record else { continue }
             let all: Bool = wanted.allSatisfy { want in
-                guard let have = Self.value(record, id: want.id, type: want.type, openFields: openCount) else {
+                guard let have = Self.value(record, id: want.id, type: want.type, openFields: openCount,
+                                            exch1Owner: owner) else {
                     return false
                 }
                 return JavaChar.equalsIgnoreCase(have, want.value)
@@ -317,9 +321,21 @@ public struct CallHistory: Sendable {
     /// Record value for a field — column `id` (lower case), otherwise the type's columns, otherwise Exch1 for
     /// the only free field (Java `valueFor`, the same rules as `prefill`).
     static func value(_ record: JavaLinkedMap<String>, id: String, type: ContestDefinition.FieldType?,
-                      openFields: Int) -> String? {
-        if let direct = record[JavaText.toLowerCase(id)] {
+                      openFields: Int, exch1Owner: String? = nil) -> String? {
+        let lower: String = JavaText.toLowerCase(id)
+        if let direct = record[lower] {
             return direct
+        }
+        if let exch1Owner {
+            // Exch1 belongs to the field named after it (CWT's `exch` takes it before the Name column); the other
+            // fields take only the columns of their type.
+            if lower == exch1Owner {
+                if let own = record["exch1"] {
+                    return own
+                }
+            } else {
+                return columns(for: type).lazy.filter { $0 != "exch1" }.compactMap { record[$0] }.first
+            }
         }
         for column in columns(for: type) {
             if let found = record[column] {
@@ -327,6 +343,16 @@ public struct CallHistory: Sendable {
             }
         }
         return openFields == 1 ? record["exch1"] : nil
+    }
+
+    /// The field ids a list's `nr` column is written as Exch1 for (`ContestList.n1mmColumn`).
+    static let exch1FieldIds: Set<String> = ["exch", "exch1", "nr", "number"]
+
+    /// The open field Exch1 belongs to (Swift-only): the first named `exch`, `exch1`, `nr` or `number` (lower case),
+    /// so a member number goes to CWT's `exch` and not to its `name` (a `TEXT` field, which Java would fill from
+    /// Exch1 too). `nil` = no such field, Java's rules apply.
+    static func exch1Owner(_ open: [ContestDefinition.ExchangeField]) -> String? {
+        open.lazy.compactMap { $0.id.map(JavaText.toLowerCase) }.first { exch1FieldIds.contains($0) }
     }
 
     /// Typical N1MM columns for a field type (Java `columnsFor`); a `nil` type → none.

@@ -13,7 +13,8 @@ public enum ContestListCommand {
     public static let usage: String = """
     Usage:
       mcl-lists convert --type CODES|MEMBERS --from csv|n1mm|eq|tsv <input> --id <id>
-                        [--columns code,name] [--delimiter <char>] [--skip <lines>] [--contests <id,…>] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
+                        [--columns code,name] [--delimiter <char>] [--skip <lines>] [--select Header=column,…]
+                        [--contests <id,…>] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
       mcl-lists export --to csv|n1mm <list.yaml> [-o <out>]
       mcl-lists check <list.yaml>…
     """
@@ -64,7 +65,8 @@ public enum ContestListCommand {
                 }
                 let list = try ContestListConverter.convert(try read(input), format: format, type: type, id: id,
                                                             metadata: metadata, columns: columns,
-                                                            delimiter: delimiter, skip: skip)
+                                                            delimiter: delimiter, skip: skip,
+                                                            select: options["--select"].map(ContestListConverter.Selection.parse))
                 let problems = list.problems()
                 let report = "\(list.entries.count) entries" + (problems.isEmpty ? "" : ", \(problems.count) problems:\n"
                     + problems.prefix(20).joined(separator: "\n"))
