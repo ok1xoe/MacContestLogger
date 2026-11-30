@@ -5,5 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata:
   name: "OK/OM okresy"
-  description: "NEÚPLNÉ — placeholder. Doplnit oficiální seznam okresů OK-OM DX Contestu."
+  description: "District codes of OK (76 districts + Prague 1-10) and OM (79 districts) from the CRK database; names not verified."
 valuesFile: ok_om_districts.csv
