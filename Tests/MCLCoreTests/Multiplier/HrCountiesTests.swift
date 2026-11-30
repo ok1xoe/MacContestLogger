@@ -70,3 +70,17 @@ import Testing
         #expect(!set.isExpected("AB"))       // Aginsky Buryat AO, merged in 2008
     }
 }
+
+/// The SP DX RTTY poviats (MCL-189): the 380 two-letter codes of the official list.
+@Suite struct SpPoviatsTests {
+
+    @Test func listsTheOfficialPoviats() throws {
+        let set = try HrCountiesTests.registry().get("sp_poviats")
+        #expect(set.enumerable)
+        #expect(set.values.count == 380)
+        #expect(set.values.first { $0.key == "AB" }?.label == "Wałbrzych (ziemski)")
+        #expect(set.values.first { $0.key == "SP" }?.label == "Słupca")
+        #expect(set.isExpected("WA"))
+        #expect(!set.isExpected("ABC"))
+    }
+}

@@ -12,7 +12,7 @@
 #   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml,
 #   multipliers/kda_districts.yaml, contests/un-dx.yaml, multipliers/rda_districts.yaml,
 #   multipliers/rda_oblasts.yaml, contests/rda-contest.yaml, contests/rdxc.yaml, contests/russian-160.yaml,
-#   contests/russian-ww-rtty.yaml.
+#   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -139,7 +139,6 @@ contests/sac-cw.yaml
 contests/sac-ssb.yaml
 contests/scc-rtty.yaml
 contests/school-club-roundup.yaml
-contests/sp-dx-rtty.yaml
 contests/sp-dx.yaml
 contests/stew-perry.yaml
 contests/ten-ten-qso-party.yaml
@@ -233,7 +232,7 @@ multipliers/ref_departments.csv
 multipliers/ref_departments.yaml
 multipliers/sevenqp_counties.csv
 multipliers/sevenqp_counties.yaml
-multipliers/sp_poviats.yaml
+multipliers/sp_poviats.yml
 multipliers/sp_provinces.csv
 multipliers/sp_provinces.yaml
 multipliers/uba_section_codes.yaml
