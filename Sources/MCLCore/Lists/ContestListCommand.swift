@@ -13,7 +13,8 @@ public enum ContestListCommand {
     public static let usage: String = """
     Usage:
       mcl-lists convert --type CODES|MEMBERS --from csv|n1mm|eq|tsv <input> --id <id>
-                        [--columns code,name] [--delimiter <char>] [--select Header=column,…] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
+                        [--columns code,name] [--delimiter <char>] [--skip <lines>] [--select Header=column,…]
+                        [--contests <id,…>] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
       mcl-lists export --to csv|n1mm <list.yaml> [-o <out>]
       mcl-lists check <list.yaml>…
     """
@@ -43,22 +44,29 @@ public enum ContestListCommand {
                       let typeText = options["--type"], let type = ContestList.ListType(rawValue: typeText.uppercased()),
                       let formatText = options["--from"], let format = ContestListConverter.InputFormat(rawValue: formatText.lowercased())
                 else { return Output(text: "", errors: usage, code: 2) }
+                let contests = options["--contests"].map(commaList) ?? []
                 let metadata = ContestList.Metadata(name: options["--name"], description: options["--description"],
                                                     source: options["--source"],
-                                                    updated: options["--updated"])
-                let columns = options["--columns"].map { $0.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) } }
-                var delimiter: Character = ","
+                                                    updated: options["--updated"], contests: contests)
+                let columns = options["--columns"].map(commaList)
+                var delimiter: Character?
                 if let text = options["--delimiter"] {
-                    switch text {
-                    case "tab", "\\t", "\t": delimiter = "\t"
-                    case _ where text.count == 1: delimiter = text.first ?? ","
-                    default: return Output(text: "", errors: "--delimiter takes one character\n" + usage, code: 2)
+                    guard let parsed = delimiterCharacter(text) else {
+                        return Output(text: "", errors: "--delimiter takes one character (or tab)\n" + usage, code: 2)
                     }
+                    delimiter = parsed
                 }
-                let select = options["--select"].map(ContestListConverter.Selection.parse)
+                var skip = 0
+                if let text = options["--skip"] {
+                    guard let count = Int(text), count >= 0 else {
+                        return Output(text: "", errors: "--skip takes a number of lines\n" + usage, code: 2)
+                    }
+                    skip = count
+                }
                 let list = try ContestListConverter.convert(try read(input), format: format, type: type, id: id,
                                                             metadata: metadata, columns: columns,
-                                                            delimiter: delimiter, select: select)
+                                                            delimiter: delimiter, skip: skip,
+                                                            select: options["--select"].map(ContestListConverter.Selection.parse))
                 let problems = list.problems()
                 let report = "\(list.entries.count) entries" + (problems.isEmpty ? "" : ", \(problems.count) problems:\n"
                     + problems.prefix(20).joined(separator: "\n"))
@@ -93,6 +101,18 @@ public enum ContestListCommand {
             return Output(text: "", errors: failure.description, code: 1)
         } catch {
             return Output(text: "", errors: "\(error)", code: 1)
+        }
+    }
+
+    private static func commaList(_ text: String) -> [String] {
+        text.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// `--delimiter`: one character, or `tab` / `\t` for a tab.
+    static func delimiterCharacter(_ text: String) -> Character? {
+        switch text.lowercased() {
+        case "tab", "\\t": return "\t"
+        default: return text.count == 1 ? text.first : nil
         }
     }
 

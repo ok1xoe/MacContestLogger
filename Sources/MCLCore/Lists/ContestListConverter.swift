@@ -35,24 +35,34 @@ public enum ContestListConverter {
         }
     }
 
+    /// The column name that leaves a column of the input out (`--columns nr,call,-` drops the third column).
+    public static let droppedColumn: String = "-"
+
     /// Converts `text` in `format` into a list. `columns` names the columns of `csv` / `eq` / `tsv` input (default:
     /// the type's `[code, name]` / `[call, nr]`); an `n1mm` file names its own (`Call` → `call`, `Exch1` → `nr`).
-    /// `delimiter` separates the cells of `csv` input (default `,`; `|` or `;` for other exports). A quoted `csv`
-    /// cell may span lines.
+    /// A column named `-` is left out, and the key column (`code` / `call`) is moved first when the input has it
+    /// elsewhere (`AGCW#;RUFZ;VORNAME` read with `nr,call,-` gives `[call, nr]`). A quoted `csv` cell may span
+    /// lines (a spreadsheet export).
     ///
-    /// `select` reads a file with a header row (a roster exported from a spreadsheet): the first row holding every
-    /// `source` is the header, the rows above it and the header itself are skipped, and only the selected columns
-    /// are kept, in the order given (the first is the key). A file without such a row is an error.
+    /// - Parameters:
+    ///   - delimiter: the column separator of `csv` (default `,`) and `tsv` (default tab) input, e.g. `;` or `|`
+    ///   - skip: how many leading lines (not counting empty lines and `#` comments) to skip, e.g. a header row
+    ///   - select: reads a file with a header row (a roster exported from a spreadsheet): the first row holding
+    ///     every `source` is the header, the rows above it and the header itself are skipped, and only the selected
+    ///     columns are kept, in the order given. A file without such a row is an error.
     public static func convert(_ text: String, format: InputFormat, type: ContestList.ListType, id: String,
                                metadata: ContestList.Metadata = ContestList.Metadata(),
-                               columns: [String]? = nil, delimiter csvDelimiter: Character = ",",
-                               select: [Selection]? = nil) throws(ContestList.Failure) -> ContestList {
+                               columns: [String]? = nil, delimiter custom: Character? = nil,
+                               skip: Int = 0, select: [Selection]? = nil) throws(ContestList.Failure) -> ContestList {
+        let csvDelimiter: Character = custom ?? ","
         var cols: [String] = (columns ?? ContestList.defaultColumns(type)).map { $0.lowercased() }
         var rows: [[String]] = []
-        let lines: [String] = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let body: String = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+        let lines: [String] = body.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
         var delimiter: Character = ","
         var pending: String?  // a CSV record whose quoted cell continues on the next line
+        var skipped = 0
         for raw in lines {
             if format == .csv, let open = pending {
                 let joined = open + "\n" + raw
@@ -66,6 +76,10 @@ public enum ContestListConverter {
             }
             let line: String = raw.trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line.hasPrefix("#") || line.hasPrefix("\u{FEFF}#") { continue }
+            if skipped < skip {
+                skipped += 1
+                continue
+            }
             switch format {
             case .csv:
                 if hasOpenQuote(line) {
@@ -74,7 +88,8 @@ public enum ContestListConverter {
                     rows.append(splitCsv(line, csvDelimiter))
                 }
             case .tsv:
-                rows.append(raw.components(separatedBy: "\t").map { $0.trimmingCharacters(in: .whitespaces) })
+                rows.append(raw.components(separatedBy: String(custom ?? "\t"))
+                    .map { $0.trimmingCharacters(in: .whitespaces) })
             case .eq:
                 guard let eq = line.firstIndex(of: "=") else { continue }
                 let call = line[..<eq].trimmingCharacters(in: .whitespaces)
@@ -133,7 +148,13 @@ public enum ContestListConverter {
                 used.append(true)
             }
         }
-        let keep: [Int] = cols.indices.filter { used[$0] }
+        var keep: [Int] = cols.indices.filter { used[$0] && cols[$0] != droppedColumn }
+        let key: String = ContestList.defaultColumns(type)[0]
+        if let keyIndex = cols.firstIndex(of: key), keyIndex != 0 {
+            keep.removeAll { $0 == keyIndex }
+            keep.insert(keyIndex, at: 0)
+        }
+        guard !keep.isEmpty else { throw ContestList.Failure("Seznam \(id): nezůstal žádný sloupec") }
         var seen: Set<[String]> = []
         let entries: [[String]] = rows.map { row in
             ContestList.trimmed(keep.map { $0 < row.count ? row[$0] : "" })
