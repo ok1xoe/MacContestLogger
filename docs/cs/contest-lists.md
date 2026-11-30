@@ -19,6 +19,7 @@ metadata:
   name: "OK-OM DX districts"
   source: "http://okomdx.crk.cz/index.php?page=CW-rules-english"
   updated: 2026-11-30
+  # contests: [agcw-qrp]    # MEMBERS: závody, jejichž call history seznam je
 columns: [code, name]       # MEMBERS: [call, nr] a případně další sloupce (name, qth…)
 entries:
   - [APA, Praha 1]
@@ -46,6 +47,30 @@ entries:
 - **Call history:** seznam `MEMBERS` vybraný jako soubor call history (Nastavení → Závod → Call history, nebo vlastní
   soubor závodu). `call` je značka. `nr` jde do Exch1, a když žádný sloupec není výměna, jde tam druhý sloupec.
   `name`, `state`, `sect`, `loc`, `cqzone` a podobné sloupce odpovídají sloupcům N1MM a každý další jde do UserText.
+  Pole se nevyplní hodnotou, kterou jeho `validation.regex` odmítne, takže členské číslo z Exch1 jde do pole člena,
+  a ne do pole třídy, jako je `QRP`.
+- **Call history určitých závodů:** `metadata.contests: [agcw-qrp, agcw-happy-new-year]` pojmenuje závody, ke kterým
+  seznam `MEMBERS` patří. Logger je čte jako řádky `#CONTEST` z N1MM: otevření některého z těchto závodů dohledávání
+  v call history zapne a otevření jiného závodu ho vypne (viz
+  [Přiřazení souboru k závodům](call-history.md#přiřazení-souboru-k-závodům-řádky-contest)).
+
+## Seznam členů AGCW
+
+AGCW QRP Contest a AGCW Happy New Year Contest dávají násobič za každého spojeného člena AGCW a členové posílají své
+členské číslo. Klub zveřejňuje své členy na <https://www.agcw.de/wp-content/persist/Mitglieder.csv> (oddělené
+středníkem, UTF-8, sloupce `AGCW#;RUFZ;VORNAME`). Seznam není součástí dat závodů. Pro použití jako call history ho
+stáhněte a převeďte jen na značky a čísla:
+
+```bash
+swift run mcl-lists convert --type MEMBERS --from csv Mitglieder.csv --id agcw_members \
+    --delimiter ';' --columns nr,call,- --contests agcw-qrp,agcw-happy-new-year \
+    --name "AGCW-DL members" --source "https://www.agcw.de/wp-content/persist/Mitglieder.csv" -o agcw_members.yml
+```
+
+`--columns nr,call,-` načte číslo a značku a křestní jména vynechá. Pak `agcw_members.yml` vyberte jako vlastní soubor
+call history závodu (**Nový závod → Call history závodu** nebo **Přiřadit závodu…** v Nastavení → Závod → Call
+history). Po zadání značky vyplní členské číslo pole `mbr` a ukáže ho i řádek call history. `mcl-lists check` ohlásí
+řádky posluchačů `SWL-…`; nevadí.
 
 ## `mcl-lists`
 
@@ -73,5 +98,8 @@ Vstupní formáty `convert --from`:
 | `eq` | `ZNAČKA=KÓD` |
 | `tsv` | sloupce oddělené tabulátorem |
 
-`--columns` pojmenuje sloupce vstupu `csv`, `eq` a `tsv`. Řádky začínající `#` se přeskočí. Soubor, který není
+`--columns` pojmenuje sloupce vstupu `csv`, `eq` a `tsv`. Sloupec pojmenovaný `-` se vynechá a klíčový sloupec
+(`code` nebo `call`) je v seznamu první, ať je ve vstupu kdekoli. `--delimiter <znak>` nastaví oddělovač vstupu `csv`
+a `tsv` (`';'`, `'|'`, `tab`). `--skip <n>` přeskočí prvních `n` řádků, například záhlaví. `--contests <id,…>` zapíše
+`metadata.contests`. Řádky začínající `#` se přeskočí, stejně jako značka pořadí bajtů (BOM). Soubor, který není
 v UTF-8, se čte jako Windows-1250.

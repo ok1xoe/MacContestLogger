@@ -27,12 +27,17 @@ public struct ContestList: Equatable, Sendable {
         public var description: String?
         public var source: String?
         public var updated: String?
+        /// The contests a `MEMBERS` list is the call history of (contest ids, e.g. `agcw-qrp`). Its N1MM lines name
+        /// them as `#<id>` comments, so the call history lookup turns on in those contests (N1MM `#CONTEST` lines).
+        public var contests: [String]
 
-        public init(name: String? = nil, description: String? = nil, source: String? = nil, updated: String? = nil) {
+        public init(name: String? = nil, description: String? = nil, source: String? = nil, updated: String? = nil,
+                    contests: [String] = []) {
             self.name = name
             self.description = description
             self.source = source
             self.updated = updated
+            self.contests = contests
         }
     }
 
@@ -98,6 +103,11 @@ public struct ContestList: Equatable, Sendable {
             metadata.description = meta["description"].flatMap(scalar)
             metadata.source = meta["source"].flatMap(scalar)
             metadata.updated = meta["updated"].flatMap(scalar)
+            switch meta["contests"] {
+            case .sequence(let items)?: metadata.contests = items.compactMap(scalar).filter { !$0.isEmpty }
+            case let value?: metadata.contests = scalar(value).map { [$0] } ?? []
+            case nil: break
+            }
         }
         var columns: [String] = defaultColumns(type)
         if let value = map["columns"] {
@@ -149,10 +159,13 @@ public struct ContestList: Equatable, Sendable {
         let meta: [(String, String?)] = [("name", metadata.name), ("description", metadata.description),
                                          ("source", metadata.source), ("updated", metadata.updated)]
         let present = meta.filter { $0.1 != nil }
-        if !present.isEmpty {
+        if !present.isEmpty || !metadata.contests.isEmpty {
             out.append("metadata:")
             for (key, value) in present {
                 out.append("  \(key): \(Self.quote(value ?? "", always: true))")
+            }
+            if !metadata.contests.isEmpty {
+                out.append("  contests: [" + metadata.contests.map { Self.quote($0) }.joined(separator: ", ") + "]")
             }
         }
         out.append("columns: [" + columns.map { Self.quote($0) }.joined(separator: ", ") + "]")
@@ -300,6 +313,7 @@ public struct ContestList: Equatable, Sendable {
         }
         var lines: [String] = ["# " + (metadata.name ?? id)]
         if let source = metadata.source { lines.append("# source: " + source) }
+        lines += metadata.contests.map { "#" + $0 }
         lines.append("!!Order!!," + order.joined(separator: ","))
         for row in entries {
             lines.append(source.map { $0 < row.count ? Self.csvCell(row[$0]) : "" }.joined(separator: ","))

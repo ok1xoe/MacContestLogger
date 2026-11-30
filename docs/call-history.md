@@ -133,7 +133,8 @@ of the received exchange are filled from call history:
 A locator field takes the locator of an earlier QSO with the same station in the open log first (N1MM; the same
 base call counts, so `OK1ABC/P` gets the grid logged for `OK1ABC`), then the call history's.
 
-The report and serial number are not filled in. Values you overwrote by hand are
+The report and serial number are not filled in, nor is a value the field's format (`validation.regex` of the
+contest) rejects: in the AGCW QRP Contest, Exch1 (the member number) fills `mbr` but not the class. Values you overwrote by hand are
 not changed; when you change the callsign, the prefilled values of the previous
 callsign disappear.
 

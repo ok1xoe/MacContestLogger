@@ -149,7 +149,8 @@ public struct CallHistory: Sendable {
         let open: [ContestDefinition.ExchangeField] = received.filter { !Self.isSkipped($0.type) }
         for field in open {
             guard let id = field.id else { continue }
-            if let value = Self.value(record, id: id, type: field.type, openFields: open.count) {
+            if let value = Self.value(record, id: id, type: field.type, openFields: open.count),
+               Self.fits(JavaText.toUpperCase(value), field) {
                 out.put(id, JavaText.toUpperCase(value))
             }
         }
@@ -299,6 +300,16 @@ public struct CallHistory: Sendable {
     }()
 
     /// RST, RS and SERIAL are not pre-filled (fields without a type are).
+    /// Swift-only: a value the field's `validation.regex` rejects is not prefilled. A list's member number lands in
+    /// `Exch1`, which every TEXT field falls back to; in the AGCW QRP Contest (`cls` = VLP/QRP/MP/QRO, `mbr` = the
+    /// number) only `mbr` accepts it. A broken or unsupported pattern does not block the value.
+    static func fits(_ value: String, _ field: ContestDefinition.ExchangeField) -> Bool {
+        guard let regex = field.validation?.regex, let pattern = try? JavaRegexCache.shared.regex(regex) else {
+            return true
+        }
+        return pattern.matches(value)
+    }
+
     static func isSkipped(_ type: ContestDefinition.FieldType?) -> Bool {
         type == .RST || type == .RS || type == .SERIAL
     }

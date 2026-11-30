@@ -20,6 +20,7 @@ metadata:
   name: "OK-OM DX districts"
   source: "http://okomdx.crk.cz/index.php?page=CW-rules-english"
   updated: 2026-11-30
+  # contests: [agcw-qrp]    # MEMBERS: the contests the list is the call history of
 columns: [code, name]       # MEMBERS: [call, nr] and any further columns (name, qth…)
 entries:
   - [APA, Praha 1]
@@ -47,7 +48,30 @@ entries:
 - **A call history:** a `MEMBERS` list chosen as a call history file (Settings → Contest → Call history, or a
   contest's own file). `call` becomes the call. `nr` becomes Exch1, or the second column when no column is an
   exchange. `name`, `state`, `sect`, `loc`, `cqzone` and similar columns map to N1MM's columns, and any other column
-  goes to UserText.
+  goes to UserText. A field is not filled with a value its `validation.regex` rejects, so a member number in Exch1
+  goes to the member field and not to a class field such as `QRP`.
+- **The call history of particular contests:** `metadata.contests: [agcw-qrp, agcw-happy-new-year]` names the contests
+  a `MEMBERS` list belongs to. The logger reads them as N1MM's `#CONTEST` lines: opening one of those contests turns the
+  call history lookup on, and opening another contest turns it off (see
+  [Associating a file with contests](call-history.md#associating-a-file-with-contests-contest-lines)).
+
+## The AGCW member list
+
+The AGCW QRP Contest and the AGCW Happy New Year Contest give a multiplier for each AGCW member worked, and members
+send their membership number. The club publishes its members at <https://www.agcw.de/wp-content/persist/Mitglieder.csv>
+(semicolon-separated, UTF-8, columns `AGCW#;RUFZ;VORNAME`). The list is not part of the contest data. To use it as a
+call history, download it and convert it to calls and numbers only:
+
+```bash
+swift run mcl-lists convert --type MEMBERS --from csv Mitglieder.csv --id agcw_members \
+    --delimiter ';' --columns nr,call,- --contests agcw-qrp,agcw-happy-new-year \
+    --name "AGCW-DL members" --source "https://www.agcw.de/wp-content/persist/Mitglieder.csv" -o agcw_members.yml
+```
+
+`--columns nr,call,-` reads the number and the call and leaves out the first names. Then choose `agcw_members.yml` as
+the contest's own call history file (**Nový závod → Call history závodu**, or **Přiřadit závodu…** in Settings → Contest
+→ Call history). After a call is typed, the member number fills the `mbr` field, and the call history line shows it.
+`mcl-lists check` reports the `SWL-…` rows of listeners; they do no harm.
 
 ## `mcl-lists`
 
@@ -75,5 +99,8 @@ Input formats of `convert --from`:
 | `eq` | `CALL=CODE` |
 | `tsv` | tab-separated columns |
 
-`--columns` names the columns of `csv`, `eq` and `tsv` input. Lines starting with `#` are skipped. A file that is not
+`--columns` names the columns of `csv`, `eq` and `tsv` input. A column named `-` is left out, and the key column
+(`code` or `call`) comes first in the list wherever it is in the input. `--delimiter <char>` sets the separator of
+`csv` and `tsv` input (`';'`, `'|'`, `tab`). `--skip <n>` skips the first `n` lines, such as a header row.
+`--contests <id,…>` writes `metadata.contests`. Lines starting with `#` are skipped, and so is a byte order mark. A file that is not
 UTF-8 is read as Windows-1250.

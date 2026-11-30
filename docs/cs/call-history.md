@@ -133,7 +133,8 @@ přijaté výměny vyplní z call history:
 Pole lokátoru vezme nejdřív lokátor z dřívějšího QSO se stejnou stanicí v otevřeném deníku (N1MM; počítá se stejná
 základní volačka, takže `OK1ABC/P` dostane lokátor zapsaný pro `OK1ABC`), potom ten z call history.
 
-Report a pořadové číslo se nevyplňují. Hodnoty, které jste ručně přepsali, se
+Report a pořadové číslo se nevyplňují, stejně jako hodnota, kterou formát pole (`validation.regex` závodu)
+odmítne: v AGCW QRP Contestu vyplní Exch1 (členské číslo) pole `mbr`, ale ne třídu. Hodnoty, které jste ručně přepsali, se
 nemění; když volačku změníte, předvyplněné hodnoty předchozí
 volačky zmizí.
 
