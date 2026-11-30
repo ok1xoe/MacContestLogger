@@ -199,6 +199,7 @@ multipliers/hb_cantons.csv
 multipliers/hb_cantons.yaml
 multipliers/holyland_areas.yaml
 multipliers/hr_counties.yaml
+multipliers/hr_counties.yml
 multipliers/iaru_hq.csv
 multipliers/iaru_hq.yaml
 multipliers/inqp_counties.csv
