@@ -423,6 +423,9 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var inState: Bool?
         /// The received field matches the regex (whole value, after trimming and upper-casing). Swift-only key.
         public var fieldMatches: FieldMatches?
+        /// The worked station is maritime mobile (its call ends with `/MM`), e.g. OK-OM DX 6.3 or CQ WW, where it
+        /// is no country multiplier (MCL-177). Swift-only key.
+        public var workedMaritimeMobile: Bool?
 
         public var not: Condition? {
             get { notBox?.value }
@@ -483,6 +486,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             ownEntityIn = object.list("ownEntityIn", of: Int32.self).map { $0.map { $0.map(Int.init) } }
             inState = object.bool("inState")
             fieldMatches = object.decode("fieldMatches", as: FieldMatches.self)
+            workedMaritimeMobile = object.bool("workedMaritimeMobile")
         }
     }
 
