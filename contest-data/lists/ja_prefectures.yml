@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "JA prefectures (JIDX)"
   description: "JIDX multiplier list (jidx.org/jidxmult.lst): prefecture numbers 01-47 + 48 Ogasawara, 49 Minamitorishima, 50 Okinotorishima"
+  source: "https://jidx.org/jidxmult.lst"
 columns: [code, name]
 entries:
   - ["1", Hokkaido]

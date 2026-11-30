@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Hungarian counties (HA-DX)"
   description: "Hungarian counties, HA-DX Contest rules section 10 (codes official; labels = county names)"
+  source: "https://ha-dx.com/en/contest-rules"
 columns: [code, name]
 entries:
   - [BA, Baranya]

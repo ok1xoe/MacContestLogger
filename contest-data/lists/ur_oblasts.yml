@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Ukrainian oblasts (Ukrainian DX Contest)"
   description: "Ukrainian oblasts, Ukrainian DX Contest abbreviations - urdxc.org oblast map"
+  source: "http://www.urdxc.org/rules.php?english"
 columns: [code, name]
 entries:
   - [SU, Sumska]

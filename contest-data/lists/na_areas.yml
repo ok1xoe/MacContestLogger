@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "US States / DC / Canadian Provinces"
   description: "US states + DC + Canadian provinces"
+  source: "https://www.arrl.org/arrl-dx"
 columns: [code, name]
 entries:
   - [AL, Alabama]

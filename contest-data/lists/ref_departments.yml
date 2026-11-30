@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "French departments + DOM/TOM (REF)"
   description: "REF contest multipliers: 96 metropolitan departments + 00 (F6REF) + DOM/TOM prefixes, official REF DX rules 2026"
+  source: "https://concours.r-e-f.org/contest/a-propos/"
 columns: [code, name]
 entries:
   - ["00", "REF HQ (F6REF)"]

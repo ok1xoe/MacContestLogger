@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Dutch QSL regions (PA-Beker)"
   description: "VERON / VRZA QSL regions (PA-Beker 2026, region list on veron.nl): two-digit region number (R18 -> 18), local sections of the region"
+  source: "https://veron.nl/vereniging/commissies-en-werkgroepen/traffic-bureau/hf-contesten/pa-beker/"
 columns: [code, name]
 entries:
   - ["01", Alkmaar]

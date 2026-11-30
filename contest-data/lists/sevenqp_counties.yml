@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "7th call area counties (7QP)"
   description: "7th call area counties (7QP: state + county code)"
+  source: "https://www.7qp.org/"
 columns: [code, name]
 entries:
   - [AZAPH, "Apache (AZ)"]

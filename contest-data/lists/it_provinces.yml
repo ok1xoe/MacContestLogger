@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Italian provinces (ARI DX)"
   description: "Italian provinces, official ARI International DX Contest rules 2022 section 7 (latest rules published on ari.it)"
+  source: "https://www.ari.it/contest-hf/ari-international/dx.html"
 columns: [code, name]
 entries:
   - [AL, "Alessandria (I1)"]

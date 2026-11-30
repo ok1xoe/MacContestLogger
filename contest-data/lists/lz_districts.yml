@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Bulgarian districts (LZ DX Contest)"
   description: "LZ DX Contest districts, official BFRA rules (lzdx.bfra.bg)"
+  source: "https://lzdx.bfra.bg/rulesen.html"
 columns: [code, name]
 entries:
   - [BU, BURGAS]

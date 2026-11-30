@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Indiana counties (INQP)"
   description: "Indiana counties (INQP codes, IN + county)"
+  source: "https://www.hdxcc.org/inqp/rules.html"
 columns: [code, name]
 entries:
   - [INADA, Adams]

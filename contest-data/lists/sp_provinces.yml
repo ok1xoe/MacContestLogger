@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Polish voivodeships (SP DX Contest)"
   description: "Polish voivodeships: the one-letter codes of the SP DX Contest"
+  source: "https://spdxcontest.pzk.org.pl/"
 columns: [code, name]
 entries:
   - [B, Podlaskie]

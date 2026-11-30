@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "OK-OM DX districts"
   description: "OK-OM DX Contest districts: the three-letter district codes OK and OM stations send, from the official rules page of the contest (okomdx.crk.cz, CW rules in English, \"OK/OL Districts\" and \"OM Districts\", CRK and SZR); names with diacritics. Czech Republic: 76 districts + Prague 1-10; Slovakia: 79 districts."
+  source: "http://okomdx.crk.cz/"
 columns: [code, name]
 entries:
   - [APA, Praha 1]

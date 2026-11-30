@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Spanish provinces (URE)"
   description: "Spanish provinces (URE abbreviations; PM and IB both for the Balearic Islands), HQ = EA4URE, SMR = EF0F"
+  source: "https://concursos.ure.es/en/s-m-el-rey-de-espana-cw/bases/"
 columns: [code, name]
 entries:
   - [A, Alicante]

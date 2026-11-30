@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Florida counties (FQP)"
   description: "Florida counties (FQP)"
+  source: "https://floridaqsoparty.org/rules/"
 columns: [code, name]
 entries:
   - [ALC, Alachua]

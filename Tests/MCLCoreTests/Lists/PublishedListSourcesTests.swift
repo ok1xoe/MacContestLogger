@@ -35,6 +35,7 @@ import Testing
             #expect(list.id == id, "\(file.lastPathComponent): id \(list.id)")
             #expect(list.type == .CODES, "\(id): a values file is a CODES list")
             #expect(list.problems() == [], "\(id)")
+            #expect(list.metadata.source?.hasPrefix("http") == true, "\(id): the list names where its values come from")
             guard let csv = try Self.csvValuesFile(id) else {
                 Issue.record("\(id): no published set reads a CSV values file of this id")
                 continue

@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "IARU HQ / Officials"
   description: "IARU HQ stations (abbreviation, callsigns separated by ;), the 2026 list (425 DX News, ARRL). Officials AC/R1/R2/R3 carry their individual operators as callsigns."
+  source: "https://www.arrl.org/iaru-hf-world-championship"
 columns: [code, calls]
 entries:
   - [AARA, ZA1A]

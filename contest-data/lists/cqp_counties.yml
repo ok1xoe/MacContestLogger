@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "California counties (CQP)"
   description: "California counties (CQP)"
+  source: "https://www.cqp.org/Rules.html"
 columns: [code, name]
 entries:
   - [ALAM, Alameda]

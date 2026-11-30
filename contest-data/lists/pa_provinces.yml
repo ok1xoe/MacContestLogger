@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Dutch provinces (PACC)"
   description: "Dutch provinces, PACC rules 2026 section 9.1"
+  source: "https://veron.nl/vereniging/commissies-en-werkgroepen/traffic-bureau/hf-contesten/pacc-rules/"
 columns: [code, name]
 entries:
   - [DR, Drenthe]

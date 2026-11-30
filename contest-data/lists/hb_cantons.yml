@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Swiss cantons (Helvetia)"
   description: "Swiss cantons, official USKA Helvetia Contest rules (March 2026, section 2.11)"
+  source: "https://uska.ch/en/helvetia-contest-2/"
 columns: [code, name]
 entries:
   - [AG, Aargau]

@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Serbian counties (YUDX)"
   description: "Serbian counties (okrugi), official YUDX HF Contest rules 2026"
+  source: "https://yudx.yu1srs.org.rs/"
 columns: [code, name]
 entries:
   - [BGD, Beograd]

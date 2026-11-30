@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Romanian counties (YO DX HF)"
   description: "Romanian counties + BU Bucharest, official YO DX HF Contest rules (FRR, 2020 edition, section 5.2.2)"
+  source: "https://www.radioamator.ro/contest/us/YODX%202020%20en.pdf"
 columns: [code, name]
 entries:
   - [AR, "Arad (YO2)"]

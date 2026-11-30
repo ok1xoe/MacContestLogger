@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "UK/EI district codes (UKEI DX)"
   description: "UK/EI DX Contest district codes, official UKEICC rules 2026 Appendix 2"
+  source: "https://ukeicc.com/dx-contest-rules.php"
 columns: [code, name]
 entries:
   - [AB, Aberdeen - GM]

@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "ARRL / RAC sections"
   description: "ARRL / RAC sections — ARRL Field Day, Sweepstakes, VHF and others"
+  source: "https://www.arrl.org/contest-sections-list"
 columns: [code, name]
 entries:
   - [CT, Connecticut]

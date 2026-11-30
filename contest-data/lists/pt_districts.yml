@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "Portugal Day Contest districts and counties"
   description: "Portugal Day Contest multipliers - REP rules"
+  source: "https://portugaldaycontest.rep.pt/rules_regras/Portugal_Day_Contest_EN.pdf"
 columns: [code, name]
 entries:
   - [AV, Aveiro]

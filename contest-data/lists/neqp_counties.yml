@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "New England counties (NEQP, CT councils of government)"
   description: "New England counties (NEQP, CT councils of government)"
+  source: "https://www.neqp.org/rules"
 columns: [code, name]
 entries:
   - [CTCAP, "Capital Region (CT)"]

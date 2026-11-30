@@ -4,6 +4,7 @@ type: CODES
 metadata:
   name: "NRAU-Baltic regions"
   description: "NRAU-Baltic regions - nraubaltic.eu rules"
+  source: "https://nraubaltic.eu/rules"
 columns: [code, name]
 entries:
   - [BH, "Bornholm (OZ)"]
