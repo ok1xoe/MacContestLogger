@@ -14,24 +14,41 @@ public enum ContestListConverter {
         case tsv
     }
 
+    /// The column name that leaves a column of the input out (`--columns nr,call,-` drops the third column).
+    public static let droppedColumn: String = "-"
+
     /// Converts `text` in `format` into a list. `columns` names the columns of `csv` / `eq` / `tsv` input (default:
     /// the type's `[code, name]` / `[call, nr]`); an `n1mm` file names its own (`Call` → `call`, `Exch1` → `nr`).
+    /// A column named `-` is left out, and the key column (`code` / `call`) is moved first when the input has it
+    /// elsewhere (`AGCW#;RUFZ;VORNAME` read with `nr,call,-` gives `[call, nr]`).
+    ///
+    /// - Parameters:
+    ///   - delimiter: the column separator of `csv` (default `,`) and `tsv` (default tab) input, e.g. `;`
+    ///   - skip: how many leading lines (not counting empty lines and `#` comments) to skip, e.g. a header row
     public static func convert(_ text: String, format: InputFormat, type: ContestList.ListType, id: String,
                                metadata: ContestList.Metadata = ContestList.Metadata(),
-                               columns: [String]? = nil) throws(ContestList.Failure) -> ContestList {
+                               columns: [String]? = nil, delimiter custom: Character? = nil,
+                               skip: Int = 0) throws(ContestList.Failure) -> ContestList {
         var cols: [String] = (columns ?? ContestList.defaultColumns(type)).map { $0.lowercased() }
         var rows: [[String]] = []
-        let lines: [String] = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let body: String = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+        let lines: [String] = body.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
         var delimiter: Character = ","
+        var skipped = 0
         for raw in lines {
             let line: String = raw.trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line.hasPrefix("#") || line.hasPrefix("\u{FEFF}#") { continue }
+            if skipped < skip {
+                skipped += 1
+                continue
+            }
             switch format {
             case .csv:
-                rows.append(splitCsv(line, ","))
+                rows.append(splitCsv(line, custom ?? ","))
             case .tsv:
-                rows.append(raw.components(separatedBy: "\t").map { $0.trimmingCharacters(in: .whitespaces) })
+                rows.append(raw.components(separatedBy: String(custom ?? "\t"))
+                    .map { $0.trimmingCharacters(in: .whitespaces) })
             case .eq:
                 guard let eq = line.firstIndex(of: "=") else { continue }
                 let call = line[..<eq].trimmingCharacters(in: .whitespaces)
@@ -68,7 +85,13 @@ public enum ContestListConverter {
                 used.append(true)
             }
         }
-        let keep: [Int] = cols.indices.filter { used[$0] }
+        var keep: [Int] = cols.indices.filter { used[$0] && cols[$0] != droppedColumn }
+        let key: String = ContestList.defaultColumns(type)[0]
+        if let keyIndex = cols.firstIndex(of: key), keyIndex != 0 {
+            keep.removeAll { $0 == keyIndex }
+            keep.insert(keyIndex, at: 0)
+        }
+        guard !keep.isEmpty else { throw ContestList.Failure("Seznam \(id): nezůstal žádný sloupec") }
         let entries: [[String]] = rows.map { row in
             ContestList.trimmed(keep.map { $0 < row.count ? row[$0] : "" })
         }.filter { !($0.first ?? "").isEmpty }
