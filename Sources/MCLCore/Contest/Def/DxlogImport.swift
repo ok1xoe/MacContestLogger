@@ -213,6 +213,12 @@ public enum DxlogImport {
         var usesOwnExchange = false
         /// The sent fields that are not Cabrillo columns.
         var sentOnly: [Field] = []
+        /// `DOUBLE_QSO` per period / per UTC day and multipliers counted per period (`MULTn_COUNT=PER_PERIOD…`),
+        /// mapped to `period.sessions` (MCL-201).
+        var dupePerPeriod = false
+        var dupePerDay = false
+        var multPerPeriod: [Int] = []
+        var multCount = 0
         var received: [Field] = []
         var slots: [String: [SlotField]] = [:]
         var classes: [(id: String, when: Cond)] = []
@@ -354,18 +360,32 @@ public enum DxlogImport {
                     note("CONTEST_LENGTH", "CONTEST_LENGTH=\(value("CONTEST_LENGTH")) is not whole hours.")
                 }
             }
+            var periods = false
             if value("PERIOD").uppercased() == "ON", let length = Int(value("PERIOD_LENGTH")), length > 0 {
                 // CONTEST_FIRST_HOUR: H, HH, HMM or HHMM; a negative value = from the first QSO (not representable).
                 if let hour = Int(value("CONTEST_FIRST_HOUR")), hour >= 0, length >= 5 {
                     let hhmm = hour < 24 ? hour * 100 : hour
                     if hhmm < 2400 && hhmm % 100 < 60 {
-                        parts.append("sessions: { start: \"" + String(format: "%04d", hhmm) + "\", minutes: \(length) }")
+                        parts.append("sessions: { start: \"" + String(format: "%04d", hhmm) + "\", minutes: \(length)"
+                                     + sessionFlags(perPeriod: true) + " }")
+                        periods = true
                     }
                 }
-                if !parts.contains(where: { $0.hasPrefix("sessions") }) {
+                if !periods {
                     note("PERIOD", "Periods (PERIOD_LENGTH=\(length), CONTEST_FIRST_HOUR=\(value("CONTEST_FIRST_HOUR"))) "
                          + "without a fixed start are not mapped.")
                 }
+            }
+            if !periods && dupePerDay {
+                // Dupes per UTC day: one-day sessions from midnight; the multipliers count over the contest.
+                parts.append("sessions: { start: \"0000\", minutes: 1440 }")
+                if !multPerPeriod.isEmpty {
+                    note("MULT COUNT PER_PERIOD", "Multipliers per period without contest periods are not mapped.")
+                }
+            } else if periods && dupePerDay {
+                note("DOUBLE_QSO DAY", "Dupes per day in a contest with periods are not mapped (dupes per period).")
+            } else if !periods && (dupePerPeriod || !multPerPeriod.isEmpty) {
+                note("PERIOD", "Dupes or multipliers per period without contest periods are not mapped.")
             }
             return parts.isEmpty ? [] : ["period: { " + parts.joined(separator: ", ") + " }"]
         }
@@ -742,6 +762,7 @@ public enum DxlogImport {
                     continue
                 }
                 multId = uniqueId(multId, among: Array(multIds.values))
+                multCount += 1
                 let scope = multScope(value("MULT\(index)_COUNT"), index: index)
                 var when = Cond()
                 if ownExcluded, let ownSent, ["CUSTOM", "FIELD", "NUM"].contains(type) {
@@ -821,7 +842,11 @@ public enum DxlogImport {
             case "PER_BAND_MODE": return "PER_BAND_MODE"
             case "ALL", "": return "ONCE"
             case let other:
-                note("MULT COUNT \(other)", "MULT\(index)_COUNT=\(other): periods are not supported.")
+                if other.hasPrefix("PER_PERIOD") {
+                    multPerPeriod.append(index)    // checked in period(): needs sessions
+                } else {
+                    note("MULT COUNT \(other)", "MULT\(index)_COUNT=\(other) is not supported.")
+                }
                 let rest = other.replacingOccurrences(of: "PER_PERIOD", with: "").replacingOccurrences(of: "__", with: "_")
                     .trimmingCharacters(in: CharacterSet(charactersIn: "_"))
                 switch rest {
@@ -831,6 +856,22 @@ public enum DxlogImport {
                 default: return "ONCE"
                 }
             }
+        }
+
+        /// `resetMultipliers` / `resetDupes` of the contest periods: DXLog counts dupes per period only with
+        /// `DOUBLE_QSO=PER_PERIOD…` and multipliers only with `MULTn_COUNT=PER_PERIOD…`.
+        mutating func sessionFlags(perPeriod: Bool) -> String {
+            var flags = ""
+            if !multPerPeriod.isEmpty {
+                flags += ", resetMultipliers: true"
+                if multPerPeriod.count < multCount {
+                    note("MULT COUNT PER_PERIOD", "Only some multipliers count per period; all are reset per period.")
+                }
+            }
+            if !dupePerPeriod {
+                flags += ", resetDupes: false"
+            }
+            return flags
         }
 
         static func setBase(_ id: String) -> String {
@@ -1084,7 +1125,16 @@ public enum DxlogImport {
                 }
                 rest = rest.split(separator: "_").joined(separator: "_")
                 let scope = ["BAND": "PER_BAND", "MODE": "PER_MODE", "BAND_MODE": "PER_BAND_MODE"][rest] ?? "ONCE"
-                note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind): periods / days are not supported; dupes \(scope).")
+                if kind.contains("_RCVD") || kind.contains("_RECINFO") {
+                    note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind): the received field is not part of the dupe; "
+                         + "dupes \(scope).")
+                } else if kind.hasPrefix("PER_PERIOD") {
+                    dupePerPeriod = true    // checked in period(): needs sessions
+                } else if kind.hasSuffix("_DAY") {
+                    dupePerDay = true
+                } else {
+                    note("DOUBLE_QSO \(kind)", "DOUBLE_QSO=\(kind) is not supported; dupes \(scope).")
+                }
                 parts.append("scope: " + scope)
             }
             for key in ["DOUBLE_QSO_RULE_DURATION", "MIN_VALID_QSO_DIFFERENCE"] {
