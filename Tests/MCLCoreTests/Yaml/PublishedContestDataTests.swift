@@ -25,8 +25,9 @@ import Testing
         for path in publishedFiles where fixtureFiles.contains(path) && !path.hasPrefix("index") {
             var a = try Data(contentsOf: published.appendingPathComponent(path))
             let b = try Data(contentsOf: fixture.appendingPathComponent(path))
-            if Self.replacedAfterPort.contains(path) {
-                // A placeholder of the Java corpus, replaced by the real data since; checked by its own test.
+            if Self.replacedAfterPort.contains(path) || Self.rescoredAfterPort.contains(path) {
+                // A placeholder replaced by the real data, or a definition rewritten to the current contest rules
+                // since; each is checked by its own test.
                 continue
             }
             if Self.waeCountriesAfterPort.contains(path) {
@@ -63,6 +64,11 @@ import Testing
     /// (MCL-174); the rest of each file is the Java definition.
     static let waeCountriesAfterPort: Set<String> = [
         "contests/cq-ww-cw.yaml", "contests/cq-ww-ssb.yaml", "contests/cq-ww-rtty.yaml",
+    ]
+    /// Fixture definitions published rescored to the current rules (MCL-175: OK-OM DX by the 2026 rules, checked by
+    /// `OkOmDxScoringTests`); the fixture keeps the Java definition.
+    static let rescoredAfterPort: Set<String> = [
+        "contests/ok-om-dx-cw.yaml", "contests/ok-om-dx-ssb.yaml",
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
