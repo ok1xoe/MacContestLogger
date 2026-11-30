@@ -118,8 +118,36 @@ country restrictions, `PointsPerContact` (fixed, band, mode, continent, country,
 per-band numbering, `IsWorkable`, the usual start and the minimum off time are mapped. Everything that has no
 equivalent is listed in `# UDC:` comments at the top — review them, adjust the definition and save it. A
 multiplier over a section list the app does not know gets an open set (`<id>_<list>`) in `multipliers/`; replace
-it with the real list (Import counties) when you have one. The DXLog converter of the Java version 1.1.1 was not
-carried over.
+it with the real list (Import counties) when you have one.
+
+## Converting DXLog.net contest files
+
+The command line tool `mcl-dxlog` converts DXLog.net contest definition files (the `KEY=VALUE` `.txt` files of
+DXLog's `Contest` directory) into draft definitions, one file or whole directories at a time:
+
+```bash
+swift run mcl-dxlog <file|directory>... --out <directory> [--contest-data contest-data] [--cty cty.dat]
+```
+
+It writes `contests/<id>.yaml` (the id is the file name in lowercase), the multiplier sets it generates to
+`multipliers/` (an inline `[MULTIPLIERS START]` list becomes a set `dxlog_<id>` with a `KEY,Name` values file),
+`summary.tsv` (file, id, `ok` / `partial` / `fail`, number of unsupported constructs, errors) and `constructs.tsv`
+(the unsupported constructs by the number of files). Every draft is checked like the editor does; `--contest-data`
+gives the known sets, and with `--cty` any DXCC regex of the file is matched against the country file's prefixes and
+three sample QSOs are scored.
+
+Mapped: name, rules link, bands, modes, duration, periods with a fixed start, minimum off time, serial numbering,
+`DOUBLE_QSO`, the received fields (also the per-country type `DXCC:regex=MULT;!DXCC:regex=NR`, which becomes station
+classes), the sent fields and Cabrillo order from `CABRILLO_LINE`, up to three multipliers (`DXCC`, `WPX`, `CQZONE`,
+`ITUZONE`, `HQ`, `CUSTOM`, `FIELD`, `CALLSIGN`, `LASTLETTER`; the count scope, `…_EXCEPTION=…;NONE`,
+`…_BAND_BONUS`), `POINTS_FIELD_BAND_MODE` in order as `FIRST_MATCH` rules (own / worked country, same or other
+continent, continent, `/MM`, band, mode, hour of the day, received-field regexes, `!` negation), `POINTS_BAND_BONUS`,
+`POINTS_TYPE=QRB` and a plain `SCORE_TOTAL_FX`. A DXCC multiplier uses `cqww_countries` only when the file's comment
+says WAE, otherwise `dxcc_entities` (DXLog itself counts the WAE list unless `DXCC_DB_USE_ARRL_LIST=YES`). What
+cannot be mapped — `FX(…)` expressions, conditions on the own station's setup (`CONFIG->EXCHANGE`, `CONFIG->CLASS`),
+call regexes, periods — is listed in `# TODO(dxlog):` comments at the top, and a point rule that cannot be translated
+stays as a comment at its place. Review a draft, copy it with its sets into the contest data directory and open it in
+the editor.
 
 ## Updating definitions from the internet
 

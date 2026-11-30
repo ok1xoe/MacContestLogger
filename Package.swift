@@ -46,6 +46,8 @@ let package = Package(
         .executableTarget(name: "mcl-manual", dependencies: ["MCLManual"]),
         // Development tool of the 20k measurement: a synthetic CQ WW CW log and core timings.
         .executableTarget(name: "mcl-synthlog", dependencies: ["MCLCore"]),
+        // DXLog.net contest definition files → draft contest definitions (logic in `DxlogImport` / `DxlogBatch`).
+        .executableTarget(name: "mcl-dxlog", dependencies: ["MCLCore"]),
         // Contest control lists (MCL-179): converts organisers' lists into the common list format, exports, checks.
         .executableTarget(name: "mcl-lists", dependencies: ["MCLCore"]),
         .testTarget(
