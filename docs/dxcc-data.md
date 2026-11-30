@@ -18,6 +18,15 @@ and the spot analysis.
 The data folder is `~/Library/Application Support/MacContestLogger` (or the folder in `MCL_DATA_DIR`).
 Without any of them the contest engine is not available (see [Getting started](zaciname.md)).
 
+## WAE countries in CQ WW
+
+CQ WW (CW, SSB and RTTY) counts as countries the DXCC entities **plus** the WAE (Worked All Europe) list:
+Sicily (IT9), Shetland (GM/s), Bear Island (JW/b), Vienna Intl Ctr (4U1V), African Italy (IG9/IH9) and European
+Turkey (TA1). Its definitions use the multiplier set `cqww_countries`, which counts these as separate countries
+whatever the DXCC source is: the WAE entries are taken from the imported country list, otherwise from
+`~/dxcc-json/cty.dat`, otherwise from a copy built into the app (Club Log `cty.xml` and `dxcc.json` have no WAE
+entries). A contest that counts only DXCC entities uses `dxcc_entities`.
+
 ## Warning: the log was filled with an older country table
 
 Equivalent of N1MM's warning when a database whose country table is older than the

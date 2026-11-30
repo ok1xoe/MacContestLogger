@@ -84,7 +84,9 @@ public enum ScoreCheckReport {
                 dxcc = DxccSpecialCases(try DxccResolver.fromData(dxccData))
             }
             definitions = try ContestCatalog.fromDir(options.contestData.appendingPathComponent("contests"))
-            registry = try MultiplierSetRegistry(dxcc: dxcc)
+            // The WAE entities of CQ WW's countries: from the cty.dat itself, else the built-in excerpt (MCL-174).
+            let wae: WaeOverlay? = options.dxccMode == .cty ? WaeOverlay.fromCty(dxccData) : nil
+            registry = try MultiplierSetRegistry(dxcc: dxcc, wae: wae)
                 .loadDir(options.contestData.appendingPathComponent("multipliers"))
         } catch {
             throw UsageError("Nelze načíst data: \(error)")

@@ -94,15 +94,20 @@ public struct MultiplierSetDefinition: YamlRecord, Equatable, Sendable {
         public var type: String?
         /// Nobody reads it (`"~/dxcc-json/dxcc.json"` — the caller supplies the resolver).
         public var data: String?
+        /// The WAE entities count as countries besides the DXCC list (`WaeCountriesSet`, CQ WW, MCL-174). An app
+        /// that does not know the key ignores it and keeps the plain DXCC set.
+        public var wae: Bool?
 
-        public init(type: String?, data: String?) {
+        public init(type: String?, data: String?, wae: Bool? = nil) {
             self.type = type
             self.data = data
+            self.wae = wae
         }
 
         public init(yaml object: YamlObject) {
             type = object.string("type")
             data = object.string("data")
+            wae = object.bool("wae")
         }
     }
 

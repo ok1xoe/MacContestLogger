@@ -87,7 +87,8 @@ public struct ContestEnvironment: Sendable {
         let multipliers: URL = root.appendingPathComponent("multipliers")
         var registry: MultiplierSetRegistry?
         if let dxcc, isDirectory(multipliers) {
-            registry = try? MultiplierSetRegistry(dxcc: dxcc).loadDir(multipliers)
+            registry = try? MultiplierSetRegistry(dxcc: dxcc, wae: waeOverlay(userCty: userCty, dxccDir: dxccDir))
+                .loadDir(multipliers)
         }
         let contests: URL = root.appendingPathComponent("contests")
         let contestsDir: URL = isDirectory(contests) ? contests : root
@@ -120,6 +121,21 @@ public struct ContestEnvironment: Sendable {
             return nil
         }
         return DxccSpecialCases(resolver)
+    }
+
+    /// The WAE entities of CQ WW's countries (MCL-174): from the imported country file, else from `cty.dat` in the
+    /// DXCC data directory (also when Club Log is the DXCC source: it has no WAE), else the built-in excerpt.
+    static func waeOverlay(userCty: Data?, dxccDir: String?) -> WaeOverlay {
+        if let userCty, let overlay = WaeOverlay.fromCty(userCty) {
+            return overlay
+        }
+        if let dxccDir {
+            let cty = URL(fileURLWithPath: dxccDir).appendingPathComponent("cty.dat")
+            if let data = try? Data(contentsOf: cty), let overlay = WaeOverlay.fromCty(data) {
+                return overlay
+            }
+        }
+        return .builtin
     }
 
     /// An imported `cty.dat` with the `dxcc.json` codes of `codesDir`; `nil` when it holds no country.

@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: cqww_countries
+kind: EXTERNAL_DATA
+keyType: TEXT
+enumerable: true
+metadata:
+  name: "CQ WW Countries"
+  description: "DXCC entities plus the WAE entities (IT9, GM/s, JW/b, 4U1V, IG9, TA1), as CQ WW counts countries. Apps that do not know `wae` use the plain DXCC list."
+provider: { type: cty, data: "~/dxcc-json/cty.dat", wae: true }

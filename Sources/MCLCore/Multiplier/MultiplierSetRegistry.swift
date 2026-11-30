@@ -47,6 +47,7 @@ public final class MultiplierSetRegistry: Sendable {
     }
 
     private let dxcc: (any DxccLookup)?
+    private let wae: WaeOverlay
     private let contents: OSAllocatedUnfairLock<Contents>
 
     /// Java `String.split(",", 3)` on a CSV line.
@@ -60,8 +61,11 @@ public final class MultiplierSetRegistry: Sendable {
 
     /// - Parameter dxcc: resolver for EXTERNAL_DATA(DXCC) sets; `nil` → such
     ///   sets fail on `loadDir`.
-    public init(dxcc: (any DxccLookup)?) {
+    /// - Parameter wae: the WAE entities for a set with `provider.wae: true` (CQ WW countries, MCL-174); `nil` =
+    ///   the built-in excerpt of `cty.dat`.
+    public init(dxcc: (any DxccLookup)?, wae: WaeOverlay? = nil) {
         self.dxcc = dxcc
+        self.wae = wae ?? .builtin
         self.contents = OSAllocatedUnfairLock(initialState: Self.builtins())
     }
 
@@ -131,6 +135,9 @@ public final class MultiplierSetRegistry: Sendable {
         if type == nil || JavaChar.equalsIgnoreCase("dxcc-json", type) || JavaChar.equalsIgnoreCase("cty", type) {
             guard let dxcc else {
                 throw .failure("sada '\(Self.show(definition.id))' vyžaduje DXCC data, ale resolver chybí")
+            }
+            if definition.provider?.wae == true {
+                return WaeCountriesSet(id: definition.id, resolver: dxcc, wae: wae)
             }
             return DxccMultiplierSet(id: definition.id, resolver: dxcc)
         }
