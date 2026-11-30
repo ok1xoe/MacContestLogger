@@ -72,6 +72,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | a multiplier's `when: { not: { ownDxcc: true } }` | the multiplier counts only for QSOs meeting the condition — e.g. not for my own country, only for some countries (`dxccIn`) or continents | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
 | a multiplier's `countsAs: <id>` and `value: DX` | an exception of a multiplier: a second binding with its own `when`, set and source (or a fixed `value`) that counts into the multiplier `<id>` — e.g. US states, and `DX` once for all other stations | — |
 | a multiplier's `key: "left(value, 4)"` | the multiplier value is computed by an expression over the source (`value` = the field, or the call with `from: callsign`; `call` = the worked call). Text functions: `left(x, n)`, `right(x, n)`, `skip(x, n)`, `pad(x, n)` (zeros on the left), `upper(x)`, `lastLetter(x)`, `digits(x)`, `concat(a, b)`, `callArea(x)` (the first digit after the prefix) | — |
+| a received field's `normalize: "pad(value, 3)"` | the entered value is rewritten by the expression before it is checked and scored (`value`, `call`); `pad` pads only numbers, `alias(value, 'NF=NL;LB=NL')` replaces whole values by a table | — |
 | `dupe: { none: true }` | no dupe check, a station may be worked any number of times | `DupeType 4` |
 | `dupe: { reworkMinutes: 30 }` | the same station (within `scope`) may be worked again 30 minutes after the last QSO that counted | `DupeQSOMinutesAgo` |
 | `dupe: { byField: qth }` | the received field is part of the dupe: a mobile or rover in another county / grid is a new station | `DupeSqlString` |
@@ -191,7 +192,7 @@ The published directory carries two lists of files:
   OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW and OK SSB): those versions would ignore it and apply the rule to every QSO.
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
-`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs` or `key`, the sessions'
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs` or `key`, a field's `normalize`, the sessions'
 `resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 

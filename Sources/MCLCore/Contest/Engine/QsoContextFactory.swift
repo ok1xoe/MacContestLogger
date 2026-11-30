@@ -91,6 +91,17 @@ public final class QsoContextFactory: Sendable {
         return try ExchangePrefill.values(fields, probe)
     }
 
+    /// The field's `normalize` expression over the entered text (MCL-202); without one, a blank text or an
+    /// expression error the text stays.
+    static func normalized(_ field: ContestDefinition.ExchangeField, _ raw: String?, call: String?) -> String? {
+        guard let expression = field.normalize, let raw, !JavaText.isBlank(raw) else { return raw }
+        var variables = JavaLinkedMap<ExpressionValue>()
+        variables.put("value", .text(JavaText.trim(raw)))
+        variables.put("call", .text(call ?? ""))
+        guard let text = try? Expression.evalText(expression, variables) else { return raw }
+        return text
+    }
+
     /// `nil` → always false (Java `call -> false`).
     public func setBonusPredicate(_ bonus: (@Sendable (String) -> Bool)?) {
         let predicate = BonusPredicate(test: bonus ?? { _ in false })
@@ -119,8 +130,9 @@ public final class QsoContextFactory: Sendable {
             } else {
                 raw = ""
             }
+            let entered: String? = Self.normalized(field, raw, call: call)
             do {
-                received.put(field.id, try exchange.parse(field, raw))
+                received.put(field.id, try exchange.parse(field, entered))
             } catch {
                 throw .exchange(error)
             }
