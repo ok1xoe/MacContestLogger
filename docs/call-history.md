@@ -157,7 +157,8 @@ database from log**. Menu **"Nástroje → Aktualizovat call history z deníku"*
   number); when a station is in the log several times, the **newest** QSO counts,
 - it writes the value into the column named like the field, otherwise into the
   typical column by type (CQ zone → `CQZone`...); missing columns are added to
-  `!!Order!!`,
+  `!!Order!!`. The field prefill fills from `Exch1` (a field named `exch`, `exch1`, `nr` or `number`) is written
+  to `Exch1`: in the CWT the member number goes to `Exch1` and the name to `Name`,
 - it merges with the existing call history (adds new callsigns, overwrites values,
   leaves other columns) and saves it atomically back to the file,
 - a locator follows N1MM's rule for **Loc1/Loc2**: a grid different from the stored Loc1

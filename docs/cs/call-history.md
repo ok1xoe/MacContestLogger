@@ -157,7 +157,8 @@ database from log**. Menu **„Nástroje → Aktualizovat call history z deníku
   čísla); je-li stanice v deníku vícekrát, platí **nejnovější** QSO,
 - hodnotu zapíše do sloupce pojmenovaného jako pole, jinak do
   typického sloupce podle typu (CQ zóna → `CQZone`...); chybějící sloupce se přidají do
-  `!!Order!!`,
+  `!!Order!!`. Pole, které předvyplňování plní z `Exch1` (pole pojmenované `exch`, `exch1`, `nr` nebo `number`),
+  se zapíše do `Exch1`: v CWT jde členské číslo do `Exch1` a jméno do `Name`,
 - sloučí se s existující call history (přidá nové volačky, přepíše hodnoty,
   ostatní sloupce nechá) a atomicky ji uloží zpět do souboru,
 - lokátor se řídí pravidlem N1MM pro **Loc1/Loc2**: lokátor odlišný od uloženého Loc1

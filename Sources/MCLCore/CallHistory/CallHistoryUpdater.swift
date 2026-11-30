@@ -6,8 +6,8 @@ import Foundation
 public enum CallHistoryUpdater {
 
     /// Callsign (trimmed `trim`, upper-cased `toUpperCase()`) → (column → value), columns per
-    /// `CallHistory.columnFor`. Without deleted, X-QSO and QSO with an empty callsign; QSOs stably by
-    /// time, those without time first (`nullsFirst`).
+    /// `CallHistory.columnFor` (the field prefill fills from Exch1 is written to Exch1). Without deleted, X-QSO and
+    /// QSO with an empty callsign; QSOs stably by time, those without time first (`nullsFirst`).
     ///
     /// Throws the station class expression error like Java (`activeReceivedFields`). A field without type or without
     /// `id` Java cannot handle (NPE from `Set.of(…).contains(null)`, resp. `columnFor`); here it is skipped.
@@ -32,10 +32,17 @@ public enum CallHistoryUpdater {
         for (_, qso) in ordered {
             let raw: JavaLinkedMap<String> = try session.receivedFromFlat(
                 call: qso.call, exchangeRcvdFlat: qso.exchangeRcvd, serialRcvd: qso.serialRcvd)
-            for field in try session.activeReceivedFields(call: qso.call) {
+            let fields: [ContestDefinition.ExchangeField] = try session.activeReceivedFields(call: qso.call)
+            let owner: String? = CallHistory.exch1Owner(fields.filter { !CallHistory.isSkipped($0.type) })
+            for field in fields {
                 guard let type = field.type, !CallHistory.isSkipped(type),
-                      let column = callHistory.columnFor(field),
+                      var column = callHistory.columnFor(field),
                       let value = raw[field.id], !JavaText.isBlank(value) else { continue }
+                // Swift-only (MCL-206): the field prefill fills from Exch1 (CWT's `exch`) is written to Exch1, not to
+                // its type's column (Name for a TEXT field). A column named like the field still wins.
+                if let owner, let id = field.id, JavaText.toLowerCase(id) == owner, column != owner {
+                    column = "exch1"
+                }
                 let key: String = JavaText.toUpperCase(JavaText.trim(qso.call))
                 var record: JavaLinkedMap<String> = out[key] ?? JavaLinkedMap()
                 record.put(column, value)
