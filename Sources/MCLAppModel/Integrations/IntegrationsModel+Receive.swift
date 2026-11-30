@@ -509,7 +509,8 @@ extension IntegrationsModel {
             try await deps.logbook.perform(prepared, effects: effects)
             let result = try deps.contest.logOrThrow(call: ingested.call, band: ingested.bandAdif,
                                                      mode: ingested.modeName, exchange: ingested.receivedRaw,
-                                                     ownQth: nil, at: deps.now())
+                                                     ownQth: nil, at: deps.now(),
+                                                     exchangeSent: prepared.exchangeSent)
             show(ingested.status(counted: result?.counted ?? true))
         } catch {
             show(ExternalQsoIngest.failureStatus(source: ingested.source, message: ErrorText.message(error)))

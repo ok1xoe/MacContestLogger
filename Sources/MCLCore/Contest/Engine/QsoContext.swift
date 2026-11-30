@@ -31,6 +31,9 @@ public struct QsoContext: Sendable {
     public let date: Date?
     /// I am an in-state station of the QSO party (`inState.sections` holds my ARRL section).
     public var ownInState: Bool = false
+    /// My sent exchange of this QSO, sent field id → value (trimmed, upper-cased; `-` and blank left out). Read by
+    /// `receivedEqualsSent` (MCL-199).
+    public var sent: JavaLinkedMap<String> = JavaLinkedMap()
 
     /// Map of expression variables, built only on the first read (`expressionVariables`).
     private let variablesCache = VariablesCache()

@@ -446,7 +446,7 @@ public final class EntryModel {
         }
         if contest.isActive, !KotlinStrings.isBlank(form.call) {
             contest.preview(call: form.call, band: band?.adif ?? "", mode: form.mode.rawValue,
-                            exchange: effectiveExchange, ownQth: previewQth)
+                            exchange: effectiveExchange, ownQth: previewQth, exchangeSent: previewSent)
         }
         updateBandStatuses()
         let dupe: Bool = isDupe
@@ -477,6 +477,13 @@ public final class EntryModel {
     }
 
     /// `countyLine.firstOrNull()?.takeIf { usesRoverQth } ?: roverQthForDupe()`.
+    /// My sent exchange for the preview (flat form, like the stored QSO's): the conditions on my own sent values
+    /// (`receivedEqualsSent`, MCL-199) see it while typing. The serial is not known yet; no condition reads it.
+    var previewSent: String? {
+        SentExchange.flat(definition: contest.definition, setup: contest.activeSetup, mode: form.mode, serial: 0,
+                          rstSent: form.rstSent, ownQth: previewQth)
+    }
+
     var previewQth: String? {
         let usesRover: Bool = contest.usesRoverQth
         if usesRover, let first = countyLine.first {
@@ -824,7 +831,8 @@ public final class EntryModel {
             // Into the live session only while it is still the submitted contest's (a later activation replays it).
             guard effects.contains(.contestLog), contest.activeId == work.sessionId else { continue }
             let logged = contest.log(call: work.call, band: work.band, mode: work.mode.rawValue,
-                                     exchange: work.exchange, ownQth: copy.qth, at: work.at ?? now())
+                                     exchange: work.exchange, ownQth: copy.qth, at: work.at ?? now(),
+                                     exchangeSent: prepared.exchangeSent)
             if let logged, logbook.outwardGate(prepared) {
                 logbook.onLiveScored?(prepared, logged)
             }

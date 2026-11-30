@@ -62,6 +62,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | Key | What it does | N1MM UDC |
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | a condition that holds when the worked call ends with `/MM` (e.g. no country multiplier for a maritime mobile station: `when: { not: { workedMaritimeMobile: true } }` on the multiplier) | — |
+| `when: { receivedEqualsSent: { field: district, sent: out } }` | a condition that holds when the received field equals my own sent value of the sent field `out` (from my sent exchange of the QSO). My own district is then no multiplier: `when: { not: { receivedEqualsSent: … } }` on the multiplier | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |
@@ -181,7 +182,7 @@ The published directory carries two lists of files:
   and the contests that use them (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM) are therefore listed only in `index-v2.txt`, and so are the
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
-  OK-OM DX CW and SSB): those versions would ignore it and apply the rule to every QSO.
+  OK-OM DX CW and SSB) or `receivedEqualsSent`: those versions would ignore it and apply the rule to every QSO.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of
 `contest-data` served from elsewhere), the app falls back to `index.txt`.

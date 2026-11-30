@@ -425,32 +425,35 @@ public final class ContestRuntime {
 
     /// Preview without writing (highlighting while typing); keeps `lastPreview` on an error. No-op outside a contest.
     public func preview(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>,
-                        ownQth: String? = nil, at: Date = Date()) throws(ContestSessionError) {
+                        ownQth: String? = nil, at: Date = Date(),
+                        exchangeSent: String? = nil) throws(ContestSessionError) {
         guard let session else {
             lastPreview = nil
             return
         }
         lastPreview = try session.preview(call: call, band: band, mode: mode, receivedRaw: exchange, ownQth: ownQth,
-                                          at: at)
+                                          at: at, exchangeSent: exchangeSent)
     }
 
     /// A preview that changes nothing (not even `lastPreview`): the typed call on another band; `nil` outside a
     /// contest or on an engine error.
     public func peek(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>,
-                     ownQth: String? = nil, at: Date = Date()) -> ContestSession.LogResult? {
+                     ownQth: String? = nil, at: Date = Date(), exchangeSent: String? = nil) -> ContestSession.LogResult? {
         guard let session else { return nil }
-        return try? session.preview(call: call, band: band, mode: mode, receivedRaw: exchange, ownQth: ownQth, at: at)
+        return try? session.preview(call: call, band: band, mode: mode, receivedRaw: exchange, ownQth: ownQth, at: at,
+                                    exchangeSent: exchangeSent)
     }
 
     /// Counts a QSO into the live session and refreshes the score; `nil` outside a contest.
     @discardableResult
     public func log(call: String, band: String, mode: String, exchange: JavaLinkedMap<String>, ownQth: String? = nil,
-                    at: Date = Date()) throws(ContestSessionError) -> ContestSession.LogResult? {
+                    at: Date = Date(), exchangeSent: String? = nil) throws(ContestSessionError) -> ContestSession.LogResult? {
         guard let session else {
             refreshScore()
             return nil
         }
-        let result = try session.log(call: call, band: band, mode: mode, receivedRaw: exchange, at: at, ownQth: ownQth)
+        let result = try session.log(call: call, band: band, mode: mode, receivedRaw: exchange, at: at, ownQth: ownQth,
+                                     exchangeSent: exchangeSent)
         refreshScore()
         return result
     }
@@ -471,7 +474,7 @@ public final class ContestRuntime {
             let ownQth: String? = session.ownQthFromSent(q.exchangeSent)
             _ = try? session.replayLogged(call: q.call, band: band, mode: q.mode?.rawValue ?? "",
                                           exchangeRcvdFlat: q.exchangeRcvd, serialRcvd: q.serialRcvd,
-                                          at: q.timestampUtc, ownQth: ownQth)
+                                          at: q.timestampUtc, ownQth: ownQth, exchangeSent: q.exchangeSent)
         }
     }
 

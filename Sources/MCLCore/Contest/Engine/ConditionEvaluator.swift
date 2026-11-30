@@ -120,6 +120,13 @@ public enum ConditionEvaluator {
         if let wanted = c.workedMaritimeMobile, wanted != isMaritimeMobile(ctx.call) {
             return false
         }
+        if let equals = c.receivedEqualsSent {
+            guard let received = ctx.fieldCanonical(equals.field), let sentId = equals.sent,
+                  let sent = ctx.sent[sentId],
+                  !JavaText.isBlank(received), JavaText.trim(received).uppercased() == sent else {
+                return false
+            }
+        }
         if let matches = c.fieldMatches {
             guard let regex = matches.regex, let pattern = try? JavaRegexCache.shared.regex(regex),
                   let value = ctx.fieldCanonical(matches.field), pattern.matches(JavaText.trim(value).uppercased()) else {

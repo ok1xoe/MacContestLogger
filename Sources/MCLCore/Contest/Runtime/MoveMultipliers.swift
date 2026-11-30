@@ -42,7 +42,7 @@ public enum MoveMultipliers {
                 continue
             }
             let r = try session.preview(call: qso.call, band: band, mode: mode, receivedRaw: exch, ownQth: ownQth,
-                                        at: at)
+                                        at: at, exchangeSent: qso.exchangeSent)
             if r.dupe {
                 continue
             }

@@ -199,6 +199,20 @@ public final class ContestSession: Sendable {
         return nil
     }
 
+    /// My sent exchange from the QSO's stored flat form: sent field id → token, trimmed and upper-cased, a `-` or
+    /// missing token left out (MCL-199, `receivedEqualsSent`).
+    public func sentFromFlat(_ exchangeSentFlat: String?) -> JavaLinkedMap<String> {
+        var out = JavaLinkedMap<String>()
+        guard let exchangeSentFlat, !JavaText.isBlank(exchangeSentFlat),
+              let sent = definition.exchange?.sent else { return out }
+        let tokens = JavaText.split(JavaText.trim(exchangeSentFlat), regex: Self.whitespace, limit: 0)
+        for index in 0..<min(sent.count, tokens.count) {
+            guard let id = sent[index]?.id, !JavaText.equals("-", tokens[index]) else { continue }
+            out.put(id, JavaText.trim(tokens[index]).uppercased())
+        }
+        return out
+    }
+
     /// Received exchange from the stored flat form (values of the active fields in order, Java
     /// `split("\\s+")` after `trim()`) + the serial number as `putIfAbsent("nr", …)` — literally
     /// the key `nr`. Excess tokens are dropped, missing fields are not inserted.
@@ -445,8 +459,9 @@ public final class ContestSession: Sendable {
 
     /// Preview (without writing) — for highlighting in the UI while typing. Dupe at time `at` (default "now").
     public func preview(call: String?, band: String?, mode: String?, receivedRaw: JavaLinkedMap<String>?,
-                        ownQth: String? = nil, at: Date = Date()) throws(ContestSessionError) -> LogResult {
-        let context = try build(call, band, mode, receivedRaw, ownQth, at)
+                        ownQth: String? = nil, at: Date = Date(),
+                        exchangeSent: String? = nil) throws(ContestSessionError) -> LogResult {
+        let context = try build(call, band, mode, receivedRaw, ownQth, at, exchangeSent)
         let points: Int32
         let workable: Bool = Self.isWorkable(definition, context)
         do {
@@ -478,18 +493,19 @@ public final class ContestSession: Sendable {
     @discardableResult
     public func log(call: String?, band: String?, mode: String?, receivedRaw: JavaLinkedMap<String>?,
                     at: Date? = Date(), ownQth: String? = nil,
-                    dxccAt: Date? = nil) throws(ContestSessionError) -> LogResult {
+                    dxccAt: Date? = nil, exchangeSent: String? = nil) throws(ContestSessionError) -> LogResult {
         try log(call: call, band: band, mode: mode, receivedRaw: receivedRaw,
-                atEpochSecond: at.map { Tour.epochSecond(of: $0) }, ownQth: ownQth, dxccAt: dxccAt ?? at)
+                atEpochSecond: at.map { Tour.epochSecond(of: $0) }, ownQth: ownQth, dxccAt: dxccAt ?? at,
+                exchangeSent: exchangeSent)
     }
 
     /// `log` with the time in epoch seconds (exact like Java `Instant`).
     @discardableResult
     public func log(call: String?, band: String?, mode: String?, receivedRaw: JavaLinkedMap<String>?,
                     atEpochSecond: Int64?, ownQth: String? = nil,
-                    dxccAt: Date? = nil) throws(ContestSessionError) -> LogResult {
+                    dxccAt: Date? = nil, exchangeSent: String? = nil) throws(ContestSessionError) -> LogResult {
         let date: Date? = dxccAt ?? atEpochSecond.map { Date(timeIntervalSince1970: TimeInterval($0)) }
-        let context = try build(call, band, mode, receivedRaw, ownQth, date)
+        let context = try build(call, band, mode, receivedRaw, ownQth, date, exchangeSent)
         guard let band, !JavaText.isBlank(band) else {
             // A QSO without a band cannot be scored or assigned to per-band multipliers, and the logbook
             // replay omits it (the live score must match the replayed one).
@@ -591,16 +607,17 @@ public final class ContestSession: Sendable {
     @discardableResult
     public func replayLogged(call: String?, band: String?, mode: String?, exchangeRcvdFlat: String?,
                              serialRcvd: Int?, at: Date? = nil,
-                             ownQth: String? = nil) throws(ContestSessionError) -> LogResult {
+                             ownQth: String? = nil, exchangeSent: String? = nil) throws(ContestSessionError) -> LogResult {
         try replayLogged(call: call, band: band, mode: mode, exchangeRcvdFlat: exchangeRcvdFlat,
-                         serialRcvd: serialRcvd, atEpochSecond: at.map { Tour.epochSecond(of: $0) }, ownQth: ownQth)
+                         serialRcvd: serialRcvd, atEpochSecond: at.map { Tour.epochSecond(of: $0) }, ownQth: ownQth,
+                         exchangeSent: exchangeSent)
     }
 
     /// `replayLogged` with the time in epoch seconds; `nil` → "now".
     @discardableResult
     public func replayLogged(call: String?, band: String?, mode: String?, exchangeRcvdFlat: String?,
                              serialRcvd: Int?, atEpochSecond: Int64?,
-                             ownQth: String? = nil) throws(ContestSessionError) -> LogResult {
+                             ownQth: String? = nil, exchangeSent: String? = nil) throws(ContestSessionError) -> LogResult {
         let received: JavaLinkedMap<String>
         do {
             received = try receivedFromFlat(call: call, exchangeRcvdFlat: exchangeRcvdFlat, serialRcvd: serialRcvd)
@@ -608,14 +625,16 @@ public final class ContestSession: Sendable {
             throw .expression(error)
         }
         return try log(call: call, band: band, mode: mode, receivedRaw: received,
-                       atEpochSecond: atEpochSecond ?? Tour.epochSecond(of: Date()), ownQth: ownQth)
+                       atEpochSecond: atEpochSecond ?? Tour.epochSecond(of: Date()), ownQth: ownQth,
+                       exchangeSent: exchangeSent)
     }
 
     private func build(_ call: String?, _ band: String?, _ mode: String?, _ receivedRaw: JavaLinkedMap<String>?,
-                       _ ownQth: String?, _ date: Date?) throws(ContestSessionError) -> QsoContext {
+                       _ ownQth: String?, _ date: Date?, _ exchangeSent: String? = nil) throws(ContestSessionError)
+        -> QsoContext {
         do {
             return try factory.build(call: call, band: band, mode: mode, receivedRaw: receivedRaw, ownQth: ownQth,
-                                     at: date)
+                                     at: date, sent: sentFromFlat(exchangeSent))
         } catch {
             throw ContestSessionError(error)
         }
