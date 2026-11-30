@@ -76,3 +76,15 @@ import Testing
         #expect(try points("DL3AAA") == 1)
     }
 }
+
+/// `requires: { engine: N }` (MCL-201): a definition that needs a newer definition language is refused.
+@Suite struct DefinitionRequiresTests {
+    @Test func aHigherEngineLevelIsAnError() throws {
+        let base = CallAndSentConditionTests.yaml
+        let ok = base.replacingOccurrences(of: "schemaVersion: 1", with: "schemaVersion: 1\nrequires: { engine: 2 }")
+        #expect(ContestValidator.validate(try SessionFixture.definition(ok)).errors.isEmpty)
+        let newer = base.replacingOccurrences(of: "schemaVersion: 1", with: "schemaVersion: 1\nrequires: { engine: 99 }")
+        let errors = ContestValidator.validate(try SessionFixture.definition(newer)).errors
+        #expect(errors.contains { $0.contains("vyžaduje novější verzi aplikace") }, "\(errors)")
+    }
+}

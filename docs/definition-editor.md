@@ -189,6 +189,11 @@ The published directory carries two lists of files:
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
   OK-OM DX CW and SSB) or `receivedEqualsSent`: those versions would ignore it and apply the rule to every QSO.
 
+A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, the sessions'
+`resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+language refuses such a definition (the editor shows why) instead of scoring it wrongly.
+
 When `index-v2.txt` cannot be downloaded (for example an older copy of
 `contest-data` served from elsewhere), the app falls back to `index.txt`.
 A new file that every version can load goes into both lists; a file that needs a

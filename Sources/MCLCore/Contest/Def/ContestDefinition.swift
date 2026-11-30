@@ -925,6 +925,29 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         }
     }
 
+    /// The level of the definition language this app knows. 1: v0.9.0-rc1. 2: the keys of
+    /// `engineLevel2Keys` (MCL-177 – MCL-201); a definition using one declares `requires: { engine: 2 }`.
+    public static let engineLevel: Int = 2
+
+    /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
+    public static let engineLevel2Keys: [String] = [
+        "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
+        "countsAs", "ownCategoryMatches",
+    ]
+
+    /// `requires`: the definition language level the definition needs.
+    public struct Requires: YamlRecord, Equatable, Sendable {
+        public var engine: Int?
+
+        public init(engine: Int?) {
+            self.engine = engine
+        }
+
+        public init(yaml object: YamlObject) {
+            engine = object.int("engine").map(Int.init)
+        }
+    }
+
     public struct Cabrillo: YamlRecord, Equatable, Sendable {
         public var contestName: String?
         public var sentOrder: [String?]?
@@ -975,6 +998,9 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public var multipliers: [MultiplierBinding?]?
     public var dupe: Dupe?
     public var cabrillo: Cabrillo?
+    /// `requires: { engine: 2 }`: the definition needs this level of the definition language
+    /// (`ContestDefinition.engineLevel`); an app that knows a lower level does not load it (MCL-201). Swift-only key.
+    public var requires: Requires?
     public var ui: Ui?
     public var operating: Operating?
     /// N1MM `QsoNumbersByBand`: serial numbering (Swift-only key).
@@ -1084,6 +1110,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         multipliers = object.list("multipliers", of: MultiplierBinding.self)
         dupe = object.decode("dupe", as: Dupe.self)
         cabrillo = object.decode("cabrillo", as: Cabrillo.self)
+        requires = object.decode("requires", as: Requires.self)
         ui = object.decode("ui", as: Ui.self)
         operating = object.decode("operating", as: Operating.self)
         numbering = object.decode("numbering", as: Numbering.self)

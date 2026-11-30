@@ -186,6 +186,11 @@ Zveřejněná složka nese dva seznamy souborů:
   `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent`: tyto verze by ji
   ignorovaly a pravidlo by platilo pro každé QSO.
 
+Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, u sezení
+`resetDupes`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
+
 Když `index-v2.txt` nejde stáhnout (například starší kopie
 `contest-data` poskytovaná odjinud), aplikace se vrátí k `index.txt`.
 Nový soubor, který umí načíst každá verze, patří do obou seznamů; soubor, který potřebuje
