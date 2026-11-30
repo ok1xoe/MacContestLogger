@@ -1283,6 +1283,9 @@ public enum DxlogImport {
                 return .unsupported("invalid regex")
             }
             if origin == "CONFIG" {
+                if let mapped = configCondition(key, right) {
+                    return .ok(negate ? mapped.negated() : mapped)
+                }
                 guard key == "EXCHANGE", (try? JavaRegex(right)) != nil else {
                     return .unsupported("CONFIG->\(key) condition")
                 }
@@ -1423,6 +1426,28 @@ public enum DxlogImport {
         }
 
         /// A search regex as a whole-value regex (the definition's regexes must match the whole value).
+        /// A `CONFIG->…` test on my own station other than the exchange: my DXCC entity, my call, or a category of
+        /// the contest setup (`ownCategoryMatches`). `nil` when it has no equivalent.
+        mutating func configCondition(_ key: String, _ regex: String) -> Cond? {
+            guard (try? JavaRegex(regex)) != nil else { return nil }
+            switch key {
+            case "DXCC":
+                guard let prefixes = prefixList(regex) else { return nil }
+                return dxccCondition(prefixes, own: true)
+            case "CALL", "CALLSIGN":
+                return Cond("ownCallMatches", quote(Self.wholeValue(regex)))
+            case "CLASS", "POWER":
+                // DXLog's power class: QRP / LOW / HIGH (other classes, e.g. ARRL Field Day 1A, have no equivalent).
+                let powers = ["QRP", "LOW", "HIGH"].filter { Self.search(regex, $0) }
+                guard !powers.isEmpty, key == "POWER" || regex.uppercased().contains(powers[0]) else { return nil }
+                return Cond("ownCategoryMatches", "{ field: POWER, regex: \(quote(powers.joined(separator: "|"))) }")
+            case "OVERLAY", "STATION":
+                return Cond("ownCategoryMatches", "{ field: \(key), regex: \(quote(Self.wholeValue(regex))) }")
+            default:
+                return nil
+            }
+        }
+
         /// `RCVD`, `RECINFO`, `RECINFO2`, `RECINFO3` (a received slot), otherwise `nil`.
         static func receivedSlot(_ key: String) -> String? {
             ["RCVD", "RECINFO", "RECINFO2", "RECINFO3"].contains(key) ? key : nil

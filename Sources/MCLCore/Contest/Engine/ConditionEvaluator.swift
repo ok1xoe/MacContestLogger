@@ -133,6 +133,12 @@ public enum ConditionEvaluator {
         if let regex = c.ownCallMatches, !wholeMatch(regex, ctx.ownCall) {
             return false
         }
+        if let matches = c.ownCategoryMatches {
+            guard let regex = matches.regex, let key = matches.field,
+                  wholeMatch(regex, ctx.ownCategory[key.uppercased()]) else {
+                return false
+            }
+        }
         if let matches = c.sentMatches {
             guard let regex = matches.regex, let id = matches.field, wholeMatch(regex, ctx.sent[id]) else {
                 return false
