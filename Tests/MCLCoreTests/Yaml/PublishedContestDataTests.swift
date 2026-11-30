@@ -25,8 +25,9 @@ import Testing
         for path in publishedFiles where fixtureFiles.contains(path) && !path.hasPrefix("index") {
             var a = try Data(contentsOf: published.appendingPathComponent(path))
             let b = try Data(contentsOf: fixture.appendingPathComponent(path))
-            if Self.rescoredAfterPort.contains(path) {
-                // Rewritten to the current contest rules since; checked by its own tests.
+            if Self.replacedAfterPort.contains(path) || Self.rescoredAfterPort.contains(path) {
+                // A placeholder replaced by the real data, or a definition rewritten to the current contest rules
+                // since; each is checked by its own test.
                 continue
             }
             if Self.waeCountriesAfterPort.contains(path) {
@@ -51,6 +52,12 @@ import Testing
     /// against the 2026 contest rules). The fixture keeps the Java bytes the parity references were measured over.
     static let operatingAddedAfterPort: Set<String> = [
         "contests/iaru-hf.yaml", "contests/cq-ww-rtty.yaml", "contests/cq-wpx-rtty.yaml", "contests/ww-digi.yaml",
+    ]
+
+    /// Fixture files that were placeholders in the Java corpus, published with the real data since (MCL-3: the
+    /// OK-OM DX district codes). The fixture keeps the bytes the parity references were measured over.
+    static let replacedAfterPort: Set<String> = [
+        "multipliers/ok_om_districts.csv", "multipliers/ok_om_districts.yaml",
     ]
 
     /// Fixture definitions published with CQ WW's countries (DXCC + WAE, `cqww_countries`) instead of the DXCC set
