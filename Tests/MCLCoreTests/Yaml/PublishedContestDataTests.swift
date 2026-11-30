@@ -77,6 +77,8 @@ import Testing
         "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
         "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
         "multipliers/sp_poviats.yaml", "contests/sp-dx-rtty.yaml",
+        "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
+        "contests/xe-rtty.yaml",
     ]
     static let dxccCountriesLine: String = "{ id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }"
     static let waeCountriesLine: String =
@@ -124,6 +126,8 @@ import Testing
         "multipliers/rda_districts.yaml", "multipliers/rda_oblasts.yaml", "contests/rda-contest.yaml",
         "contests/rdxc.yaml", "contests/russian-160.yaml", "contests/russian-ww-rtty.yaml",
         "multipliers/sp_poviats.yaml", "contests/sp-dx-rtty.yaml",
+        "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
+        "contests/xe-rtty.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

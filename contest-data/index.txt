@@ -12,7 +12,8 @@
 #   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml,
 #   multipliers/kda_districts.yaml, contests/un-dx.yaml, multipliers/rda_districts.yaml,
 #   multipliers/rda_oblasts.yaml, contests/rda-contest.yaml, contests/rdxc.yaml, contests/russian-160.yaml,
-#   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml.
+#   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml,
+#   multipliers/xe_states.yaml, multipliers/xe_states_fmre.yaml, contests/arrl-10m.yaml, contests/xe-rtty.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -23,7 +24,6 @@ contests/all-asian-dx-ssb.yaml
 contests/arci-holiday-spirits.yaml
 contests/ari-dx.yaml
 contests/arrl-10ghz.yaml
-contests/arrl-10m.yaml
 contests/arrl-160m.yaml
 contests/arrl-222.yaml
 contests/arrl-dx-cw-wve.yaml
@@ -160,7 +160,6 @@ contests/wae-rtty.yaml
 contests/wae-ssb.yaml
 contests/winter-field-day.yaml
 contests/ww-digi.yaml
-contests/xe-rtty.yaml
 contests/yo-dx.yaml
 contests/yu-dx.yaml
 digi_frequencies.yaml
@@ -246,7 +245,8 @@ multipliers/wpx_prefixes.yaml
 multipliers/ww_digi_grid.csv
 multipliers/xe_call_areas.csv
 multipliers/xe_call_areas.yaml
-multipliers/xe_states.yaml
+multipliers/xe_states.yml
+multipliers/xe_states_fmre.yml
 multipliers/yo_counties.csv
 multipliers/yo_counties.yaml
 multipliers/yu_counties.csv
