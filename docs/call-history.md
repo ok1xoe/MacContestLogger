@@ -194,6 +194,18 @@ window too), next to the callbook line, shows for the typed callsign:
 
 Nothing is shown for a callsign without a record.
 
+## Mismatch warning
+
+When a received exchange field you typed disagrees with the call history, an orange line under the fields says so,
+for example `Call history mismatch: EXCH 456 ≠ 123 (belongs to DL1ABC)`. It works in a contest with the call history
+lookup on:
+
+- **A different value:** the call's record gives the field another value, by the same rules as the prefill.
+- **Someone else's number:** a value with a digit, such as a member number, belongs to other calls in the call
+  history. Up to three of them are listed, even when the typed call has no record.
+
+Reports and serial numbers are not checked. The line is only a warning: the QSO is logged as typed.
+
 ## Reverse lookup
 
 Equivalent of N1MM **Reverse Call History Lookup**

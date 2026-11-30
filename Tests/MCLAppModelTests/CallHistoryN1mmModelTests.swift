@@ -239,4 +239,28 @@ import Testing
         #expect(suggestions.callHistoryLine == nil)
         #expect(suggestions.userTextLine == nil)
     }
+
+    /// MCL-207: a typed exchange that disagrees with the call history shows as a warning; with the lookup off, none.
+    @Test func aWrongZoneOrNumberShowsAMismatch() async throws {
+        let app = try await TestApp.make { config, dataDir in
+            config.callHistoryFile = try Self.write(
+                "!!Order!!,Call,CQZone\nDL1ABC,14\nW1AW,5\n", "ch.txt", in: dataDir)
+        }
+        try await app.startCqWwCw()
+        let callData = CallDataModel(config: app.model.config, status: app.model.status, dataDir: app.dataDir)
+        callData.reload()
+        await callData.settle()
+        let suggestions = SuggestionsModel(callData: callData, logbook: app.model.logbook,
+                                           contest: app.model.contest, clock: ManualClock())
+        let box = FormBox()
+        suggestions.formSource = { box.form }
+        box.form.call = "DL1ABC"
+        box.form.contestExchange.put("zone", "14")
+        #expect(suggestions.callHistoryMismatches == [])
+        box.form.contestExchange.put("zone", "5")
+        #expect(suggestions.callHistoryMismatches
+                == [CallHistoryMismatch(field: "zone", typed: "5", listed: "14", owners: ["W1AW"])])
+        app.model.config.config.callHistoryLookupEnabled = false
+        #expect(suggestions.callHistoryMismatches == [])
+    }
 }

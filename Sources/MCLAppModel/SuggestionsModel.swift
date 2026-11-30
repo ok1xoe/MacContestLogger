@@ -73,6 +73,16 @@ public final class SuggestionsModel {
         return CallHistoryFill.userText(record)
     }
 
+    /// Swift-only (MCL-207): the typed exchange fields that disagree with the call history (another value listed for
+    /// the call, or a number listed for other calls) — a warning under the fields; logging is not blocked. Only in a
+    /// contest with the call history lookup enabled.
+    public var callHistoryMismatches: [CallHistoryMismatch] {
+        guard contest.isActive, callData.callHistoryLookupEnabled else { return [] }
+        let form: EntryForm = formSource()
+        return CallHistoryMismatch.of(form.call, form.contestExchange, contest.exchangeFields(call: form.call),
+                                      in: callData.callHistory)
+    }
+
     /// The spot calls of the cluster buffer (Kotlin `state.dxCluster.spots.snapshot().map { it.dxCall() }`).
     @ObservationIgnored public var spotCalls: @MainActor () -> [String] = { [] }
     /// The call in this window's call field (the manual lookup button's input).

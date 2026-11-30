@@ -197,6 +197,7 @@ private struct StripHintsView: View {
                 }
                 CallbookLineView(app: app, panel: panel)
                 CallHistoryLineView(panel: panel)
+                CallHistoryMismatchView(app: app, panel: panel)
                 UserTextLineView(app: app, panel: panel)
                 ReverseLookupView(app: app, panel: panel, focus: focus)
             }
