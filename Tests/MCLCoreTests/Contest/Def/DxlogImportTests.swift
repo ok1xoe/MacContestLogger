@@ -544,6 +544,24 @@ import Testing
         #expect(!result.notes.map(\.construct).contains("MULT FX"), "\(result.notes)")
     }
 
+    @Test func fieldFxBecomesNormalize() throws {
+        let result = Self.convert(Self.file("""
+            FIELD_RCVD_TYPE=MULT
+            FIELD_RCVD_FORMAT_FX=Helpers.Canada13($FIELDVALUE)
+            FIELD_RECINFO_VISIBLE=YES
+            FIELD_RECINFO_TYPE=NR
+            FIELD_RECINFO_FORMAT_FX=Helpers.PadNumber3($FIELDVALUE)
+            POINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1
+            """))
+        let check = Self.check(result)
+        #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
+        #expect(!result.notes.map(\.construct).contains("FIELD FX"), "\(result.notes)")
+        let fields = (check.definition?.exchange?.received ?? []).compactMap { $0 }
+        #expect(fields.compactMap(\.normalize) == ["alias(value, 'NF=NL;LB=NL')", "pad(value, 3)"], "\(result.yaml)")
+        let conditional = Self.convert(Self.file("FIELD_RCVD_TYPE=MULT\nFIELD_RCVD_CHECK_FORMAT_FX=!DEST->DXCC:^K$>>\"\""))
+        #expect(conditional.notes.map(\.construct).contains("FIELD FX"))
+    }
+
     // MARK: whole file
 
     @Test func okomLikeFileScoresAsTheRules() throws {

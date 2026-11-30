@@ -214,7 +214,7 @@ public enum Expression {
     fileprivate enum Function: Sendable {
         case min, max, round, floor, ceil, matches
         // Text functions (Swift-only, MCL-202): the result is text.
-        case left, right, skip, pad, upper, lastLetter, digits, concat, callArea
+        case left, right, skip, pad, upper, lastLetter, digits, concat, callArea, alias
     }
 
     /// Tree node. Chains (`||`, `&&`, `+ -`, `* /`) are arrays, not left-nested binary
@@ -332,10 +332,24 @@ public enum Expression {
             case .right: return .text(String(text(first).suffix(max(0, Int(number(second))))))
             case .skip: return .text(String(text(first).dropFirst(max(0, Int(number(second))))))
             case .pad:
-                // Left-pads with zeros to the length (`pad("7", 3)` = `007`); one argument: unchanged.
+                // Left-pads a number with zeros to the length (`pad("7", 3)` = `007`); text that is not all
+                // digits and one argument: unchanged (DXLog `PadNumber3`).
                 let value = JavaText.trim(text(first))
                 let width = secondNode == nil ? 0 : Int(number(second))
-                return .text(value.count >= width ? value : String(repeating: "0", count: width - value.count) + value)
+                guard !value.isEmpty, value.allSatisfy({ $0.isASCII && $0.isNumber }), value.count < width else {
+                    return .text(value)
+                }
+                return .text(String(repeating: "0", count: width - value.count) + value)
+            case .alias:
+                // A whole-value table `'NF=NL;LB=NL'` (case-insensitive); a value not listed stays.
+                let value = JavaText.trim(text(first))
+                for pair in text(second).split(separator: ";") {
+                    let sides = pair.split(separator: "=", maxSplits: 1).map { JavaText.trim(String($0)) }
+                    if sides.count == 2, sides[0].uppercased() == value.uppercased() {
+                        return .text(sides[1])
+                    }
+                }
+                return .text(value)
             case .upper: return .text(text(first).uppercased())
             case .lastLetter:
                 // The last letter of a call without a `/…` suffix (`OK1ABC/P` → `C`).
@@ -597,6 +611,7 @@ public enum Expression {
             case "digits": return .function(.digits, first, second)
             case "concat": return .function(.concat, first, second)
             case "callArea": return .function(.callArea, first, second)
+            case "alias": return .function(.alias, first, second)
             default: return .fail(arguments, illegal("Neznámá funkce: " + name))
             }
         }

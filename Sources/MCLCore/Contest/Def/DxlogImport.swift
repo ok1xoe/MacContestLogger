@@ -186,6 +186,8 @@ public enum DxlogImport {
         var required = false
         var workedClass: String?
         var regex: String?
+        /// `normalize` expression (DXLog `FIELD_…_FORMAT_FX`; MCL-202).
+        var normalize: String?
     }
 
     /// A received DXLog slot (`RCVD`, `RECINFO`…) → its field(s); a per-DXCC typed slot has one field per class.
@@ -674,6 +676,9 @@ public enum DxlogImport {
                     }
                     if let regex = field.regex {
                         parts.append("validation: { regex: " + quote(regex) + " }")
+                    }
+                    if let normalize = field.normalize {
+                        parts.append("normalize: " + quote(normalize))
                     }
                 }
                 return "    - { " + parts.joined(separator: ", ") + " }"
@@ -1319,8 +1324,23 @@ public enum DxlogImport {
                 note("OWN_MULT_VALID", "OWN_MULT_VALID is NO: a station with my own exchange multiplier counts in "
                      + "DXLog as no multiplier; not mapped.")
             }
-            if has("FIELD_RCVD_FORMAT_FX") || has("FIELD_RCVD_CHECK_FORMAT_FX") {
-                note("FIELD FX", "The received-field FX formatting is not mapped.")
+            // FIELD_<slot>_[CHECK_]FORMAT_FX: a `normalize` expression on the slot's received fields (MCL-202).
+            for slot in ["RCVD", "RECINFO", "RECINFO2", "RECINFO3"] {
+                let fxs = ["FIELD_\(slot)_CHECK_FORMAT_FX", "FIELD_\(slot)_FORMAT_FX"].map(value).filter { !$0.isEmpty }
+                guard !fxs.isEmpty else { continue }
+                let translated = fxs.map(Self.fieldNormalize)
+                guard translated.allSatisfy({ $0 != nil }), let ids = slots[slot]?.map(\.id), !ids.isEmpty else {
+                    note("FIELD FX", "FIELD_\(slot) FX formatting (\(fxs.joined(separator: "; "))) is not mapped.")
+                    continue
+                }
+                // CHECK runs before FORMAT in DXLog: the FORMAT expression over the CHECK result.
+                var expression = "value"
+                for item in translated.compactMap({ $0 }) {
+                    expression = item.replacingOccurrences(of: "value", with: expression)
+                }
+                for index in received.indices where ids.contains(received[index].id) {
+                    received[index].normalize = expression
+                }
             }
         }
 
@@ -1601,6 +1621,16 @@ public enum DxlogImport {
                 expression = "concat('\(prefix)', \(expression))"
             }
             return expression
+        }
+
+        /// A DXLog field FX (`FIELD_…_FORMAT_FX`) as a `normalize` expression, `nil` when not supported (MCL-202).
+        static func fieldNormalize(_ fx: String) -> String? {
+            switch fx.replacingOccurrences(of: " ", with: "") {
+            case "Helpers.Canada13($FIELDVALUE)": return "alias(value, 'NF=NL;LB=NL')"
+            case "Helpers.PadNumber3($FIELDVALUE)": return "pad(value, 3)"
+            case "Helpers.PadNumber2($FIELDVALUE)": return "pad(value, 2)"
+            default: return fx.contains(">>") ? nil : csharpKey(fx)
+            }
         }
 
         /// `RCVD`, `RECINFO`, `RECINFO2`, `RECINFO3` (a received slot), otherwise `nil`.

@@ -301,10 +301,16 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// A received field's default value (Swift-only key, N1MM's ARRL DX default power): the first rule whose
         /// `when` matches the worked station (no `when` = always) fills the empty field on the space bar.
         public var prefill: [PrefillRule?]?
+        /// A received field's value is rewritten by this expression before it is checked and scored (`value` = the
+        /// entered text, `call` = the worked call): `normalize: "pad(value, 3)"` (DXLog `FIELD_…_FORMAT_FX`;
+        /// MCL-202). An expression error keeps the entered text. Swift-only key.
+        public var normalize: String?
 
         public init(id: String?, type: FieldType?, required: Bool, source: FieldSource?,
                     appliesWhen: AppliesWhen?, validation: FieldValidation?, estimate: String? = nil,
-                    derive: String? = nil, split: Bool = false, prefill: [PrefillRule?]? = nil) {
+                    derive: String? = nil, split: Bool = false, prefill: [PrefillRule?]? = nil,
+                    normalize: String? = nil) {
+            self.normalize = normalize
             self.derive = derive
             self.split = split
             self.prefill = prefill
@@ -328,6 +334,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             derive = object.string("derive")
             split = object.bool("split") ?? false
             prefill = object.list("prefill", of: PrefillRule.self)
+            normalize = object.string("normalize")
         }
 
         /// `derive: lastCall2L` / `lastCallSuffix` (case-insensitive) of a `DERIVED` field.
@@ -938,7 +945,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
-        "countsAs", "ownCategoryMatches", "key",
+        "countsAs", "ownCategoryMatches", "key", "normalize",
     ]
 
     /// `requires`: the definition language level the definition needs.

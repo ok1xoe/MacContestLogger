@@ -20,6 +20,9 @@ import Testing
         #expect(try text("left(value, 10)", value: "JN79") == "JN79")
         #expect(try text("pad(value, 3)", value: "7") == "007")
         #expect(try text("pad(value, 2)", value: "123") == "123")
+        #expect(try text("pad(value, 3)", value: "AB") == "AB")      // not a number: unchanged
+        #expect(try text("alias(value, 'NF=NL;LB=NL')", value: "lb") == "NL")
+        #expect(try text("alias(value, 'NF=NL;LB=NL')", value: "ELBE") == "ELBE")
         #expect(try text("upper(value)", value: "abc") == "ABC")
         #expect(try text("lastLetter(value)", value: "OK1ABC/P") == "C")
         #expect(try text("lastLetter(value)", value: "PA/OK1XYZ") == "Z")
@@ -67,5 +70,16 @@ import Testing
         let second = try log("OK1AAB", "JN79XY")
         #expect(second.multipliers.map(\.isNew) == [false, true])
         #expect(try s.score().multTotal == 3)
+    }
+
+    /// A received field's `normalize` expression rewrites the value before it is checked and scored.
+    @Test func fieldNormalize() throws {
+        let yaml = Self.yaml.replacingOccurrences(of: "- { id: grid, type: TEXT }",
+                                                  with: "- { id: grid, type: TEXT, normalize: \"alias(value, 'JN=JO')\" }")
+            .replacingOccurrences(of: "  - { id: letters, set: ok_om_districts, from: callsign, scope: PER_BAND, key: \"lastLetter(value)\" }\n", with: "")
+        let s = try SessionFixture.session(yaml)
+        let result = try s.log(call: "OK1AAA", band: "2m", mode: "CW",
+                               receivedRaw: SessionFixture.raw(("rst", "599"), ("grid", "jn")))
+        #expect(result.multipliers.map(\.key) == ["JO"])
     }
 }
