@@ -43,3 +43,37 @@ cabrillo: { contestName: CQ-WPX-RTTY, sentOrder: [rst, nr], receivedOrder: [rst,
 ui:
   entryOrder: [call, nr]
   logColumns: [time, call, band, mode, rst, nr, points, mult]
+operating:
+  # CQ WPX RTTY Contest, rules 2026. VI.A: Single Operator „There is no limit on band
+  # changes." Multi-operator stations may operate the full 48 hours (rule II).
+  rules:
+  # VI.C.1 Multi-One: „A maximum of ten (10) band changes may be made in any clock hour
+  # (00 through 59 minutes)."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "ONE"
+    bandChange:
+      perHour: 10
+  # VI.C.2 Multi-Two: „Each transmitter may make a maximum of eight (8) band changes in
+  # any clock hour (00 through 59 minutes)."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "TWO"
+    bandChange:
+      perHour: 8
+  # VI.B.3 Classic overlay: „may operate up to 24 of the 48 hours - off times are a
+  # minimum of 60 minutes during which no QSO is logged." Before the general Single
+  # Operator rule: the first matching rule applies.
+  - when:
+      OPERATOR: "SINGLE-OP"
+      OVERLAY: "CLASSIC"
+    offTime:
+      minimumMinutes: 60
+      requiredMinutes: 1440
+  # II: „Single Operator stations may operate 30 of the 48 hours – off times must be a
+  # minimum of 60 minutes during which no QSO is logged."
+  - when:
+      OPERATOR: "SINGLE-OP"
+    offTime:
+      minimumMinutes: 60
+      requiredMinutes: 1080

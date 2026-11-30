@@ -43,3 +43,30 @@ cabrillo: { contestName: CQ-WW-RTTY, sentOrder: [rst, zone, state], receivedOrde
 ui:
   entryOrder: [call, zone, state]
   logColumns: [time, call, band, mode, rst, zone, state, points, mult]
+operating:
+  # CQ WW RTTY DX Contest, rules 2026. V.A: Single Operator „There is no limit on
+  # operating time or band changes."
+  rules:
+  # V.C.1 Multi-Single: „The run and multiplier transmitted signals may each make a
+  # maximum of 8 band changes per clock hour (00 through 59 minutes)." The app does not
+  # tell the run and the multiplier signal apart: the limit applies to the one shown.
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "ONE"
+    bandChange:
+      perHour: 8
+  # V.C.2 Multi-Two: „Each station/signal may make a maximum of 8 band changes in any
+  # clock hour (00 through 59 minutes)."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "TWO"
+    bandChange:
+      perHour: 8
+  # V.B.1 Classic overlay: „may operate up to 24 of the 48 hours -- off times are a
+  # minimum of 60 minutes during which no QSO is logged."
+  - when:
+      OPERATOR: "SINGLE-OP"
+      OVERLAY: "CLASSIC"
+    offTime:
+      minimumMinutes: 60
+      requiredMinutes: 1440

@@ -45,3 +45,16 @@ cabrillo: { contestName: IARU-HF, sentOrder: [rst, exch], receivedOrder: [rst, e
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, rst, exch, points, mult]
+operating:
+  # IARU HF World Championship Rules, version 1.21: Single Operator, Single Operator
+  # Unlimited and Multioperator Two Transmitter have no time or band-change limit
+  # („HCAT.4.2.3. There are no band change restrictions in this category").
+  rules:
+  # 6.4 / HCAT.4.1.3: „Multioperator, Single Transmitter stations must remain on a band
+  # and mode for at least 10 minutes before changing bands or modes. The 10-minute
+  # period begins when a contact is logged."
+  - when:
+      OPERATOR: "MULTI-OP"
+      TRANSMITTER: "ONE"
+    bandChange:
+      minimumMinutes: 10
