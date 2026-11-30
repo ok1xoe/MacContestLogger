@@ -25,7 +25,8 @@ Sicily (IT9), Shetland (GM/s), Bear Island (JW/b), Vienna Intl Ctr (4U1V), Afric
 Turkey (TA1). Its definitions use the multiplier set `cqww_countries`, which counts these as separate countries
 whatever the DXCC source is: the WAE entries are taken from the imported country list, otherwise from
 `~/dxcc-json/cty.dat`, otherwise from a copy built into the app (Club Log `cty.xml` and `dxcc.json` have no WAE
-entries). A contest that counts only DXCC entities uses `dxcc_entities`.
+entries). A contest that counts only DXCC entities uses `dxcc_entities`, which counts a WAE call under its DXCC
+entity (Sicily as Italy, Shetland as Scotland) even when `cty.dat` lists it apart.
 
 ## Warning: the log was filled with an older country table
 

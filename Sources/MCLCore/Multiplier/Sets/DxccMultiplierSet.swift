@@ -13,14 +13,38 @@ public final class DxccMultiplierSet: MultiplierSet {
     private let resolver: any DxccLookup
     private let order: [String]
     private let byKey: [String: MultiplierValue]
+    /// A WAE entity's key → its DXCC entity's key (MCL-176), for a source that has WAE entities of its own.
+    private let waeParent: [String: String]
+
+    /// The WAE entities of AD1C's `cty.dat` (`*` entries, see `WaeOverlay`) → the DXCC entity each belongs to.
+    /// The DXCC list counts them under that entity (Sicily is Italy); CQ WW counts them apart (`WaeCountriesSet`).
+    static let waeDxccParent: [String: String] = [
+        "IT9": "I", "IG9": "I", "GM/s": "GM", "JW/b": "JW", "4U1V": "OE", "TA1": "TA",
+    ]
 
     public init(id: String?, resolver: any DxccLookup) {
         self.id = id
         self.resolver = resolver
+        let entities: [DxccEntity] = resolver.entities()
+        var keyByCode: [String: String] = [:]
+        for entity in entities {
+            if let code = entity.countryCode, keyByCode[code] == nil {
+                keyByCode[code] = String(entity.entityCode)
+            }
+        }
+        var waeParent: [String: String] = [:]
+        for (wae, parent) in Self.waeDxccParent {
+            if let waeKey = keyByCode[wae], let parentKey = keyByCode[parent] {
+                waeParent[waeKey] = parentKey
+            }
+        }
+        self.waeParent = waeParent
         var order: [String] = []
         var byKey: [String: MultiplierValue] = [:]
-        for entity in resolver.entities() {
+        for entity in entities {
             let key = String(entity.entityCode)
+            // A WAE entity is no DXCC entity of its own.
+            if waeParent[key] != nil { continue }
             let value = MultiplierValue(key: key, label: entity.name, attributes: [
                 "countryCode": entity.countryCode ?? "",
                 "prefix": entity.primaryPrefix ?? "",
@@ -60,7 +84,8 @@ public final class DxccMultiplierSet: MultiplierSet {
 
     private func resolution(_ callsign: String?, _ resolved: DxccEntity?) -> Resolution {
         if let entity = resolved {
-            return .valid(String(entity.entityCode))
+            let key = String(entity.entityCode)
+            return .valid(waeParent[key] ?? key)
         }
         // Java "…" + callsign: null prints as "null"
         return .invalid("neznámá DXCC entita: " + (callsign ?? "null"))
