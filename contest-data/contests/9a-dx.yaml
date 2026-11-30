@@ -64,7 +64,7 @@ multipliers:
   - { id: zones,     set: itu_zones,     from: zone,     scope: PER_BAND_MODE, appliesWhen: { workedClass: dx } }
   - { id: counties,  set: hr_counties,   from: county,   scope: PER_BAND_MODE, appliesWhen: { workedClass: s9a },
       when: { not: { ownEntityIn: [497] } } }
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { ownEntityIn: [497] } }
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND_MODE, when: { ownEntityIn: [497] } }   # DXCC + WAE
 
 dupe: { scope: PER_BAND_MODE }
 

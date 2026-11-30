@@ -8,10 +8,11 @@
 #   Also left out: the definitions whose rules use the condition key workedMaritimeMobile, which rc1 would ignore
 #   (the condition would hold for every QSO): contests/cq-ww-cw.yaml, contests/cq-ww-ssb.yaml,
 #   contests/cq-ww-rtty.yaml, contests/ok-om-dx-cw.yaml, contests/ok-om-dx-ssb.yaml.
+#   Also left out: multiplier sets whose values file is a YAML list (rc1 reads values files as CSV) and the
+#   contests that use them: multipliers/hr_counties.yaml, contests/9a-dx.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
-contests/9a-dx.yaml
 contests/agcw-happy-new-year.yaml
 contests/agcw-qrp.yaml
 contests/all-asian-dx-cw.yaml
@@ -195,8 +196,8 @@ multipliers/ha_counties.yaml
 multipliers/hb_cantons.csv
 multipliers/hb_cantons.yaml
 multipliers/holyland_areas.yaml
-multipliers/hr_counties.yaml
 multipliers/iaru_hq.csv
+multipliers/hr_counties.yml
 multipliers/iaru_hq.yaml
 multipliers/inqp_counties.csv
 multipliers/inqp_counties.yaml
