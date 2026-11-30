@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }   # receivedEqualsSent (MCL-199)
 id: ok-ssb
 metadata:
   name: "OK SSB závod (OM SSB preteky)"
