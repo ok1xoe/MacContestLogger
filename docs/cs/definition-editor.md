@@ -118,8 +118,34 @@ omezením na země, `PointsPerContact` (pevné, pásmo, mód, kontinent, země, 
 číslování po pásmech, `IsWorkable`, obvyklý začátek a minimální přestávka. Vše, co nemá
 obdobu, je vypsáno v komentářích `# UDC:` nahoře — projděte je, upravte definici a uložte ji.
 Násobič nad seznamem sekcí, který aplikace nezná, dostane otevřenou sadu (`<id>_<list>`) v `multipliers/`; nahraďte
-ji skutečným seznamem (Importovat okresy…), až ho budete mít. Převodník DXLog z javové verze 1.1.1 převzat
-nebyl.
+ji skutečným seznamem (Importovat okresy…), až ho budete mít.
+
+## Převod souborů závodů DXLog.net
+
+Nástroj příkazové řádky `mcl-dxlog` převádí definice závodů DXLog.net (soubory `.txt` s řádky `KEY=VALUE` z adresáře
+`Contest` programu DXLog) na koncepty definic, po jednom souboru i celé adresáře:
+
+```bash
+swift run mcl-dxlog <soubor|adresář>... --out <adresář> [--contest-data contest-data] [--cty cty.dat]
+```
+
+Zapíše `contests/<id>.yaml` (id = název souboru malými písmeny), vygenerované sady násobičů do `multipliers/`
+(vložený seznam `[MULTIPLIERS START]` se stane sadou `dxlog_<id>` se souborem hodnot `KEY,Název`), `summary.tsv`
+(soubor, id, `ok` / `partial` / `fail`, počet nepřevedených konstrukcí, chyby) a `constructs.tsv` (nepřevedené
+konstrukce podle počtu souborů). Každý koncept se zkontroluje jako v editoru; `--contest-data` dodá známé sady a s
+`--cty` se každý regex DXCC ze souboru porovná s prefixy souboru zemí a spočítají se tři vzorová spojení.
+
+Převádí se: název, odkaz na pravidla, pásma, módy, délka, periody s pevným začátkem, minimální přestávka, číslování,
+`DOUBLE_QSO`, přijímaná pole (i typ podle země `DXCC:regex=MULT;!DXCC:regex=NR`, ze kterého se stanou třídy stanic),
+odesílaná pole a pořadí Cabrilla z `CABRILLO_LINE`, až tři násobiče (`DXCC`, `WPX`, `CQZONE`, `ITUZONE`, `HQ`,
+`CUSTOM`, `FIELD`, `CALLSIGN`, `LASTLETTER`; rozsah počítání, `…_EXCEPTION=…;NONE`, `…_BAND_BONUS`),
+`POINTS_FIELD_BAND_MODE` v pořadí jako pravidla `FIRST_MATCH` (vlastní / pracovaná země, stejný či jiný kontinent,
+kontinent, `/MM`, pásmo, mód, hodina, regexy přijatých polí, negace `!`), `POINTS_BAND_BONUS`, `POINTS_TYPE=QRB` a
+jednoduchý `SCORE_TOTAL_FX`. Násobič DXCC použije `cqww_countries` jen tehdy, když komentář v souboru zmiňuje WAE,
+jinak `dxcc_entities` (DXLog sám počítá seznam WAE, pokud není `DXCC_DB_USE_ARRL_LIST=YES`). Co převést nejde —
+výrazy `FX(…)`, podmínky na nastavení vlastní stanice (`CONFIG->EXCHANGE`, `CONFIG->CLASS`), regexy volaček, periody —
+je vypsáno v komentářích `# TODO(dxlog):` nahoře a nepřevedené bodové pravidlo zůstane jako komentář na svém místě.
+Koncept projděte, zkopírujte i s jeho sadami do adresáře dat závodů a otevřete v editoru.
 
 ## Aktualizace definic z internetu
 
