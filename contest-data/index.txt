@@ -122,6 +122,7 @@ contests/oceania-dx-ssb.yaml
 contests/ohio-qso-party.yaml
 contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
+contests/ok-qrp.yaml
 contests/ok-vhf-activity.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml

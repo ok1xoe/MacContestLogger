@@ -89,6 +89,7 @@ kopii a vyberete ji jako další soubor call history (Nastavení → Závod → 
 | SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | viz níže |
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | viz níže |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
+| OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | ne | [viz níže](#seznam-členů-ok-qrp-klubu) |
 
 Příkazy (`curl` a `mcl-lists convert`) jsou v [anglické stránce](../contest-lists.md#club-member-lists): CWops
 `--select "Callsign=call,Number=nr"`, SKCC `--delimiter '|' --select "call,skccnr=nr"` (číslo si nechá příponu
@@ -113,6 +114,26 @@ swift run mcl-lists check vrk_roster.yml
 `vrk_roster.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
 vyplní pole `exch`. Sloupec poznámek (`†`, `x` = zrušené členství) se vynechá, takže tyto řádky případně smažte ručně;
 řádek se dvěma značkami ohlásí `mcl-lists check`.
+
+### Seznam členů OK QRP klubu
+
+OK QRP závod – Memoriál OK1AIJ pozná člena podle členského čísla v přijatém kódu (vlastní pole `nr`, zapisuje se
+`012`, ne `FCR/012`), takže se správně počítá i bez seznamu. Seznam členů zveřejňuje klub na
+[okqrp.fud.cz/members.html](http://okqrp.fud.cz/members.html) se jmény, a proto součástí dat závodů není. Aby se
+členské číslo vyplnilo po zadání značky, stáhněte stránku, vyberte z ní řádky seznamu (číslo, značka a jméno oddělené
+tabulátorem), převeďte je bez jmen na značky a čísla a čísla doplňte na tři číslice:
+
+```bash
+curl -sL http://okqrp.fud.cz/members.html | iconv -f windows-1250 -t utf-8 | grep -E $'^[0-9]+\t' > okqrp.tsv
+swift run mcl-lists convert --type MEMBERS --from tsv okqrp.tsv --columns nr,call,- --id okqrp_members \
+    --contests ok-qrp --name "OK QRP club member numbers" -o okqrp_members.yml
+perl -pi -e 's/, "(\d+)"\]$/sprintf(", \"%03d\"]", $1)/e' okqrp_members.yml
+swift run mcl-lists check okqrp_members.yml
+```
+
+`okqrp_members.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
+vyplní pole `nr`. Seznam obsahuje i neaktivní členy; značku uvedenou dvakrát (dvě čísla) ohlásí `mcl-lists check`,
+nadbytečný řádek smažte ručně.
 
 ## `mcl-lists`
 
