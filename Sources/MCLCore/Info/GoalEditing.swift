@@ -22,7 +22,8 @@ public enum GoalEditing {
     /// - Throws: `JavaDateTimeException` at the edges of the `Instant` range, like `GoalSet.hoursOf`.
     public static func hours(contestStart: JavaInstant?, definition: ContestDefinition?)
         throws(JavaDateTimeException) -> [Int32] {
-        let duration: Int = definition?.period?.durationHours ?? defaultContestHours
+        // `durationMinutes` (MCL-211) counts a part of an hour as a whole one.
+        let duration: Int = definition?.period?.wholeHours ?? defaultContestHours
         return try GoalSet.hoursOf(contestStart, Int32(truncatingIfNeeded: duration))
     }
 

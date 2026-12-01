@@ -3158,5 +3158,8 @@
  "Řešení potíží…": "Fehlerbehebung…",
  "Nejčastější příčiny, proč se rádio nepřipojí, a co s nimi": "Die häufigsten Gründe, warum sich das Funkgerät nicht verbindet, und was zu tun ist",
  "Nesouhlasí s call history: %s": "Abweichung von der Call History: %s",
- "patří %s": "gehört zu %s"
+ "patří %s": "gehört zu %s",
+ "Délka: %s min": "Dauer: %s min",
+ "period.durationMinutes musí být kladné": "period.durationMinutes muss positiv sein",
+ "period.durationHours má být %s (durationMinutes zaokrouhlené nahoru na celé hodiny)": "period.durationHours sollte %s sein (durationMinutes auf ganze Stunden aufgerundet)"
 }

@@ -3158,5 +3158,8 @@
  "Řešení potíží…": "Troubleshooting…",
  "Nejčastější příčiny, proč se rádio nepřipojí, a co s nimi": "The most common reasons why the radio does not connect, and what to do",
  "Nesouhlasí s call history: %s": "Call history mismatch: %s",
- "patří %s": "belongs to %s"
+ "patří %s": "belongs to %s",
+ "Délka: %s min": "Length: %s min",
+ "period.durationMinutes musí být kladné": "period.durationMinutes must be positive",
+ "period.durationHours má být %s (durationMinutes zaokrouhlené nahoru na celé hodiny)": "period.durationHours should be %s (durationMinutes rounded up to whole hours)"
 }

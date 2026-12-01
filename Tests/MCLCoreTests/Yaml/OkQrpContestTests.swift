@@ -20,7 +20,8 @@ import Testing
     /// Logs a QSO; `district` nil = a foreign station (no district sent), `mbr` nil = not a club member.
     @discardableResult
     static func log(_ session: ContestSession, _ call: String, pwr: String = "10", district: String?,
-                    mbr: String? = nil, band: String = "80m", mode: String = "CW") throws -> ContestSession.LogResult {
+                    mbr: String? = nil, band: String = "80m", mode: String = "CW",
+                    at: Date = at) throws -> ContestSession.LogResult {
         var pairs: [(String?, String?)] = [("rst", "599"), ("pwr", pwr)]
         if let district { pairs.append(("district", district)) }
         if let mbr { pairs.append(("nr", mbr)) }
@@ -141,6 +142,15 @@ import Testing
     }
 
     /// The Cabrillo contest name from the rules (`CONTEST: OK-QRP`).
+    /// The contest runs 0600-0730 UTC: a QSO at 07:29 counts, one at 07:30 scores nothing.
+    @Test func qsosAfterTheEndScoreNothing() throws {
+        let session = try Self.session()
+        #expect(try Self.log(session, "OK1ABC", district: "BPV", at: Self.at + 89 * 60).points == 1)
+        let late = try Self.log(session, "OK1DEF", district: "FCR", at: Self.at + 90 * 60)
+        #expect(!late.workable && late.points == 0)
+        #expect(SessionFixture.newMultipliers(late) == 0)
+    }
+
     @Test func cabrilloName() throws {
         let definition = try Self.session().definition
         #expect(definition.cabrillo?.contestName == "OK-QRP")
