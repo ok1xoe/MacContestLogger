@@ -3,9 +3,9 @@ id: darc-xmas
 metadata:
   name: "DARC Christmas Contest (XMAS)"
   organizer: "DARC"
-  description: "26 December, 0830-1059 UTC; 80 and 40 m, CW and SSB. Each station once per band (MIXED class: once per band in each mode). German stations send RS(T) + DOK (NM = non-member), others RS(T) + serial. 1 point per QSO. Multipliers per band (MIXED: per band and mode): DOKs + WPX prefixes. Sprint rule: the CQ-calling station must QSY after the QSO - not enforced. Simplifications: the period is 2.5 h but the definition can only say 3 h (stop at 1059 UTC); max 20 band/mode changes not checked; the Cabrillo sent exchange is written for a non-German entrant (RST + serial)."
+  description: "26 December, 0830-1059 UTC; 80 and 40 m, CW and SSB. Each station once per band (MIXED class: once per band in each mode). German stations send RS(T) + DOK (NM = non-member), others RS(T) + serial. 1 point per QSO. Multipliers per band (MIXED: per band and mode): DOKs + WPX prefixes. Sprint rule: the CQ-calling station must QSY after the QSO - not enforced. Simplifications: max 20 band/mode changes not checked; the Cabrillo sent exchange is written for a non-German entrant (RST + serial)."
   officialUrl: "https://www.darc.de/der-club/referate/conteste/weihnachtswettbewerb/rules/"
-period: { durationHours: 3, startTime: "0830" }
+period: { durationHours: 3, durationMinutes: 150, startTime: "0830" }   # older apps read the hours (rounded up)
 bands: [80m, 40m]
 modes: [CW, SSB]
 

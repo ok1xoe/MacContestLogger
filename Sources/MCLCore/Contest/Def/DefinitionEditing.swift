@@ -131,7 +131,9 @@ public enum DefinitionEditing {
         out.append(line("Název: %s", definition.metadata?.name ?? "—"))
         out.append(line("Pásma: %s", join(definition.bands)))
         out.append(line("Módy: %s", join(definition.modes)))
-        if let hours = definition.period?.durationHours {
+        if let minutes = definition.period?.durationMinutes {
+            out.append(line("Délka: %s min", String(minutes)))
+        } else if let hours = definition.period?.durationHours {
             out.append(line("Délka: %s h", String(hours)))
         }
         if let exchange = definition.exchange {

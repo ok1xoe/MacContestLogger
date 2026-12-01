@@ -159,6 +159,11 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     ///   Beware: the baseline (3.1) and the assignment both claim `1.5` → 1 — measured that it is **not**.
     public struct Period: YamlDecodable, Equatable, Sendable {
         public var durationHours: Int?
+        /// The exact contest length in minutes for a contest that does not last whole hours (`90` for 0600-0730 UTC,
+        /// MCL-211). When set it is used instead of `durationHours`. Swift-only key read only from the mapping form;
+        /// an older app ignores it and keeps using `durationHours`, so a published definition sets both, the hours
+        /// rounded up (`durationHours: 2, durationMinutes: 90`) — it needs no `requires`.
+        public var durationMinutes: Int?
         public var sessions: Sessions?
         /// N1MM `StartOfContest`: the weekday (`MON`…`SUN`) and the UTC time (`hhmm`) the contest usually starts on —
         /// the New contest dialog proposes the next such date. Swift-only keys.
@@ -166,11 +171,28 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var startTime: String?
 
         public init(durationHours: Int?, sessions: Sessions? = nil, startWeekday: String? = nil,
-                    startTime: String? = nil) {
+                    startTime: String? = nil, durationMinutes: Int? = nil) {
             self.durationHours = durationHours
+            self.durationMinutes = durationMinutes
             self.sessions = sessions
             self.startWeekday = startWeekday
             self.startTime = startTime
+        }
+
+        /// The contest length in seconds: `durationMinutes` when set, otherwise `durationHours`; `nil` without either
+        /// (the contest has no end). For an hour-only definition it is exactly `durationHours * 3600` as before.
+        public var lengthSeconds: Int64? {
+            if let minutes = durationMinutes {
+                return Int64(minutes) * 60
+            }
+            return durationHours.map { Int64($0) * 3_600 }
+        }
+
+        /// The length in whole hours, a part of an hour counted as a whole one (`durationMinutes: 90` → 2) — the
+        /// clock hours of the goal editor. `durationHours` when there are no minutes.
+        public var wholeHours: Int? {
+            guard let minutes = durationMinutes else { return durationHours }
+            return minutes <= 0 ? minutes / 60 : (minutes + 59) / 60
         }
 
         public init?(yamlNode node: YamlNode) {
@@ -179,7 +201,8 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
                 guard let object = node.object() else { return nil }
                 self = Period(durationHours: object.int("durationHours").map(Int.init),
                               sessions: object.decode("sessions", as: Sessions.self),
-                              startWeekday: object.string("startWeekday"), startTime: object.string("startTime"))
+                              startWeekday: object.string("startWeekday"), startTime: object.string("startTime"),
+                              durationMinutes: object.int("durationMinutes").map(Int.init))
             case .int(let value, _):
                 guard let exact = Int32(exactly: value) else {
                     node.typeMismatch("číslo \(value) je mimo rozsah int (délka závodu v hodinách)")

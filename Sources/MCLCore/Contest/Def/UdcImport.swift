@@ -202,6 +202,10 @@ public enum UdcImport {
                     var minutes = (end.day * 1_440 + end.minutes) - (start.day * 1_440 + start.minutes)
                     if minutes <= 0 { minutes += 7 * 1_440 }
                     parts.insert("durationHours: " + String(Int((Double(minutes) / 60).rounded(.up))), at: 0)
+                    if minutes % 60 != 0 {
+                        // The exact length; older apps keep the hours rounded up (MCL-211).
+                        parts.insert("durationMinutes: \(minutes)", at: 1)
+                    }
                 }
             } else if has("StartOfContest") {
                 note("StartOfContest '\(value("StartOfContest"))' is not understood.")

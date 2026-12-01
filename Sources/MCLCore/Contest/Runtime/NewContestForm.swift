@@ -8,7 +8,7 @@ import Foundation
 /// - BAND defaults to `ALL`; MODE to `MIXED` when the definition offers it (more than one mode), otherwise the first
 ///   mode option, otherwise `""`;
 /// - the end is today's UTC midnight plus `period.durationHours`, **not** the stored start plus the duration;
-///   without a duration it is `""`;
+///   without a duration it is `""`; `period.durationMinutes` (Swift-only, MCL-211) replaces the hours when set;
 /// - the saved setup keeps only the form fields — TOUR, skeds and bonus stations of an earlier setup are dropped
 ///   (Kotlin builds a fresh `ContestSetup()`).
 public struct NewContestForm: Equatable, Sendable {
@@ -71,14 +71,14 @@ public struct NewContestForm: Equatable, Sendable {
         if let start = expectedStart(definition, now: now), !savedStartIsCurrent(saved, definition, now: now) {
             // N1MM: the start defaults to the next weekday the contest usually starts on (`period.startWeekday`).
             form.startedAt = format(epochSecond: start)
-            form.endedAt = definition.period?.durationHours.map { format(epochSecond: start + Int64($0) * 3_600) } ?? ""
+            form.endedAt = definition.period?.lengthSeconds.map { format(epochSecond: start + $0) } ?? ""
             return form
         }
         form.startedAt = nonBlank(saved?.startedAt) ?? format(epochSecond: midnight)
         if let ended = nonBlank(saved?.endedAt) {
             form.endedAt = ended
-        } else if let hours = definition.period?.durationHours {
-            form.endedAt = format(epochSecond: midnight + Int64(hours) * 3_600)
+        } else if let length = definition.period?.lengthSeconds {
+            form.endedAt = format(epochSecond: midnight + length)
         } else {
             form.endedAt = ""
         }
@@ -109,8 +109,8 @@ public struct NewContestForm: Equatable, Sendable {
         guard let text = nonBlank(saved?.startedAt), let start = epochSecond(text) else {
             return false
         }
-        let hours = Int64(definition.period?.durationHours ?? 0)
-        return start + hours * 3_600 >= Int64(now.timeIntervalSince1970)
+        let length: Int64 = definition.period?.lengthSeconds ?? 0
+        return start + length >= Int64(now.timeIntervalSince1970)
     }
 
     /// `"yyyy-MM-dd HH:mm"` (UTC) → epoch seconds; `nil` when unreadable.

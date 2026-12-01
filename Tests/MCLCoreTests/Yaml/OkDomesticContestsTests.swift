@@ -140,12 +140,15 @@ import Testing
         let again = try Self.cuc(s, "OK1IF", minute: 15)
         #expect(!again.dupe && again.points == 1)
         #expect(try Self.cuc(s, "OK1DDQ/Q", minute: 20).points == 2)
-        let late = try Self.cuc(s, "OK2XYZ", minute: 31)
+        // The period is 30 minutes (`durationMinutes`, MCL-211); the `workable` window decides the score: 17:59
+        // counts, 18:00 does not.
+        #expect(try Self.cuc(s, "OK2AAA", minute: 29).points == 1)
+        let late = try Self.cuc(s, "OK2XYZ", minute: 30)
         #expect(!late.workable && late.points == 0)
         let score = try s.score()
-        #expect(score.qsoPoints == 6)
+        #expect(score.qsoPoints == 7)
         #expect(score.multTotal == 0)
-        #expect(score.total == 6)
+        #expect(score.total == 7)
     }
 
     // MARK: - SNP Anniversary Contest

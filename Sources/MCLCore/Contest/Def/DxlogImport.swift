@@ -374,10 +374,15 @@ public enum DxlogImport {
         mutating func period() -> [String] {
             var parts: [String] = []
             if has("CONTEST_LENGTH") {
-                if let minutes = Int(value("CONTEST_LENGTH")), minutes > 0, minutes % 60 == 0 {
-                    parts.append("durationHours: \(minutes / 60)")
+                if let minutes = Int(value("CONTEST_LENGTH")), minutes > 0 {
+                    parts.append("durationHours: \((minutes + 59) / 60)")
+                    if minutes % 60 != 0 {
+                        // The exact length; older apps keep the hours rounded up (MCL-211).
+                        parts.append("durationMinutes: \(minutes)")
+                    }
                 } else {
-                    note("CONTEST_LENGTH", "CONTEST_LENGTH=\(value("CONTEST_LENGTH")) is not whole hours.")
+                    note("CONTEST_LENGTH",
+                         "CONTEST_LENGTH=\(value("CONTEST_LENGTH")) is not a positive number of minutes.")
                 }
             }
             var periods = false

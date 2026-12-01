@@ -50,7 +50,23 @@ public enum ContestValidator {
         validateCabrillo(def, &r, sentIds, recvIds)
         validateStationClasses(def, &r)
         validateParts(def, &r)
+        validateDurationMinutes(def, &r)
         return r
+    }
+
+    /// `period.durationMinutes` (Swift only, MCL-211; checked last so the Java findings keep their order): a positive
+    /// length, and `durationHours` next to it, if given, is the minutes rounded up to whole hours — the length an
+    /// older app, which ignores the minutes, uses.
+    private static func validateDurationMinutes(_ def: ContestDefinition, _ r: inout ValidationReport) {
+        guard let minutes = def.period?.durationMinutes else { return }
+        if minutes <= 0 {
+            r.error("period.durationMinutes musí být kladné")
+            return
+        }
+        let hours: Int = (minutes + 59) / 60
+        if let given = def.period?.durationHours, given != hours {
+            r.warning("period.durationHours má být \(hours) (durationMinutes zaokrouhlené nahoru na celé hodiny)")
+        }
     }
 
     /// `scoring.parts` (Swift only, checked last so the Java findings keep their order): every part has an id and

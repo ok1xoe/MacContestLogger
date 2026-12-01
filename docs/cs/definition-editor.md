@@ -34,7 +34,7 @@ neopravíte. Na jiný soubor lze přepnout jen bez neuložených změn.
 schemaVersion: 1
 id: my-contest                 # = název souboru
 metadata: { name: "Můj závod", organizer: "", officialUrl: "" }
-period: { durationHours: 24 }  # bez period = bez konce; sezení: sessions: { start: "1200", minutes: 30 }
+period: { durationHours: 24 }  # bez period = bez konce; 90 min: durationHours: 2, durationMinutes: 90; sezení: sessions: { start: "1200", minutes: 30 }
 bands: [80m, 40m, 20m]
 modes: [CW, SSB]
 exchange:
@@ -94,6 +94,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `callHistory: cwops_members.yml` | seznam členů klubu (seznam `MEMBERS` v `multipliers/`) přimíchaný do call history, dokud je závod otevřený (viz [call-history.md](call-history.md#seznam-členů-závodu)); starší verze klíč ignorují | call history z Associated Files |
 | přijaté pole `split: true` | hodnota `A/B/C` (stanice na hranici okresů) zapíše jedno QSO za každou část; kratší část převezme úvodní znaky první části (`ORDES/JEF` = `ORDES` + `ORJEF`) | county line 7QP |
 | `period: { startWeekday: SAT, startTime: "1200" }` | dialog Nový závod navrhne jako začátek nejbližší takové datum (ledaže závod od uloženého začátku ještě běží) | `StartOfContest` |
+| `period: { durationHours: 2, durationMinutes: 90 }` | závod, který netrvá celé hodiny (0600-0730 UTC): `durationMinutes` je přesná délka a má přednost před `durationHours` pro konec v dialogu Nový závod, pro to, zda závod od uloženého začátku ještě běží, pro hodiny editoru cílů (započatá hodina se počítá) a pro souhrn v editoru. Verze bez tohoto klíče ho přeskočí a použijí `durationHours`, proto zveřejněná definice uvádí obojí, hodiny zaokrouhlené nahoru (kontrola upozorní, když nesouhlasí). Délka nerozhoduje o tom, zda spojení boduje — k tomu slouží `workable: { timeBetween: "1730-1759" }` | `StartOfContest` / `EndOfContest` |
 
 **Volná výměna** (`freeForm: true`, ARRL Sweepstakes): napište výměnu do jednoho pole tak, jak ji slyšíte, např.
 `123 A 72 OH`, `A 123 OH 72` nebo `123A 72OH`. Každé slovo jde do prvního pole, do kterého se hodí a které je ještě prázdné: napřed

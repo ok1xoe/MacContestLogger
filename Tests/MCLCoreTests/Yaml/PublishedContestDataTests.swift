@@ -328,6 +328,36 @@ import Testing
         #expect(missing.isEmpty, "\(missing)")
     }
 
+    /// MCL-211: `period.durationMinutes` is not a level-2 key — v0.9.0-rc1 ignores it and reads `durationHours` as
+    /// before, so a definition using it stays in `index.txt` as long as it also gives `durationHours`, the minutes
+    /// rounded up to whole hours. The guard turns red for a definition with the minutes alone or with other hours.
+    @Test func definitionsWithMinutesGiveRc1TheHoursRoundedUp() throws {
+        #expect(!ContestDefinition.engineLevel2Keys.contains("durationMinutes"))
+        func problem(_ definition: ContestDefinition) -> Bool {
+            guard let minutes = definition.period?.durationMinutes else { return false }
+            return minutes <= 0 || definition.period?.durationHours != (minutes + 59) / 60
+        }
+        var using: [String] = []
+        for definition in try ContestCatalog.fromDir(Self.root.appendingPathComponent("contests")) {
+            guard definition.period?.durationMinutes != nil else { continue }
+            using.append(definition.id ?? "?")
+            #expect(!problem(definition), "\(definition.id ?? "?"): durationHours must be the minutes rounded up")
+            // What rc1 reads: the same definition without the minutes — the hours rounded up.
+            var rc1 = definition
+            rc1.period?.durationMinutes = nil
+            #expect(rc1.period?.lengthSeconds == Int64(definition.period?.wholeHours ?? 0) * 3_600)
+        }
+        #expect(Set(using).isSuperset(of: ["cuc", "ok-qrp", "rsgb-80m-cc-cw"]))
+        let listed = Set(try Self.indexEntries("index.txt"))
+        #expect(listed.isSuperset(of: ["contests/cuc.yaml", "contests/ok-qrp.yaml", "contests/rsgb-80m-cc-cw.yaml"]))
+        // The guard can turn red.
+        var alone = try ContestDefinitionLoader.loadFile(Self.root.appendingPathComponent("contests/ok-qrp.yaml"))
+        alone.period?.durationHours = nil
+        #expect(problem(alone))
+        alone.period?.durationHours = 1
+        #expect(problem(alone))
+    }
+
     /// MCL-195: a definition's `callHistory` names a published `MEMBERS` list that passes `mcl-lists check`, holds
     /// only a call and a number (no names or places of members), and loads as a call history that fills the
     /// contest's exchange field. CWT names the CWops list.

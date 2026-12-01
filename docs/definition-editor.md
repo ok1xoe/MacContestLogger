@@ -34,7 +34,7 @@ errors. You can switch to another file only without unsaved changes.
 schemaVersion: 1
 id: my-contest                 # = název souboru
 metadata: { name: "Můj závod", organizer: "", officialUrl: "" }
-period: { durationHours: 24 }  # bez period = bez konce; sezení: sessions: { start: "1200", minutes: 30 }
+period: { durationHours: 24 }  # bez period = bez konce; 90 min: durationHours: 2, durationMinutes: 90; sezení: sessions: { start: "1200", minutes: 30 }
 bands: [80m, 40m, 20m]
 modes: [CW, SSB]
 exchange:
@@ -94,6 +94,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `callHistory: cwops_members.yml` | the club's member list (a `MEMBERS` list in `multipliers/`) merged into the call history while the contest is open (see [call-history.md](call-history.md#a-contests-member-list)); older versions ignore the key | Associated Files call history |
 | received field `split: true` | a value `A/B/C` (a station on a county line) logs one QSO per part; a shorter part takes the first part's leading characters (`ORDES/JEF` = `ORDES` + `ORJEF`) | 7QP county line |
 | `period: { startWeekday: SAT, startTime: "1200" }` | the New contest dialog proposes the next such date as the start (unless the saved start is still running) | `StartOfContest` |
+| `period: { durationHours: 2, durationMinutes: 90 }` | a contest that does not last whole hours (0600-0730 UTC): `durationMinutes` is the exact length and wins over `durationHours` for the New contest end, whether a saved start is still running, the goal editor's hours (a started hour counts) and the editor summary. Versions without the key ignore it and use `durationHours`, so a published definition gives both, the hours rounded up (the check warns when they do not match). The length does not decide whether a QSO scores — use `workable: { timeBetween: "1730-1759" }` for that | `StartOfContest` / `EndOfContest` |
 
 **Free-form exchange** (`freeForm: true`, ARRL Sweepstakes): type the exchange into the one box as it is heard, e.g.
 `123 A 72 OH`, `A 123 OH 72` or `123A 72OH`. Each word goes to the first field it fits that is still empty: fields
