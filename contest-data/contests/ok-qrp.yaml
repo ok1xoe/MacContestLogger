@@ -13,6 +13,9 @@ stationClasses:
   - { id: okom, when: { dxccIn: [CZ, SK, OK, OM] } }
   - { id: dx,   when: { not: { dxccIn: [CZ, SK, OK, OM] } } }
 
+# the contest period does not decide whether a QSO counts: a QSO after 0729 scores nothing by this rule
+workable: { timeBetween: "0600-0729" }
+
 exchange:
   sent:
     - { id: rst,   type: RST,  source: AUTO_RST }
