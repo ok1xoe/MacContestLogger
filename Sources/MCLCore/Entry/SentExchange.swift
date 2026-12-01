@@ -1,9 +1,14 @@
+import Foundation
+
 /// What the station sends in the active contest. Port of `sentExchangeText` and `sentExchangeFlat`
 /// of `ui/AppState.kt:3781-3810` without the Compose state: the caller passes the active definition,
 /// the setup of the active contest (`activeContestSetup()`), the mode and the serial number.
 ///
 /// Kotlin text semantics: `isNotBlank`/`ifBlank`/`trim` are Kotlin's (`KotlinText`, NBSP is whitespace),
 /// `Regex("\\s+")` is Java's ASCII `\s`.
+///
+/// `at` is the moment of the QSO (or now): a definition with `exchange.stages` sends the sent fields of the stage
+/// that moment is in (MCL-210); without `at`, or without stages, the definition is used as is.
 ///
 /// Leniency versus Kotlin: a `nil` element of `exchange.sent` and a `nil` default value (a station
 /// key present with a JSON `null`) make Kotlin throw `NullPointerException`; here such an element is
@@ -16,8 +21,9 @@ public enum SentExchange {
     /// The `ROVER_QTH` value is the county line joined with `/` (`DAD/JEF`) when the county line is
     /// non-empty, otherwise the configured rover QTH as is (`config.station.roverQth`, not trimmed).
     public static func text(definition: ContestDefinition?, setup: ContestSetup?, mode: Mode, serial: Int,
-                            roverQth: String, countyLine: [String], lastCall: String? = nil) -> String {
-        guard let definition else {
+                            roverQth: String, countyLine: [String], lastCall: String? = nil,
+                            at: Date? = nil) -> String {
+        guard let definition = definition?.resolved(at: at) else {
             return ""
         }
         let qth: String = countyLine.isEmpty ? roverQth : countyLine.joined(separator: "/")
@@ -38,8 +44,8 @@ public enum SentExchange {
     /// position). `nil` outside a contest and when the definition has no sent fields — a list of
     /// fields that are all empty gives dashes (`"- -"`), not `nil`.
     public static func flat(definition: ContestDefinition?, setup: ContestSetup?, mode: Mode, serial: Int,
-                            rstSent: String, ownQth: String?, lastCall: String? = nil) -> String? {
-        guard let definition else {
+                            rstSent: String, ownQth: String?, lastCall: String? = nil, at: Date? = nil) -> String? {
+        guard let definition = definition?.resolved(at: at) else {
             return nil
         }
         let context = ExchangeContext(mode: mode, nextSerial: Int32(truncatingIfNeeded: serial),

@@ -58,10 +58,10 @@ public enum CategoryCatalog {
         return out
     }
 
-    /// Sent exchange fields to display (entered by the operator: `FROM_STATION` / `MANUAL`).
+    /// Sent exchange fields to display (entered by the operator: `FROM_STATION` / `MANUAL`), those of every stage.
     public static func sentFields(_ definition: ContestDefinition) -> [ContestDefinition.ExchangeField] {
         var out: [ContestDefinition.ExchangeField] = []
-        for field in definition.exchange?.sent ?? [] {
+        for field in definition.allSentFields {
             if let field, field.source == .FROM_STATION || field.source == .MANUAL {
                 out.append(field)
             }

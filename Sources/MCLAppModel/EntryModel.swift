@@ -283,7 +283,7 @@ public final class EntryModel {
     public var sentExchangeText: String {
         SentExchange.text(definition: contest.definition, setup: contest.activeSetup, mode: form.mode,
                           serial: logbook.nextSerial(band: band), roverQth: config.config.station.roverQth,
-                          countyLine: countyLine, lastCall: logbook.rows.last?.call)
+                          countyLine: countyLine, lastCall: logbook.rows.last?.call, at: now())
     }
 
     // MARK: - typing
@@ -481,7 +481,7 @@ public final class EntryModel {
     /// (`receivedEqualsSent`, MCL-199) see it while typing. The serial is not known yet; no condition reads it.
     var previewSent: String? {
         SentExchange.flat(definition: contest.definition, setup: contest.activeSetup, mode: form.mode, serial: 0,
-                          rstSent: form.rstSent, ownQth: previewQth)
+                          rstSent: form.rstSent, ownQth: previewQth, at: now())
     }
 
     var previewQth: String? {
@@ -775,13 +775,14 @@ public final class EntryModel {
         let mode: Mode = form.mode
         let rstSent: String = form.rstSent
         let lastCall: String? = logbook.rows.last?.call
+        let stageAt: Date = at ?? now()   // the stage of the QSO's moment picks the sent exchange (MCL-210)
         return QsoAssembly.contestQsos(
             form: form, fields: fields, rstFieldIds: EntryForm.rstFieldIds(fields), serial: serial, runMode: runMode,
             countyLine: countyLine, usesRoverQth: contest.usesRoverQth, roverQth: config.config.station.roverQth,
             note: note, at: at
         ) { qth in
             SentExchange.flat(definition: definition, setup: setup, mode: mode, serial: serial, rstSent: rstSent,
-                              ownQth: qth, lastCall: lastCall)
+                              ownQth: qth, lastCall: lastCall, at: stageAt)
         }
     }
 

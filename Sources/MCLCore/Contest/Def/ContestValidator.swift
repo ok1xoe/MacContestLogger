@@ -52,7 +52,36 @@ public enum ContestValidator {
         validateParts(def, &r)
         validateDurationMinutes(def, &r)
         validateIncludeOwn(def, &r, sentIds)
+        validateStages(def, &r)
         return r
+    }
+
+    /// `exchange.stages` (Swift only, MCL-210; checked last so the Java findings keep their order): needs
+    /// `period.sessions`, every entry has a `stage` number from 2 (stage 1 is `exchange.sent`) used once and a `sent`
+    /// list with as many fields as `exchange.sent` (the stored sent exchange is read by position).
+    private static func validateStages(_ def: ContestDefinition, _ r: inout ValidationReport) {
+        guard let stages = def.exchange?.stages, !stages.isEmpty else { return }
+        if def.period?.sessions == nil {
+            r.error("exchange.stages vyžaduje period.sessions")
+        }
+        let baseCount = def.exchange?.sent?.count ?? 0
+        var seen = Set<Int>()
+        for entry in stages {
+            guard let number = entry?.stage, number >= 2 else {
+                r.error("exchange.stages: stage musí být celé číslo od 2")
+                continue
+            }
+            if !seen.insert(number).inserted {
+                r.error("exchange.stages: duplicitní stage \(number)")
+            }
+            let sent = entry?.sent ?? []
+            if sent.count != baseCount {
+                r.error("exchange.stages stage \(number): sent musí mít stejný počet polí jako exchange.sent")
+            }
+            for field in sent {
+                checkField(field, &r, stationClassIds(def), "sent")
+            }
+        }
     }
 
     /// A multiplier's `includeOwn` (Swift only, MCL-209; checked last so the Java findings keep their order) names a

@@ -208,6 +208,26 @@ import Testing
         #expect(score.total == 120)
     }
 
+    /// The sent exchange follows the stage by itself (MCL-210): postcode + initials until 0500 UTC, then district +
+    /// year of birth; the description no longer asks the operator to change the values by hand.
+    @Test func snpSentExchangeFollowsTheStage() throws {
+        let s = try Self.session("om-snp")
+        let definition = s.definition
+        #expect(definition.requires?.engine == 2)
+        #expect(definition.metadata?.description?.contains("change them") == false)
+        var setup = ContestSetup()
+        setup.sentExchange = ["qth": "03861", "info": "JM", "district": "MAR", "yob": "43"]
+        let start = Date(timeIntervalSince1970: TimeInterval(Self.snp))
+        func flat(_ minute: Double) -> String? {
+            SentExchange.flat(definition: definition, setup: setup, mode: .cw, serial: 37, rstSent: "599",
+                              ownQth: nil, at: start.addingTimeInterval(minute * 60))
+        }
+        #expect(flat(5) == "599 37 03861 JM")
+        #expect(flat(59) == "599 37 03861 JM")
+        #expect(flat(60) == "599 37 MAR 43")
+        #expect(flat(110) == "599 37 MAR 43")
+    }
+
     /// Only OM and OK stations; the exchange is a postcode or a district plus initials or two digits.
     @Test func snpWorkableStationsAndExchange() throws {
         let s = try Self.session("om-snp")

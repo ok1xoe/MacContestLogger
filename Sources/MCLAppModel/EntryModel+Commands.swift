@@ -1534,7 +1534,7 @@ extension EntryModel {
     /// Kotlin `cwExchange()` (`AS:1490-1503`): the sent fields without reports — `#` for the automatic serial,
     /// otherwise the setup's value (Kotlin-trimmed, empty skipped) — joined with a space.
     func cwExchange() -> String {
-        guard let definition = contest.definition else { return "" }
+        guard let definition = contest.definition?.resolved(at: now()) else { return "" }
         let station: [String: String] = contest.activeSetup?.sentExchange ?? [:]
         var parts: [String] = []
         for field in definition.exchange?.sent ?? [] {

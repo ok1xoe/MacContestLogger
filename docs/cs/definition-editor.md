@@ -81,6 +81,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `dupe: { byField: qth }` | přijaté pole je součástí dupe: mobilní stanice nebo rover v jiném okrese / čtverci je nová stanice | `DupeSqlString` |
 | `period.sessions: { start: "1200", minutes: 60, resetMultipliers: true }` | v každém sezení se násobiče počítají znovu | `ResetMultsEverySession` |
 | `period.sessions: { …, resetDupes: false }` | stanice spojená v dřívějším sezení zůstává opakovaným spojením (výchozí je, že se v každém sezení pracuje znovu); se `start: "0000", minutes: 1440` jsou sezení dny UTC | — |
+| `exchange: { stages: [ { stage: 2, sent: [ … ] } ] }` | jiná odesílaná výměna od pozdější fáze. Fáze je sezení z `period.sessions` počítané od začátku závodu (fáze 1 = první sezení, proto je `period.sessions` povinné): od fáze `stage` do další položky stanice posílá pole z `sent` té položky místo `exchange.sent`, které zůstává fází 1. Položka musí mít stejně polí jako `exchange.sent` (uložená odeslaná výměna se čte podle pořadí a `cabrillo.sentOrder` uvádí id z `exchange.sent`); přijatá pole jsou pro všechny fáze stejná. Nastavení závodu se ptá na pole všech fází najednou (pole `FROM_STATION` s různými id) a od začátku další fáze se podle ní samy řídí záhlaví zadávacího okna, CW výměna (`{EXCH}`) i odeslaná výměna uložená u každého spojení; čas před začátkem počítá jako fáze 1, čas po konci jako poslední fáze. Používá ji SNP Anniversary Contest (PSČ + iniciály, potom okres + rok narození) | — |
 | `numbering: { perBand: true }` | pořadové číslo běží na každém pásmu zvlášť; s `multiOpOnly: true` jen v kategorii s více vysílači (`MULTI-OP` s `UNLIMITED` / `DISTRIBUTED`) | `QsoNumbersByBand 1` / `2` |
 | `workable: { continentIs: EU }` | koho lze pracovat (libovolná podmínka); QSO mimo se zapíše s varováním a nemá body ani násobiče | `IsWorkable` |
 | přijaté pole `prefill: [ { when: { entityIn: [223] }, value: "400" }, { value: "100" } ]` | mezerník při opuštění pole volačky vloží do pole, dokud je prázdné, hodnotu prvního pravidla, jehož podmínka platí pro pracovanou stanici (pravidlo bez `when` platí vždy); napsaná hodnota se nikdy nenahradí. Definice ARRL DX (W/VE a DX) to používají pro výchozí výkon DX stanice (100 W; 200 W UA/UA2/UA9/UK/UN/UR; 400 W G/GM/GI/GD/GW; 500 W I/IS) | výchozí výkon ARRL DX |
@@ -195,10 +196,11 @@ Zveřejněná složka nese dva seznamy souborů:
   ignorovaly a pravidlo by platilo pro každé QSO. SSB liga používá u násobiče `includeOwn`: tyto verze by klíč
   ignorovaly a napočítaly o jeden násobič méně. VKV Provozní aktiv používá `includeOwn` také, ale v `index.txt`
   zůstává: bez klíče ho tyto verze počítají přesně jako dřív (bez vlastního čtverce).
+  SNP Anniversary Contest používá `exchange.stages`: tyto verze by po celý závod posílaly výměnu první fáze.
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
-`resetDupes`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+`resetDupes`, u výměny `stages`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie
