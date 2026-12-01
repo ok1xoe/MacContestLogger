@@ -91,6 +91,7 @@ local copy, which you choose as an additional call history file (Settings → Co
 | SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | no | see below |
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | no | see below |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, straight key contest | no | [see below](#the-vrk-member-list) |
+| OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | no | [see below](#the-ok-qrp-club-member-list) |
 
 ```bash
 # CWops: the roster on https://cwops.org/membership/member-roster-2/ as CSV (header row Callsign, Number)
@@ -155,6 +156,26 @@ swift run mcl-lists check dig_members.yml
 Choose `dig_members.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
 then fills the `mbr` field. `mcl-lists check` reports the rows of listeners (`SWL DL` and similar) and the calls that
 appear under more than one number; delete them by hand if you do not want them prefilled.
+
+### The OK QRP club member list
+
+The OK QRP contest (Memoriál OK1AIJ) recognises a member by the member number in the received exchange (its own
+field `nr`, typed as `012`, not `FCR/012`), so it scores correctly without any list. The club publishes its roster on
+[okqrp.fud.cz/members.html](http://okqrp.fud.cz/members.html) with names, so it is not part of the contest data. To
+have the member numbers filled in after a call is typed, download the page, take the roster rows (number, call and
+name separated by tabs), convert them to calls and numbers without the names and pad each number to three digits:
+
+```bash
+curl -sL http://okqrp.fud.cz/members.html | iconv -f windows-1250 -t utf-8 | grep -E $'^[0-9]+\t' > okqrp.tsv
+swift run mcl-lists convert --type MEMBERS --from tsv okqrp.tsv --columns nr,call,- --id okqrp_members \
+    --contests ok-qrp --name "OK QRP club member numbers" -o okqrp_members.yml
+perl -pi -e 's/, "(\d+)"\]$/sprintf(", \"%03d\"]", $1)/e' okqrp_members.yml
+swift run mcl-lists check okqrp_members.yml
+```
+
+Choose `okqrp_members.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
+then fills the `nr` field. The roster includes inactive members; a call listed twice (two numbers) is reported by
+`mcl-lists check`, so delete the extra row by hand.
 
 ## `mcl-lists`
 

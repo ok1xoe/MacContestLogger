@@ -127,6 +127,7 @@ contests/ok-kvpa.yaml
 contests/ok-om-dx-cw.yaml
 contests/ok-om-dx-ssb.yaml
 contests/ok-polni-den.yaml
+contests/ok-qrp.yaml
 contests/ok-ssb.yaml
 contests/ok-vhf-activity.yaml
 contests/ok1wc-memorial.yaml
