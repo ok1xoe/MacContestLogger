@@ -87,6 +87,7 @@ local copy, which you choose as an additional call history file (Settings → Co
 | Club | Contests | In `contest-data/` | Make it yourself |
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | see below |
+| DIG | DIG QSO Party HF and VHF, DIG Short Contests (`dig-qso-party-hf-cw`, `dig-qso-party-hf-ssb`, `dig-qso-party-vhf`, `dig-short-cw`, `dig-short-ssb`) | no | [see below](#the-dig-member-list) |
 | SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | no | see below |
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | no | see below |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, straight key contest | no | [see below](#the-vrk-member-list) |
@@ -130,6 +131,30 @@ swift run mcl-lists check vrk_roster.yml
 Choose `vrk_roster.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
 then fills the `exch` field. The note column (`†`, `x` for a cancelled membership) is left out, so delete those rows
 by hand if you do not want them prefilled; a row with two calls is reported by `mcl-lists check`.
+
+### The DIG member list
+
+The contests of the Diplom Interessen Gruppe (DIG) — the DIG QSO Party HF (CW and SSB), the DIG QSO Party VHF and the
+DIG Short Contests — recognise a member by the number in the `mbr` field (leave it empty for a non-member), so they
+score correctly without any list; leading zeros do not matter (`0042` is member 42). The club's list
+(<https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv>) also holds names and other personal data,
+so it is not part of the contest data. To have the member numbers filled in after a call is typed, download it and
+keep only the number and the call. The file has no header row and 16 comma-separated columns; the third is the DIG
+number and the fourth the call:
+
+```bash
+curl -L -o DIGLISTE.csv https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv
+swift run mcl-lists convert --type MEMBERS --from csv DIGLISTE.csv --id dig_members \
+    --columns -,-,nr,call,-,-,-,-,-,-,-,-,-,-,-,- \
+    --contests dig-qso-party-hf-cw,dig-qso-party-hf-ssb,dig-qso-party-vhf,dig-short-cw,dig-short-ssb \
+    --name "DIG member numbers" --source "https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv" \
+    -o dig_members.yml
+swift run mcl-lists check dig_members.yml
+```
+
+Choose `dig_members.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
+then fills the `mbr` field. `mcl-lists check` reports the rows of listeners (`SWL DL` and similar) and the calls that
+appear under more than one number; delete them by hand if you do not want them prefilled.
 
 ## `mcl-lists`
 

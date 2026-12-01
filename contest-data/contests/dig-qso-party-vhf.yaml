@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: dig-qso-party-vhf
+metadata:
+  name: "DIG QSO Party VHF"
+  organizer: "Diplom Interessen Gruppe (DIG)"
+  description: "First Saturday of May, 1300-1400 UTC, 2 m, CW, SSB and FM on simplex frequencies. Call CQ DIG. DIG members send RS(T) + DIG membership number + locator, non-members RS(T) + locator; each station once per band. 1 point per km. Multiplier: every DIG member worked. Score = distance points x members (no member worked gives 0). Logs in EDI format (File -> Export -> Export EDI). Simplified: the distance is rounded up, so a QSO within the same 6-character square counts 1 point; a member is recognised by a number in the mbr field (leave it empty for a non-member); the SWL category is not supported."
+  officialUrl: "https://diplom-interessen-gruppe.info/wp-content/uploads/2026/11/DIG_QSO_Party_English.pdf"
+period: { durationHours: 1, startWeekday: SAT, startTime: "1300" }
+bands: [2m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst,   type: RST,     source: AUTO_RST }
+    - { id: mymbr, type: TEXT,    source: FROM_STATION }   # own DIG membership number (members only)
+    - { id: loc,   type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST,     required: true }
+    - { id: mbr, type: INTEGER, required: false }          # DIG membership number; empty for a non-member
+    - { id: loc, type: LOCATOR, required: true, validation: { regex: "^[A-Ra-r]{2}[0-9]{2}[A-Xa-x]{2}$" } }
+
+scoring:
+  qsoPoints:
+    # 1 point per km
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: {}, value: { perKm: { field: loc, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: members, set: dig_members, from: mbr, scope: ONCE, label: "DIG members", when: { fieldPresent: mbr } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: DIG-QSO-PARTY-VHF, sentOrder: [rst, mymbr, loc], receivedOrder: [rst, mbr, loc] }
+ui:
+  entryOrder: [call, mbr, loc]
+  logColumns: [time, call, band, mode, rst, mbr, loc, points, mult]

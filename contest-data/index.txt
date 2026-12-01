@@ -63,6 +63,11 @@ contests/darc-wag.yaml
 contests/darc-xmas.yaml
 contests/ddfm-50.yaml
 contests/delaware-qso-party.yaml
+contests/dig-qso-party-hf-cw.yaml
+contests/dig-qso-party-hf-ssb.yaml
+contests/dig-qso-party-vhf.yaml
+contests/dig-short-cw.yaml
+contests/dig-short-ssb.yaml
 contests/dx-satellite.yaml
 contests/dx-serial.yaml
 contests/dx.yaml
@@ -189,6 +194,7 @@ multipliers/cqww_countries.yaml
 multipliers/cwops_members.yml
 multipliers/cwt_exchange.yaml
 multipliers/deqp_counties.yaml
+multipliers/dig_members.yaml
 multipliers/dme_municipalities.yaml
 multipliers/dok.yaml
 multipliers/dok_districts.yaml
