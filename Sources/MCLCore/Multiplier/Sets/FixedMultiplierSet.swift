@@ -26,18 +26,22 @@ public final class FixedMultiplierSet: MultiplierSet {
     /// Values with the attribute `countsAs: <key>` (Swift-only): another spelling of that key, not a value of its
     /// own (CQP: a California county counts as the multiplier CA).
     private let aliases: [String: String]
+    /// `closed: true` of the definition (MCL-208): a value outside the list does not count.
+    private let closed: Bool
 
     /// - Parameters:
     ///   - keyType: `nil` → `TEXT`.
     ///   - keyPattern: Java regex; the whole value must match (`matches()`).
+    ///   - closed: the list is complete — an unknown value is flagged but does not count (Swift-only, MCL-208).
     ///   - keyLength: if positive, the key is truncated after validation to the first N
     ///     UTF-16 units (a 4-character locator → a 2-character field); `nil`, `0`
     ///     and a negative number mean do not truncate.
     /// - Throws: `MultiplierError.invalidPattern` for a faulty `keyPattern` —
     ///   like the Java constructor (`PatternSyntaxException`), not only on use.
     public init(id: String?, keyType: MultiplierSetDefinition.KeyType?, values: [MultiplierValue],
-                keyPattern: String?, keyLength: Int? = nil) throws(MultiplierError) {
+                keyPattern: String?, keyLength: Int? = nil, closed: Bool = false) throws(MultiplierError) {
         self.id = id
+        self.closed = closed
         self.keyType = keyType ?? .TEXT
         if let keyPattern {
             do {
@@ -63,6 +67,8 @@ public final class FixedMultiplierSet: MultiplierSet {
     }
 
     public var enumerable: Bool { true }
+
+    public var countsUnknownValues: Bool { !closed }
 
     public var values: [MultiplierValue] { byKey.entries.compactMap(\.value) }
 

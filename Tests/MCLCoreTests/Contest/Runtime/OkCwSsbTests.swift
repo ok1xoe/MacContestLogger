@@ -49,6 +49,21 @@ import Testing
         #expect(try s.score().multTotal == 1)
     }
 
+    /// A made-up district (QQQ) is flagged unknown and is no multiplier (MCL-208); a Slovak district counts.
+    @Test(arguments: [("ok-cw", "CW"), ("ok-ssb", "SSB")])
+    func unknownDistrictIsNoMultiplier(_ id: String, _ mode: String) throws {
+        let s = try Self.session(id)
+        let unknown = try Self.log(s, "OK1ABC", "QQQ", band: "80m", mode: mode, at: Self.start)
+        #expect(unknown.points == 1)
+        #expect(SessionFixture.newMultipliers(unknown) == 0)
+        #expect(unknown.multipliers.map(\.state) == [.unknownAccepted])
+        #expect(SessionFixture.newMultipliers(try Self.log(s, "OM3ABC", "ZIL", band: "80m", mode: mode,
+                                                           at: Self.start + 60)) == 1)
+        #expect(SessionFixture.newMultipliers(try Self.log(s, "OK1DEF", "QQQ", band: "160m", mode: mode,
+                                                           at: Self.start + 120)) == 0)
+        #expect(try s.score().multTotal == 1)
+    }
+
     @Test func aStationOncePerBandAndStage() throws {
         let s = try Self.session("ok-cw")
         _ = try Self.log(s, "OK1ABC", "APA", band: "80m", mode: "CW", at: Self.start)

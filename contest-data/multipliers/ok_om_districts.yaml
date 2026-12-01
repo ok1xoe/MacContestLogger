@@ -7,3 +7,6 @@ metadata:
   name: "OK/OM okresy"
   description: "District codes of OK (76 districts + Prague 1-10) and OM (79 districts), from the official table in the contest rules."
 valuesFile: ok_om_districts.csv
+# The table is complete: an unknown code (a typo) is flagged and is no multiplier (MCL-208). Versions that do not
+# know the key ignore it and count the unknown code.
+closed: true

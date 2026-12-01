@@ -122,7 +122,7 @@ public final class MultiplierSetRegistry: Sendable {
             let values = try buildValues(definition, baseDir: baseDir)
             return try FixedMultiplierSet(id: definition.id, keyType: definition.keyType, values: values,
                                           keyPattern: definition.validation?.keyPattern,
-                                          keyLength: definition.keyLength)
+                                          keyLength: definition.keyLength, closed: definition.closed == true)
         case .EXTERNAL_DATA:
             return try buildExternal(definition)
         case .ALGORITHM:

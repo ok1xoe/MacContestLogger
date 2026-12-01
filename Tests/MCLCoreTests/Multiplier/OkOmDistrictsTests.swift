@@ -29,6 +29,14 @@ import Testing
         #expect(set.values.first { $0.key == "NIT" }?.label == "Nitra")
     }
 
+    /// The table is complete (`closed: true`, MCL-208): an unknown code does not count. Other sets keep counting it.
+    @Test func theListIsClosed() throws {
+        #expect(try Self.published().countsUnknownValues == false)
+        let dir = PublishedContestDataTests.root.appendingPathComponent("multipliers")
+        let registry = try MultiplierSetRegistry(dxcc: DxccMultiplierSetTests.Lookup()).loadDir(dir)
+        #expect(try registry.get("it_provinces").countsUnknownValues)
+    }
+
     /// Names by the official table of the contest rules (MCL-178): pairs that are easy to swap.
     @Test func namesFollowTheOfficialTable() throws {
         let set = try Self.published()

@@ -139,11 +139,16 @@ public struct MultiplierSetDefinition: YamlRecord, Equatable, Sendable {
     public var provider: Provider?
     public var algorithm: Algorithm?
     public var keyLength: Int?
+    /// `closed: true` (Swift-only, MCL-208): the list of a `FIXED` set is complete, so a value outside it is still
+    /// flagged unknown but does not count as a multiplier. Without the key (and in Java v1.1.1) an unknown value
+    /// counts. An app that does not know the key ignores it and keeps counting unknown values.
+    public var closed: Bool?
 
     public init(schemaVersion: Int = 0, id: String?, kind: SetKind?, keyType: KeyType? = nil,
                 enumerable: Bool? = nil, metadata: Meta? = nil, range: Range? = nil,
                 validation: Validation? = nil, values: [ValueDef?]? = nil, valuesFile: String? = nil,
-                provider: Provider? = nil, algorithm: Algorithm? = nil, keyLength: Int? = nil) {
+                provider: Provider? = nil, algorithm: Algorithm? = nil, keyLength: Int? = nil,
+                closed: Bool? = nil) {
         self.schemaVersion = schemaVersion
         self.id = id
         self.kind = kind
@@ -157,6 +162,7 @@ public struct MultiplierSetDefinition: YamlRecord, Equatable, Sendable {
         self.provider = provider
         self.algorithm = algorithm
         self.keyLength = keyLength
+        self.closed = closed
     }
 
     public init(yaml object: YamlObject) {
@@ -173,5 +179,6 @@ public struct MultiplierSetDefinition: YamlRecord, Equatable, Sendable {
         provider = object.decode("provider", as: Provider.self)
         algorithm = object.decode("algorithm", as: Algorithm.self)
         keyLength = object.int("keyLength").map(Int.init)
+        closed = object.bool("closed")
     }
 }
