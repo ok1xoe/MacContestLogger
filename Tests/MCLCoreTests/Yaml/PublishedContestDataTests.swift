@@ -134,13 +134,21 @@ import Testing
         "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
         "contests/xe-rtty.yaml",
         // the own district is no multiplier: `receivedEqualsSent` (MCL-199, MCL-203)
-        "contests/ok-cw.yaml", "contests/ok-ssb.yaml", "contests/ssb-liga.yaml",
+        "contests/ok-cw.yaml", "contests/ok-ssb.yaml",
+        // the own district always counts: `includeOwn` (MCL-209; before it `receivedEqualsSent` and `multTotal + 1`)
+        "contests/ssb-liga.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
     /// condition holds for every QSO (and its `not` for none). A definition using one is left out of `index.txt`.
     /// (The Swift-only keys from before this guard, e.g. `ownEntityIn`, are still published to rc1.)
     static let rc1UnknownConditionKeys: [String] = ContestDefinition.engineLevel2Keys
+
+    /// Definitions that use a level-2 key and still stay in `index.txt`, because v0.9.0-rc1, ignoring the key, scores
+    /// them exactly as the version published before the key: VKV Provozní aktiv without `includeOwn` (MCL-209) counts
+    /// the squares worked without the own square, as it always did. Removing it from `index.txt` would only stop rc1
+    /// from getting its later fixes (the updater keeps files it no longer lists).
+    static let rc1ScoresAsBefore: Set<String> = ["contests/ok-vhf-activity.yaml"]
 
     /// Algorithms of `kind: ALGORITHM` sets the released v0.9.0-rc1 builds; any other fails its whole `loadDir`.
     static let rc1Algorithms: Set<String> = ["wpx"]
@@ -218,7 +226,8 @@ import Testing
             let text = try String(contentsOf: url, encoding: .utf8)
             let check = DefinitionEditing.check(text, fileId: url.deletingPathExtension().lastPathComponent,
                                                 knownSets: known)
-            if check.hasErrors || Self.rc1UnknownConditionKeys.contains(where: { text.contains($0 + ":") }) {
+            let newKey = Self.rc1UnknownConditionKeys.contains(where: { text.contains($0 + ":") })
+            if check.hasErrors || (newKey && !Self.rc1ScoresAsBefore.contains(path)) {
                 problems.append(path)
             }
         }

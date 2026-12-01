@@ -106,6 +106,7 @@ public struct MultiplierEvaluator: Sendable {
         // A session of its own (resetMultipliers) goes after the band, so band weights still find the band.
         let scopeKey = ScopeKey.make(binding.scope, context) + (session.map { "|S\($0)" } ?? "")
         let fromCallsign = JavaChar.equalsIgnoreCase("callsign", binding.from)
+        let seeded = seedOwn(binding, set, scopeKey, context, &tracker)
 
         let resolution: Resolution
         if let value = binding.value {
@@ -134,7 +135,7 @@ public struct MultiplierEvaluator: Sendable {
         guard resolution.isValid else {
             return MultiplierEvalResult(bindingId: binding.id, setId: binding.set, key: nil, scopeKey: scopeKey,
                                         state: fromCallsign ? .suspicious : .invalidFormat,
-                                        countsAsMultiplier: false, isNew: false)
+                                        countsAsMultiplier: false, isNew: false, seededOwnKey: seeded)
         }
 
         let key = resolution.key
@@ -142,7 +143,8 @@ public struct MultiplierEvaluator: Sendable {
         // A closed set (`closed: true`, MCL-208): an unknown value is flagged but neither counts nor is tracked.
         if unknown && !set.countsUnknownValues {
             return MultiplierEvalResult(bindingId: binding.id, setId: binding.set, key: key, scopeKey: scopeKey,
-                                        state: .unknownAccepted, countsAsMultiplier: false, isNew: false)
+                                        state: .unknownAccepted, countsAsMultiplier: false, isNew: false,
+                                        seededOwnKey: seeded)
         }
         let already = tracker.isWorked(binding.trackerId, scopeKey, key)
         let state: MultiplierEvalResult.MultiplierState
@@ -155,6 +157,27 @@ public struct MultiplierEvaluator: Sendable {
             tracker.add(binding.trackerId, scopeKey, key)
         }
         return MultiplierEvalResult(bindingId: binding.id, setId: binding.set, key: key, scopeKey: scopeKey,
-                                    state: state, countsAsMultiplier: true, isNew: !already)
+                                    state: state, countsAsMultiplier: true, isNew: !already, seededOwnKey: seeded)
+    }
+
+    /// `includeOwn` (MCL-209): my own value of the sent field always counts — the first QSO the binding evaluates in a
+    /// scope puts it there (before its own value, so a QSO with my own value is not new). Returns the seeded key.
+    /// Nothing is seeded for an empty value, one the set cannot normalize, or one unknown to a `closed` set.
+    private static func seedOwn(_ binding: ContestDefinition.MultiplierBinding, _ set: any MultiplierSet,
+                                _ scopeKey: String, _ context: QsoContext,
+                                _ tracker: inout MultiplierTracker) -> String? {
+        guard let field = binding.includeOwn, let own = context.sent[field], !JavaText.isBlank(own) else { return nil }
+        let resolution = set.normalize(own)
+        guard resolution.isValid else { return nil }
+        let key = resolution.key
+        // Like a received value: an unknown value of a `closed` set (a typo) does not count.
+        if set.enumerable && !set.isExpected(key) && !set.countsUnknownValues {
+            return nil
+        }
+        if tracker.isWorked(binding.trackerId, scopeKey, key) {
+            return nil
+        }
+        tracker.add(binding.trackerId, scopeKey, key)
+        return key
     }
 }

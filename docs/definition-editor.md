@@ -73,6 +73,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |
 | a multiplier's `when: { not: { ownDxcc: true } }` | the multiplier counts only for QSOs meeting the condition — e.g. not for my own country, only for some countries (`dxccIn`) or continents | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
 | a multiplier's `countsAs: <id>` and `value: DX` | an exception of a multiplier: a second binding with its own `when`, set and source (or a fixed `value`) that counts into the multiplier `<id>` — e.g. US states, and `DX` once for all other stations | — |
+| a multiplier's `includeOwn: out` | my own value of the sent field `out` (my district, my locator square... from the sent exchange of the QSO) always counts as a multiplier: the first QSO in each scope of the multiplier (once / per band / per mode) puts it in, it counts in the score and in the multiplier count, and a QSO with that value is no new multiplier. An empty value, or one the set does not accept (a district not in the closed OK/OM list), adds nothing. SSB liga (own district) and VKV Provozní aktiv (own square on each band) use it | — |
 | a multiplier's `key: "left(value, 4)"` | the multiplier value is computed by an expression over the source (`value` = the field, or the call with `from: callsign`; `call` = the worked call; `dxcc`, `continent` and `prefixArea` of the worked station). Text functions: `left(x, n)`, `right(x, n)`, `skip(x, n)`, `pad(x, n)` (zeros on the left), `upper(x)`, `lastLetter(x)`, `digits(x)`, `concat(a, b)`, `callArea(x)` (the first digit after the prefix) | — |
 | a received field's `normalize: "pad(value, 3)"` | the entered value is rewritten by the expression before it is checked and scored (`value`, `call`); `pad` pads only numbers, `alias(value, 'NF=NL;LB=NL')` replaces whole values by a table | — |
 | `dupe: { none: true }` | no dupe check, a station may be worked any number of times | `DupeType 4` |
@@ -194,11 +195,14 @@ The published directory carries two lists of files:
   and the contests that use them (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM) are therefore listed only in `index-v2.txt`, and so are the
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
-  OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW, OK SSB and SSB liga): those versions would ignore it and apply the rule to every QSO.
+  OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW, OK SSB): those versions would ignore it and apply the rule to every QSO.
+  SSB liga uses a multiplier's `includeOwn`: those versions would ignore it and score one multiplier too few.
+  VKV Provozní aktiv uses `includeOwn` too, but stays in `index.txt`: ignoring the key, those versions score it
+  exactly as before the key (without the own square).
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
-`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs` or `key`, a field's `normalize`, the sessions'
-`resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
+`normalize`, the sessions' `resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of

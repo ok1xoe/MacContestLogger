@@ -111,7 +111,10 @@ import Testing
     /// 1 point per QSO; the worked districts plus my own district, which always counts and is never counted twice.
     @Test func ssbLigaCountsMyOwnDistrictOnce() throws {
         let s = try Self.session("ssb-liga")
-        #expect(try Self.ssbLiga(s, "OK1ABC", "BRA").points == 1)
+        let first = try Self.ssbLiga(s, "OK1ABC", "BRA")
+        #expect(first.points == 1)
+        // The first QSO puts my own district in (`includeOwn`, MCL-209).
+        #expect(first.multipliers.map(\.seededOwnKey) == ["DPM"])
         #expect(SessionFixture.newMultipliers(try Self.ssbLiga(s, "OM2RL", "SKA", minute: 1)) == 1)
         // My own district worked: a point, but no multiplier of its own (it is already counted).
         let own = try Self.ssbLiga(s, "OK1DEF", "DPM", minute: 2)
@@ -120,8 +123,8 @@ import Testing
         #expect(SessionFixture.newMultipliers(try Self.ssbLiga(s, "OK5AW", "BRA", minute: 3)) == 0)
         let score = try s.score()
         #expect(score.qsoPoints == 4)
-        #expect(score.multTotal == 2)            // BRA, SKA
-        #expect(score.total == 12)               // 4 x (2 + own DPM)
+        #expect(score.multTotal == 3)            // BRA, SKA and my own DPM, shown in the count (MCL-209)
+        #expect(score.total == 12)               // 4 x 3, as before with `qsoPoints * (multTotal + 1)`
     }
 
     /// Each station once; stations outside OK/OM do not count.

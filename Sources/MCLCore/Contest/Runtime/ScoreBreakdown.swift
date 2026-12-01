@@ -40,6 +40,10 @@ public struct ScoreBreakdown: Sendable {
             for m in r.multipliers where m.isNew && m.countsAsMultiplier {
                 multCounts.put(m.bindingId, JavaMath.addInt(multCounts[m.bindingId] ?? 0, 1))
             }
+            // My own value (`includeOwn`, MCL-209) is credited to the QSO that seeded it.
+            for m in r.multipliers where m.seededOwnKey != nil {
+                multCounts.put(m.bindingId, JavaMath.addInt(multCounts[m.bindingId] ?? 0, 1))
+            }
         }
     }
 
