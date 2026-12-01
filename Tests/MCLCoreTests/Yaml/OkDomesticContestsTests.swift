@@ -68,6 +68,23 @@ import Testing
         #expect(score.total == 15)
     }
 
+    /// A made-up district (QQQ) is flagged unknown and is no multiplier (MCL-208); Czech and Slovak districts count.
+    @Test func holiceUnknownDistrictIsNoMultiplier() throws {
+        let s = try Self.session("holicky-pohar")
+        let unknown = try Self.holice(s, "OK1ABC", "QQQ")
+        #expect(unknown.points == 1)
+        #expect(SessionFixture.newMultipliers(unknown) == 0)
+        #expect(unknown.multipliers.map(\.state) == [.unknownAccepted])
+        #expect(SessionFixture.newMultipliers(try Self.holice(s, "OK2ABC", "GBM", minute: 1)) == 1)
+        #expect(SessionFixture.newMultipliers(try Self.holice(s, "OM3ABC", "KEA", minute: 2)) == 1)
+        // The unknown code was not tracked: entered again it is still no multiplier.
+        #expect(SessionFixture.newMultipliers(try Self.holice(s, "OK1DEF", "qqq", minute: 3)) == 0)
+        let score = try s.score()
+        #expect(score.qsoPoints == 4)
+        #expect(score.multTotal == 2)
+        #expect(score.total == 8)
+    }
+
     /// Each station once per mode; only OK/OL/OM stations.
     @Test func holiceDupesAndWorkableStations() throws {
         let s = try Self.session("holicky-pohar")

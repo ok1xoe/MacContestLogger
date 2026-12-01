@@ -1,7 +1,8 @@
 import Foundation
 
 /// Evaluates a QSO's multipliers. `preview` does not change the tracker (while typing), `commit` counts the new ones.
-/// A QSO is never blocked; unknown and suspicious values are accepted and flagged. Port of Java
+/// A QSO is never blocked; unknown and suspicious values are accepted and flagged (an unknown value of a `closed`
+/// set does not count, a Swift-only divergence, MCL-208). Port of Java
 /// `engine/MultiplierEvaluator.java`.
 ///
 /// The Java evaluator holds a **reference** to the tracker, which it shares with `ContestSession`. Here the tracker
@@ -137,9 +138,15 @@ public struct MultiplierEvaluator: Sendable {
         }
 
         let key = resolution.key
+        let unknown = set.enumerable && !set.isExpected(key)
+        // A closed set (`closed: true`, MCL-208): an unknown value is flagged but neither counts nor is tracked.
+        if unknown && !set.countsUnknownValues {
+            return MultiplierEvalResult(bindingId: binding.id, setId: binding.set, key: key, scopeKey: scopeKey,
+                                        state: .unknownAccepted, countsAsMultiplier: false, isNew: false)
+        }
         let already = tracker.isWorked(binding.trackerId, scopeKey, key)
         let state: MultiplierEvalResult.MultiplierState
-        if set.enumerable && !set.isExpected(key) {
+        if unknown {
             state = .unknownAccepted
         } else {
             state = already ? .knownAlreadyWorked : .knownNewMultiplier
