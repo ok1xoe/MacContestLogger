@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: cuc
+metadata:
+  name: "Cimrmanův Utajený Contest (CUC)"
+  organizer: "CUC team (cuctest.cz)"
+  description: "Weekly QRP CW sprint, every Monday 1730-1759 UTC in two 15-minute stages (1730-1744 and 1745-1759), 80 m CW (3535-3560 kHz). Call CUC, CQ CUC or TEST. Categories QRP (up to 5 W) and VLP (up to 1 W, the call is signed /Q). Exchange RST + three-digit serial (599001). SPRINT rule: after each QSO the station that called CQ leaves the frequency. Each station once per stage. 1 point per QSO, a QSO with a VLP station (/Q) 2 points; no multipliers; score = points. Simplified: the extra points of the stations named in the organiser's table for each round (advantaged and pile-up stations) and the 3 points for sending a log are not added; the SPRINT rule is not checked; QSOs after 1759 score nothing."
+  officialUrl: "http://www.cuctest.cz/"
+period:
+  durationHours: 1
+  startWeekday: MON
+  startTime: "1730"
+  sessions: { start: "1730", minutes: 15 }
+bands: [80m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,    source: AUTO_RST }
+    - { id: nr,  type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST,    required: true }
+    - { id: nr,  type: SERIAL, required: true }
+
+# the contest lasts 30 minutes (the period is counted in whole hours)
+workable: { timeBetween: "1730-1759" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(call, '^.*/Q$')" }, value: { fixed: 2 } }   # VLP station (up to 1 W)
+  total: "qsoPoints"
+
+# with sessions the dupe check runs per stage
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: CUC, sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, rst, nr, points]

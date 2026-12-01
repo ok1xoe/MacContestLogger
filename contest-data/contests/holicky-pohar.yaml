@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: holicky-pohar
+metadata:
+  name: "Holický pohár (Holice Cup)"
+  organizer: "Radioklub OK1KHL Holice and the town of Holice"
+  description: "Last Saturday of April, 0500-0600 UTC (from 2027; until 2026 0400-0600 UTC), 80 m CW (3520-3560 kHz, call TEST HP) and SSB (3700-3770 kHz); categories CW, SSB, MIXED (100 W), QRP (5 W, both modes) and SWL. Only OK/OL/OM stations, single operators. Exchange RS(T) + district (599 LVC, 59 DDO). 1 point per QSO; in the MIXED and QRP categories the same station counts once on CW and once on SSB. Multipliers: each different district (once, whichever mode). Score = points x multipliers. Simplified: in the CW and SSB categories only the QSOs in the category's mode count - log only that mode (a QSO on the other mode is counted here); the SWL category is not supported."
+  officialUrl: "http://www.ok1khl.com/view.php?cisloclanku=2027111101"
+period: { durationHours: 1, startWeekday: SAT, startTime: "0500" }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: out, type: TEXT, source: FROM_STATION }     # your district
+  received:
+    - { id: rst,      type: RST,      required: true }
+    - { id: district, type: DISTRICT, required: true }
+
+# only Czech and Slovak stations take part
+workable: { entityIn: [503, 504] }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: districts, set: ok_om_districts, from: district, scope: ONCE }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: HP, sentOrder: [rst, out], receivedOrder: [rst, district] }
+ui:
+  entryOrder: [call, district]
+  logColumns: [time, call, mode, rst, district, points, mult]

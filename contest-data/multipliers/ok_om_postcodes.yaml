@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: ok_om_postcodes
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "OK/OM postcodes (PSČ)"
+  description: "Open set: Czech and Slovak five-digit postcodes (PSČ) of the station's QTH, written without the space (03861), e.g. in the SNP Anniversary Contest. Each postcode counts once in its scope."
+validation: { keyPattern: "^[0-9]{5}$" }

@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: cav-letni-qrp
+metadata:
+  name: "Letní QRP závod na VKV (ČAV Summer VHF QRP Contest)"
+  organizer: "ČAV - Českoslovenští amatéři vysílači"
+  description: "Sunday of the first full weekend of August, 0700-1300 UTC, 144 MHz, CW and phone; international; categories single-op and multi-op. Max 10 W output, all equipment within 500 m. RS(T) + serial (from 001) + 6-character locator; 1 point per km, 1 point in the same locator; each station once. QSOs with stations that change their QTH during the contest (rovers, /R) score 0. Simplified: a rover is recognised only by /R in its call; logs go in EDI (REG1TEST) format."
+  officialUrl: "https://ok5cav.cz/index.php/letni-qrp-zavod-pravidla/"
+period: { durationHours: 6, startWeekday: SUN, startTime: "0700" }
+bands: [2m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,     source: AUTO_RST }
+    - { id: nr,  type: SERIAL,  source: AUTO_SERIAL }
+    - { id: loc, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST,     required: true }
+    - { id: nr,  type: SERIAL,  required: true }
+    - { id: loc, type: LOCATOR, required: true, validation: { regex: "^[A-Ra-r]{2}[0-9]{2}[A-Xa-x]{2}$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(call, '^.*/R$')" }, value: { fixed: 0 } }   # rover: 0 points
+      - { when: {}, value: { perKm: { field: loc, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: CAV-LETNI-QRP, sentOrder: [rst, nr, loc], receivedOrder: [rst, nr, loc] }
+ui:
+  entryOrder: [call, nr, loc]
+  logColumns: [time, call, mode, rst, nr, loc, points]
