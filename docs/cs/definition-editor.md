@@ -73,6 +73,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |
 | `when: { not: { ownDxcc: true } }` u násobiče | násobič se počítá jen u QSO splňujících podmínku — např. ne pro vlastní zemi, jen pro některé země (`dxccIn`) nebo kontinenty | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
 | `countsAs: <id>` a `value: DX` u násobiče | výjimka násobiče: druhá vazba s vlastním `when`, sadou a zdrojem (nebo pevnou hodnotou `value`), která se počítá do násobiče `<id>` — např. státy USA a jednou `DX` za všechny ostatní stanice | — |
+| `includeOwn: out` u násobiče | moje vlastní hodnota odesílaného pole `out` (můj okres, můj lokátorový čtverec… z odeslané výměny spojení) se vždy počítá jako násobič: vloží ji první QSO v každém rozsahu násobiče (jednou / na pásmo / na druh provozu), počítá se do skóre i do počtu násobičů a QSO s touto hodnotou není nový násobič. Prázdná hodnota nebo hodnota, kterou sada nepřijme (okres mimo uzavřený seznam OK/OM), nepřidá nic. Používá ji SSB liga (vlastní okres) a VKV Provozní aktiv (vlastní čtverec na každém pásmu) | — |
 | `key: "left(value, 4)"` u násobiče | hodnota násobiče se spočítá výrazem nad zdrojem (`value` = pole, nebo značka u `from: callsign`; `call` = značka protistanice; `dxcc`, `continent` a `prefixArea` protistanice). Textové funkce: `left(x, n)`, `right(x, n)`, `skip(x, n)`, `pad(x, n)` (nuly zleva), `upper(x)`, `lastLetter(x)`, `digits(x)`, `concat(a, b)`, `callArea(x)` (první číslice za prefixem) | — |
 | `normalize: "pad(value, 3)"` u přijatého pole | zadaná hodnota se před kontrolou a bodováním přepíše výrazem (`value`, `call`); `pad` doplňuje jen čísla, `alias(value, 'NF=NL;LB=NL')` nahradí celé hodnoty podle tabulky | — |
 | `dupe: { none: true }` | žádná kontrola dupe, stanici lze pracovat libovolněkrát | `DupeType 4` |
@@ -190,11 +191,13 @@ Zveřejněná složka nese dva seznamy souborů:
   Sady `last_letters` a `worked_calls` (algoritmy `lastLetter`, `callsign`)
   a závody, které je používají (EA QRP CW, OK DX RTTY, OK1WC Memorial,
   Russian YL-OM), jsou proto uvedené jen v `index-v2.txt`, stejně jako definice s podmínkou
-  `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent` (OK CW, OK SSB a SSB liga): tyto verze by ji
-  ignorovaly a pravidlo by platilo pro každé QSO.
+  `workedMaritimeMobile` (CQ WW CW, SSB a RTTY, OK-OM DX CW a SSB) nebo `receivedEqualsSent` (OK CW, OK SSB): tyto verze by ji
+  ignorovaly a pravidlo by platilo pro každé QSO. SSB liga používá u násobiče `includeOwn`: tyto verze by klíč
+  ignorovaly a napočítaly o jeden násobič méně. VKV Provozní aktiv používá `includeOwn` také, ale v `index.txt`
+  zůstává: bez klíče ho tyto verze počítají přesně jako dřív (bez vlastního čtverce).
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
-`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs` či `key`, u pole `normalize`, u sezení
+`callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
 `resetDupes`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 

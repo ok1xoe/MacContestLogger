@@ -27,9 +27,13 @@ public struct MultiplierEvalResult: Equatable, Sendable {
     public let state: MultiplierState
     public let countsAsMultiplier: Bool
     public let isNew: Bool
+    /// My own value (`includeOwn`, MCL-209) this QSO seeded into its scope: one more multiplier credited to this QSO
+    /// besides `key`. `nil` without `includeOwn` or once the scope holds the own value.
+    public let seededOwnKey: String?
 
     public init(bindingId: String?, setId: String?, key: String?, scopeKey: String, state: MultiplierState,
-                countsAsMultiplier: Bool, isNew: Bool) {
+                countsAsMultiplier: Bool, isNew: Bool, seededOwnKey: String? = nil) {
+        self.seededOwnKey = seededOwnKey
         self.bindingId = bindingId
         self.setId = setId
         self.key = key
@@ -43,7 +47,7 @@ public struct MultiplierEvalResult: Equatable, Sendable {
         left.state == right.state && left.countsAsMultiplier == right.countsAsMultiplier
             && left.isNew == right.isNew && same(left.bindingId, right.bindingId)
             && same(left.setId, right.setId) && same(left.key, right.key)
-            && JavaText.equals(left.scopeKey, right.scopeKey)
+            && JavaText.equals(left.scopeKey, right.scopeKey) && same(left.seededOwnKey, right.seededOwnKey)
     }
 
     /// Java `Objects.equals` over texts (by UTF-16).

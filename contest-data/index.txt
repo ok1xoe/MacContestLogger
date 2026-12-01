@@ -15,7 +15,10 @@
 #   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml,
 #   multipliers/xe_states.yaml, multipliers/xe_states_fmre.yaml, contests/arrl-10m.yaml, contests/xe-rtty.yaml.
 #   Also left out: the definitions using the condition key receivedEqualsSent (rc1 would drop every district
-#   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml, contests/ssb-liga.yaml.
+#   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml; and the one whose score needs the multiplier key
+#   includeOwn (rc1 would count one multiplier too few): contests/ssb-liga.yaml.
+#   contests/ok-vhf-activity.yaml uses includeOwn too but stays: rc1 ignores the key and scores it as before
+#   (without the own square).
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml

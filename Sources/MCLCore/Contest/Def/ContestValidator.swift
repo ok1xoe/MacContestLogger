@@ -51,7 +51,20 @@ public enum ContestValidator {
         validateStationClasses(def, &r)
         validateParts(def, &r)
         validateDurationMinutes(def, &r)
+        validateIncludeOwn(def, &r, sentIds)
         return r
+    }
+
+    /// A multiplier's `includeOwn` (Swift only, MCL-209; checked last so the Java findings keep their order) names a
+    /// sent exchange field.
+    private static func validateIncludeOwn(_ def: ContestDefinition, _ r: inout ValidationReport,
+                                           _ sentIds: Set<String>) {
+        for case let m? in def.multipliers ?? [] {
+            guard let own = m.includeOwn else { continue }
+            if !sentIds.contains(own) {
+                r.error("multiplier '\(m.id ?? "null")' includeOwn='\(own)' není id odesílaného exchange pole")
+            }
+        }
     }
 
     /// `period.durationMinutes` (Swift only, MCL-211; checked last so the Java findings keep their order): a positive

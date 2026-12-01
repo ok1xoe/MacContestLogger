@@ -1,9 +1,10 @@
 schemaVersion: 1
+requires: { engine: 2 }   # includeOwn (MCL-209)
 id: ok-vhf-activity
 metadata:
   name: "VKV Provozní aktiv (OK Activity Contest VHF-UHF-SHF)"
   organizer: "ČRK (evaluated by OK1KPA)"
-  description: "Third Sunday of every month, 0800-1100 UTC. RS(T) + serial + 6-char locator, each station once per band. Points by large-square rings: own square 2, adjacent squares 3, each further ring +1; multipliers = large squares per band (own square always counts); score per band = points x squares. Simplified: the ring is approximated from the distance (2 + round(km / 140)); the own square is not added automatically; points and squares of all bands are summed instead of per-band scores."
+  description: "Third Sunday of every month, 0800-1100 UTC. RS(T) + serial + 6-char locator, each station once per band. Points by large-square rings: own square 2, adjacent squares 3, each further ring +1; multipliers = large squares per band; your own square (from the locator you send) always counts on every band you work and is shown in the multiplier count (v0.9.0-rc1 and rc2 do not add it); score per band = points x squares. Simplified: the ring is approximated from the distance (2 + round(km / 140)); points and squares of all bands are summed instead of per-band scores."
   officialUrl: "https://ceskyradioklub.cz/zavody/vkv-zavody/podminky-vkv-zavodu/vkv-provozni-aktiv"
 period: { durationHours: 3, startWeekday: SUN, startTime: "0800" }
 bands: [2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
@@ -30,7 +31,7 @@ scoring:
   total: "qsoPoints * multTotal"
 
 multipliers:
-  - { id: squares, set: grid_squares, from: loc, scope: PER_BAND }
+  - { id: squares, set: grid_squares, from: loc, scope: PER_BAND, includeOwn: loc }   # own square always counts (MCL-209)
 
 numbering: { perBand: true }
 dupe: { scope: PER_BAND }

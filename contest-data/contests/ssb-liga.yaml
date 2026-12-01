@@ -1,10 +1,10 @@
 schemaVersion: 1
-requires: { engine: 2 }   # receivedEqualsSent (MCL-199)
+requires: { engine: 2 }   # includeOwn (MCL-209)
 id: ssb-liga
 metadata:
   name: "SSB liga"
   organizer: "OK1MZM"
-  description: "Monthly Czech-Slovak SSB contest: first Saturday of every month, 07:00-09:00 Czech/Slovak local time, 80 m SSB only (3620-3650 and 3700-3775 kHz); categories QRP (10 W input / 5 W output), QRO and SWL. Call CQ SSB Liga. Exchange RS + district (59 DPM). 1 point per complete QSO; QSOs with stations outside OK/OM do not count. Multipliers: the districts worked, and your own district always counts as one even if you do not work it. Score = points x multipliers. Simplified: times are set for winter (0600 UTC); in summer time the contest starts at 0500 UTC; your own district is added to the score (multipliers + 1) and is therefore never counted from a QSO, so the multiplier count shown is one less than the score uses; each station counts once; the SWL category is not supported."
+  description: "Monthly Czech-Slovak SSB contest: first Saturday of every month, 07:00-09:00 Czech/Slovak local time, 80 m SSB only (3620-3650 and 3700-3775 kHz); categories QRP (10 W input / 5 W output), QRO and SWL. Call CQ SSB Liga. Exchange RS + district (59 DPM). 1 point per complete QSO; QSOs with stations outside OK/OM do not count. Multipliers: the districts worked, and your own district always counts as one even if you do not work it. Score = points x multipliers. Your own district (the district you send) is counted as a multiplier from your first QSO and shown in the multiplier count; a QSO with a station in your own district is no new multiplier. Simplified: times are set for winter (0600 UTC); in summer time the contest starts at 0500 UTC; each station counts once; the SWL category is not supported."
   officialUrl: "http://ssbliga.nagano.cz/prop.php"
 period: { durationHours: 2, startWeekday: SAT, startTime: "0600" }
 bands: [80m]
@@ -23,12 +23,11 @@ workable: { entityIn: [503, 504] }
 
 scoring:
   qsoPoints: { mode: FIRST_MATCH, default: 1 }
-  # your own district is always a multiplier
-  total: "qsoPoints * (multTotal + 1)"
+  total: "qsoPoints * multTotal"
 
 multipliers:
   - { id: districts, set: ok_om_districts, from: district, scope: ONCE,
-      when: { not: { receivedEqualsSent: { field: district, sent: out } } } }   # counted in the + 1 above
+      includeOwn: out }   # your own district always counts (MCL-209)
 
 dupe: { scope: PER_BAND }
 
