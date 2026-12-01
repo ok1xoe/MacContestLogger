@@ -15,7 +15,7 @@
 #   contests/russian-ww-rtty.yaml, multipliers/sp_poviats.yaml, contests/sp-dx-rtty.yaml,
 #   multipliers/xe_states.yaml, multipliers/xe_states_fmre.yaml, contests/arrl-10m.yaml, contests/xe-rtty.yaml.
 #   Also left out: the definitions using the condition key receivedEqualsSent (rc1 would drop every district
-#   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml.
+#   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml, contests/ssb-liga.yaml.
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -47,6 +47,8 @@ contests/baltic-contest.yaml
 contests/bartg-hf-rtty.yaml
 contests/bartg-sprint-rtty.yaml
 contests/california-qso-party.yaml
+contests/cav-letni-qrp.yaml
+contests/cav-zimni-qrp.yaml
 contests/combined-qso-parties-may.yaml
 contests/cq-160-cw.yaml
 contests/cq-160-ssb.yaml
@@ -56,6 +58,7 @@ contests/cq-wpx-rtty.yaml
 contests/cq-wpx-ssb.yaml
 contests/cq-ww-vhf-digi.yaml
 contests/cq-ww-vhf.yaml
+contests/cuc.yaml
 contests/cwops-cw-open.yaml
 contests/cwops-cwt.yaml
 contests/darc-10m.yaml
@@ -80,6 +83,7 @@ contests/ft-challenge.yaml
 contests/gacw-wwsa.yaml
 contests/ha-dx.yaml
 contests/helvetia.yaml
+contests/holicky-pohar.yaml
 contests/holyland.yaml
 contests/hsc-cw.yaml
 contests/iaru-hf.yaml
@@ -123,6 +127,7 @@ contests/ohio-qso-party.yaml
 contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
 contests/ok-vhf-activity.yaml
+contests/om-snp.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml
 contests/pennsylvania-qso-party.yaml
@@ -244,6 +249,7 @@ multipliers/ohqp_mults.csv
 multipliers/ohqp_mults.yaml
 multipliers/ok_om_districts.csv
 multipliers/ok_om_districts.yaml
+multipliers/ok_om_postcodes.yaml
 multipliers/pa_provinces.csv
 multipliers/pa_provinces.yaml
 multipliers/pa_qsl_regions.csv

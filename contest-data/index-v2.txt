@@ -35,6 +35,8 @@ contests/baltic-contest.yaml
 contests/bartg-hf-rtty.yaml
 contests/bartg-sprint-rtty.yaml
 contests/california-qso-party.yaml
+contests/cav-letni-qrp.yaml
+contests/cav-zimni-qrp.yaml
 contests/combined-qso-parties-may.yaml
 contests/cq-160-cw.yaml
 contests/cq-160-ssb.yaml
@@ -47,6 +49,7 @@ contests/cq-ww-rtty.yaml
 contests/cq-ww-ssb.yaml
 contests/cq-ww-vhf-digi.yaml
 contests/cq-ww-vhf.yaml
+contests/cuc.yaml
 contests/cwops-cw-open.yaml
 contests/cwops-cwt.yaml
 contests/darc-10m.yaml
@@ -72,6 +75,7 @@ contests/ft-challenge.yaml
 contests/gacw-wwsa.yaml
 contests/ha-dx.yaml
 contests/helvetia.yaml
+contests/holicky-pohar.yaml
 contests/holyland.yaml
 contests/hsc-cw.yaml
 contests/iaru-hf.yaml
@@ -121,6 +125,7 @@ contests/ok-polni-den.yaml
 contests/ok-ssb.yaml
 contests/ok-vhf-activity.yaml
 contests/ok1wc-memorial.yaml
+contests/om-snp.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml
 contests/pennsylvania-qso-party.yaml
@@ -154,6 +159,7 @@ contests/skcc-sks.yaml
 contests/skcc-wes.yaml
 contests/sp-dx-rtty.yaml
 contests/sp-dx.yaml
+contests/ssb-liga.yaml
 contests/stew-perry.yaml
 contests/ten-ten-qso-party.yaml
 contests/ten-ten-sprint.yaml
@@ -253,6 +259,7 @@ multipliers/ohqp_mults.csv
 multipliers/ohqp_mults.yaml
 multipliers/ok_om_districts.csv
 multipliers/ok_om_districts.yaml
+multipliers/ok_om_postcodes.yaml
 multipliers/pa_provinces.csv
 multipliers/pa_provinces.yaml
 multipliers/pa_qsl_regions.csv

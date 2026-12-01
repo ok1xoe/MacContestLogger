@@ -134,7 +134,7 @@ import Testing
         "multipliers/xe_states.yaml", "multipliers/xe_states_fmre.yaml", "contests/arrl-10m.yaml",
         "contests/xe-rtty.yaml",
         // the own district is no multiplier: `receivedEqualsSent` (MCL-199, MCL-203)
-        "contests/ok-cw.yaml", "contests/ok-ssb.yaml",
+        "contests/ok-cw.yaml", "contests/ok-ssb.yaml", "contests/ssb-liga.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
