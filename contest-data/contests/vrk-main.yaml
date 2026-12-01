@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: vrk-main
+metadata:
+  name: "Hlavní závod VRK (VRK Main Contest)"
+  organizer: "Veterán Radio Klub (VRK) Brno"
+  description: "Second Sunday of March, 0600-0800 UTC, 80 m CW (3520-3560 kHz) and SSB (3620-3650 and 3700-3770 kHz), max 100 W; categories CW, SSB, MIX (both modes) and SWL. Call CQ VRK. VRK members send RS(T) + VRK + member number (59 VRK023), others RS(T) + serial. VRK members work from anywhere, other stations only from OK/OM. 1 point per QSO; each station once per mode. Multiplier: every VRK member worked, counted separately on CW and on SSB. Score = QSO points x multipliers. Simplified: a member is recognised by the received VRK + number (type it as one word, VRK023); the sent exchange is the station's fixed value - members enter VRK + their number, non-members who send a serial change the sent field to an automatic serial (duplicate the definition); the recommended frequency segments are not checked; the SWL category is not supported."
+  officialUrl: "https://docs.google.com/document/d/1xWElemzlDgF9iyF4XpqhBE4m18qDKe3Am-VcKqSvTF0"
+period: { durationHours: 2, startWeekday: SUN, startTime: "0600" }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,  source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }   # members: VRK + number (VRK023); others: serial
+  received:
+    - { id: rst,  type: RST,  required: true }
+    - { id: exch, type: TEXT, required: true,           # VRK + number or serial
+        validation: { regex: "^([Vv][Rr][Kk][0-9]{1,4}|[0-9]{1,4})$" } }
+
+# VRK members work from anywhere, other stations only from OK/OM
+workable:
+  anyOf:
+    - { entityIn: [503, 504] }
+    - { expr: "matches(exch, '^VRK[0-9]{1,4}$')" }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # every member worked; the CW and SSB multipliers add up
+  - { id: members, set: vrk_members, from: exch, scope: PER_MODE, label: "VRK members",
+      when: { expr: "matches(exch, '^VRK[0-9]{1,4}$')" } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: VRK, sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]
