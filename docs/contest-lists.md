@@ -87,8 +87,8 @@ local copy, which you choose as an additional call history file (Settings → Co
 | Club | Contests | In `contest-data/` | Make it yourself |
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | see below |
-| SKCC | Sprintathon, WES, QSO Party (no definitions yet) | no | see below |
-| Feld Hell Club | Feld Hell Sprints (no definitions yet) | no | see below |
+| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | no | see below |
+| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | no | see below |
 
 ```bash
 # CWops: the roster on https://cwops.org/membership/member-roster-2/ as CSV (header row Callsign, Number)
