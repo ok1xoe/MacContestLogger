@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: dig-short-ssb
+metadata:
+  name: "DIG Short Contest (Spring / Anniversary) — SSB"
+  organizer: "Diplom Interessen Gruppe (DIG)"
+  description: "The day after the CW section: the Thursday after the first Wednesday of June (Spring Contest; one week later if it clashes with the DIG/DSW meeting) and of October (Anniversary Contest), 1830-1930 UTC, 80 m only. Call CQ DIG. DIG members send RS + DIG membership number, non-members RS only; each station once in the section. Points: QSO with a DIG member 10, with a non-member 1. Multipliers: every DIG member worked plus the DXCC/WAE countries worked. Score = QSO points x (members + countries). Simplified: one definition for both contests (each date is a separate contest); a member is recognised by a number in the mbr field (leave it empty for a non-member); the SWL category is not supported. Uncertain: the Cabrillo CONTEST name is not given in the rules."
+  officialUrl: "https://diplom-interessen-gruppe.info/wp-content/uploads/2026/11/DIG_Short_Contests_English.pdf"
+period: { durationHours: 1, startWeekday: THU, startTime: "1830" }
+bands: [80m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst,   type: RS,   source: AUTO_RST }
+    - { id: mymbr, type: TEXT, source: FROM_STATION }   # own DIG membership number (members only)
+  received:
+    - { id: rst, type: RS,      required: true }
+    - { id: mbr, type: INTEGER, required: false }        # DIG membership number; empty for a non-member
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { fieldPresent: mbr }, value: { fixed: 10 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: members,   set: dig_members,    from: mbr,      scope: ONCE, label: "DIG members", when: { fieldPresent: mbr } }
+  - { id: countries, set: cqww_countries, from: callsign, scope: ONCE }   # DXCC + WAE
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: DIG-SHORT, sentOrder: [rst, mymbr], receivedOrder: [rst, mbr] }
+ui:
+  entryOrder: [call, mbr]
+  logColumns: [time, call, band, rst, mbr, points, mult]

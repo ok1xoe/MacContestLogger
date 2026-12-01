@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: dig-qso-party-hf-cw
+metadata:
+  name: "DIG QSO Party HF — CW"
+  organizer: "Diplom Interessen Gruppe (DIG)"
+  description: "Second full weekend of April: Saturday 1300-1600 UTC on 20, 15 and 10 m (14000-14060, 21000-21070, 28000-28070 kHz), Sunday 0700-0900 UTC on 80 m (3510-3560 kHz) and 0900-1100 UTC on 40 m (7000-7040 kHz). Call CQ DIG. DIG members send RST + DIG membership number, non-members RST only; each station once per band. Points: QSO with a DIG member 10, with a non-member 1. Multipliers: every DIG member worked, once regardless of band, plus the DXCC/WAE countries on each band. Score = QSO points x (members + countries). Simplified: the period runs from Saturday 1300 to Sunday 1100 UTC, and the band time windows and frequency segments are not checked; a member is recognised by a number in the mbr field (leave it empty for a non-member); the SWL category is not supported. Uncertain: the Cabrillo CONTEST name is not given in the rules."
+  officialUrl: "https://diplom-interessen-gruppe.info/wp-content/uploads/2026/11/DIG_QSO_Party_English.pdf"
+period: { durationHours: 22, startWeekday: SAT, startTime: "1300" }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst,   type: RST,  source: AUTO_RST }
+    - { id: mymbr, type: TEXT, source: FROM_STATION }   # own DIG membership number (members only)
+  received:
+    - { id: rst, type: RST,     required: true }
+    - { id: mbr, type: INTEGER, required: false }        # DIG membership number; empty for a non-member
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { fieldPresent: mbr }, value: { fixed: 10 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: members,   set: dig_members,    from: mbr,      scope: ONCE,     label: "DIG members", when: { fieldPresent: mbr } }
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND }   # DXCC + WAE
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: DIG-QSO-PARTY, sentOrder: [rst, mymbr], receivedOrder: [rst, mbr] }
+ui:
+  entryOrder: [call, mbr]
+  logColumns: [time, call, band, rst, mbr, points, mult]

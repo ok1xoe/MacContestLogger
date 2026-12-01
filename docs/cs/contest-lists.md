@@ -86,6 +86,7 @@ kopii a vyberete ji jako další soubor call history (Nastavení → Závod → 
 | Klub | Závody | V `contest-data/` | Vlastní kopie |
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | viz níže |
+| DIG | DIG QSO Party HF a VHF, DIG Short Contests (`dig-qso-party-hf-cw`, `dig-qso-party-hf-ssb`, `dig-qso-party-vhf`, `dig-short-cw`, `dig-short-ssb`) | ne | [viz níže](#seznam-členů-dig) |
 | SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | viz níže |
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | viz níže |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
@@ -113,6 +114,29 @@ swift run mcl-lists check vrk_roster.yml
 `vrk_roster.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
 vyplní pole `exch`. Sloupec poznámek (`†`, `x` = zrušené členství) se vynechá, takže tyto řádky případně smažte ručně;
 řádek se dvěma značkami ohlásí `mcl-lists check`.
+
+### Seznam členů DIG
+
+Závody Diplom Interessen Gruppe (DIG) — DIG QSO Party HF (CW a SSB), DIG QSO Party VHF a DIG Short Contests — poznají
+člena podle čísla v poli `mbr` (u nečlena zůstane prázdné), takže se správně počítají i bez seznamu; na úvodních
+nulách nezáleží (`0042` je člen 42). Seznam klubu
+(<https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv>) obsahuje i jména a další osobní údaje,
+proto součástí dat závodů není. Aby se členské číslo vyplnilo po zadání značky, stáhněte ho a nechte z něj jen číslo
+a značku. Soubor nemá řádek záhlaví a má 16 sloupců oddělených čárkou; třetí je číslo DIG a čtvrtý značka:
+
+```bash
+curl -L -o DIGLISTE.csv https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv
+swift run mcl-lists convert --type MEMBERS --from csv DIGLISTE.csv --id dig_members \
+    --columns -,-,nr,call,-,-,-,-,-,-,-,-,-,-,-,- \
+    --contests dig-qso-party-hf-cw,dig-qso-party-hf-ssb,dig-qso-party-vhf,dig-short-cw,dig-short-ssb \
+    --name "DIG member numbers" --source "https://diplom-interessen-gruppe.info/fileadmin/downloads/DIGLISTE.csv" \
+    -o dig_members.yml
+swift run mcl-lists check dig_members.yml
+```
+
+`dig_members.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
+vyplní pole `mbr`. `mcl-lists check` ohlásí řádky posluchačů (`SWL DL` apod.) a značky, které jsou pod více čísly;
+pokud je nechcete předvyplňovat, smažte je ručně.
 
 ## `mcl-lists`
 
