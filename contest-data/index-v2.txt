@@ -65,6 +65,7 @@ contests/eu-hf-championship.yaml
 contests/eu-psk-dx.yaml
 contests/eu-sprint-cw.yaml
 contests/eu-sprint-ssb.yaml
+contests/feld-hell-sprint.yaml
 contests/florida-qso-party.yaml
 contests/foc-old-school.yaml
 contests/ft-challenge.yaml
@@ -148,6 +149,9 @@ contests/sac-cw.yaml
 contests/sac-ssb.yaml
 contests/scc-rtty.yaml
 contests/school-club-roundup.yaml
+contests/skcc-qso-party.yaml
+contests/skcc-sks.yaml
+contests/skcc-wes.yaml
 contests/sp-dx-rtty.yaml
 contests/sp-dx.yaml
 contests/stew-perry.yaml
@@ -266,6 +270,7 @@ multipliers/ref_departments.csv
 multipliers/ref_departments.yaml
 multipliers/sevenqp_counties.csv
 multipliers/sevenqp_counties.yaml
+multipliers/skcc_numbers.yaml
 multipliers/sp_poviats.yaml
 multipliers/sp_poviats.yml
 multipliers/sp_provinces.csv

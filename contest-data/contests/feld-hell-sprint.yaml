@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: feld-hell-sprint
+metadata:
+  name: "Feld Hell Club Sprint"
+  organizer: "Feld Hell Club"
+  description: "Monthly, usually the third Saturday; the time and length change from sprint to sprint (set the start in New contest, the period here is 4 hours). All Hell modes (logged as DIGITAL), all non-WARC bands. Exchange: Feld Hell Club number (NONUM for non-members) + state/province/country + grid, and QRP when running at most 5 W (QRP stations may also sign /QRP). Points: member QSO 3, non-member 1, plus 2 for a QSO with a QRP station; each station once per band. Multipliers once per sprint: US states, Canadian provinces and territories, and DXCC countries (a DX station counts as its DXCC country). Total = QSO points x multipliers. The bonus points and changed multipliers of a single month's sprint are not counted."
+  officialUrl: "https://sites.google.com/site/feldhellclub/Home/contests/sprint-rules"
+period: { durationHours: 4, startWeekday: SAT }
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [DIGITAL]
+
+exchange:
+  sent:
+    - { id: nr,   type: TEXT,    source: FROM_STATION }   # Feld Hell Club number or NONUM
+    - { id: spc,  type: TEXT,    source: FROM_STATION }   # state / province / country
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+    - { id: pwr,  type: TEXT,    source: FROM_STATION }   # QRP, or empty
+  received:
+    - { id: nr,   type: TEXT,    required: true, validation: { regex: "^([0-9]{1,6}|[Nn][Oo][Nn][Uu][Mm]|[Nn][Oo][Nn][Ee])$" } }
+    - { id: spc,  type: TEXT,    required: true }
+    - { id: grid, type: LOCATOR, required: true }
+    - { id: pwr,  type: TEXT,    required: false }
+
+scoring:
+  qsoPoints:
+    mode: SUM
+    default: 1
+    rules:
+      - { when: { expr: "matches(nr, '^[0-9]+$')" },         value: { fixed: 3 } }   # member
+      - { when: { not: { expr: "matches(nr, '^[0-9]+$')" } }, value: { fixed: 1 } }   # non-member
+      - { when: { expr: "matches(pwr, '^[Qq][Rr][Pp]$') || matches(call, '/QRP$')" }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # W/VE (USA incl. Alaska and Hawaii, Canada) count the state / province, everyone else the DXCC country
+  - { id: states,    set: na_areas,      from: spc,      scope: ONCE, when: { entityIn: [291, 6, 110, 1] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { entityIn: [291, 6, 110, 1] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: FELD-HELL-SPRINT, sentOrder: [nr, spc, grid, pwr], receivedOrder: [nr, spc, grid, pwr] }
+ui:
+  entryOrder: [call, nr, spc, grid, pwr]
+  logColumns: [time, call, band, nr, spc, grid, pwr, points, mult]

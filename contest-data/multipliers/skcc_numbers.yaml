@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: skcc_numbers
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "SKCC member numbers"
+  description: "Open set: an SKCC member number as sent in the exchange, with the award suffix C (Centurion), T (Tribune) or S (Senator). The SKCC contests count the Centurions, Tribunes and Senators worked for their once-per-event bonus points with it; non-members send NONE."
+validation: { keyPattern: "^[0-9]{1,6}[CTS]?$" }

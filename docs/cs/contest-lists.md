@@ -86,8 +86,8 @@ kopii a vyberete ji jako další soubor call history (Nastavení → Závod → 
 | Klub | Závody | V `contest-data/` | Vlastní kopie |
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | viz níže |
-| SKCC | Sprintathon, WES, QSO Party (zatím bez definic) | ne | viz níže |
-| Feld Hell Club | Feld Hell Sprints (zatím bez definic) | ne | viz níže |
+| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | viz níže |
+| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | viz níže |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
 
 Příkazy (`curl` a `mcl-lists convert`) jsou v [anglické stránce](../contest-lists.md#club-member-lists): CWops
