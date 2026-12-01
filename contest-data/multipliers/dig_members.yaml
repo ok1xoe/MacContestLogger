@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: dig_members
+kind: FIXED
+keyType: INTEGER
+enumerable: false
+metadata:
+  name: "DIG member numbers"
+  description: "Open set: membership numbers sent by members of the Diplom Interessen Gruppe (DIG), digits only. Non-members send no number and are not a multiplier. Each member counts once."
+validation: { keyPattern: "^[0-9]{1,5}$" }
