@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: ok-qrp
+metadata:
+  name: "OK QRP závod — Memoriál OK1AIJ (OK QRP Contest)"
+  organizer: "Radioklub Chrudim OK1KCR and OK QRP klub"
+  description: "Last Sunday of February, 0600-0730 UTC, 80 m CW only (recommended segment 3540-3580 kHz). OK and OM stations; foreign QRP stations are welcome. Categories A (input max 10 W, output max 5 W) and B (input max 2 W, output max 1 W, battery power). Exchange: RST + two-digit input power in watts + district (579 08 FCR); OK QRP club members add their three-digit member number (579 06 FCR/012). Foreign stations send RST + power (+ member number). 1 point per QSO, 2 points with an OK QRP club member; each station once. Multipliers: different districts worked; foreign stations give points but are no multiplier. Score = QSO points x multipliers. Simplified: the contest lasts 90 minutes, the period here is rounded up to 2 hours; the member number is a separate field nr (type 012, not FCR/012) and a QSO counts as a member QSO when the field is filled in; the power limits of the categories and the frequency segment are not checked. Fill in your own district and, if you are a member, your member number in New contest."
+  officialUrl: "http://okqrp.fud.cz/contests.html"
+period: { durationHours: 2, startWeekday: SUN, startTime: "0600" }
+bands: [80m]
+modes: [CW]
+
+stationClasses:
+  - { id: okom, when: { dxccIn: [CZ, SK, OK, OM] } }
+  - { id: dx,   when: { not: { dxccIn: [CZ, SK, OK, OM] } } }
+
+exchange:
+  sent:
+    - { id: rst,   type: RST,  source: AUTO_RST }
+    - { id: pwr,   type: TEXT, source: FROM_STATION }   # two-digit input power in watts (10, 08, 02)
+    - { id: out,   type: TEXT, source: FROM_STATION }   # your district (OK/OM)
+    - { id: mymbr, type: TEXT, source: FROM_STATION }   # your OK QRP club member number (members only)
+  received:
+    - { id: rst,      type: RST,      required: true }
+    - { id: pwr,      type: TEXT,     required: true, validation: { regex: "^[0-9]{1,2}$" } }
+    - { id: district, type: DISTRICT, required: true, appliesWhen: { workedClass: okom } }
+    - { id: nr,       type: TEXT,     required: false, validation: { regex: "^[0-9]{1,3}$" } }   # OK QRP club member number
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      # a QSO with an OK QRP club member (recognised by the member number in the exchange)
+      - { when: { fieldPresent: nr }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # foreign stations send no district and are no multiplier
+  - { id: districts, set: ok_om_districts, from: district, scope: ONCE, appliesWhen: { workedClass: okom } }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: OK-QRP, sentOrder: [rst, pwr, out, mymbr], receivedOrder: [rst, pwr, district, nr] }
+ui:
+  entryOrder: [call, pwr, district, nr]
+  logColumns: [time, call, rst, pwr, district, nr, points, mult]
