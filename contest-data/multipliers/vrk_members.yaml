@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: vrk_members
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "VRK member numbers"
+  description: "Open set: VRK + membership number sent by members of the Veterán Radio Klub (VRK) Brno, e.g. VRK023. Each member counts once in its scope."
+validation: { keyPattern: "^VRK[0-9]{1,4}$" }

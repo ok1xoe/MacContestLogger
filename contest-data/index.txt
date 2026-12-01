@@ -162,6 +162,9 @@ contests/uksmg-summer.yaml
 contests/ure-municipalities.yaml
 contests/vhf-dx.yaml
 contests/vhf-serial.yaml
+contests/vrk-main.yaml
+contests/vrk-martinsky.yaml
+contests/vrk-straight-key.yaml
 contests/wae-cw.yaml
 contests/wae-rtty.yaml
 contests/wae-ssb.yaml
@@ -265,6 +268,7 @@ multipliers/ukei_districts.yaml
 multipliers/uksmg_members.yaml
 multipliers/ur_oblasts.csv
 multipliers/ur_oblasts.yaml
+multipliers/vrk_members.yaml
 multipliers/wpx_prefixes.yaml
 multipliers/ww_digi_grid.csv
 multipliers/xe_call_areas.csv

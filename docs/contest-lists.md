@@ -89,6 +89,7 @@ local copy, which you choose as an additional call history file (Settings → Co
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | see below |
 | SKCC | Sprintathon, WES, QSO Party (no definitions yet) | no | see below |
 | Feld Hell Club | Feld Hell Sprints (no definitions yet) | no | see below |
+| VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, straight key contest | no | [see below](#the-vrk-member-list) |
 
 ```bash
 # CWops: the roster on https://cwops.org/membership/member-roster-2/ as CSV (header row Callsign, Number)
@@ -109,6 +110,26 @@ swift run mcl-lists convert --type MEMBERS --from csv feldhell.csv --select "CAL
 
 The Feld Hell list has a few rows that are not one call (`OS2AD (ON2AD, OO2AD …)`, `RESERVED`); `mcl-lists check`
 reports them, so you can fix or delete them by hand.
+
+### The VRK member list
+
+The three contests of the Veterán Radio Klub (VRK) Brno — Hlavní závod VRK, Martinský telegrafní závod and the
+straight key contest — recognise a member by the received exchange itself (`VRK` + member number, typed as one word:
+`VRK023`), so they score correctly without any list. The club keeps its roster as a spreadsheet for its members; it is
+not part of the contest data. To have the member numbers filled in after a call is typed, export the roster as CSV
+(columns `čl. číslo`, `Call`, `pozn.`) and convert it to calls and numbers, then put `VRK` and three digits in front of
+each number:
+
+```bash
+swift run mcl-lists convert --type MEMBERS --from csv vrk.csv --select "Call=call,čl. číslo=nr" --id vrk_roster \
+    --contests vrk-main,vrk-martinsky,vrk-straight-key --name "VRK member numbers" -o vrk_roster.yml
+perl -pi -e 's/, "(\d+)"\]$/sprintf(", \"VRK%03d\"]", $1)/e' vrk_roster.yml
+swift run mcl-lists check vrk_roster.yml
+```
+
+Choose `vrk_roster.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
+then fills the `exch` field. The note column (`†`, `x` for a cancelled membership) is left out, so delete those rows
+by hand if you do not want them prefilled; a row with two calls is reported by `mcl-lists check`.
 
 ## `mcl-lists`
 
