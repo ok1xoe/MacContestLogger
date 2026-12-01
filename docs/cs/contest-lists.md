@@ -88,11 +88,31 @@ kopii a vyberete ji jako další soubor call history (Nastavení → Závod → 
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | viz níže |
 | SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | viz níže |
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | viz níže |
+| VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
 
 Příkazy (`curl` a `mcl-lists convert`) jsou v [anglické stránce](../contest-lists.md#club-member-lists): CWops
 `--select "Callsign=call,Number=nr"`, SKCC `--delimiter '|' --select "call,skccnr=nr"` (číslo si nechá příponu
 C/T/S, bývalá značka má /SK nebo /EX), Feld Hell `--select "CALLSIGN=call,FHC#=nr"`. Seznam Feld Hell má pár řádků,
 které nejsou jedna značka (`OS2AD (ON2AD, OO2AD …)`, `RESERVED`); `mcl-lists check` je ohlásí.
+
+### Seznam členů VRK
+
+Tři závody Veterán Radio Klubu (VRK) Brno — Hlavní závod VRK, Martinský telegrafní závod a Telegrafní závod s ručními
+klíči — poznají člena přímo z přijatého kódu (`VRK` + členské číslo, zapsané jako jedno slovo: `VRK023`), takže se
+správně počítají i bez seznamu. Klub vede seznam členů jako tabulku pro své členy; součástí dat závodů není. Aby se
+členské číslo vyplnilo po zadání značky, vyexportujte tabulku jako CSV (sloupce `čl. číslo`, `Call`, `pozn.`),
+převeďte ji na značky a čísla a před každé číslo doplňte `VRK` a tři číslice:
+
+```bash
+swift run mcl-lists convert --type MEMBERS --from csv vrk.csv --select "Call=call,čl. číslo=nr" --id vrk_roster \
+    --contests vrk-main,vrk-martinsky,vrk-straight-key --name "VRK member numbers" -o vrk_roster.yml
+perl -pi -e 's/, "(\d+)"\]$/sprintf(", \"VRK%03d\"]", $1)/e' vrk_roster.yml
+swift run mcl-lists check vrk_roster.yml
+```
+
+`vrk_roster.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
+vyplní pole `exch`. Sloupec poznámek (`†`, `x` = zrušené členství) se vynechá, takže tyto řádky případně smažte ručně;
+řádek se dvěma značkami ohlásí `mcl-lists check`.
 
 ## `mcl-lists`
 
