@@ -122,6 +122,40 @@ import Testing
         #expect(try Self.state(r, "areas") == .unknownAccepted)
     }
 
+    /// `closed: true` (MCL-208, Swift-only): an unknown value of a closed set is flagged but does not count and is not
+    /// tracked; the same value in a set without the key counts, as in Java.
+    @Test func unknownValueOfAClosedSetDoesNotCount() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("closed-set-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for (id, closed) in [("open_set", ""), ("closed_set", "closed: true\n")] {
+            let yaml = "schemaVersion: 1\nid: \(id)\nkind: FIXED\nvalues: [ { key: AAA }, { key: BBB } ]\n" + closed
+            try Data(yaml.utf8).write(to: dir.appendingPathComponent("\(id).yaml"))
+        }
+        let registry = try MultiplierSetRegistry(dxcc: dxcc).loadDir(dir)
+        #expect(try registry.get("open_set").countsUnknownValues)
+        #expect(try !registry.get("closed_set").countsUnknownValues)
+        let def = try ExchangeMeasuredTests.definition("""
+            schemaVersion: 1
+            id: closed-test
+            exchange:
+              received:
+                - { id: qth, type: TEXT, required: true }
+            multipliers:
+              - { id: open, set: open_set, from: qth, scope: ONCE }
+              - { id: closed, set: closed_set, from: qth, scope: ONCE }
+            """)
+        let factory = QsoContextFactory(definition: def, dxcc: dxcc, exchange: ExchangeEngine(), myCall: "OK1XOE")
+        var s = Session(definition: def, factory: factory, evaluator: MultiplierEvaluator(registry: registry))
+        let unknown = try s.log("OK1ABC", "80m", "CW", Self.raw(("qth", "QQQ")))
+        #expect(Self.describe(unknown) == "open,open_set,QQQ,*,UNKNOWN_ACCEPTED,true,true;"
+                    + "closed,closed_set,QQQ,*,UNKNOWN_ACCEPTED,false,false")
+        let known = try s.log("OK1DEF", "80m", "CW", Self.raw(("qth", "aaa")))
+        #expect(Self.describe(known) == "open,open_set,AAA,*,KNOWN_NEW_MULTIPLIER,true,true;"
+                    + "closed,closed_set,AAA,*,KNOWN_NEW_MULTIPLIER,true,true")
+        #expect(s.evaluator.tracker.totalDistinct() == 3)   // open: QQQ, AAA; closed: AAA
+    }
+
     // MARK: - table measured on Java
 
     static func describe(_ results: [MultiplierEvalResult]) -> String {

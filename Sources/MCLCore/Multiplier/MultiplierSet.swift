@@ -28,6 +28,10 @@ public protocol MultiplierSet: Sendable {
     /// Is the key in the expected enumeration?
     func isExpected(_ key: String?) -> Bool
 
+    /// Does a valid key outside the enumeration (`isExpected` false) still count as a multiplier? `true` for every
+    /// set except a `FIXED` set declared `closed: true` (MCL-208); Java v1.1.1 always counts it.
+    var countsUnknownValues: Bool { get }
+
     /// Normalisation of a value entered in an exchange field to the canonical key.
     func normalize(_ rawValue: String?) -> Resolution
 
@@ -40,6 +44,8 @@ public protocol MultiplierSet: Sendable {
 }
 
 extension MultiplierSet {
+
+    public var countsUnknownValues: Bool { true }
 
     public func deriveFromCallsign(_ callsign: String?, at date: Date?) -> Resolution {
         deriveFromCallsign(callsign)

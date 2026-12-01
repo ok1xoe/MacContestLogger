@@ -4,8 +4,9 @@
 /// - `bindingId`, `setId`: id of the binding and its `set` from the definition (may be missing from YAML → `nil`),
 /// - `key`: canonical key; `nil` for `suspicious`/`invalidFormat`,
 /// - `scopeKey`: scope key (band / mode / `band|mode` / `*`; a missing band or mode is the text `null`),
-/// - `countsAsMultiplier`: counts (for a valid key always, even for `unknownAccepted`),
-/// - `isNew`: not yet worked in this scope (even for `unknownAccepted`).
+/// - `countsAsMultiplier`: counts (for a valid key always, even for `unknownAccepted` — except an unknown value of a
+///   `closed` set, MCL-208),
+/// - `isNew`: not yet worked in this scope (even for `unknownAccepted`; `false` for an unknown value of a `closed` set).
 ///
 /// `==` is Java `record.equals`: texts are compared **by UTF-16 units**, not canonically.
 public struct MultiplierEvalResult: Equatable, Sendable {
