@@ -137,6 +137,8 @@ import Testing
         "contests/ok-cw.yaml", "contests/ok-ssb.yaml",
         // the own district always counts: `includeOwn` (MCL-209; before it `receivedEqualsSent` and `multTotal + 1`)
         "contests/ssb-liga.yaml",
+        // the sent exchange changes with the stage: `exchange.stages` (MCL-210)
+        "contests/om-snp.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

@@ -3161,5 +3161,10 @@
  "patří %s": "gehört zu %s",
  "Délka: %s min": "Dauer: %s min",
  "period.durationMinutes musí být kladné": "period.durationMinutes muss positiv sein",
- "period.durationHours má být %s (durationMinutes zaokrouhlené nahoru na celé hodiny)": "period.durationHours sollte %s sein (durationMinutes auf ganze Stunden aufgerundet)"
+ "period.durationHours má být %s (durationMinutes zaokrouhlené nahoru na celé hodiny)": "period.durationHours sollte %s sein (durationMinutes auf ganze Stunden aufgerundet)",
+ "exchange.stages vyžaduje period.sessions": "exchange.stages benötigt period.sessions",
+ "exchange.stages: stage musí být celé číslo od 2": "exchange.stages: stage muss eine ganze Zahl ab 2 sein",
+ "exchange.stages: duplicitní stage %s": "exchange.stages: doppelte stage %s",
+ "exchange.stages stage %s: sent musí mít stejný počet polí jako exchange.sent": "exchange.stages stage %s: sent muss genauso viele Felder haben wie exchange.sent",
+ "Od fáze %s odesílaná: %s": "Ab Phase %s gesendet: %s"
 }

@@ -138,6 +138,10 @@ public enum DefinitionEditing {
         }
         if let exchange = definition.exchange {
             out.append(line("Výměna odeslaná: %s", fields(exchange.sent)))
+            for case let stage? in exchange.stages ?? [] {
+                out.append(translator.translate("Od fáze %s odesílaná: %s",
+                                                [.string(text(stage.stage.map { String($0) })), .string(fields(stage.sent))]))
+            }
             out.append(line("Výměna přijatá: %s", fields(exchange.received)))
         }
         if let multipliers = definition.multipliers, !multipliers.isEmpty {

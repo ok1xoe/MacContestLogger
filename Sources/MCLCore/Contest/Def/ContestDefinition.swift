@@ -291,17 +291,40 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// `freeForm: true` (Swift-only key, N1MM Sweepstakes): the entry window has one exchange box, its words
         /// are assigned to the received fields by what they look like, in any order (`ExchangeFreeForm`).
         public var freeForm: Bool
+        /// `stages` (Swift-only key, engine level 2, MCL-210): a different sent exchange from a later stage (session of
+        /// `period.sessions`) on. Stage 1 uses `sent`; see `ExchangeStage` and `ContestStages.swift`.
+        public var stages: [ExchangeStage?]?
 
-        public init(sent: [ExchangeField?]?, received: [ExchangeField?]?, freeForm: Bool = false) {
+        public init(sent: [ExchangeField?]?, received: [ExchangeField?]?, freeForm: Bool = false,
+                    stages: [ExchangeStage?]? = nil) {
             self.sent = sent
             self.received = received
             self.freeForm = freeForm
+            self.stages = stages
         }
 
         public init(yaml object: YamlObject) {
             sent = object.list("sent", of: ExchangeField.self)
             received = object.list("received", of: ExchangeField.self)
             freeForm = object.bool("freeForm") ?? false
+            stages = object.list("stages", of: ExchangeStage.self)
+        }
+    }
+
+    /// The sent exchange of one contest stage (`exchange.stages`, MCL-210): from stage number `stage` (1-based, the
+    /// n-th session of `period.sessions`) until the next entry, the station sends `sent` instead of `exchange.sent`.
+    public struct ExchangeStage: YamlRecord, Equatable, Sendable {
+        public var stage: Int?
+        public var sent: [ExchangeField?]?
+
+        public init(stage: Int?, sent: [ExchangeField?]?) {
+            self.stage = stage
+            self.sent = sent
+        }
+
+        public init(yaml object: YamlObject) {
+            stage = object.int("stage").map(Int.init)
+            sent = object.list("sent", of: ExchangeField.self)
         }
     }
 
@@ -1003,14 +1026,14 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     }
 
     /// The level of the definition language this app knows. 1: v0.9.0-rc1. 2: the keys of
-    /// `engineLevel2Keys` (MCL-177 – MCL-209); a definition using one declares `requires: { engine: 2 }`.
+    /// `engineLevel2Keys` (MCL-177 – MCL-210); a definition using one declares `requires: { engine: 2 }`.
     public static let engineLevel: Int = 2
 
     /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn",
+        "distanceMatches", "formula", "includeOwn", "stages",
     ]
 
     /// `requires`: the definition language level the definition needs.

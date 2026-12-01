@@ -234,10 +234,11 @@ import Testing
         // 13 keys of the first-run radio guide and
         // 2 keys of the radio troubleshooting link and
         // 2 keys of the call history mismatch warning in the entry window and
-        // 3 keys of the contest length in minutes (editor summary and check).
-        #expect(map.count == 3_163)
+        // 3 keys of the contest length in minutes (editor summary and check) and
+        // 5 keys of the sent exchange per contest stage (editor summary and check).
+        #expect(map.count == 3_168)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_163)
+        #expect(german.count == 3_168)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

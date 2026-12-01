@@ -1,9 +1,10 @@
 schemaVersion: 1
+requires: { engine: 2 }   # exchange.stages (MCL-210)
 id: om-snp
 metadata:
   name: "Preteky k výročiu SNP - Memoriál OM6SA (SNP Anniversary Contest)"
   organizer: "Rádioklub OM3KFV Vrútky / SZR"
-  description: "Third Sunday of August, 0400-0600 UTC in two 1-hour stages, 80 m CW (3520-3560 kHz) and SSB (3700-3770 kHz); OM and OK stations, single operators; categories QRO and QRP (10 W input / 5 W output), each CW, SSB or MIX, and listeners. Exchange in stage 1: RS(T) + serial + postcode (PSČ) of the QTH + the operator's initials (579 001 03861 JM); in stage 2: RS(T) + serial (continuing) + district + the last two digits of the operator's year of birth (559 037 MAR 43; YL operators may send 00). 5 points per QSO with an OM or OK station. Multipliers: each new postcode and each new district, counted once per stage whatever the mode. In the MIX categories the same station may be worked once on CW and once on SSB in each stage (at least 5 minutes apart). Score = QSO points of both stages x multipliers of both stages. Simplified: the sent exchange is the station's fixed value - set the postcode and initials for stage 1 and change them to the district and year at 0500 UTC; the 5-minute gap between a CW and an SSB QSO is not checked; in the single-mode categories log only that mode; listeners are not supported."
+  description: "Third Sunday of August, 0400-0600 UTC in two 1-hour stages, 80 m CW (3520-3560 kHz) and SSB (3700-3770 kHz); OM and OK stations, single operators; categories QRO and QRP (10 W input / 5 W output), each CW, SSB or MIX, and listeners. Exchange in stage 1: RS(T) + serial + postcode (PSČ) of the QTH + the operator's initials (579 001 03861 JM); in stage 2: RS(T) + serial (continuing) + district + the last two digits of the operator's year of birth (559 037 MAR 43; YL operators may send 00). 5 points per QSO with an OM or OK station. Multipliers: each new postcode and each new district, counted once per stage whatever the mode. In the MIX categories the same station may be worked once on CW and once on SSB in each stage (at least 5 minutes apart). Score = QSO points of both stages x multipliers of both stages. The sent exchange switches from the postcode and initials to the district and year of birth at 0500 UTC by itself: enter all four values when you set up the contest. Simplified: the 5-minute gap between a CW and an SSB QSO is not checked; in the single-mode categories log only that mode; listeners are not supported."
   officialUrl: "https://kv.szr.sk/podmienky/podmienky_snp.doc"
 period:
   durationHours: 2
@@ -17,8 +18,17 @@ exchange:
   sent:
     - { id: rst,  type: RST,    source: AUTO_RST }
     - { id: nr,   type: SERIAL, source: AUTO_SERIAL }
-    - { id: qth,  type: TEXT,   source: FROM_STATION }   # stage 1: postcode (03861); stage 2: district (MAR)
-    - { id: info, type: TEXT,   source: FROM_STATION }   # stage 1: initials (JM); stage 2: year of birth (43)
+    - { id: qth,  type: TEXT,   source: FROM_STATION }   # stage 1: postcode (03861)
+    - { id: info, type: TEXT,   source: FROM_STATION }   # stage 1: initials (JM)
+  # From the second stage (0500 UTC, the second session) the station sends the district and the year of birth; the
+  # setup asks for all four values and the entry window, the CW exchange and the stored QSOs follow the stage.
+  stages:
+    - stage: 2
+      sent:
+        - { id: rst,      type: RST,    source: AUTO_RST }
+        - { id: nr,       type: SERIAL, source: AUTO_SERIAL }
+        - { id: district, type: TEXT,   source: FROM_STATION }   # district (MAR)
+        - { id: yob,      type: TEXT,   source: FROM_STATION }   # year of birth (43)
   received:
     - { id: rst,  type: RST,    required: true }
     - { id: nr,   type: SERIAL, required: true }

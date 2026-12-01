@@ -19,6 +19,7 @@
 #   includeOwn (rc1 would count one multiplier too few): contests/ssb-liga.yaml.
 #   contests/ok-vhf-activity.yaml uses includeOwn too but stays: rc1 ignores the key and scores it as before
 #   (without the own square).
+#   Also left out: contests/om-snp.yaml (exchange.stages: rc1 would send the stage-1 exchange all contest long).
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/7th-area-qso-party.yaml
@@ -136,7 +137,6 @@ contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
 contests/ok-qrp.yaml
 contests/ok-vhf-activity.yaml
-contests/om-snp.yaml
 contests/pa-beker.yaml
 contests/pacc.yaml
 contests/pennsylvania-qso-party.yaml

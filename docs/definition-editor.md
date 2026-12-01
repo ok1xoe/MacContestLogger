@@ -81,6 +81,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `dupe: { byField: qth }` | the received field is part of the dupe: a mobile or rover in another county / grid is a new station | `DupeSqlString` |
 | `period.sessions: { start: "1200", minutes: 60, resetMultipliers: true }` | in every session the multipliers count anew | `ResetMultsEverySession` |
 | `period.sessions: { …, resetDupes: false }` | a station worked in an earlier session is still a dupe (by default each session is worked anew); with `start: "0000", minutes: 1440` the sessions are UTC days | — |
+| `exchange: { stages: [ { stage: 2, sent: [ … ] } ] }` | a different sent exchange from a later stage on. A stage is a session of `period.sessions` counted from the start of the contest (stage 1 = the first session, so `period.sessions` is required): from stage `stage` until the next entry the station sends the fields of that entry's `sent` instead of `exchange.sent`, which stays stage 1. The entry must have as many fields as `exchange.sent` (the stored sent exchange is read by position, and `cabrillo.sentOrder` names the ids of `exchange.sent`); the received fields stay the same for all stages. The contest setup asks for the fields of every stage at once (`FROM_STATION` fields with different ids), and from the start of the next stage the entry window header, the CW exchange (`{EXCH}`) and the sent exchange stored with each QSO follow by themselves; a time before the start counts as stage 1, one after the end as the last stage. SNP Anniversary Contest uses it (postcode + initials, then district + year of birth) | — |
 | `numbering: { perBand: true }` | the serial number runs on each band separately; with `multiOpOnly: true` only in a multi-transmitter category (`MULTI-OP` with `UNLIMITED` / `DISTRIBUTED`) | `QsoNumbersByBand 1` / `2` |
 | `workable: { continentIs: EU }` | who may be worked (any condition); a QSO outside it is logged with a warning and scores no points and no multipliers | `IsWorkable` |
 | received field `prefill: [ { when: { entityIn: [223] }, value: "400" }, { value: "100" } ]` | the space bar leaving the call field puts the value of the first rule whose condition holds for the worked station (a rule without `when` always does) into the field while it is empty; a typed value is never replaced. The ARRL DX (W/VE and DX) definitions use it for the DX station's default power (100 W; 200 W UA/UA2/UA9/UK/UN/UR; 400 W G/GM/GI/GD/GW; 500 W I/IS) | ARRL DX default power |
@@ -197,12 +198,13 @@ The published directory carries two lists of files:
   definitions that use the condition `workedMaritimeMobile` (CQ WW CW, SSB and RTTY,
   OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW, OK SSB): those versions would ignore it and apply the rule to every QSO.
   SSB liga uses a multiplier's `includeOwn`: those versions would ignore it and score one multiplier too few.
+  SNP Anniversary Contest uses `exchange.stages`: those versions would send the stage-1 exchange all contest long.
   VKV Provozní aktiv uses `includeOwn` too, but stays in `index.txt`: ignoring the key, those versions score it
   exactly as before the key (without the own square).
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
-`normalize`, the sessions' `resetDupes`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+`normalize`, the sessions' `resetDupes`, the exchange's `stages`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of
