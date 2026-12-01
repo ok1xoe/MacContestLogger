@@ -7,3 +7,4 @@ metadata:
   name: "NRAU-Baltic regions"
   description: "Two-letter Fylke/Lan/province/region codes of the NRAU-Baltic Contest (OZ, ES, OH, TF, YL, LY, LA, SM)."
 valuesFile: nrau_regions.csv
+# Left open on purpose (MCL-212): region codes of eight countries are revised by the national societies (municipal reforms) and differ by year.

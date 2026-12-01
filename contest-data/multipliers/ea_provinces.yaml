@@ -7,3 +7,5 @@ metadata:
   name: "Spanish provinces (URE)"
   description: "The 52 Spanish provinces (incl. Ceuta and Melilla) with URE abbreviations (PM and IB both for the Balearic Islands), plus HQ = EA4URE and SMR = EF0F."
 valuesFile: ea_provinces.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

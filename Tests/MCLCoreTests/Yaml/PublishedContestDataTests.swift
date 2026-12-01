@@ -39,7 +39,14 @@ import Testing
                         "\(path): the countries line is expected once")
                 a = Data(text.replacingOccurrences(of: Self.waeCountriesLine, with: Self.dxccCountriesLine).utf8)
             }
-            if Self.operatingAddedAfterPort.contains(path) {
+            if Self.closedAfterPort.contains(path) {
+                // The Java definition unchanged, followed only by the `closed: true` line and its comment (MCL-212).
+                #expect(a.starts(with: b), "\(path) changed beyond the appended closed key")
+                let tail = String(decoding: a.dropFirst(b.count), as: UTF8.self)
+                #expect(tail == "\(Self.closedComment)\nclosed: true\n"
+                        || tail == "\n\(Self.closedComment)\nclosed: true\n",
+                        "\(path): only the closed key may follow")
+            } else if Self.operatingAddedAfterPort.contains(path) {
                 // The Java definition unchanged, followed only by the `operating` block verified since (MCL-28).
                 #expect(a.starts(with: b), "\(path) changed beyond the appended operating block")
                 let tail = String(decoding: a.dropFirst(b.count), as: UTF8.self)
@@ -58,6 +65,12 @@ import Testing
     static let operatingAddedAfterPort: Set<String> = [
         "contests/iaru-hf.yaml", "contests/cq-ww-rtty.yaml", "contests/cq-wpx-rtty.yaml", "contests/ww-digi.yaml",
     ]
+
+    /// Fixture multiplier sets published with `closed: true` appended after the port (MCL-212); a closed set is
+    /// ignored by versions that do not know the key. The fixture keeps the Java bytes.
+    static let closedAfterPort: Set<String> = ["multipliers/na_areas.yaml", "multipliers/sp_provinces.yaml"]
+    static let closedComment: String =
+        "# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212)."
 
     /// Fixture files that were placeholders in the Java corpus, published with the real data since (MCL-3: the
     /// OK-OM DX district codes). The fixture keeps the bytes the parity references were measured over.

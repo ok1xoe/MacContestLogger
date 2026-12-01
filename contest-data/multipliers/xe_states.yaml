@@ -8,3 +8,5 @@ metadata:
   description: "The 32 Mexican multipliers (31 states and Ciudad de México) with the abbreviations of the ARRL Contest Multipliers list (ARRL 10-Meter Contest). The FMRE XE RTTY Contest uses its own abbreviations (xe_states_fmre)."
 validation: { keyPattern: "^[A-Z]{3}$" }
 valuesFile: xe_states.yml
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

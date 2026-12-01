@@ -8,3 +8,4 @@ metadata:
   description: "The 91 two-letter oblast codes of the RDXC list (rdxc.org/info) that Russian stations send (MA, SP, NO…)."
 validation: { keyPattern: "^[A-Z]{2}$" }
 valuesFile: rda_oblasts.yml
+# Left open on purpose (MCL-212): the RDXC code list is maintained by the organiser and changes, so a valid new code must still count.

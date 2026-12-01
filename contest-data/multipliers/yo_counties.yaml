@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Romanian counties (YO DX HF)", description: "The 41 county abbreviations + BU (Bucharest) from the official YO DX HF Contest rules." }
 valuesFile: yo_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

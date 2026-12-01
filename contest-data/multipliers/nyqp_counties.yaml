@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "New York counties (NYQP)", description: "The 62 New York counties as NYQP three-letter abbreviations (MON, SUF)." }
 valuesFile: nyqp_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true
