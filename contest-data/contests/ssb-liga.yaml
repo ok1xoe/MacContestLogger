@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }   # receivedEqualsSent (MCL-199)
+id: ssb-liga
+metadata:
+  name: "SSB liga"
+  organizer: "OK1MZM"
+  description: "Monthly Czech-Slovak SSB contest: first Saturday of every month, 07:00-09:00 Czech/Slovak local time, 80 m SSB only (3620-3650 and 3700-3775 kHz); categories QRP (10 W input / 5 W output), QRO and SWL. Call CQ SSB Liga. Exchange RS + district (59 DPM). 1 point per complete QSO; QSOs with stations outside OK/OM do not count. Multipliers: the districts worked, and your own district always counts as one even if you do not work it. Score = points x multipliers. Simplified: times are set for winter (0600 UTC); in summer time the contest starts at 0500 UTC; your own district is added to the score (multipliers + 1) and is therefore never counted from a QSO, so the multiplier count shown is one less than the score uses; each station counts once; the SWL category is not supported."
+  officialUrl: "http://ssbliga.nagano.cz/prop.php"
+period: { durationHours: 2, startWeekday: SAT, startTime: "0600" }
+bands: [80m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: out, type: TEXT, source: FROM_STATION }     # your district
+  received:
+    - { id: rst,      type: RST,      required: true }
+    - { id: district, type: DISTRICT, required: true }
+
+# QSOs with stations outside OK/OM do not count
+workable: { entityIn: [503, 504] }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  # your own district is always a multiplier
+  total: "qsoPoints * (multTotal + 1)"
+
+multipliers:
+  - { id: districts, set: ok_om_districts, from: district, scope: ONCE,
+      when: { not: { receivedEqualsSent: { field: district, sent: out } } } }   # counted in the + 1 above
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: SSB-LIGA, sentOrder: [rst, out], receivedOrder: [rst, district] }
+ui:
+  entryOrder: [call, district]
+  logColumns: [time, call, rst, district, points, mult]
