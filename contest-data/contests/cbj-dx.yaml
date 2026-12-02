@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: cbj-dx
+metadata:
+  name: "CBJ-DX Contest"
+  description: "CW and SSB on 160-10 m. Exchange: RST, ITU zone. Multipliers: prefix. Score: QSO points times multipliers."
+  officialUrl: "https://hampass.org/cbjdx"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: zone, type: ITU_ZONE, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: ITU_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefix multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "CBJ", sentOrder: [rst, zone], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

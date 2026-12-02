@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: polska-ww-bpsk63
+metadata:
+  name: "Polska WW BPSK63 Contest"
+  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC country; region. Score: QSO points times multipliers."
+  officialUrl: "https://www.epc-sp.pl/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [SP] } }
+  - { id: serial, when: { not: { dxccIn: [SP] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [SP] } } }
+  # Region multiplier
+  - { id: mult2, set: polska_ww_bpsk63_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [SP] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "POLSKA WW BPSK63 CONTEST", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

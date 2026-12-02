@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: alabama-qso-party
+metadata:
+  name: "Alabama QSO Party (AQP)"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: county for all stations; state and province for in-state stations; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://alabamacontestgroup.org/aqp/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # All valid QSO are worth 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # County multiplier for all stations
+  - { id: mult1, set: open_codes, from: exch, scope: PER_MODE, when: { fieldMatches: { field: exch, regex: ".*(?:^(AUTA|BALD|BARB|BIBB|BLOU|BULL|BUTL|CHOU|CHMB|CKEE|CHIL|CHOC|CLRK|CLAY|CLEB|COFF|COLB|CONE|COOS|COVI|CREN|CULM|DALE|DLLS|DKLB|ELMO|ESCA|ETOW|FAYE|FRNK|GENE|GREE|HALE|HNRY|HOUS|JKSN|JEFF|LAMA|LAUD|LAWR|LEE|LIME|LOWN|MACO|MDSN|MRGO|MARI|MRSH|MOBI|MNRO|MGMY|MORG|PERR|PICK|PIKE|RAND|RSSL|SCLR|SHEL|SUMT|TDEG|TPOO|TUSC|WLKR|WASH|WLCX|WINS)$).*" } } }
+  # State and province multiplier for in-state stations
+  - { id: mult2, set: alabama_qso_party_areas, from: exch, scope: PER_MODE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "AL-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

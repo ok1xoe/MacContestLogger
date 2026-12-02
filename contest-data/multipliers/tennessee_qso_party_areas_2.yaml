@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: tennessee_qso_party_areas_2
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Tennessee QSO Party (TNQP): multiplier values (2)", description: "Multiplier values of Tennessee QSO Party (TNQP). The other spellings in the aliases column count as their code." }
+valuesFile: tennessee_qso_party_areas_2.yml

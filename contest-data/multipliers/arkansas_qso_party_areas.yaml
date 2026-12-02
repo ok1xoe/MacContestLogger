@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: arkansas_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Arkansas QSO Party (ARQP): multiplier values", description: "Multiplier values of Arkansas QSO Party (ARQP)." }
+valuesFile: arkansas_qso_party_areas.csv

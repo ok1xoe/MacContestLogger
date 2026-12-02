@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: am-testen
+metadata:
+  name: "AM-Testen"
+  description: "AM on 80 m. Exchange: RS, name, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://sm5b.se/am-test-regler-2/"
+bands: [80m]
+modes: [AM]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Points if station is portable
+      - { when: { ownCategoryMatches: { field: STATION, regex: ".*(?:PORTAB).*" }, callMatches: ".*(?:/P$).*" }, value: { fixed: 4 } }
+      - { when: { ownCategoryMatches: { field: STATION, regex: ".*(?:PORTAB).*" } }, value: { fixed: 2 } }
+      # Points if station is fixed
+      - { when: { callMatches: ".*(?:/P$).*" }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AM-TESTEN", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch] }
+ui:
+  entryOrder: [call, name, exch]
+  logColumns: [time, call, band, mode, rst, name, exch, points, mult]

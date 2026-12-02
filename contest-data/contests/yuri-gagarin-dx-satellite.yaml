@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: yuri-gagarin-dx-satellite
+metadata:
+  name: "Yuri Gagarin International DX Contest — Satellite"
+  description: "CW, SSB and FM on 10m, 2m, 70cm, 13cm. Exchange: RST, ITU zone. Multipliers: ITU zone; special callsign. Score: QSO points times multipliers."
+  officialUrl: "https://gccontest.ru/en/"
+bands: [10m, 2m, 70cm, 13cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: ITU_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Any QSO with ISS is 200 points
+      - { when: { callMatches: "^RS0ISS$" }, value: { fixed: 200 } }
+      # Any QSO via Satellite is 50 points
+      - { when: {}, value: { fixed: 50 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # ITU zone multiplier
+  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND_MODE }
+  # Special callsign multiplier
+  - { id: mult2, set: gagarin_areas, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^[A-Z]{2}$" } } }
+
+dupe: { scope: PER_BAND_MODE, reworkMinutes: 1 }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "GC", sentOrder: [rst, exch], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

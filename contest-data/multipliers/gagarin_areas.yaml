@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: gagarin_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Yuri Gagarin DX Contest: areas", description: "Multiplier values of Yuri Gagarin International DX Contest and Yuri Gagarin International DX Contest — Satellite." }
+valuesFile: gagarin_areas.csv

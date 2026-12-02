@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: finland_regions
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Finnish contests: regions", description: "Multiplier values of CCF Joulusprint and K.S. Sainio Memorial Contest and Kesäkisa." }
+valuesFile: finland_regions.csv

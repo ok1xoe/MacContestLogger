@@ -1,0 +1,42 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: fists-sprint
+metadata:
+  name: "FISTS Sprint"
+  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, name, exchange, second exchange field. Multipliers: location; dummy to highlight members. Score: qsoPoints*mult.mult1."
+  officialUrl: "https://fistsna.org/operating.php#sprints"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true, validation: { regex: "^[A-Z]+$" } }
+    - { id: exch, type: TEXT, required: false, validation: { regex: "^[0-9]+$" } }
+    - { id: exch2, type: TEXT, required: true, validation: { regex: ".*(?:^([A-Z]{2}|[0-9]{3})$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^[0-9]+$" } }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints*mult.mult1"
+
+multipliers:
+  # Location multiplier
+  - { id: mult1, set: open_codes, from: exch2, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch2, sent: exch } } } }
+  # Dummy multiplier to highlight members
+  - { id: mult2, set: open_codes, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "FISTS-SPRINT", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

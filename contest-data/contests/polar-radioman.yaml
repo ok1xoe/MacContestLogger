@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: polar-radioman
+metadata:
+  name: "Polar Radioman Contest"
+  description: "CW on 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: membership number. Score: QSO points times multipliers."
+  officialUrl: "https://rcarktika.jimdo.com/"
+bands: [40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(AC)?[0-9]+$" }, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Membership number multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ARKTIKA-PR", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

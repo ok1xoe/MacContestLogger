@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: moscow-cup-cw
+metadata:
+  name: "Moscow Cup CW"
+  description: "CW on 80, 40 m. Exchange: RST, exchange, ITU zone. Multipliers: exchange value. Score: QSO points times multipliers."
+period: { durationHours: 2, sessions: { start: "0400", minutes: 30 } }
+bands: [80m, 40m]
+modes: [CW]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [UA, UA2, UA9] } }
+  - { id: zone, when: { not: { dxccIn: [UA, UA2, UA9] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: zone, type: ITU_ZONE, required: true, appliesWhen: { workedClass: zone } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier is oblast, area codes, and ITU zones
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "R3A-CUP-CW", sentOrder: [rst, exch], receivedOrder: [rst, exch, zone] }
+ui:
+  entryOrder: [call, exch, zone]
+  logColumns: [time, call, band, mode, rst, exch, zone, points, mult]

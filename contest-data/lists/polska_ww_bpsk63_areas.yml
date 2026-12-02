@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: polska_ww_bpsk63_areas
+type: CODES
+metadata:
+  name: "Polska WW BPSK63 Contest: multiplier values"
+  description: "Multiplier values of Polska WW BPSK63 Contest."
+  source: "https://www.epc-sp.pl/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [B, Lubuskie]
+  - [C, Lodzkie]
+  - [D, Dolnoslaskie]
+  - [F, Pomorskie]
+  - [G, Slaskie]
+  - [J, Warminsko-Mazurskie]
+  - [K, Podkarpackie]
+  - [L, Lubelskie]
+  - [M, Malopolskie]
+  - [O, Podlaskie]
+  - [P, Kujawsko-Pomorskie]
+  - [R, Mazowieckie]
+  - [S, Swietokrzyskie]
+  - [U, Opolskie]
+  - [W, Wielkopolskie]
+  - [Z, Zachodniopomorskie]
+

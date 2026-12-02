@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: wisconsin-qso-party
+metadata:
+  name: "Wisconsin QSO Party (WIQP)"
+  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm. Exchange: exchange. Multipliers: county for all; state/province for in-state stations; worked station. Score: qsoPoints*(mult.mult1+mult.mult2)+100*mult.calls."
+  officialUrl: "https://www.warac.org/wqp/wqp.htm"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone QSO give one point
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
+      # CW and digital QSO give two points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints*(mult.mult1+mult.mult2)+100*mult.calls"
+
+multipliers:
+  # County multiplier for all
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ADA|ASH|BAR|BAY|BRO|BUF|BUR|CAL|CHI|CLA|COL|CRA|DAN|DOD|DOO|DOU|DUN|EAU|FLO|FON|FOR|GRA|GRE|GRL|IOW|IRO|JAC|JEF|JUN|KEN|KEW|LAC|LAF|LAN|LIN|MAN|MAR|MEN|MIL|MON|MRN|MRQ|OCO|ONE|OUT|OZA|PEP|PIE|POL|POR|PRI|RAC|RIC|ROC|RUS|SAU|SAW|SHA|SHE|STC|TAY|TRE|VER|VIL|WAL|WAP|WAS|WAU|WIN|WOO|WSB|WSR)$).*" } } }
+  # State/province multiplier for in-state stations
+  - { id: mult2, set: wisconsin_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  # Bonus station W9FK
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: "^(W9FK)$" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "WI-QSO-PARTY", sentOrder: [exch], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

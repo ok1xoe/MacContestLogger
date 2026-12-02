@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ari_sezioni_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "ARI Sezioni Contest: multiplier values", description: "Multiplier values of ARI Sezioni Contest." }
+valuesFile: ari_sezioni_areas.csv

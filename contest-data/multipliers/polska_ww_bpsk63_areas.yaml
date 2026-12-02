@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: polska_ww_bpsk63_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Polska WW BPSK63 Contest: multiplier values", description: "Multiplier values of Polska WW BPSK63 Contest." }
+valuesFile: polska_ww_bpsk63_areas.csv

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: south_carolina_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "South Carolina QSO Party (SCQP): multiplier values", description: "Multiplier values of South Carolina QSO Party (SCQP)." }
+valuesFile: south_carolina_qso_party_areas.csv

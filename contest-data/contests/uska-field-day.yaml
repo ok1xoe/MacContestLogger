@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: uska-field-day
+metadata:
+  name: "USKA Field Day"
+  description: "CW and SSB on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC and WAE country. Score: QSO points times multipliers."
+  officialUrl: "https://uska.ch/events/uska-field-day-cw"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 4 } }
+      - { when: { continentIs: EU, callMatches: ".*(?:/[PM]$).*" }, value: { fixed: 4 } }
+      - { when: { continentIs: EU, not: { callMatches: ".*(?:/[PM]$).*" } }, value: { fixed: 2 } }
+      - { when: { not: { continentIs: EU }, callMatches: ".*(?:/[PM]$).*" }, value: { fixed: 6 } }
+      - { when: { allOf: [{ not: { continentIs: EU } }, { not: { callMatches: ".*(?:/[PM]$).*" } }] }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier, WAE rules
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "HBFD", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

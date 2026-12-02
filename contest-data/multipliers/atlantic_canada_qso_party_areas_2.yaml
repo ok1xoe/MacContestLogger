@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: atlantic_canada_qso_party_areas_2
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Atlantic Canada QSO Party (ACQP): multiplier values (2)", description: "Multiplier values of Atlantic Canada QSO Party (ACQP). The other spellings in the aliases column count as their code." }
+valuesFile: atlantic_canada_qso_party_areas_2.yml

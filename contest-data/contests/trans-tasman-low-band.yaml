@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: trans-tasman-low-band
+metadata:
+  name: "Trans-Tasman Low-Band Contest"
+  description: "CW, SSB, RTTY and PSK on 160, 80, 40 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
+  officialUrl: "https://www.wia.org.au/members/contests/transtasman"
+period: { durationHours: 6, sessions: { start: "0800", minutes: 120, resetMultipliers: true } }
+bands: [160m, 80m, 40m]
+modes: [CW, SSB, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X, ZL, ZL7, ZL8, ZL9], dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X, ZL, ZL7, ZL8, ZL9] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # VK/ZL prefixes are multipliers
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X, ZL, ZL7, ZL8, ZL9] } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "VKTTRTTY", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

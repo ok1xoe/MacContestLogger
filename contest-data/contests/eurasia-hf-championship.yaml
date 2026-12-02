@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: eurasia-hf-championship
+metadata:
+  name: "EURASIA HF Championship"
+  description: "CW and SSB on 160-10 m. Exchange: RST, grid locator. Multipliers: exchange value; bonus. Score: (qsoPoints+mult.mult2*1000)*mult.mult1."
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { bandIn: [160m] }, value: { perKm: { field: grid, factor: 1, formula: "km+floor(km/500)*0.1" } } }
+      - { when: { bandIn: [80m] }, value: { perKm: { field: grid, factor: 1, formula: "km+floor(km/1000)*0.1*km" } } }
+      - { when: { bandIn: [15m], distanceMatches: { field: grid, expr: "km>=100&&km<=800" } }, value: { perKm: { field: grid, factor: 1, formula: "km*5.0" } } }
+      - { when: { bandIn: [10m], distanceMatches: { field: grid, expr: "km>=100&&km<=800" } }, value: { perKm: { field: grid, factor: 1, formula: "km*10.0" } } }
+      - { when: {}, value: { perKm: { field: grid, factor: 1, formula: "km*1.0" } } }
+  total: "(qsoPoints+mult.mult2*1000)*mult.mult1"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND_MODE, key: "left(value, 2)" }
+  # Bonus
+  - { id: mult2, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND_MODE }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "EURASIA-CHAMP", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

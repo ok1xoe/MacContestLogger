@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: udmurtia-open-championship
+metadata:
+  name: "Udmurtia Open Championship"
+  description: "CW and SSB on 80, 40 m. Exchange: serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://www.qrz.ru/contest/detail/132.html"
+period: { durationHours: 2, sessions: { start: "1600", minutes: 15 } }
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[A-Z]{2}[0-9]{2}$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^UD).*" } }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier = UD RDA
+  - { id: mult1, set: udmurtia_open_championship_areas, from: exch, scope: PER_BAND, when: { fieldMatches: { field: exch, regex: ".*(?:^UD).*" } } }
+  # Multiplier = Grids
+  - { id: mult2, set: open_codes, from: exch, scope: PER_BAND, when: { not: { fieldMatches: { field: exch, regex: ".*(?:^UD).*" } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "R4W-CHAMP", sentOrder: [nr, exch], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, nr, exch, points, mult]

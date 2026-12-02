@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: epc-ww-dx
+metadata:
+  name: "EPC WW DX Contest"
+  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true, bandIn: [80m, 40m, 20m] }, value: { fixed: 2 } }
+      - { when: { sameContinent: true, bandIn: [15m, 10m] }, value: { fixed: 3 } }
+      - { when: { otherContinent: true, bandIn: [40m, 20m, 15m] }, value: { fixed: 4 } }
+      - { when: { otherContinent: true, bandIn: [10m] }, value: { fixed: 5 } }
+      - { when: { otherContinent: true, bandIn: [80m] }, value: { fixed: 6 } }
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "EPC-WW-DX", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

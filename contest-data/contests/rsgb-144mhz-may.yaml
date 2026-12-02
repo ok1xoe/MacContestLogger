@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rsgb-144mhz-may
+metadata:
+  name: "RSGB 144MHz May Contest"
+  description: "CW, SSB and FM on 2 m. Exchange: RST, serial number, grid locator, exchange. Multipliers: DXCC country; large square bonus; postcode bonus. Score: qsoPoints+200*(mult.countries+mult.mult2+mult.mult3)."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?&contest=may144"
+bands: [2m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints+200*(mult.countries+mult.mult2+mult.mult3)"
+
+multipliers:
+  # DXCC bonus
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  # Large square bonus
+  - { id: mult2, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  # Postcode bonus
+  - { id: mult3, set: rsgb_vhf_districts, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "RSGB-144MAY", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid, exch] }
+ui:
+  entryOrder: [call, nr, grid, exch]
+  logColumns: [time, call, band, mode, rst, nr, grid, exch, points, mult]

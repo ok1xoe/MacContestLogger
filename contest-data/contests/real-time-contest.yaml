@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: real-time-contest
+metadata:
+  name: "Real-Time Contest (RTC)"
+  description: "CW and SSB on 40, 20, 15, 10 m. Exchange: RST, serial number, grid locator. Multipliers: gridsquare. Score: QSO points times multipliers."
+  officialUrl: "https://blog.contestonlinescore.com/real-time-contest-rtc-rules/"
+bands: [40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { distanceMatches: { field: grid, expr: "km<2000" } }, value: { fixed: 1 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=2000&&km<4000" } }, value: { fixed: 2 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=4000&&km<8000" } }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 4 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Gridsquare multiplier
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RTC", sentOrder: [nr, exch], receivedOrder: [nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

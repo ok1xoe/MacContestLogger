@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: nac-weekend-vushf
+metadata:
+  name: "Nordic Activity Contest Weekend V/U/SHF"
+  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Multipliers: large square bonus. Score: qsoPoints+mult.mult1*500."
+  officialUrl: "https://www.qsl.net/la1kka/vhf/rules/nrau-contest-rules.htm"
+bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints+mult.mult1*500"
+
+multipliers:
+  # Large square bonus
+  - { id: mult1, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "NAC-WE-VUSHF", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

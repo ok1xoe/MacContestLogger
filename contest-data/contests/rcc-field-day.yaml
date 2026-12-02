@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rcc-field-day
+metadata:
+  name: "RCC Field Day"
+  description: "CW and SSB on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:/(P|M|[AM]M)$).*" }, value: { fixed: 4 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "FD-RCC-CW", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

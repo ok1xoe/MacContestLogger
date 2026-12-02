@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: 9kcc-15m
+metadata:
+  name: "9KCC 15-m Contest"
+  description: "CW and SSB on 15 m. Exchange: RST, serial number. Multipliers: worked station; DXCC country. Score: QSO points times multipliers."
+bands: [15m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # 9K callsign multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { dxccIn: [9K] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "9KCC-CW", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

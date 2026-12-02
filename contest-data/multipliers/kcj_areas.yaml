@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: kcj_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "KCJ Contest: areas", description: "Multiplier values of KCJ Contest and KCJ Topband Contest." }
+valuesFile: kcj_areas.csv

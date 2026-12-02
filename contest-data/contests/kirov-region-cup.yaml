@@ -1,0 +1,35 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: kirov-region-cup
+metadata:
+  name: "Kirov Region Cup"
+  description: "CW and SSB on 160, 80 m. Exchange: RST, serial number. Multipliers: region bonus. Score: qsoPoints+mult.mult1."
+period: { durationHours: 2, sessions: { start: "1100", minutes: 15, resetDupes: false } }
+bands: [160m, 80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints+mult.mult1"
+
+multipliers:
+  # Region bonus
+  - { id: mult1, set: open_codes, from: nr, scope: PER_BAND_MODE, key: "left(value, 2)" }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "KIROV TEST", sentOrder: [rst], receivedOrder: [nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

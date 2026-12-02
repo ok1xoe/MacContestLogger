@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: lubelski-lipiec-1980
+metadata:
+  name: "Lubelski Lipiec 1980"
+  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://logsp.pzk.org.pl/?page=contest&id=2217"
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([A-Z]{2})?([1-9][0-9]?|00)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:1980).*" }, value: { fixed: 4 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^(BI|BP|CH|CM|HR|IM|JL|KK|KY|LB|LC|LT|LU|LW|OB|PC|PU|RK|RP|SD|TL|WD|ZA|ZM)).*" } }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, key: "left(pad(value, 2), 2)", when: { fieldMatches: { field: exch, regex: ".*(?:^(BI|BP|CH|CM|HR|IM|JL|KK|KY|LB|LC|LT|LU|LW|OB|PC|PU|RK|RP|SD|TL|WD|ZA|ZM)).*" } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "LL-1980", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

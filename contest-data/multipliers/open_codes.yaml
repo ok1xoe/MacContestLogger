@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: open_codes
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "Open codes"
+  description: "Open set: any code of up to 12 letters, digits or slashes, as sent in the exchange (the value is the multiplier; no list of valid codes)."
+validation: { keyPattern: "^[A-Z0-9/]{1,12}$" }

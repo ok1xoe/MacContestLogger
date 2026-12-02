@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: new_jersey_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "New Jersey QSO Party (NJQP): multiplier values", description: "Multiplier values of New Jersey QSO Party (NJQP)." }
+valuesFile: new_jersey_qso_party_areas.csv

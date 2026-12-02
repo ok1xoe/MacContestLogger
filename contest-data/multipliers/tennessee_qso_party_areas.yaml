@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: tennessee_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Tennessee QSO Party (TNQP): multiplier values", description: "Multiplier values of Tennessee QSO Party (TNQP)." }
+valuesFile: tennessee_qso_party_areas.csv

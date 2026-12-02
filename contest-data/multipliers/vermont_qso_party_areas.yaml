@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: vermont_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Vermont QSO Party (VTQP): multiplier values", description: "Multiplier values of Vermont QSO Party (VTQP). The other spellings in the aliases column count as their code." }
+valuesFile: vermont_qso_party_areas.yml

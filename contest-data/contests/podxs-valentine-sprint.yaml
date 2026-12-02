@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: podxs-valentine-sprint
+metadata:
+  name: "PODXS Valentine Sprint"
+  description: "PSK on 160, 80, 40 m. Exchange: exchange, second exchange field. Multipliers: state/province; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/valentine-sprint"
+bands: [160m, 80m, 40m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(OM|YL)$).*" } }
+    - { id: exch2, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # YL give 2 points, OM give 1
+      - { when: { fieldMatches: { field: exch, regex: "^YL$" } }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # State/province multiplier
+  - { id: mult1, set: podxs_psk_areas, from: exch2, scope: PER_BAND, when: { dxccIn: [K, KH6, KL, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "PODXS-VALENTINE-SPRINT", sentOrder: [rst, nr], receivedOrder: [exch, exch2] }
+ui:
+  entryOrder: [call, exch, exch2]
+  logColumns: [time, call, band, mode, exch, exch2, points, mult]

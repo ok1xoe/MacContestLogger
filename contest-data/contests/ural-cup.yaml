@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ural-cup
+metadata:
+  name: "Ural Cup"
+  description: "CW and SSB on 160, 80, 40, 20 m. Exchange: RST, exchange, serial number. Multipliers: grid; worked station. Score: (qsoPoints*mult.mult1)+(mult.calls*10)."
+  officialUrl: "http://radiochel.ru/Sports.htm"
+bands: [160m, 80m, 40m, 20m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[A-R]{2}$" } }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "(qsoPoints*mult.mult1)+(mult.calls*10)"
+
+multipliers:
+  # Grid multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: "^[A-R]{2}$" } } }
+  # Callsign bonus
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "URAL-CUP", sentOrder: [exch, nr], receivedOrder: [exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: lynx-dxg-vertical
+metadata:
+  name: "Lynx DX Group Vertical 4 Estaciones"
+  description: "CW on 40 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers."
+  officialUrl: "https://www.lynxdxg.com/concurso-vertical-4-estaciones/"
+bands: [40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: false }
+    - { id: exch2, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:^(EA4EM|EA5NU|CT1ELZ)$).*" }, value: { fixed: 2 } }
+      - { when: { dxccIn: [EA8] }, value: { fixed: 3 } }
+      - { when: { callMatches: "^(EA1DX)$" }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+multipliers:
+  # Track worked DXCC
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "LYNXDXG", sentOrder: [rst], receivedOrder: [rst, exch, exch2] }
+ui:
+  entryOrder: [call, exch, exch2]
+  logColumns: [time, call, band, mode, rst, exch, exch2, points, mult]

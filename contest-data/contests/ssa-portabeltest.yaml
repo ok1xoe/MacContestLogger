@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ssa-portabeltest
+metadata:
+  name: "SSA Portabeltest"
+  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://contestspalten.ssa.se/rules-ssa-portabeltest"
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" }, normalize: "pad(value, 2)" }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { sentMatches: { field: exch, regex: ".*(?:04).*" } }, value: { perKm: { field: grid, factor: 1, formula: "4*(1+floor(km/10))" } } }
+      - { when: { sentMatches: { field: exch, regex: ".*(?:03).*" } }, value: { perKm: { field: grid, factor: 1, formula: "3*(1+floor(km/10))" } } }
+      - { when: { sentMatches: { field: exch, regex: ".*(?:02).*" } }, value: { perKm: { field: grid, factor: 1, formula: "2*(1+floor(km/10))" } } }
+      - { when: { sentMatches: { field: exch, regex: ".*(?:01).*" } }, value: { perKm: { field: grid, factor: 1, formula: "1*(1+floor(km/10))" } } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "SMP", sentOrder: [rst, exch, grid], receivedOrder: [rst, exch, grid] }
+ui:
+  entryOrder: [call, exch, grid]
+  logColumns: [time, call, band, mode, rst, exch, grid, points, mult]

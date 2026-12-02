@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: sarl-80m-qso-party
+metadata:
+  name: "SARL 80m QSO Party"
+  description: "SSB on 80 m. Exchange: RS, serial number, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://mysarl.org.za/contest-resources/"
+bands: [80m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [ZS] }, value: { fixed: 10 } }
+      - { when: { not: { dxccIn: [ZS] } }, value: { fixed: 15 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SARL-80M-QP", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

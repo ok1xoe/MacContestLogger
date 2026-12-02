@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: aram-50mhz
+metadata:
+  name: "ARAM 50 MHz Contest"
+  description: "CW, SSB and FM on 6 m. Exchange: RST, serial number, grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://www.aram.pt/?pagina=eventos&subpg=concurso50MHz&lang=en"
+bands: [6m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier for worked grids
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "CONCURSO-50-MHZ", sentOrder: [rst, nr, grid], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

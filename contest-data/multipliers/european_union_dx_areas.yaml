@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: european_union_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "European Union DX Contest: multiplier values", description: "Multiplier values of European Union DX Contest." }
+valuesFile: european_union_dx_areas.csv

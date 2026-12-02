@@ -1,0 +1,49 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sarl-yl-qso-party
+metadata:
+  name: "SARL YL QSO Party"
+  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://mysarl.org.za/contest-resources/"
+bands: [40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(YL|OM)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # OM to OM is 2 points
+      - { when: { sentMatches: { field: exch, regex: "^OM$" }, fieldMatches: { field: exch, regex: "^OM$" } }, value: { fixed: 2 } }
+      # OM to YL is 3 points
+      - { when: { sentMatches: { field: exch, regex: "^OM$" }, fieldMatches: { field: exch, regex: "^YL$" } }, value: { fixed: 3 } }
+      # DX YL to OM is 3 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^OM$" }, not: { ownDxccIn: [ZS, ZS8] } }, value: { fixed: 3 } }
+      # DX YL to YL is 6 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^YL$" }, not: { ownDxccIn: [ZS, ZS8] } }, value: { fixed: 6 } }
+      # ZS YL to DX YL is 10 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^YL$" }, not: { dxccIn: [ZS, ZS8] } }, value: { fixed: 10 } }
+      # ZS YL to DX is 7 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^OM$" }, not: { dxccIn: [ZS, ZS8] } }, value: { fixed: 7 } }
+      # YL to OM is 3 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^OM$" } }, value: { fixed: 3 } }
+      # YL to YL is 6 points
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^YL$" } }, value: { fixed: 6 } }
+      # Fall-through rule for bandmap
+      - { when: {}, value: { fixed: 0 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "SARL-YL-QSOPARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

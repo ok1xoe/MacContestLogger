@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: minnesota_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Minnesota QSO Party (MNQP): multiplier values", description: "Multiplier values of Minnesota QSO Party (MNQP)." }
+valuesFile: minnesota_qso_party_areas.csv

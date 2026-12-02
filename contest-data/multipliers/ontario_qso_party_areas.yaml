@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ontario_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Ontario QSO Party (OQP): multiplier values", description: "Multiplier values of Ontario QSO Party (OQP). The other spellings in the aliases column count as their code." }
+valuesFile: ontario_qso_party_areas.yml

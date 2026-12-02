@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ntc-anniversary-party
+metadata:
+  name: "NTC Anniversary Party"
+  description: "CW on 80, 40, 20 m. Exchange: RST, name, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://www.qsl.net/ntc/anniversary.html"
+bands: [80m, 40m, 20m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([1-9][0-9]*|NM)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:^(PF6NTC|PG6NTC|PI4NTC)$).*" }, value: { fixed: 15 } }
+      - { when: { ownDxcc: false, fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 9 } }
+      - { when: { ownDxcc: true, fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 6 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "NTC-ANNIVERSARY-PARTY", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch] }
+ui:
+  entryOrder: [call, name, exch]
+  logColumns: [time, call, band, mode, rst, name, exch, points, mult]

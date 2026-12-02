@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: bcc_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "BCC QSO Party: multiplier values", description: "Multiplier values of BCC QSO Party. The other spellings in the aliases column count as their code." }
+valuesFile: bcc_qso_party_areas.yml

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: scottish_dx_contest_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Scottish DX Contest: multiplier values", description: "Multiplier values of Scottish DX Contest." }
+valuesFile: scottish_dx_contest_areas.csv

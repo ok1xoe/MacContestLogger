@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rsgb-50mhz-trophy
+metadata:
+  name: "RSGB 50MHz Trophy"
+  description: "SSB, FM and CW on 6 m. Exchange: RST, serial number, grid locator. Multipliers: DXCC country; large square bonus. Score: qsoPoints+200*(mult.countries+mult.mult2)."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?contest=50trophy"
+bands: [6m]
+modes: [SSB, FM, CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints+200*(mult.countries+mult.mult2)"
+
+multipliers:
+  # DXCC bonus
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  # Large square bonus
+  - { id: mult2, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "RSGB-6M-TROPHY", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

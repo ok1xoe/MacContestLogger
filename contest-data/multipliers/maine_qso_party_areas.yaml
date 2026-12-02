@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: maine_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Maine QSO Party (MEQP): multiplier values", description: "Multiplier values of Maine QSO Party (MEQP). The other spellings in the aliases column count as their code." }
+valuesFile: maine_qso_party_areas.yml

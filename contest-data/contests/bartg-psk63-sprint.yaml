@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: bartg-psk63-sprint
+metadata:
+  name: "BARTG PSK63 Sprint Contest"
+  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country; continent; prefix area; exchange value. Score: qsoPoints*(mult.countries+mult.areas)*mult.continents."
+  officialUrl: "https://bartg.org.uk/wp/bartg-sprint-psk63-contest"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints*(mult.countries+mult.areas)*mult.continents"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [JA, K, VE, VK] } } }
+  # Continent multiplier
+  - { id: continents, set: open_codes, from: callsign, scope: ONCE, key: "continent" }
+  # Prefix area multiplier
+  - { id: areas, set: open_codes, from: callsign, scope: ONCE, key: "prefixArea", when: { not: { callMatches: ".*(?:^7[K-N][1-4]).*" }, dxccIn: [JA, K, VE, VK] } }
+  - { id: areas_1, countsAs: areas, set: open_codes, value: "JA.1", scope: ONCE, when: { callMatches: ".*(?:^7[K-N][1-4]).*" } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "BARTG-PSK63", sentOrder: [nr], receivedOrder: [nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: podxs_psk_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "PODXS PSK contests: states, provinces and DX", description: "Multiplier values of PODXS 31 Flavors Contest and PODXS 40 Meter Firecracker Sprint and PODXS 80 Meter Jay Hudak Memorial Sprint and others. The other spellings in the aliases column count as their code." }
+valuesFile: podxs_psk_areas.yml

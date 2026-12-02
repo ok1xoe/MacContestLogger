@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ten_meter_rtty_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Ten-Meter RTTY Contest: multiplier values", description: "Multiplier values of Ten-Meter RTTY Contest." }
+valuesFile: ten_meter_rtty_areas.csv

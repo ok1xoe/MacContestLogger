@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: quebec_qso_party_areas
+type: CODES
+metadata:
+  name: "Quebec QSO Party (QCQP): multiplier values"
+  description: "Multiplier values of Quebec QSO Party (QCQP)."
+  source: "https://quebecqsoparty.org/rules-quebec-qso-party/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [BSA, Bas Saint-Laurent]
+  - [SLS, Saguenay-Lac-Saint-Jean]
+  - [QUE, Capitale-Nationale]
+  - [MAU, Mauricie]
+  - [ETE, Estrie]
+  - [MTL, Montréal]
+  - [OTS, Outaouais]
+  - [ATE, Abitibi-Témiscamingue]
+  - [CND, Côte-Nord]
+  - [NDQ, Nord-du-Québec]
+  - [GIM, Gaspésie-îles-de-la-Madeleine]
+  - [CAS, Chaudière-Appalaches]
+  - [LVL, Laval]
+  - [LDE, Lanaudière]
+  - [LNS, Laurentides]
+  - [MEE, Montérégie]
+  - [CDQ, Centre-du-Québec]
+

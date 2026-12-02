@@ -1,0 +1,33 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: two-capitals
+metadata:
+  name: "Two Capitals Contest"
+  description: "CW on 80, 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://www.qrz.ru/contest/detail/291.html"
+bands: [80m, 40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]{1,3}[LMN]?$" }, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "MSK-LND", sentOrder: [rst, nr, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

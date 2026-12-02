@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: uska-christmas
+metadata:
+  name: "USKA Christmas Contest"
+  description: "CW, SSB and RTTY on 80, 40 m. Exchange: RST, exchange. Multipliers: canton. Score: QSO points times multipliers."
+  officialUrl: "https://uska.ch/contest/schweizer-contest-kw/"
+bands: [80m, 40m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Only HB stations can work HB stations
+      - { when: { ownDxccIn: [HB], dxccIn: [HB] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Canton multiplier
+  - { id: mult1, set: hb_cantons, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "HB9-XMAS-CW", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

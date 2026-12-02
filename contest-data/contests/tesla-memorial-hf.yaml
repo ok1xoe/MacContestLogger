@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: tesla-memorial-hf
+metadata:
+  name: "TESLA Memorial HF CW Contest"
+  description: "CW on 80, 40 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "http://www.radiosport.yu1srs.org.rs/HFTeslaMemorial/index.php/rules"
+bands: [80m, 40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { distanceMatches: { field: grid, expr: "km>=8401" } }, value: { fixed: 45 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=7201" } }, value: { fixed: 40 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=6001" } }, value: { fixed: 36 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=4801" } }, value: { fixed: 32 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=3601" } }, value: { fixed: 28 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=2401" } }, value: { fixed: 24 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=1801" } }, value: { fixed: 20 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=1201" } }, value: { fixed: 16 } }
+      - { when: { distanceMatches: { field: grid, expr: "km>=601" } }, value: { fixed: 13 } }
+      - { when: {}, value: { fixed: 10 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "HF-TESLA", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

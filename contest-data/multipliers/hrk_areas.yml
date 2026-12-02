@@ -1,0 +1,45 @@
+schemaVersion: 1
+id: hrk_areas
+type: CODES
+metadata:
+  name: "Hrvatski radioamaterski kup (HRK): multiplier values"
+  description: "Multiplier values of Hrvatski radioamaterski kup (HRK). The other spellings in the aliases column count as their code."
+  source: "https://www.hamradio.hr/download/Hrvatski_radioamaterski_kup_2023.pdf"
+  updated: 2026-12-02
+columns: [code, name, aliases]
+entries:
+  - [BJ, Bjelovar]
+  - [BM, Beli Manastir]
+  - [CK, Čakovec]
+  - [DA, Daruvar]
+  - [DE, Delnice]
+  - [DJ, Đakovo]
+  - [DU, Dubrovnik]
+  - [GS, Gospić]
+  - [IM, Imotski]
+  - [KA, Karlovac]
+  - [KC, Koprivnica]
+  - [KR, Krapina]
+  - [KT, Kutina]
+  - [KZ, Križevci]
+  - [MA, Makarska]
+  - [NA, Našice]
+  - [NG, Nova Gradiška]
+  - [OG, Ogulin]
+  - [OS, Osijek]
+  - [PU, Pula]
+  - [PZ, Požega]
+  - [RI, Rijeka]
+  - [SB, Slavonski Brod]
+  - [SI, Šibenik]
+  - [SK, Sisak]
+  - [SL, Slatina, PS]
+  - [ST, Split]
+  - [VK, Vinkovci]
+  - [VT, Virovitica]
+  - [VU, Vukovar]
+  - [VZ, Varaždin]
+  - [ZD, Zadar]
+  - [ZG, Zagreb]
+  - [ZU, Županja]
+

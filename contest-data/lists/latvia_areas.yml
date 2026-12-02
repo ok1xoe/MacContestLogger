@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: latvia_areas
+type: CODES
+metadata:
+  name: "Latvian contests: districts"
+  description: "Multiplier values of Latvian 80m Contest and Latvian Republic Proclamation Contest."
+  source: "https://www.lral.lv/yl_champ.htm"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [AI, Aizkraukle]
+  - [AU, Aluksne]
+  - [BA, Bauska]
+  - [BV, Balvi]
+  - [CE, Cesis]
+  - [DG, Daugavpils]
+  - [DO, Dobele]
+  - [GU, Gulbene]
+  - [JE, Jelgava]
+  - [JP, Jekabpils]
+  - [KG, Kuldiga]
+  - [KV, Kraslava]
+  - [LI, Liepaja]
+  - [LM, Limbazi]
+  - [LU, Ludza]
+  - [MD, Madona]
+  - [OE, Ogre]
+  - [PR, Preili]
+  - [RC, Rigacentrs]
+  - [RE, Rezekne]
+  - [RG, Rigazemgale]
+  - [RK, Rigakurzeme]
+  - [RL, Rigalatgale]
+  - [RR, Rigasrajons]
+  - [RV, Rigavidzeme]
+  - [RZ, Rigaziemelu]
+  - [SD, Saldus]
+  - [TS, Talsi]
+  - [TU, Tukums]
+  - [VE, Ventspils]
+  - [VK, Valka]
+  - [VR, Valmiera]
+

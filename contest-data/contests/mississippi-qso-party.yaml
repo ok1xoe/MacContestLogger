@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: mississippi-qso-party
+metadata:
+  name: "Mississippi QSO Party (MSQP)"
+  description: "CW, SSB, RTTY, FT4 and FT8 on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county; grid. Score: QSO points times multipliers."
+  officialUrl: "https://arrlmiss.org/mississippi-qso-party/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
+modes: [CW, SSB, RTTY, FT4, FT8]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([A-R][A-R][0-9][0-9]|ADA|ALC|AMI|ATT|BEN|BOL|CAL|CAR|CHI|CHO|CLA|CLB|CLK|COA|COP|COV|DES|FOR|FRA|GEO|GRE|GRN|HAN|HAR|HIN|HOL|HUM|ISS|ITA|JAC|JAS|JDV|JEF|JON|KEM|LAF|LAM|LAU|LAW|LEA|LEE|LEF|LIN|LOW|MAD|MAR|MGY|MON|MRN|NES|NEW|NOX|OKT|PAN|PEA|PER|PIK|PON|PRE|QUI|RAN|SCO|SHA|SIM|SMI|STO|SUN|TAL|TAT|TIP|TIS|TUN|UNI|WAL|WAR|WAS|WAY|WEB|WIL|WIN|YAL|YAZ)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid
+      - { when: { not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { not: { fieldMatches: { field: exch, regex: ".*(?:^(EM41|EM42|EM43|EM44|EM50|EM51|EM52|EM53|EM54|ADA|ALC|AMI|ATT|BEN|BOL|CAL|CAR|CHI|CHO|CLA|CLB|CLK|COA|COP|COV|DES|FOR|FRA|GEO|GRE|GRN|HAN|HAR|HIN|HOL|HUM|ISS|ITA|JAC|JAS|JDV|JEF|JON|KEM|LAF|LAM|LAU|LAW|LEA|LEE|LEF|LIN|LOW|MAD|MAR|MGY|MON|MRN|NES|NEW|NOX|OKT|PAN|PEA|PER|PIK|PON|PRE|QUI|RAN|SCO|SHA|SIM|SMI|STO|SUN|TAL|TAT|TIP|TIS|TUN|UNI|WAL|WAR|WAS|WAY|WEB|WIL|WIN|YAL|YAZ)$).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone gives one point, CW and digital modes give two points
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # County multiplier
+  - { id: mult1, set: mississippi_qso_party_areas, from: exch, scope: ONCE }
+  # Grid multiplier
+  - { id: mult2, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^(EM41|EM42|EM43|EM44|EM50|EM51|EM52|EM53|EM54)$).*" } } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "MS-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

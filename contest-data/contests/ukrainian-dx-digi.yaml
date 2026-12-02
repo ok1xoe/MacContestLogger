@@ -1,0 +1,60 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ukrainian-dx-digi
+metadata:
+  name: "Ukrainian DX DIGI Contest"
+  description: "PSK and DIGITAL on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC country; oblast. Score: QSO points times multipliers."
+  officialUrl: "http://izmail-dx.irc.net.ua"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK, DIGITAL]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [UR] } }
+  - { id: serial, when: { not: { dxccIn: [UR] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QSO with /MM give 5 points (10 on 80m) but no multiplier.
+      - { when: { workedMaritimeMobile: true, bandIn: [80m] }, value: { fixed: 10 } }
+      - { when: { workedMaritimeMobile: true, bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 5 } }
+      # QSO with UR give 1 point (2 on 80m) for UR stations.
+      - { when: { ownDxccIn: [UR], dxccIn: [UR], bandIn: [80m] }, value: { fixed: 2 } }
+      - { when: { ownDxccIn: [UR], dxccIn: [UR], bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 1 } }
+      # QSO with UR give 5 points (10 on 80m) for EU stations.
+      - { when: { ownContinentIs: EU, dxccIn: [UR], bandIn: [80m] }, value: { fixed: 10 } }
+      - { when: { ownContinentIs: EU, dxccIn: [UR], bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 5 } }
+      # QSO with UR give 10 points (20 on 80m) for non-EU stations.
+      - { when: { not: { ownContinentIs: EU }, dxccIn: [UR], bandIn: [80m] }, value: { fixed: 20 } }
+      - { when: { not: { ownContinentIs: EU }, dxccIn: [UR], bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 10 } }
+      # QSO with same continent give 1 point (2 on 80m) for all.
+      - { when: { sameContinent: true, bandIn: [80m] }, value: { fixed: 2 } }
+      - { when: { sameContinent: true, bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 1 } }
+      # QSO with different continent give 3 point (6 on 80m) for all.
+      - { when: { otherContinent: true, bandIn: [80m] }, value: { fixed: 6 } }
+      - { when: { otherContinent: true, bandIn: [40m, 20m, 15m, 10m] }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { workedMaritimeMobile: false } }
+  # Oblast multiplier
+  - { id: mult2, set: ur_oblasts, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "UR-DX-DIGI", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

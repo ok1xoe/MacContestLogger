@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: zimski_kv_kup_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Zimski KV Kup: multiplier values", description: "Multiplier values of Zimski KV Kup." }
+valuesFile: zimski_kv_kup_areas.csv

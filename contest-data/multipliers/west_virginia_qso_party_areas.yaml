@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: west_virginia_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "West Virginia QSO Party (WVQP): multiplier values", description: "Multiplier values of West Virginia QSO Party (WVQP). The other spellings in the aliases column count as their code." }
+valuesFile: west_virginia_qso_party_areas.yml

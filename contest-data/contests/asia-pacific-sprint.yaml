@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: asia-pacific-sprint
+metadata:
+  name: "Asia-Pacific Sprint Contest"
+  description: "CW and SSB on 40, 20, 15 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
+  officialUrl: "https://jsfc.org/apsprint/aprule.txt"
+bands: [40m, 20m, 15m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # AP stations can work all
+      - { when: { ownDxccIn: [1S, 3D2, "3D2/c", "3D2/r", 3W, 4W, 9M2, 9M6, 9V, BS7, BV, BV9P, BY, C2, DU, FK, "FK/c", H4, H40, HL, HS, JA, "JD/m", "JD/o", KH0, KH2, KH9, P2, T2, T30, T33, T8, V6, V7, V8, VK, VK9C, VK9L, VK9M, VK9N, VK9W, VR, XU, XX9, YB, YJ, ZL, ZL9] }, value: { fixed: 1 } }
+      # UA0 stations can work all
+      - { when: { ownCallMatches: ".*(?:^(R[A-Z]?|U|U[A-I])0|/(R[A-Z]?|U|U[A-I])0$|^(R[A-Z]?|U[0-9A-I]).*/0$).*" }, value: { fixed: 1 } }
+      # Stations that are neither AP nor UA0 can work AP stations
+      - { when: { allOf: [{ not: { ownCallMatches: ".*(?:^(R[A-Z]?|U|U[A-I])0|/(R[A-Z]?|U|U[A-I])0$|^(R[A-Z]?|U[0-9A-I]).*/0$).*" } }, { not: { ownDxccIn: [1S, 3D2, "3D2/c", "3D2/r", 3W, 4W, 9M2, 9M6, 9V, BS7, BV, BV9P, BY, C2, DU, FK, "FK/c", H4, H40, HL, HS, JA, "JD/m", "JD/o", KH0, KH2, KH9, P2, T2, T30, T33, T8, V6, V7, V8, VK, VK9C, VK9L, VK9M, VK9N, VK9W, VR, XU, XX9, YB, YJ, ZL, ZL9] } }, { dxccIn: [1S, 3D2, "3D2/c", "3D2/r", 3W, 4W, 9M2, 9M6, 9V, BS7, BV, BV9P, BY, C2, DU, FK, "FK/c", H4, H40, HL, HS, JA, "JD/m", "JD/o", KH0, KH2, KH9, P2, T2, T30, T33, T8, V6, V7, V8, VK, VK9C, VK9L, VK9M, VK9N, VK9W, VR, XU, XX9, YB, YJ, ZL, ZL9] }] }, value: { fixed: 1 } }
+      # Stations that are neither AP nor UA0 can work UA0 stations
+      - { when: { allOf: [{ not: { ownCallMatches: ".*(?:^(R[A-Z]?|U|U[A-I])0|/(R[A-Z]?|U|U[A-I])0$|^(R[A-Z]?|U[0-9A-I]).*/0$).*" } }, { not: { ownDxccIn: [1S, 3D2, "3D2/c", "3D2/r", 3W, 4W, 9M2, 9M6, 9V, BS7, BV, BV9P, BY, C2, DU, FK, "FK/c", H4, H40, HL, HS, JA, "JD/m", "JD/o", KH0, KH2, KH9, P2, T2, T30, T33, T8, V6, V7, V8, VK, VK9C, VK9L, VK9M, VK9N, VK9W, VR, XU, XX9, YB, YJ, ZL, ZL9] } }, { callMatches: ".*(?:^(R[A-Z]?|U|U[A-I])0|/(R[A-Z]?|U|U[A-I])0$|^(R[A-Z]?|U[0-9A-I]).*/0$).*" }] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefix multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AP-SPRINT-CW", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

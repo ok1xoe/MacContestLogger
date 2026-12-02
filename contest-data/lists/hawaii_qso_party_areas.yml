@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: hawaii_qso_party_areas
+type: CODES
+metadata:
+  name: "Hawaii QSO Party (HIQP): multiplier values"
+  description: "Multiplier values of Hawaii QSO Party (HIQP)."
+  source: "https://www.hawaiiqsoparty.org/rules-page"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [KAU, Kauai]
+  - [NII, Niihau]
+  - [HON, Honolulu]
+  - [LHN, Leeward]
+  - [PRL, Perl Harbor Area]
+  - [WHN, Windward]
+  - [KAL, Kalawao]
+  - [LNI, "Lana`i"]
+  - [MAU, Maui]
+  - [MOL, Molokai]
+  - [HIL, Hilo]
+  - [KOH, Kohala]
+  - [KON, Kona]
+  - [VOL, Volcano Park]
+

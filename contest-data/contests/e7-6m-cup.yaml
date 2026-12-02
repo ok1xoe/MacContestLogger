@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: e7-6m-cup
+metadata:
+  name: "E7 6m Cup"
+  description: "CW, SSB and FM on 6 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://arabih.ba/pravila-takmicenja-e7-6m-kup"
+bands: [6m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "VHF-REG-1", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

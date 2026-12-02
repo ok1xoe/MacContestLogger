@@ -1,0 +1,52 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rsgb-cw-field-day
+metadata:
+  name: "RSGB CW Field Day"
+  description: "CW on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/hfcontest_rules.pl?contest=NFD"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QSO between fixed stations give no points but are valid as multiplier
+      - { when: { allOf: [{ not: { ownCallMatches: ".*(?:/(P|M|AM|MM)$).*" } }, { not: { callMatches: ".*(?:/(P|M|AM|MM)$).*" } }] }, value: { fixed: 0 } }
+      # QSO with mobile and portable stations in EU are 4 points, 8 on 160m.
+      - { when: { continentIs: EU, callMatches: ".*(?:/(P|M)$).*", bandIn: [160m] }, value: { fixed: 8 } }
+      - { when: { continentIs: EU, callMatches: ".*(?:/(P|M)$).*" }, value: { fixed: 4 } }
+      # There is no way to know the location of /AM and /MM stations. Assume EU.
+      - { when: { workedMaritimeMobile: true, bandIn: [160m] }, value: { fixed: 8 } }
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 4 } }
+      # QSO with mobile and portable stations outside EU are 6 points, 12 on 160m.
+      - { when: { not: { continentIs: EU }, callMatches: ".*(?:/(P|M)$).*", bandIn: [160m] }, value: { fixed: 12 } }
+      - { when: { not: { continentIs: EU }, callMatches: ".*(?:/(P|M)$).*" }, value: { fixed: 6 } }
+      # QSO with fixed stations within EU are 2 points, 4 on 160m.
+      - { when: { continentIs: EU, bandIn: [160m] }, value: { fixed: 4 } }
+      - { when: { continentIs: EU }, value: { fixed: 2 } }
+      # QSO with fixed stations outside EU are 3 points, 6 on 160m.
+      - { when: { not: { continentIs: EU }, bandIn: [160m] }, value: { fixed: 6 } }
+      - { when: { not: { continentIs: EU } }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RSGB-NFD", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

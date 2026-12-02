@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: araucaria-vhf
+metadata:
+  name: "Araucária VHF Contest"
+  description: "CW, SSB and FM on 6, 2 m. Exchange: RST, grid locator. Multipliers: worked 4-character gridsquares; worked station. Score: qsoPoints+mult.mult1*mult.calls."
+bands: [6m, 2m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints+mult.mult1*mult.calls"
+
+multipliers:
+  # Worked 4-character gridsquares
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  # QSO points. 1 point on 6m, 2 points on 2m.
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, bandWeights: { 6m: 1, 2m: 2 } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ARAUCARIA-VHF", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

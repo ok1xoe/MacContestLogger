@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: hrk_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Hrvatski radioamaterski kup (HRK): multiplier values", description: "Multiplier values of Hrvatski radioamaterski kup (HRK). The other spellings in the aliases column count as their code." }
+valuesFile: hrk_areas.yml

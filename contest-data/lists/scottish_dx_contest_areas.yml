@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: scottish_dx_contest_areas
+type: CODES
+metadata:
+  name: "Scottish DX Contest: multiplier values"
+  description: "Multiplier values of Scottish DX Contest."
+  source: "http://scottishdxc.wixsite.com/contest/rules"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [CA, CA]
+  - [AD, AD]
+  - [AN, AN]
+  - [AB, AB]
+  - [CL, CL]
+  - [DG, DG]
+  - [CD, CD]
+  - [EA, EA]
+  - [ED, ED]
+  - [EL, EL]
+  - [ER, ER]
+  - [CE, CE]
+  - [OH, OH]
+  - [FK, FK]
+  - [FI, FI]
+  - [CG, CG]
+  - [HI, HI]
+  - [IC, IC]
+  - [ML, ML]
+  - [MO, MO]
+  - [NA, NA]
+  - [NL, NL]
+  - [OR, OR]
+  - [PK, PK]
+  - [RE, RE]
+  - [SB, SB]
+  - [SH, SH]
+  - [SA, SA]
+  - [SL, SL]
+  - [ST, ST]
+  - [WD, WD]
+  - [WL, WL]
+

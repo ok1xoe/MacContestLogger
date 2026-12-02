@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: hrk
+metadata:
+  name: "Hrvatski radioamaterski kup (HRK)"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://www.hamradio.hr/download/Hrvatski_radioamaterski_kup_2023.pdf"
+period: { durationHours: 2, sessions: { start: "1600", minutes: 30, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [9A], dxccIn: [9A], mode: CW }, value: { fixed: 3 } }
+      - { when: { ownDxccIn: [9A], dxccIn: [9A], mode: SSB }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: hrk_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "HRK", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

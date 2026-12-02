@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ref_160m_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "REF 160m Contest: multiplier values", description: "Multiplier values of REF 160m Contest." }
+valuesFile: ref_160m_areas.csv

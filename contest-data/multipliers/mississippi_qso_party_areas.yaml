@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: mississippi_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Mississippi QSO Party (MSQP): multiplier values", description: "Multiplier values of Mississippi QSO Party (MSQP)." }
+valuesFile: mississippi_qso_party_areas.csv

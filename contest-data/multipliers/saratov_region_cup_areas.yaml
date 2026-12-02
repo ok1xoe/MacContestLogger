@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: saratov_region_cup_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Saratov Region Cup: multiplier values", description: "Multiplier values of Saratov Region Cup." }
+valuesFile: saratov_region_cup_areas.csv

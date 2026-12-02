@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: ari-sezioni
+metadata:
+  name: "ARI Sezioni Contest"
+  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, exchange. Multipliers: ASC. Score: QSO points times multipliers."
+  officialUrl: "http://www.ari.it/en/contest-hf/contest-sezioni.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { dxccIn: [I, IG9, IS, IT9] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { bandIn: [40m] }, value: { fixed: 1 } }
+      - { when: { bandIn: [80m, 20m] }, value: { fixed: 2 } }
+      - { when: { bandIn: [160m, 15m] }, value: { fixed: 3 } }
+      - { when: { bandIn: [10m] }, value: { fixed: 4 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # ASC multiplier
+  - { id: mult1, set: ari_sezioni_areas, from: exch, scope: PER_BAND_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ARI-SEZIONI", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

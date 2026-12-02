@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: louisiana_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Louisiana QSO Party (LAQP): multiplier values", description: "Multiplier values of Louisiana QSO Party (LAQP)." }
+valuesFile: louisiana_qso_party_areas.csv

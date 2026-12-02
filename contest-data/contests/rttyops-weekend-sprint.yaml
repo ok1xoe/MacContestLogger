@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rttyops-weekend-sprint
+metadata:
+  name: "RTTYops Weekend Sprint"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: serial number, exchange, grid locator. Multipliers: large grid is/bonus. Score: qsoPoints+mult.mult1*500."
+  officialUrl: "https://rttyops.com/weekend"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints+mult.mult1*500"
+
+multipliers:
+  # Large grid is multiplier/bonus
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RTTY-OPS-WEEKEND", sentOrder: [nr, name, grid], receivedOrder: [exch, grid] }
+ui:
+  entryOrder: [call, nr, exch, grid]
+  logColumns: [time, call, band, mode, nr, exch, grid, points, mult]

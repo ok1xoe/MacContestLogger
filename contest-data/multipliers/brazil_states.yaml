@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: brazil_states
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Brazilian states", description: "Multiplier values of Farroupilha Contest and LABRE DX Contest." }
+valuesFile: brazil_states.csv

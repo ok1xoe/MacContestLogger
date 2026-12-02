@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rlp-activity-80-10m
+metadata:
+  name: "Rheinland-Pfalz Aktivitätsabend 80/10 m"
+  description: "CW and SSB on 80, 10 m. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: QSO points times multipliers."
+  officialUrl: "https://www.darc.de/der-club/distrikte/k/kontestewettbewerbe"
+bands: [80m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Own DOK is zero points but counts for multiplier
+      - { when: { receivedEqualsSent: { field: exch, sent: exch }, not: { fieldMatches: { field: exch, regex: "^NM$" } } }, value: { fixed: 0 } }
+      # CW is 3 points
+      - { when: { mode: CW }, value: { fixed: 3 } }
+      # All other QSO is 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier 1 = Listed DOK
+  - { id: mult1, set: rlp_activity_districts, from: exch, scope: ONCE }
+  # Multiplier 2 = Special callsigns
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(DA0RP|DF0RLP|DF0RPJ|DK0RLP|DK0YLK|DL0K|DL0RP|DL0YLK|DM0K)$).*" } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AARLP", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

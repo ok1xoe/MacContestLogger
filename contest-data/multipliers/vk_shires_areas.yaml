@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: vk_shires_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "VK Shires Contest: multiplier values", description: "Multiplier values of VK Shires Contest." }
+valuesFile: vk_shires_areas.csv

@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: hf-kup-srrs
+metadata:
+  name: "HF Kup SRRS"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://www.hamradiors.org/index.php/takmicenja/hf-kup-srrs"
+period: { durationHours: 2, durationMinutes: 90, sessions: { start: "1700", minutes: 45 } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(RS|VS|MS)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^RS$" }, mode: CW }, value: { fixed: 6 } }
+      - { when: { fieldMatches: { field: exch, regex: "^RS$" }, mode: SSB }, value: { fixed: 4 } }
+      - { when: { mode: CW }, value: { fixed: 3 } }
+      - { when: { mode: SSB }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "HF KUP SRRS", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

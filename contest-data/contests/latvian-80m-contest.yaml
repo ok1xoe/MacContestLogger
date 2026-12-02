@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: latvian-80m-contest
+metadata:
+  name: "Latvian 80m Contest"
+  description: "CW and SSB on 80 m. Exchange: serial number, exchange. Multipliers: nav Rajons. Score: QSO points times multipliers."
+  officialUrl: "https://www.lral.lv/yl_champ.htm"
+period: { durationHours: 2, sessions: { start: "0400", minutes: 30, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [YL], dxccIn: [YL] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Nav Rajons multiplier
+  - { id: mult1, set: latvia_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "YL-80-METERS-TEST", sentOrder: [nr, exch], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, nr, exch, points, mult]

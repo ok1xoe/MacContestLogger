@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: canadian_prairies_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Canadian Prairies QSO Party (CPQP): multiplier values", description: "Multiplier values of Canadian Prairies QSO Party (CPQP)." }
+valuesFile: canadian_prairies_qso_party_areas.csv

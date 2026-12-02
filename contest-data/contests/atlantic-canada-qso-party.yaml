@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: atlantic-canada-qso-party
+metadata:
+  name: "Atlantic Canada QSO Party (ACQP)"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: state, province, or county depending on station; exchange value; bonus stations. Score: (qsoPoints+mult.mult3*4)*(mult.mult1+mult.mult2)."
+  officialUrl: "https://www.acqp.ca/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap rule, do not make VE stations with unknown exchange invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [VE] }, value: { fixed: 0 } }
+      # Non-VE and out-of-state stations stations are invalid for out-of-state stations.
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [VE] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # All valid QSO give one point
+      - { when: {}, value: { fixed: 1 } }
+  total: "(qsoPoints+mult.mult3*4)*(mult.mult1+mult.mult2)"
+
+multipliers:
+  # State, province, or county multiplier depending on station
+  - { id: mult1, set: atlantic_canada_qso_party_areas, from: exch, scope: PER_BAND, when: { sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: atlantic_canada_qso_party_areas_2, from: exch, scope: PER_BAND, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # Extra province multiplier for in-state stations Own multiplier will always count since it is derived
+  - { id: mult2, set: open_codes, from: exch, scope: PER_BAND_MODE, key: "left(value, 2)", when: { dxccIn: [VE], fieldMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)).*" }, sentMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)).*" } } }
+  # Bonus stations
+  - { id: mult3, set: open_codes, from: callsign, scope: PER_BAND, when: { callMatches: ".*(?:^(VE1RAC|VE9RAC|VY2RAC|VO1RAC|VO2RAC|VE0CMN|VE0MMA|VO1ACQ|VE9ACQ|VA1ACQ)$).*" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "AC-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

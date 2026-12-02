@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: hawaii-qso-party
+metadata:
+  name: "Hawaii QSO Party (HIQP)"
+  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, exchange. Multipliers: district. Score: QSO points times multipliers."
+  officialUrl: "https://www.hawaiiqsoparty.org/rules-page"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Non-KH6 stations are invalid
+      - { when: { not: { dxccIn: [KH6] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone
+      - { when: { mode: SSB }, value: { fixed: 2 } }
+      # CW and digital modes
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # District multiplier
+  - { id: mult1, set: hawaii_qso_party_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "HI-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

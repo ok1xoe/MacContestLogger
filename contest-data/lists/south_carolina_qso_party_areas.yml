@@ -1,0 +1,57 @@
+schemaVersion: 1
+id: south_carolina_qso_party_areas
+type: CODES
+metadata:
+  name: "South Carolina QSO Party (SCQP): multiplier values"
+  description: "Multiplier values of South Carolina QSO Party (SCQP)."
+  source: "https://scqso.com/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [ABBE, Abbeville]
+  - [AIKE, Aiken]
+  - [ALLE, Allendale]
+  - [ANDE, Anderson]
+  - [BAMB, Bamberg]
+  - [BARN, Barnwell]
+  - [BEAU, Beaufort]
+  - [BERK, Berkeley]
+  - [CHOU, Calhoun]
+  - [CHAR, Charleston]
+  - [CHES, Chester]
+  - [CHFD, Chesterfield]
+  - [CKEE, Cherokee]
+  - [CLRN, Clarendon]
+  - [COLL, Colleton]
+  - [DARL, Darlington]
+  - [DILL, Dillon]
+  - [DORC, Dorchester]
+  - [EDGE, Edgefield]
+  - [FAIR, Fairfield]
+  - [FLOR, Florence]
+  - [GEOR, Georgetown]
+  - [GRWD, Greenwood]
+  - [GVIL, Greenville]
+  - [HAMP, Hampton]
+  - [HORR, Horry]
+  - [JASP, Jasper]
+  - [KERS, Kershaw]
+  - [LAUR, Laurens]
+  - [LEE, Lee]
+  - [LEXI, Lexington]
+  - [LNCS, Lancaster]
+  - [MARI, Marion]
+  - [MARL, Marlboro]
+  - [MCOR, McCormick]
+  - [NEWB, Newberry]
+  - [OCON, Oconee]
+  - [ORNG, Orangeburg]
+  - [PICK, Pickens]
+  - [RICH, Richland]
+  - [SALU, Saluda]
+  - [SPAR, Spartanburg]
+  - [SUMT, Sumter]
+  - [UNIO, Union]
+  - [WILL, Williamsburg]
+  - [YORK, York]
+

@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: darc-hsw
+metadata:
+  name: "DARC HSW Contest"
+  description: "CW, SSB and FM on 80m, 10m, 2m, 70cm. Exchange: RST, serial number, exchange. Multipliers: h, S, and W DOK. Score: QSO points times multipliers."
+  officialUrl: "https://www.darc.de/fileadmin/filemounts/distrikte/w/Distriktseite_Sachsen-Anhalt/Dateien/HSW/HSW_2021_Ausschreibung_2021-04-18.pdf"
+bands: [80m, 10m, 2m, 70cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # H, S, and W DOK multiplier
+  - { id: mult1, set: darc_hsw_areas, from: exch, scope: PER_BAND, when: { dxccIn: [DL] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "HSW", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

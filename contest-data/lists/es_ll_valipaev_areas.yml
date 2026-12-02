@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: es_ll_valipaev_areas
+type: CODES
+metadata:
+  name: "ES-LL Valipaev: multiplier values"
+  description: "Multiplier values of ES-LL Valipaev."
+  source: "https://erau.ee/images/LL/ES_LL_Valipaev_juhend.pdf"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [HM, Hiiu]
+  - [HR, Harju]
+  - [IV, Ida-Viru]
+  - [JG, Jögeva]
+  - [JR, Järva]
+  - [LN, Lääne]
+  - [LV, Lääne-Viru]
+  - [PL, Pölva]
+  - [PU, Pärnu]
+  - [RP, Rapla]
+  - [SR, Saare]
+  - [TA, Tartu]
+  - [TL, Tallinn]
+  - [VC, Valga]
+  - [VO, Vöru]
+  - [VP, Viljandi]
+

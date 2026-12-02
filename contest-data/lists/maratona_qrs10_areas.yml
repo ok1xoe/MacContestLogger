@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: maratona_qrs10_areas
+type: CODES
+metadata:
+  name: "Maratona QRS 10: multiplier values"
+  description: "Multiplier values of Maratona QRS 10."
+  source: "https://hampass.org/mqrs10"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [AC, Acre]
+  - [AL, Alagoas]
+  - [AP, Amapá]
+  - [AM, Amazonas]
+  - [BA, Bahia]
+  - [CE, Ceará]
+  - [DF, Distrito Federal]
+  - [ES, Espírito Santo]
+  - [GO, Goiás]
+  - [MA, Maranhão]
+  - [MT, Mato Grosso]
+  - [MS, Mato G do Sul]
+  - [MG, Minas Gerais]
+  - [PA, Pará]
+  - [PB, Paraíba]
+  - [PR, Paraná]
+  - [PE, Pernambuco]
+  - [PI, Piauí]
+  - [RJ, Rio de Janeiro]
+  - [RS, Rio G Sul]
+  - [RO, Rondônia]
+  - [RN, Rio G Norte]
+  - [RR, Roraima]
+  - [SC, Santa Catarina]
+  - [SP, São Paulo]
+  - [SE, Sergipe]
+  - [TO, Tocantins]
+
