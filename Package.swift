@@ -34,10 +34,10 @@ let package = Package(
         .target(name: "RTTYSignalKit"),
         .testTarget(name: "RTTYModemTests", dependencies: ["MMTTYCore", "ModemKit", "RTTYModem", "RTTYSignalKit"]),
         // App models (state holders, main-thread hops, the resource check) — testable without AppKit windows.
-        .target(name: "MCLAppModel", dependencies: ["MCLCore"]),
+        .target(name: "MCLAppModel", dependencies: ["MCLCore", "MCLContestCalendar"]),
         // The SwiftUI/AppKit app; `scripts/bundle.sh` assembles it into `MacContestLogger.app`.
-        .executableTarget(name: "MacContestLogger", dependencies: ["MCLAppModel", "MCLCore"]),
-        .testTarget(name: "MCLAppModelTests", dependencies: ["MCLAppModel", "MCLCore", "RTTYSignalKit"]),
+        .executableTarget(name: "MacContestLogger", dependencies: ["MCLAppModel", "MCLCore", "MCLContestCalendar"]),
+        .testTarget(name: "MCLAppModelTests", dependencies: ["MCLAppModel", "MCLCore", "MCLContestCalendar", "RTTYSignalKit"]),
         // Layout checks of the app's own views (measured with `NSHostingView`, no window is shown).
         .testTarget(name: "MacContestLoggerTests", dependencies: ["MacContestLogger", "MCLAppModel", "MCLCore"]),
         // the Java parity suite: command line over `ScoreCheckReport` (the logic lives in MCLCore so it can be tested).

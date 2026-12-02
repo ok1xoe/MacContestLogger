@@ -373,7 +373,7 @@ enum LayoutWindowTitles {
         "check": "Check", "skeds": "Skedy", "qtc": "QTC", "simulator": "Simulátor pileupu",
         "bandnotes": "Poznámky k pásmům", "movemults": "Přesun násobičů", "propagation": "Předpověď šíření",
         "worldmap": "Mapa", "worldmap-dxcc": "Mapa", "gridmap": "Mapa lokátorových čtverců",
-        "entry-vfob": "Zadávací okno — VFO B", "layouts": "Rozložení oken",
+        "entry-vfob": "Zadávací okno — VFO B", "layouts": "Rozložení oken", "calendar": "Kalendář závodů",
     ]
 
     static func title(_ id: String, language: LanguageModel) -> String {

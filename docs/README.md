@@ -62,6 +62,7 @@ slightly different, but the controls and their meaning are the same.
 
 - [Import and export](import-export.md)
 - [DXCC data and Club Log](dxcc-data.md)
+- [Contest calendar](contest-calendar.md)
 - [Contest definition editor](definition-editor.md)
 - [Contest lists](contest-lists.md)
 - [Scripts and plugins](scripting.md)

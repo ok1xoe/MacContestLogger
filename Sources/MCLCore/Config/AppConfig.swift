@@ -298,6 +298,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     /// N1MM „Check for New Program Version" at start: one request to GitHub's release API per start, only when the
     /// user switched it on (off by default — no outward call without consent). Swift-only key.
     public var checkUpdatesAtStart = false
+    /// The contest calendar (`ContestCalendarModel`): its daily check at start (on by default; the window also has a
+    /// manual check). Swift-only key.
+    public var checkContestCalendar = true
     /// Connect CAT at start when it was connected at the last quit (MCL-148). Swift-only key.
     public var catAutoConnect = true
     /// CAT (rig 1 or rig 2) was connected when the app last quit; written by the quit (MCL-148). Swift-only key.
@@ -414,7 +417,8 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case checkTelnetMinSpots, checkReverseEnabled, checkReverseThreshold, checkReverseFromStart
         case showUnmatchedCallMark
         case callHistoryFile, callHistoryLookupEnabled, callHistoryExtraFiles, callHistoryShowUserInfo
-        case checkUpdatesAtStart, accessibilityAnnouncements, qtcSetup, rotorSetup, spectrumSetup, so2rSetup
+        case checkUpdatesAtStart, checkContestCalendar
+        case accessibilityAnnouncements, qtcSetup, rotorSetup, spectrumSetup, so2rSetup
         case catAutoConnect, catConnectedAtQuit, rigGuideShown
         case builtinModemSetup, windowSetup
         case databasesDir, lastDatabase, windowGeometry, openWindows, goals
@@ -564,6 +568,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         callHistoryExtraFiles = c.value(.callHistoryExtraFiles, default: d.callHistoryExtraFiles)
         callHistoryShowUserInfo = c.value(.callHistoryShowUserInfo, default: d.callHistoryShowUserInfo)
         checkUpdatesAtStart = c.value(.checkUpdatesAtStart, default: d.checkUpdatesAtStart)
+        checkContestCalendar = c.value(.checkContestCalendar, default: d.checkContestCalendar)
         catAutoConnect = c.value(.catAutoConnect, default: d.catAutoConnect)
         catConnectedAtQuit = c.value(.catConnectedAtQuit, default: d.catConnectedAtQuit)
         rigGuideShown = c.value(.rigGuideShown, default: d.rigGuideShown)

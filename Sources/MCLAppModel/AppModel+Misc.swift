@@ -17,6 +17,7 @@ extension AppModel {
                                          appVersion: environment.appVersion)
         model.updates.checkAtStartIfEnabled()
         model.connectCatAtStartIfEnabled()
+        wireContestCalendar(model, environment: environment)
         let announcements = AnnouncementsModel(config: model.config, language: model.language,
                                                post: environment.announce)
         model.announcements = announcements
@@ -26,6 +27,32 @@ extension AppModel {
         model.rig.onSplitChanged = { [weak announcements] on in
             announcements?.note(.split(on: on))
         }
+    }
+
+    /// The contest calendar: its download port (none under `MCL_INERT_NETWORK`), the definitions it can create a
+    /// contest from and the ones it follows, the new-contest window, the definition update and the browser; then the
+    /// stored copy and the daily check.
+    static func wireContestCalendar(_ model: AppModel, environment: Environment) {
+        let calendar = ContestCalendarModel(config: model.config, status: model.status, language: model.language,
+                                            messages: model.messages, dataDir: model.dataDir,
+                                            transport: environment.network.contestCalendar, now: environment.now)
+        calendar.knownDefinitions = { [weak contest = model.contest] in
+            Set(contest?.runtime.available.compactMap(\.id) ?? [])
+        }
+        calendar.followedDefinitions = { [weak contest = model.contest] in
+            await contest?.followedDefinitionIds() ?? []
+        }
+        calendar.onCreateContest = { [weak dialogs = model.dialogs] id, start, end in
+            dialogs?.openNewContest(definitionId: id, start: start, end: end)
+        }
+        calendar.onUpdateDefinitions = { [weak dataTools = model.dataTools] in
+            dataTools?.updateDefinitions()
+        }
+        calendar.openUrl = { [weak callbook = model.callbook] url in
+            callbook?.openUrl(url)
+        }
+        model.contestCalendar = calendar
+        calendar.startIfEnabled()
     }
 
     /// MCL-148: CAT connects at start when it was connected at the last quit and the option is on (Settings →

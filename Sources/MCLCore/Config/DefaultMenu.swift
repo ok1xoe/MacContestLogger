@@ -105,6 +105,7 @@ public enum DefaultMenu {
         "contest.open": "Otevřít závod…",
         "contest.setup": "Nastavení závodu…",
         "contest.rescore": "Přepočítat skóre",
+        "contest.calendar": "Kalendář závodů…",
         "contest.postcontest": "Dodatečné zadání (papírový deník)",
         "contest.editor": "Editor definic…",
         "contest.record": "Nahrávat závod (zap / vyp)",
@@ -209,7 +210,9 @@ public enum DefaultMenu {
             leaf("edit.find"), leaf("edit.deleteLast"),
         ])
         let view = node("view", [leaf("view.unmatchedMark"), leaf("view.qrz"), leaf("view.google")])
-        let contest = node("contest", [leaf("contest.postcontest"), leaf("contest.record"), leaf("contest.none")])
+        let contest = node("contest", [
+            leaf("contest.calendar"), leaf("contest.postcontest"), leaf("contest.record"), leaf("contest.none"),
+        ])
         let tools = node("tools", [
             leaf("contest.rescore"), leaf("contest.rescoreHours"), leaf("database.refillDxcc"), leaf("tools.addCallToCountry"),
             leaf("tools.tuneBeacon"), leaf("sep.tools.1"),

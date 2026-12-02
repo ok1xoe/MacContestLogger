@@ -311,6 +311,23 @@ public final class DialogsModel {
         }
     }
 
+    /// The contest calendar's „Vytvořit závod": the new-contest window with the event's definition chosen and its
+    /// start and end (UTC) filled in. A contest setup open in that window gives way to the new contest.
+    public func openNewContest(definitionId: String, start: Date?, end: Date?) {
+        if newContest?.isEditing == true {
+            newContest = nil
+        }
+        setOpen(.newContest, true)
+        guard let model = newContest else { return }
+        model.select(id: definitionId)
+        if let start {
+            model.form.startedAt = CalendarListing.formStamp(start)
+        }
+        if let end {
+            model.form.endedAt = CalendarListing.formStamp(end)
+        }
+    }
+
     /// File → „Nastavení závodu…" (N1MM: the Contest Setup of an open log): the open contest's setup in the contest
     /// window; OK writes it back to the log. Without an open contest only the status says so.
     public func openContestSetup() {
