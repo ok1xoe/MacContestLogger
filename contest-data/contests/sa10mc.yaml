@@ -1,0 +1,50 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sa10mc
+metadata:
+  name: "South America 10m Contest"
+  organizer: "South America 10 Meter Contest organizing committee"
+  description: "Contest on 10 m (CW and SSB) on the second weekend of March from 12:00 UTC Saturday to 12:00 UTC Sunday, whose aim is contacts with South America. Exchange: RS(T) and CQ zone. QSO points: a station outside South America scores 4 for a South American station and 2 for any other station; a South American station scores 2 for another South American station and 4 for any other continent; 2 for air and maritime mobile stations; 0 for a station of the own country. Multipliers: different prefixes and CQ zones, each once over the contest. A station may be worked once per mode. Score = QSO points x (prefixes + zones). Not modelled: a mobile station that counts as South American or DX by the CQ zone it operates from."
+  officialUrl: "https://sa10m.com.ar/wp/reglas/"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
+bands: [10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: zone, type: CQ_ZONE, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: CQ_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # air and maritime mobile stations
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 2 } }
+      - { when: { callMatches: ".*/AM" }, value: { fixed: 2 } }
+      # own country
+      - { when: { ownDxcc: true }, value: { fixed: 0 } }
+      # a station outside South America: 4 for South America, 2 for the rest
+      - { when: { not: { ownContinentIs: SA }, continentIs: SA }, value: { fixed: 4 } }
+      - { when: { not: { ownContinentIs: SA } }, value: { fixed: 2 } }
+      # a South American station: 4 for other continents, 2 for South America
+      - { when: { ownContinentIs: SA, not: { continentIs: SA } }, value: { fixed: 4 } }
+      - { when: { ownContinentIs: SA }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefixes
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE }
+  # CQ zones
+  - { id: zones, set: cq_zones, from: zone, scope: ONCE }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "SA10M", sentOrder: [rst, zone], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

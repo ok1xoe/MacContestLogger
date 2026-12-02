@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: cn-sufijos
+metadata:
+  name: "Concurso Nacional de Sufijos"
+  organizer: "URE Granada and Union de Radioaficionados Poniente de Almeria (URP)"
+  description: "Spanish national SSB contest of January (Saturday 16:00 UTC to Sunday 13:00 UTC, with a compulsory rest on Sunday from 00:00 to 06:00 UTC) on 80, 40, 20, 15 and 10 m, open to Spanish stations only. Exchange: RS and the province code. One point per QSO with a Spanish station, a station may be worked once per band and UTC day. Multipliers, once per band: the call area digit with the last letter of the suffix (EA7XYZ is 7Z, EA7XYZ/1 is 1Z). Score = QSO points x multipliers. Not modelled: the compulsory rest and the requirement that a station appears in at least 10 logs. The rules of the XXXII edition are described here."
+  officialUrl: "https://www.ure.es/wp-content/uploads/wpforo/default_attachments/media/kunena/attachments/2507/bases.pdf"
+period: { durationHours: 21, startWeekday: SAT, startTime: "1600", sessions: { start: "0000", minutes: 1440 } }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(AV|BU|C|LE|LO|LU|O|OU|P|PO|S|SA|SG|SO|VA|ZA|BI|HU|NA|SS|TE|VI|Z|B|GI|L|T|BA|CC|CR|CU|GU|M|TO|A|AB|CS|MU|V|IB|AL|CA|CO|GR|H|J|MA|SE|GC|TF|CE|ML)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [EA, EA6, EA8, EA9], dxccIn: [EA, EA6, EA8, EA9] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Call area digit and the last letter of the suffix, once per band
+  - { id: suffix, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(callArea(call), lastLetter(call))", when: { dxccIn: [EA, EA6, EA8, EA9] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SUFFIXES", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

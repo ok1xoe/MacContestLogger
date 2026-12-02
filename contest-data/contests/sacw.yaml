@@ -1,0 +1,50 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sacw
+metadata:
+  name: "South America Integration Contest CW (SACW)"
+  organizer: "Grupo de CW de Sao Paulo (CWSP)"
+  description: "CW contest among South American stations on the third complete weekend of November, from 18:00 UTC Saturday to 21:00 UTC Sunday (27 hours), on 80, 40, 15 and 10 m. Exchange: RST and ITU zone; CWSP members send M, QRP stations QRP, YL stations YL. Only South American stations are valid (Antarctica and Peter 1 Island excluded). QSO points: same ITU zone 1, different ITU zone 2, QRP or YL station 3, CWSP member 5. Multipliers, once per band: South American DXCC entities and South American prefixes. A station may be worked once per band. Score = QSO points x (prefixes + DXCC entities)."
+  officialUrl: "https://sacw.cwsp.com.br/en/2021/09/21/for-reading"
+period: { durationHours: 27, startWeekday: SAT, startTime: "1800" }
+bands: [80m, 40m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^([0-9]?[0-9]|YL|QRP|M)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # only South American stations are valid, Antarctica and Peter 1 Island are not
+      - { when: { not: { continentIs: SA } }, value: { fixed: 0 } }
+      - { when: { dxccIn: ["3Y/p", CE9] }, value: { fixed: 0 } }
+      # CWSP member
+      - { when: { fieldMatches: { field: exch, regex: "^M$" } }, value: { fixed: 5 } }
+      # QRP or YL station
+      - { when: { fieldMatches: { field: exch, regex: "^(YL|QRP)$" } }, value: { fixed: 3 } }
+      # same ITU zone as the own one
+      - { when: { receivedEqualsSent: { field: exch, sent: exch } }, value: { fixed: 1 } }
+      # different ITU zone
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # South American prefixes, once per band
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { continentIs: SA, not: { dxccIn: ["3Y/p", CE9] } } }
+  # South American DXCC entities, once per band
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { continentIs: SA, not: { dxccIn: ["3Y/p", CE9] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SACW", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

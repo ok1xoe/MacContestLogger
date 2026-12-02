@@ -1,0 +1,51 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: agcw-htp
+metadata:
+  name: "AGCW Handtastenparty"
+  organizer: "Arbeitsgemeinschaft Geschwindigkeits-Telegrafie (AGCW)"
+  description: "Straight-key CW party in two parts: 80 m on the first Saturday of February from 16:00 to 19:00 UTC (3510-3560 kHz) and 40 m on the first Saturday of September from 13:00 to 16:00 UTC; only a straight key may be used. Exchange: RST, a serial number from 001, the class (A up to 5 W, B up to 50 W, C up to 150 W), the first name and the age (xx for YL stations or if the age is not given). QSO points by the classes of both stations: A-A 9, A-B 7, A-C 5, B-B 4, B-C 3, C-C 2. Score = sum of the QSO points. A station may be worked once per band. QSOs outside the time of their band score no points; set the contest start to the Saturday of the part you operate."
+  officialUrl: "https://www.agcw.de/contest/htp/"
+period: { durationHours: 6, startWeekday: SAT, startTime: "1300" }
+bands: [80m, 40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: age, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[ABC]$" } }
+    - { id: name, type: TEXT, required: true, validation: { regex: "^[A-Z]+$" } }
+    - { id: exch2, type: TEXT, required: true, validation: { regex: "^([1-9][0-9]{0,2}|XX)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # 80 m 16:00-19:00 UTC, 40 m 13:00-16:00 UTC
+      - { when: { bandIn: [80m], not: { timeBetween: "1600-1859" } }, value: { fixed: 0 } }
+      - { when: { bandIn: [40m], not: { timeBetween: "1300-1559" } }, value: { fixed: 0 } }
+      - { when: { sentMatches: { field: exch, regex: "A" }, fieldMatches: { field: exch, regex: "A" } }, value: { fixed: 9 } }
+      - { when: { sentMatches: { field: exch, regex: "A" }, fieldMatches: { field: exch, regex: "B" } }, value: { fixed: 7 } }
+      - { when: { sentMatches: { field: exch, regex: "B" }, fieldMatches: { field: exch, regex: "A" } }, value: { fixed: 7 } }
+      - { when: { sentMatches: { field: exch, regex: "A" }, fieldMatches: { field: exch, regex: "C" } }, value: { fixed: 5 } }
+      - { when: { sentMatches: { field: exch, regex: "C" }, fieldMatches: { field: exch, regex: "A" } }, value: { fixed: 5 } }
+      - { when: { sentMatches: { field: exch, regex: "B" }, fieldMatches: { field: exch, regex: "B" } }, value: { fixed: 4 } }
+      - { when: { sentMatches: { field: exch, regex: "B" }, fieldMatches: { field: exch, regex: "C" } }, value: { fixed: 3 } }
+      - { when: { sentMatches: { field: exch, regex: "C" }, fieldMatches: { field: exch, regex: "B" } }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AGCW-HTP", sentOrder: [rst, nr, exch, name, age], receivedOrder: [rst, nr, exch, name, exch2] }
+ui:
+  entryOrder: [call, nr, exch, name, exch2]
+  logColumns: [time, call, band, mode, rst, nr, exch, name, exch2, points]
