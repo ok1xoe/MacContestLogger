@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: maidenhead-mayhem
 metadata:
   name: "Maidenhead Mayhem"
-  description: "CW, SSB, RTTY, PSK, FT4 and FT8 on 160-10 m. Exchange: grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "W9ET"
+  description: "Grid-square contest with a main event in July (24 hours of operation within a nine-day window) and a sprint in March (4 hours of operation), at least 1 hour off, CW, SSB and digital modes on 160-10 m. Exchange: four-character grid square. QSO points depend on mode, band group and distance (for example CW 3 / 6 / 9 on 160-40 m for up to 500 km / 501-2500 km / over 2500 km, reversed on 20-10 m). Multipliers: grid fields (first two letters), once per band and mode. Score = QSO points x multipliers; bonus points for spotting and live scoreboard reporting are not modelled."
   officialUrl: "https://w9et.com/rules.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY, PSK, FT4, FT8]

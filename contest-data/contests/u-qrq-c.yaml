@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: u-qrq-c
 metadata:
   name: "U-QRQ-C Contest"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, serial number, name, exchange. Multipliers: exchange value. Score: qsoPoints*(mult.mult1+1)."
-  officialUrl: "https://u-qrq-c.ru"
+  organizer: "U-QRQ-C club"
+  description: "Four-hour CW contest (03:00-06:59 UTC on the Saturday of the second full weekend of March) on 80-10 m. Exchange: RST, serial number and operator name; club members append a slash and their member number. QSO points: 2 for the own country, 3 for the own continent, 4 for other continents. Multiplier: the number of QSOs with club members over all bands plus one. Score = QSO points x multiplier. A station may be worked once per band."
+  officialUrl: "https://u-qrq-c.ru/rules-u-qrq-c-contest-2024-rus/"
+period: { durationHours: 4, startWeekday: SAT, startTime: "0300" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]
 

@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: kup-jadrana
 metadata:
   name: "Kup Jadrana"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: QSO points times multipliers."
+  organizer: "Croatian Amateur Radio Union (HRS)"
+  description: "Croatian contest on the second Saturday of October for Croatian stations, four 30-minute periods on 80 m (CW, SSB, CW, SSB from 15:00 local time). Exchange: RS(T) and a serial number running through all periods; Adriatic stations add their two-letter port code. QSO points: CW 3, SSB 2. Multipliers: each port code, counted separately in every period, own code excluded. Score = QSO points x multipliers."
   officialUrl: "https://www.hamradio.hr/download/KUP_JADRANA_2023.pdf"
 period: { durationHours: 2, sessions: { start: "1300", minutes: 30, resetMultipliers: true } }
 bands: [80m]

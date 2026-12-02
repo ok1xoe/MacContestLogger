@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: masonic-lodges-on-the-air
 metadata:
   name: "Masonic Lodges on the Air (MLOTA)"
-  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: exchange. Multipliers: lodge. Score: QSO points times multipliers."
-  officialUrl: "http://cqmorelight.com/rules"
+  organizer: "Masonic Lodges on the Air (CQ More Light)"
+  description: "Eight-hour SSB contest (14:00-22:00 UTC on the Saturday of or after the September equinox) on 80, 40, 20, 15 and 10 m. Lodge stations send lodge name, number and jurisdiction, other stations their state or province, DX stations 'DX'. One point per QSO; multipliers: each lodge worked, once over all bands. Score = QSO points x multipliers. A station may be worked once per band."
+  officialUrl: "https://cqmorelight.com/?page_id=2"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 

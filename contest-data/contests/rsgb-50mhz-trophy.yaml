@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: rsgb-50mhz-trophy
 metadata:
-  name: "RSGB 50MHz Trophy"
-  description: "SSB, FM and CW on 6 m. Exchange: RST, serial number, grid locator. Multipliers: DXCC country; large square bonus. Score: qsoPoints+200*(mult.countries+mult.mult2)."
-  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?contest=50trophy"
+  name: "RSGB 50MHz Trophy Contest"
+  organizer: "Radio Society of Great Britain (RSGB)"
+  description: "24-hour 50 MHz contest in June (14:00 UTC Saturday to 14:00 UTC Sunday). Exchange: RS(T), serial number and six-character locator. QSO points: 1 per kilometre (part kilometres count as full). Bonus of 200 points for each DXCC country and large locator square worked. Score = QSO points + bonuses. One QSO per station."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?year=2026&contest=50trophy"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1400" }
 bands: [6m]
 modes: [SSB, FM, CW]
 

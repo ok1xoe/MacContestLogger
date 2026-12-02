@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: rsgb-cw-field-day
 metadata:
   name: "RSGB CW Field Day"
-  description: "CW on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
-  officialUrl: "https://www.rsgbcc.org/cgi-bin/hfcontest_rules.pl?contest=NFD"
+  organizer: "Radio Society of Great Britain (RSGB)"
+  description: "24-hour CW contest (15:00 UTC Saturday to 15:00 UTC Sunday, early June) on 160-10 m without the WARC bands. Exchange: RS(T) and serial number. QSO points depend on the station worked: a portable or mobile station scores 4 in Europe and 6 elsewhere, a fixed station 2 and 3, doubled on 160 m; fixed entrants score only QSOs with portable stations. Multipliers: DXCC entities, once per band. Score = QSO points x multipliers. One QSO per station and band."
+  officialUrl: "https://www.rsgbcc.org/hf/rules/2026/rnfd.shtml"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1500" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW]
 

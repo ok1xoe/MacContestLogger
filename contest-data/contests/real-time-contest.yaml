@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: real-time-contest
 metadata:
   name: "Real-Time Contest (RTC)"
-  description: "CW and SSB on 40, 20, 15, 10 m. Exchange: RST, serial number, grid locator. Multipliers: gridsquare. Score: QSO points times multipliers."
+  organizer: "Real-Time Contest (RTC)"
+  description: "Four-hour mixed CW/SSB contest on 40, 20, 15 and 10 m with live online scoring. Exchange: serial number and four-character grid (signal report not checked). QSO points by distance between grids: 1 below 2000 km, 2 up to 4000 km, 3 up to 8000 km, 4 beyond. Multipliers: each four-character grid, once per band. Score = QSO points x multipliers. A station may be worked once per band and mode."
   officialUrl: "https://blog.contestonlinescore.com/real-time-contest-rtc-rules/"
+period: { durationHours: 4, startTime: "1600" }
 bands: [40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -30,9 +32,9 @@ scoring:
 
 multipliers:
   # Gridsquare multiplier
-  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
 
 cabrillo: { contestName: "RTC", sentOrder: [nr, exch], receivedOrder: [nr, grid] }
 ui:

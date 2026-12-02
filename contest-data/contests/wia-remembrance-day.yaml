@@ -2,9 +2,11 @@ schemaVersion: 1
 id: wia-remembrance-day
 metadata:
   name: "WIA Remembrance Day Contest"
-  description: "CW, SSB, AM, FM and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Wireless Institute of Australia (WIA)"
+  description: "24-hour contest around 15 August (03:00 UTC Saturday to 03:00 UTC Sunday), all bands except the WARC bands, CW, phone and RTTY. Exchange: RS(T) and the number of years licensed. QSO points: 1 per QSO, 2 on 160 m and on 23 cm and above, doubled for CW and RTTY. No multipliers. A station may be worked again after three hours on the same band and mode. The tripled points for QSOs between 01:00 and 06:00 local time are not modelled."
   officialUrl: "https://www.wia.org.au/members/contests/rdcontest"
-bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+period: { durationHours: 24, startWeekday: SAT, startTime: "0300" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
 modes: [CW, SSB, AM, FM, RTTY]
 
 exchange:
@@ -22,6 +24,8 @@ scoring:
     rules:
       - { when: { bandIn: [160m], anyOf: [{ mode: CW }, { mode: RTTY }] }, value: { fixed: 4 } }
       - { when: { bandIn: [160m], anyOf: [{ mode: SSB }, { mode: AM }, { mode: FM }] }, value: { fixed: 2 } }
+      - { when: { bandIn: [23cm, 13cm, 9cm, 6cm, 3cm], anyOf: [{ mode: CW }, { mode: RTTY }] }, value: { fixed: 4 } }
+      - { when: { bandIn: [23cm, 13cm, 9cm, 6cm, 3cm] }, value: { fixed: 2 } }
       - { when: { anyOf: [{ mode: CW }, { mode: RTTY }] }, value: { fixed: 2 } }
       - { when: { anyOf: [{ mode: SSB }, { mode: AM }, { mode: FM }] }, value: { fixed: 1 } }
   total: "qsoPoints"

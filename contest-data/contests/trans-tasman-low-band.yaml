@@ -1,8 +1,9 @@
 schemaVersion: 1
 id: trans-tasman-low-band
 metadata:
-  name: "Trans-Tasman Low-Band Contest"
-  description: "CW, SSB, RTTY and PSK on 160, 80, 40 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
+  name: "Trans-Tasman Low Bands Contest"
+  organizer: "Wireless Institute of Australia (WIA)"
+  description: "Six-hour contest on a Saturday night in July (08:00-14:00 UTC) for VK and ZL stations on 160, 80 and 40 m, in three two-hour blocks, CW, SSB and digital (PSK/RTTY). Exchange: RS(T) and serial number. One point per VK/ZL QSO. Multipliers: each VK or ZL prefix, once per band and block. Score per block = QSOs x prefixes, summed over the blocks. A station may be worked once per band and mode in each block."
   officialUrl: "https://www.wia.org.au/members/contests/transtasman"
 period: { durationHours: 6, sessions: { start: "0800", minutes: 120, resetMultipliers: true } }
 bands: [160m, 80m, 40m]

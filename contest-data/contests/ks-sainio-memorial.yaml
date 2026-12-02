@@ -3,7 +3,9 @@ requires: { engine: 2 }
 id: ks-sainio-memorial
 metadata:
   name: "K.S. Sainio Memorial Contest"
-  description: "CW, SSB and RTTY on 80, 40 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: qsoPoints*mult.mult1."
+  organizer: "Finnish Amateur Radio League (SRAL)"
+  description: "Finnish memorial contest in May, three one-hour sections (CW, SSB, RTTY) on 80 and 40 m. Exchange: RS(T), serial number from 001 and the Finnish province code. A complete QSO between Finnish stations scores 2 points. Multipliers: each province, once per band, own province excluded. Score = QSO points x multipliers."
+  officialUrl: "https://www.sral.fi/radiourheilu/oh-kilpailut-2026/"
 bands: [80m, 40m]
 modes: [CW, SSB, RTTY]
 
