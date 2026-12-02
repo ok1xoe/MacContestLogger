@@ -102,5 +102,28 @@
       "organiser": "IARU",
       "rules": "https://www.arrl.org/iaru-hf-championship"
     }
+  ],
+  "definitionLinks": [
+    { "definitionId": "9a-dx", "names": ["9A DX Contest"] },
+    { "definitionId": "agcw-happy-new-year", "names": ["AGCW Happy New Year Contest"] },
+    { "definitionId": "arrl-10m", "names": ["ARRL 10-Meter Contest"] },
+    { "definitionId": "arrl-160m", "names": ["ARRL 160-Meter Contest"] },
+    { "definitionId": "arrl-rtty-roundup", "names": ["ARRL RTTY Roundup"] },
+    { "definitionId": "arrl-rookie-roundup-cw", "names": ["ARRL Rookie Roundup, CW"] },
+    { "definitionId": "arrl-rookie-roundup-rtty", "names": ["ARRL Rookie Roundup, RTTY"] },
+    { "definitionId": "arrl-rookie-roundup-ssb", "names": ["ARRL Rookie Roundup, SSB"] },
+    { "definitionId": "cwops-cwt", "names": ["CWops Test", "CWops Test (CWT)"] },
+    { "definitionId": "darc-xmas", "names": ["DARC Christmas Contest"] },
+    { "definitionId": "feld-hell-sprint", "names": ["Feld Hell Sprint"] },
+    { "definitionId": "foc-old-school", "names": ["FOC Old School Classic 1960s QSO Party"] },
+    { "definitionId": "ft-challenge", "names": ["FT Challenge"] },
+    { "definitionId": "naval-contest", "names": ["International Naval Contest"] },
+    { "definitionId": "ok-dx-rtty", "names": ["OK DX RTTY Contest"] },
+    { "definitionId": "ok1wc-memorial", "names": ["OK1WC Memorial", "OK1WC Memorial (MWC)"] },
+    { "definitionId": "rsgb-afs-cw", "names": ["RSGB AFS Contest, CW"] },
+    { "definitionId": "rsgb-afs-ssb", "names": ["RSGB AFS Contest, SSB"] },
+    { "definitionId": "rsgb-afs-data", "names": ["RSGB AFS Contest, Data"] },
+    { "definitionId": "skcc-wes", "names": ["SKCC Weekend Sprintathon"] },
+    { "definitionId": "stew-perry", "names": ["Stew Perry Topband Challenge"] }
   ]
 }

@@ -275,3 +275,44 @@ import MCLContestCalendar
         #expect(k1usn.map { $0.intervals[0].end.timeIntervalSince($0.intervals[0].start) } == 3600)
     }
 }
+
+@Suite struct DefinitionLinkTests {
+    @Test func linkedNamesGetTheirDefinition() throws {
+        var config = CrawlerFixtures.config()
+        config.definitionLinks = [.init(definitionId: "cwops-cwt", names: ["CWops Test", "CWops Test (CWT)"])]
+        let crawler = CalendarCrawler(config: config, fetcher: PoliteFetcher(transport: InertTransport()),
+                                      now: CrawlerFixtures.now)
+        let ics = """
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        UID:a
+        SUMMARY:CWops Test
+        DTSTART:20261125T130000Z
+        DTEND:20261125T140000Z
+        END:VEVENT
+        BEGIN:VEVENT
+        UID:b
+        SUMMARY:Unknown Sprint
+        DTSTART:20261126T130000Z
+        DTEND:20261126T140000Z
+        END:VEVENT
+        END:VCALENDAR
+        """
+        let result = try crawler.seed(ics, source: "web-seed", previous: nil)
+        let byName = Dictionary(uniqueKeysWithValues: result.calendar.events.map { ($0.name, $0.definitionId) })
+        #expect(byName["CWops Test"] == "cwops-cwt")
+        #expect(byName["Unknown Sprint"] == .some(nil))
+    }
+
+    /// Every published link names a definition that exists.
+    @Test func thePublishedLinksNameExistingDefinitions() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contest-data")
+        guard let data = try? Data(contentsOf: root.appendingPathComponent("calendar/sources.json")) else { return }
+        let config = try CrawlConfig.decode(data)
+        for link in config.definitionLinks ?? [] {
+            #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/\(link.definitionId).yaml").path),
+                    "\(link.definitionId)")
+        }
+    }
+}

@@ -302,8 +302,24 @@ public struct CalendarCrawler {
 
     // MARK: - the result
 
-    func finish(events: [ContestEvent], conflicts: [CalendarMerge.Conflict], previous: ContestCalendar?,
+    /// Events whose name is one of a `definitionLinks` entry get that definition (kept when one is already set).
+    func linkingDefinitions(_ events: [ContestEvent]) -> [ContestEvent] {
+        var byName: [String: String] = [:]
+        for link in config.definitionLinks ?? [] {
+            for name in link.names { byName[ContestNames.normalised(name)] = link.definitionId }
+        }
+        guard !byName.isEmpty else { return events }
+        return events.map { event in
+            guard event.definitionId == nil, let id = byName[ContestNames.normalised(event.name)] else { return event }
+            var linked = event
+            linked.definitionId = id
+            return linked
+        }
+    }
+
+    func finish(events rawEvents: [ContestEvent], conflicts: [CalendarMerge.Conflict], previous: ContestCalendar?,
                 notes: [String]) -> CrawlResult {
+        let events = linkingDefinitions(rawEvents)
         let previousById = Dictionary((previous?.events ?? []).map { ($0.id, $0) },
                                       uniquingKeysWith: { first, _ in first })
         // An event that did not change keeps the days its sources were read, so an idle crawl changes no bytes.

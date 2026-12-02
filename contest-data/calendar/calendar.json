@@ -57,6 +57,7 @@
       ]
     },
     {
+      "definitionId" : "ok1wc-memorial",
       "id" : "ok1wc-memorial-20261130",
       "intervals" : [
         {
@@ -188,6 +189,7 @@
       ]
     },
     {
+      "definitionId" : "cwops-cwt",
       "id" : "cwops-test-20261202",
       "intervals" : [
         {
@@ -314,6 +316,7 @@
       ]
     },
     {
+      "definitionId" : "cwops-cwt",
       "id" : "cwops-test-20261203",
       "intervals" : [
         {
@@ -464,6 +467,7 @@
       ]
     },
     {
+      "definitionId" : "arrl-160m",
       "id" : "arrl-160-meter-20261204",
       "intervals" : [
         {
@@ -559,6 +563,7 @@
       ]
     },
     {
+      "definitionId" : "ft-challenge",
       "id" : "ft-challenge-20261205",
       "intervals" : [
         {
@@ -667,6 +672,7 @@
       ]
     },
     {
+      "definitionId" : "arrl-10m",
       "id" : "arrl-10-meter-20261212",
       "intervals" : [
         {
@@ -718,6 +724,7 @@
       ]
     },
     {
+      "definitionId" : "skcc-wes",
       "id" : "skcc-weekend-sprintathon-20261212",
       "intervals" : [
         {
@@ -750,6 +757,7 @@
       ]
     },
     {
+      "definitionId" : "naval-contest",
       "id" : "intl-naval-20261212",
       "intervals" : [
         {
@@ -907,6 +915,7 @@
       ]
     },
     {
+      "definitionId" : "feld-hell-sprint",
       "id" : "feld-hell-sprint-20261219",
       "intervals" : [
         {
@@ -923,6 +932,7 @@
       ]
     },
     {
+      "definitionId" : "ok-dx-rtty",
       "id" : "ok-dx-rtty-20261219",
       "intervals" : [
         {
@@ -942,6 +952,7 @@
       ]
     },
     {
+      "definitionId" : "9a-dx",
       "id" : "9a-dx-20261219",
       "intervals" : [
         {
@@ -958,6 +969,7 @@
       ]
     },
     {
+      "definitionId" : "arrl-rookie-roundup-cw",
       "id" : "arrl-rookie-roundup-cw-20261220",
       "intervals" : [
         {
@@ -1009,6 +1021,7 @@
       ]
     },
     {
+      "definitionId" : "darc-xmas",
       "id" : "darc-christmas-20261226",
       "intervals" : [
         {
@@ -1041,6 +1054,7 @@
       ]
     },
     {
+      "definitionId" : "stew-perry",
       "id" : "stew-perry-topband-challenge-20261226",
       "intervals" : [
         {
@@ -1192,6 +1206,7 @@
       ]
     },
     {
+      "definitionId" : "agcw-happy-new-year",
       "id" : "agcw-happy-new-year-20270101",
       "intervals" : [
         {
@@ -1311,6 +1326,7 @@
       ]
     },
     {
+      "definitionId" : "rsgb-afs-cw",
       "id" : "rsgb-afs-cw-20270102",
       "intervals" : [
         {
@@ -1346,6 +1362,7 @@
       ]
     },
     {
+      "definitionId" : "arrl-rtty-roundup",
       "id" : "arrl-rtty-roundup-20270102",
       "intervals" : [
         {
@@ -1385,6 +1402,7 @@
       ]
     },
     {
+      "definitionId" : "foc-old-school",
       "id" : "foc-old-school-classic-1960s-qso-party-20270103",
       "intervals" : [
         {
