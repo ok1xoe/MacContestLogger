@@ -1,9 +1,11 @@
 schemaVersion: 1
 id: e7-6m-cup
 metadata:
-  name: "E7 6m Cup"
-  description: "CW, SSB and FM on 6 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  name: "E7 6 m Cup"
+  organizer: "Amateur Radio Association in Bosnia and Herzegovina (ARA u BiH)"
+  description: "Contest on 6 m held together with the IARU Region 1 50 MHz contest, on the third full weekend of June from 14:00 UTC Saturday to 14:00 UTC Sunday: CW and phone (FM included). Exchange: RS(T), serial number starting at 001 and a full 6-character locator. 1 point per kilometre, no multipliers. Each station is worked once; the dupes are scored 0."
   officialUrl: "https://arabih.ba/pravila-takmicenja-e7-6m-kup"
+period: { durationHours: 24, startTime: "1400" }
 bands: [6m]
 modes: [CW, SSB, FM]
 

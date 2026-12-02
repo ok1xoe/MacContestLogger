@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: marconi-memorial-vhf
 metadata:
-  name: "Marconi Memorial VHF"
-  description: "CW on 2 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://www.iaru-r1.org/wp-content/uploads/2021/03/Rules-2021.pdf"
+  name: "IARU Region 1 Marconi Memorial CW Contest"
+  organizer: "Associazione Radioamatori Italiani (ARI) for IARU Region 1"
+  description: "24-hour CW-only contest on 144 MHz (14:00 UTC on the first Saturday of November to 14:00 UTC on Sunday). Exchange: RS(T), serial number starting at 001 and a locator. 1 point per kilometre, no multipliers; the score is the sum of the QSO points."
+  officialUrl: "https://concours.r-e-f.org/reglements/actuels/reg_marconi_fr_20250312.pdf"
+period: { durationHours: 24, startTime: "1400" }
 bands: [2m]
 modes: [CW]
 

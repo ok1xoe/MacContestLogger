@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: argentina-40m
 metadata:
-  name: "Argentina National 40m Contest"
-  description: "SSB on 40 m. Exchange: RS, exchange. Multipliers: license year. Score: QSO points times multipliers."
+  name: "Argentina National 7 MHz Contest"
+  organizer: "Radio Club Argentino (RCA)"
+  description: "Two-hour SSB contest on 40 m (7100-7300 kHz) in October (21:30-23:30 UTC in 2026) for fixed stations and radio clubs of Argentina and neighbouring countries. Exchange: RS and the last two digits of the year the operator was first authorized (for a radio club the year of foundation). 1 point per QSO. Multipliers: each different year worked, counted once. Score = QSO points x multipliers."
   officialUrl: "https://www.lu4aa.org/wp/concurso-nacional-40m/"
+period: { durationHours: 2, startTime: "2130" }
 bands: [40m]
 modes: [SSB]
 

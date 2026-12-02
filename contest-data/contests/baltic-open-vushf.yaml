@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: baltic-open-vushf
 metadata:
-  name: "Baltic Open VUSHF Contest"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://www.erau.ee/en"
+  name: "Baltic Open VUSHF Championship"
+  organizer: "Estonian, Latvian and Lithuanian radio amateur societies (ERAU, LRAL, LRMD)"
+  description: "Six-hour contest on the third Saturday of August (15:00-21:00 UTC) on 144, 432 and 1296 MHz: CW, SSB and FM. Exchange: RS(T), serial number (starting at 001 on each band) and a 6-character locator. Points per kilometre: 1 on 144 MHz, 2 on 432 MHz, 4 on 1296 MHz; a QSO within the same locator gives 3, 6 or 12 points. A station is worked once per band regardless of mode. No multipliers; the score is the sum of the points of all bands. Contacts with Russia and Belarus are not valid."
+  officialUrl: "https://www.erau.ee/images/Voistlustulemused/ULL_FD/Baltic%20VUSHF%20Contest%20Rules_eng.pdf"
+period: { durationHours: 6, startTime: "1500" }
 bands: [2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 
@@ -22,7 +24,11 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+      # Contacts with Russia and Belarus are not valid
+      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }
+      - { when: { bandIn: [2m] }, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 3 } } }
+      - { when: { bandIn: [70cm] }, value: { perKm: { field: grid, factor: 2, round: CEIL, min: 6 } } }
+      - { when: { bandIn: [23cm] }, value: { perKm: { field: grid, factor: 4, round: CEIL, min: 12 } } }
   total: "qsoPoints"
 
 multipliers:

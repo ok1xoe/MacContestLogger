@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: lynx-dxg-vertical
 metadata:
-  name: "Lynx DX Group Vertical 4 Estaciones"
-  description: "CW on 40 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers."
+  name: "Lynx DX Group Vertical 4 Seasons CW Contest"
+  organizer: "Lynx DX Group"
+  description: "Four two-hour CW contests a year (spring, summer, autumn, winter; Saturday morning, 07:00 or 08:00 to 08:59 or 09:59 UTC) on 40 m for stations using a straight key or a semi-automatic key, 100 W maximum. QSO points: 5 for EA1DX, 3 for the stations that won the trophy the year before (EA7BWA, EA1BJE), 2 for stations in EA8 and EA9, 1 for any other. Score = sum of the points; no multipliers."
   officialUrl: "https://www.lynxdxg.com/concurso-vertical-4-estaciones/"
 bands: [40m]
 modes: [CW]
@@ -21,9 +22,10 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { callMatches: ".*(?:^(EA4EM|EA5NU|CT1ELZ)$).*" }, value: { fixed: 2 } }
-      - { when: { dxccIn: [EA8] }, value: { fixed: 3 } }
       - { when: { callMatches: "^(EA1DX)$" }, value: { fixed: 5 } }
+      # Winners of the trophy in the previous year (2025: EA7BWA, EA1BJE)
+      - { when: { callMatches: "^(EA7BWA|EA1BJE)$" }, value: { fixed: 3 } }
+      - { when: { dxccIn: [EA8, EA9] }, value: { fixed: 2 } }
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints"
 

@@ -2,9 +2,10 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: latvian-proclamation-contest
 metadata:
-  name: "Latvian Republic Proclamation Contest"
-  description: "CW and SSB on 80 m. Exchange: serial number, exchange. Multipliers: nav Rajons. Score: QSO points times multipliers."
-  officialUrl: "https://www.lral.lv/"
+  name: "Latvian Republic Proclamation Contest (18 November)"
+  organizer: "Latvian Radio Amateur League (LRAL)"
+  description: "Contest of Latvian stations on 80 m held on 18 November, 08:00-09:59 local time (06:00-07:59 UTC), in four 30-minute rounds, CW and SSB. Exchange: serial number (continuous through the rounds, starting at 001) and the two-letter code of the Latvian or Riga district. 1 point per QSO. Multipliers: each district worked, once per round regardless of mode (the own district does not count). Score = points x multipliers summed over the four rounds. A station may be worked once per mode in each round. Latvian stations only; the FT8 rounds are not modelled."
+  officialUrl: "https://lral.lv/oldwww/files/nolikums.html"
 period: { durationHours: 2, sessions: { start: "0600", minutes: 30, resetMultipliers: true } }
 bands: [80m]
 modes: [CW, SSB]
@@ -27,7 +28,7 @@ scoring:
 
 multipliers:
   # Nav Rajons multiplier
-  - { id: mult1, set: latvia_areas, from: exch, scope: PER_MODE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+  - { id: mult1, set: latvia_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
 
 dupe: { scope: PER_MODE }
 

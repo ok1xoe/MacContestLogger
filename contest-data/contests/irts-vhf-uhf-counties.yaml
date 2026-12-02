@@ -2,10 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: irts-vhf-uhf-counties
 metadata:
-  name: "IRTS 2m and 70cm Counties Contest"
-  description: "FM and SSB on 2m, 70cm. Exchange: RS, serial number, exchange. Score: QSO points, no multipliers."
+  name: "IRTS 2 Metres Counties Contest"
+  organizer: "Irish Radio Transmitters Society (IRTS)"
+  description: "Two contests a year (Easter Monday and a Sunday in September), 14:30-16:00 local time, on 2 m only (SSB 144.250-144.350 MHz, FM 145.225-145.475 MHz). Exchange: signal report, serial number starting at 001 and the county code. Entrants in Ireland and Northern Ireland score 1 point for the own county and for a contact outside EI/GI, 2 for an adjoining county and 6 for any other county; stations outside EI/GI score 4 per EI/GI contact (a contact between two DX stations does not count). Multipliers: each EI/GI county worked, once for SSB and FM together. Score = points x counties. A station may be worked on both modes."
   officialUrl: "https://www.irts.ie/cgi/st.cgi?r_2mrules.html"
-bands: [2m, 70cm]
+bands: [2m]
 modes: [FM, SSB]
 
 exchange:
@@ -96,10 +97,10 @@ scoring:
       - { when: { sentMatches: { field: exch, regex: "^WIC$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|FER|GAL|KER|KLK|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES)$).*" } }, value: { fixed: 6 } }
       # Catch rule for bandmap. Show stations without valid prefill as workable.
       - { when: { dxccIn: [EI, GI] }, value: { fixed: 0 } }
-  total: "qsoPoints"
+  total: "qsoPoints * multTotal"
 
 multipliers:
-  # Dummy county multiplier, just for statistics
+  # Each EI/GI county worked counts once (SSB and FM together)
   - { id: mult1, set: irts_counties, from: exch, scope: ONCE }
 
 dupe: { scope: PER_BAND_MODE }

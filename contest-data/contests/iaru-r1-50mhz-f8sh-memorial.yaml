@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: iaru-r1-50mhz-f8sh-memorial
 metadata:
-  name: "IARU Region 1 50 MHz F8SH Memorial"
-  description: "CW and SSB on 6 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://concours.r-e-f.org/reglements/index.php"
+  name: "IARU Region 1 50 MHz Contest - F8SH Memorial"
+  organizer: "Reseau des Emetteurs Francais (REF)"
+  description: "24-hour contest on 6 m (14:00 UTC on the third Saturday of June to 14:00 UTC on Sunday), SSB and CW. Exchange: RS(T), serial number starting at 001 and a locator. 1 point per kilometre, no multipliers."
+  officialUrl: "https://concours.r-e-f.org/reglements/actuels/reg_iaru50_fr_20250312.pdf"
+period: { durationHours: 24, startTime: "1400" }
 bands: [6m]
 modes: [CW, SSB]
 
