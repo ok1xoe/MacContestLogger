@@ -1,8 +1,8 @@
 import Foundation
 
-/// A source of calendar data and the terms under which it is used. `terms` records the basis (an organiser's own
-/// page, a public feed whose terms allow this use, a written permission); `attribution` is the label shown wherever
-/// entries of the source are displayed.
+/// A source of calendar data. `terms` says in a sentence what the source is and how it is read (an organiser's rules
+/// pages, a public calendar page, a file imported once); `attribution` is the label shown wherever entries of the
+/// source are displayed.
 public struct CalendarSource: Codable, Equatable, Sendable {
     public var id: String
     public var name: String

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "priority": ["maintainer", "organiser", "ua9qcq", "wa7bnm"],
+  "minimumIntervalSeconds": 10,
+  "pastDays": 31,
+  "futureDays": 400,
+  "sources": [
+    {
+      "id": "organiser",
+      "name": "Organisers' own pages",
+      "url": "https://github.com/ok1xoe/MacContestLogger/blob/main/contest-data/calendar/sources.json",
+      "terms": "Public rules pages of the organisers; only the SHA-256 of each rules document is kept, every event links its rules.",
+      "attribution": "Contest organisers",
+      "adapter": "organiser"
+    },
+    {
+      "id": "ua9qcq",
+      "name": "UA9QCQ contest calendar",
+      "url": "https://ua9qcq.com/",
+      "terms": "Public contest calendar page, read by the scheduled crawl; entries linked and attributed.",
+      "attribution": "UA9QCQ contest calendar",
+      "adapter": "ua9qcq",
+      "pages": ["https://ua9qcq.com/"]
+    },
+    {
+      "id": "wa7bnm",
+      "name": "WA7BNM Contest Calendar",
+      "url": "https://www.contestcalendar.com/",
+      "terms": "Calendar export imported once from a file (mcl-calendar seed); entries attributed.",
+      "attribution": "WA7BNM Contest Calendar",
+      "adapter": "seed"
+    }
+  ],
+  "organisers": [
+    {
+      "name": "CQ World Wide DX Contest, CW",
+      "aliases": ["CQ WW DX CW", "CQ WW CW", "CQ World Wide DX CW"],
+      "definitionId": "cq-ww-cw",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqww.com/rules.htm"
+    },
+    {
+      "name": "CQ World Wide DX Contest, SSB",
+      "aliases": ["CQ WW DX SSB", "CQ WW SSB", "CQ World Wide DX SSB"],
+      "definitionId": "cq-ww-ssb",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqww.com/rules.htm"
+    },
+    {
+      "name": "CQ World Wide RTTY DX Contest",
+      "aliases": ["CQ WW RTTY", "CQ WW RTTY DX"],
+      "definitionId": "cq-ww-rtty",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqwwrtty.com/rules.htm"
+    },
+    {
+      "name": "CQ WW WPX Contest, CW",
+      "aliases": ["CQ WPX CW", "CQ WW WPX CW"],
+      "definitionId": "cq-wpx-cw",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqwpx.com/rules.htm"
+    },
+    {
+      "name": "CQ WW WPX Contest, SSB",
+      "aliases": ["CQ WPX SSB", "CQ WW WPX SSB"],
+      "definitionId": "cq-wpx-ssb",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqwpx.com/rules.htm"
+    },
+    {
+      "name": "CQ WW WPX RTTY Contest",
+      "aliases": ["CQ WPX RTTY"],
+      "definitionId": "cq-wpx-rtty",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cqwpxrtty.com/rules.htm"
+    },
+    {
+      "name": "CQ 160-Meter Contest, CW",
+      "aliases": ["CQ 160 CW", "CQ WW 160-Meter Contest, CW"],
+      "definitionId": "cq-160-cw",
+      "organiser": "CQ Magazine",
+      "rules": "https://www.cq160.com/rules.htm"
+    },
+    {
+      "name": "ARRL International DX Contest, CW",
+      "aliases": ["ARRL DX CW", "ARRL Intl DX CW"],
+      "definitionId": "arrl-dx-cw",
+      "organiser": "ARRL",
+      "rules": "https://www.arrl.org/arrl-dx"
+    },
+    {
+      "name": "ARRL International DX Contest, SSB",
+      "aliases": ["ARRL DX SSB", "ARRL Intl DX SSB"],
+      "definitionId": "arrl-dx-ssb",
+      "organiser": "ARRL",
+      "rules": "https://www.arrl.org/arrl-dx"
+    },
+    {
+      "name": "IARU HF World Championship",
+      "aliases": ["IARU HF Championship", "IARU HF"],
+      "definitionId": "iaru-hf",
+      "organiser": "IARU",
+      "rules": "https://www.arrl.org/iaru-hf-championship"
+    }
+  ]
+}

@@ -14,10 +14,10 @@ enum CalendarFixtures {
         terms: "Rules pages read by hand from each organiser.", attribution: "Contest organisers")
     static let calendarA = CalendarSource(
         id: "calendar-a", name: "Calendar A", url: "https://a.example.org/",
-        terms: "Written permission of the calendar's owner, 2026-11-01.", attribution: "Calendar A")
+        terms: "Public calendar page, read by the crawl.", attribution: "Calendar A")
     static let calendarB = CalendarSource(
         id: "calendar-b", name: "Calendar B", url: "https://b.example.org/",
-        terms: "Public iCal feed; its terms allow reuse with attribution.", attribution: "Calendar B")
+        terms: "Public iCal feed.", attribution: "Calendar B")
 
     static let priority = ["organiser", "calendar-a", "calendar-b"]
 

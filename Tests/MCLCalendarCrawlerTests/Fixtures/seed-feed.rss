@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>Synthetic contest feed</title>
+<link>https://example.org/calendar/</link>
+<description>Synthetic sample in the shape of a weekly contest feed. Contests are made up.</description>
+<lastBuildDate>Tue, 01 Dec 2026 06:00:00 +0000</lastBuildDate>
+<item>
+<title>Example Weekday Sprint</title>
+<link>https://example.org/calendar/sprint</link>
+<guid>https://example.org/calendar/sprint</guid>
+<description>0200Z-0400Z, Dec 3</description>
+</item>
+<item>
+<title>Example DX Contest, CW</title>
+<link>https://example.org/calendar/exdx</link>
+<description><![CDATA[0000Z, Nov 28 to 2400Z, Nov 29]]></description>
+</item>
+<item>
+<title>Example Weekly Series</title>
+<link>https://example.org/calendar/series</link>
+<description>1900Z-2000Z, Dec 9 and 1900Z-2000Z, Dec 16</description>
+</item>
+<item>
+<title>Example New Year Contest</title>
+<link>https://example.org/calendar/newyear</link>
+<description>1500Z, Dec 31 to 1500Z, Jan 1</description>
+</item>
+<item>
+<title>Example Postponed</title>
+<description>Date to be announced</description>
+</item>
+</channel>
+</rss>

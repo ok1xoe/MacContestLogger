@@ -3,7 +3,8 @@
 This page describes the planned **contest server**: the service from which MacContestLogger takes its calendar of
 contests, updates of contest definitions and control lists. It is a design document for contributors; nothing in
 the application uses it yet. The data model described here exists as the `MCLContestCalendar` library in the
-package; the crawler and the client in the application are follow-up work (see [Work split](#work-split)).
+package and the crawler as the `mcl-calendar` tool (see [Crawler](#crawler-mcl-calendar)); the client in the
+application is follow-up work (see [Work split](#work-split)).
 
 ## Goals
 
@@ -41,40 +42,43 @@ flag; the definition is changed by hand in its own pull request.
 
 ## Sources
 
-| Source | What it gives | Basis for use | Status |
+| Source (id) | What it gives | How it is read | Attribution |
 |---|---|---|---|
-| Organisers' own pages | Rules, dates, lists | Public rules pages read politely, link and attribution | Primary source |
-| UA9QCQ contest calendar | Russian and regional contests | Public calendar read politely, with attribution | Source |
-| Maintainer entries | Corrections and decisions | Our own work | Top priority |
+| Organisers' own pages (`organiser`) | Rules, their version and hash, lists | Each crawl, the rules page and list files named in `sources.json` | Contest organisers |
+| UA9QCQ contest calendar (`ua9qcq`) | Russian and regional contests: dates, bands, modes, rules links | Each crawl, the calendar page | UA9QCQ contest calendar |
+| WA7BNM Contest Calendar (`wa7bnm`) | The first set of dates of the calendar | Once, from an exported file (`mcl-calendar seed`) | WA7BNM Contest Calendar |
+| Maintainer entries (`maintainer`) | Corrections and decisions | By hand, in a pull request | — |
 
-### Seed and public calendars
+### Seed
 
-The first calendar is seeded once from a public contest calendar, loaded by hand with the `mcl-calendar` seed
-command (from a file or a single run); it is not part of the scheduled job. From then on the data is kept up to date
-by the crawler from the organisers' own pages and from calendars that offer their data for reuse. Each event keeps
-the name of the calendar it came from as its source attribution.
+The first calendar is seeded once from a calendar export saved as a file (iCalendar, RSS or an HTML table), with
+`mcl-calendar seed` (see [Seeding the calendar once](#seeding-the-calendar-once)); the seed is not part of the
+scheduled job and never fetches anything. Its entries carry the source `wa7bnm` with the attribution "WA7BNM Contest
+Calendar" and stay in the calendar through later crawls; the crawl adds the organisers' rules and the UA9QCQ
+calendar's entries to them.
 
-### Russian contest calendar
+### UA9QCQ contest calendar
 
-A Russian contest calendar (the UA9QCQ calendar) is read by the crawler as one of the sources, politely: it follows
-`robots.txt`, keeps a per-host rate limit and attributes the source.
+The UA9QCQ contest calendar lists Russian and regional contests. The crawler reads its calendar page each week,
+with the same polite fetching as every other request, and records each entry with the source `ua9qcq`.
 
 ### Organisers' own pages
 
 The rules page of a contest is the authority for its dates and rules, so it is the primary source. The crawler:
 
-- reads only the rules pages and list files named in the calendar (no crawling of whole sites);
-- honours `robots.txt`, sends a descriptive `User-Agent` with a contact address, waits at least a few seconds
-  between requests to one host and uses conditional requests (`If-None-Match`, `If-Modified-Since`);
-- stores only the **SHA-256 of the rules document** and the facts the calendar needs (dates, bands, modes, a
-  short summary in our own words), not copies of the rules;
+- reads only the rules pages and list files named in `contest-data/calendar/sources.json` (no crawling of whole
+  sites);
+- stores only the **SHA-256 of the rules document**, the day it was first seen and the version the organiser states,
+  not copies of the rules; the facts the calendar needs (dates, bands, modes, a short summary in our own words) come
+  from the calendar sources and the maintainer;
 - links every event to its rules and names the organiser.
 
-### General rules for any source
+### Every source
 
-- Each source is listed in the calendar with a short description (`terms`) and its `attribution` label. Validation
-  refuses a source without them.
-- If a source's owner objects, its adapter is switched off and its entries leave the calendar in the next crawl.
+- Each source is listed in the calendar with a short description (`terms`: what the source is and how it is read)
+  and its `attribution` label. Validation refuses a source without them.
+- An adapter can be switched off by removing its source from `sources.json`; its entries then leave the calendar
+  as they pass out of the window or are replaced by other sources.
 
 ## Data model
 
@@ -171,7 +175,8 @@ The published file is `calendar.json`:
   its id no longer changes.
 - The result does not depend on the order of the input.
 
-The priority order is: maintainer entries, organisers' pages, then the third-party calendars that may be used.
+The priority order (`priority` in `sources.json`) is: maintainer entries, organisers' pages, the UA9QCQ calendar,
+the seed.
 
 ### Validation
 
@@ -246,6 +251,132 @@ any time.
 The crawler lives in this repository (it shares the model and the CI), as an executable target with its own
 scheduled workflow. Network access is confined to that workflow; tests use saved samples only.
 
+## Crawler (`mcl-calendar`)
+
+The crawler is the `mcl-calendar` executable over the `MCLCalendarCrawler` library (adapters, polite fetching, the
+crawl pipeline) and `MCLContestCalendar` (the model). Its files live in `contest-data/calendar/`:
+
+| File | Content |
+|---|---|
+| `sources.json` | The sources, their merge priority and the organisers' rules pages and lists (maintained by hand) |
+| `calendar.json` | The published calendar (written by the crawl and the seed) |
+| `staged-lists/<id>.yml` | Lists downloaded from organisers, converted to the common list format, for review |
+| `fetch-state.json` | `ETag` and `Last-Modified` of each URL, for the conditional requests of the next crawl |
+
+### Commands
+
+```bash
+swift run mcl-calendar crawl [--data contest-data/calendar] [--summary summary.md] [--dry-run]
+swift run mcl-calendar seed <export.ics|.rss|.html> [--source wa7bnm] [--dry-run]
+swift run mcl-calendar check [calendar.json]
+```
+
+- `crawl` reads every source, merges, checks the organisers' rules and lists, validates and writes the files above.
+  It prints a change summary (Markdown): added, removed and changed events, events whose rules changed (with the
+  rules link and the definition to check), merge conflicts, staged lists, validation warnings and fetch notes; the
+  scheduled workflow uses it as the pull request description. A calendar with a validation error is not written
+  (exit code 1).
+- `seed` imports a calendar export from a local file, once (below).
+- `check` validates a calendar file and says whether it is in canonical form (exit code 1 on an error).
+- `--now <yyyy-MM-dd>` sets the day of the run (for reproducing a crawl); `MCL_INERT_NETWORK=1` switches the network
+  off.
+
+### `sources.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "priority": ["maintainer", "organiser", "ua9qcq", "wa7bnm"],
+  "minimumIntervalSeconds": 10,
+  "pastDays": 31,
+  "futureDays": 400,
+  "sources": [
+    { "id": "ua9qcq", "name": "UA9QCQ contest calendar", "url": "https://ua9qcq.com/",
+      "terms": "Public contest calendar page, read by the scheduled crawl; entries linked and attributed.",
+      "attribution": "UA9QCQ contest calendar", "adapter": "ua9qcq", "pages": ["https://ua9qcq.com/"] }
+  ],
+  "organisers": [
+    { "name": "CQ World Wide DX Contest, CW", "aliases": ["CQ WW DX CW"], "definitionId": "cq-ww-cw",
+      "organiser": "CQ Magazine", "rules": "https://www.cqww.com/rules.htm",
+      "lists": [ { "id": "example_zones", "kind": "CODES", "url": "https://example.org/zones.csv", "from": "csv",
+                   "columns": "code,name" } ] }
+  ]
+}
+```
+
+- `sources[].adapter`: `organiser` (the `organisers` entries), `ua9qcq` (its `pages`, each crawl) or `seed` (never
+  fetched; filled by `mcl-calendar seed`). Their `name`, `url`, `terms` and `attribution` are written to the
+  calendar.
+- `organisers[]`: one contest whose rules are checked. It applies to every event in the window that names its
+  `definitionId` or whose normalised name equals `name` or one of `aliases`; such an event gets the rules link, the
+  hash and version, the definition, the organiser and the lists. An entry without a matching event is not fetched.
+- `lists[]`: a published list. `from` is `yaml` (already in the common list format) or an `mcl-lists convert`
+  format (`csv`, `n1mm`, `eq`, `tsv`) with its options (`columns`, `delimiter`, `skip`, `select`). The converted
+  list is staged in `staged-lists/<id>.yml` (rewritten only when its entries change) and the event's `lists` entry
+  carries its SHA-256. Publishing a staged list in `contest-data/multipliers/` is a separate, reviewed step.
+
+### What a crawl does
+
+1. Reads each `ua9qcq` page. Entries of a page that could not be read (an error, `robots.txt`, `304 Not Modified`)
+   or that suddenly yields no entries (a changed layout) are kept from the published calendar, so an unreachable
+   source never empties the calendar. Entries of sources that are not crawled (the seed, maintainer entries) are
+   always kept.
+2. Merges the entries with `CalendarMerge` by the `priority` order and drops events outside the window (31 days
+   back, 400 days ahead by default).
+3. For each `organisers` entry with a matching event: fetches the rules document and records its SHA-256, the
+   version it states (`Version 2.1`, `Rev. 3`, `Last updated 2026-03-01`, `Редакция от …`) and the day the hash was
+   first seen (`checkedOn`). For an HTML page the hash is taken over its visible text with white space collapsed, so
+   a changed script, counter or layout is not a change of the rules; other documents (PDF) are hashed byte for
+   byte. Downloads and stages the lists.
+4. Validates the calendar and compares it with the published one (`CalendarChanges`).
+5. Writes the files. An event that did not change keeps its days, and `generatedAt` changes only with the content,
+   so a crawl that finds nothing new writes the same bytes.
+
+### Polite fetching
+
+All network access goes through `PoliteFetcher`, with one transport for real requests used only by the executable
+(the tests use a fake transport and saved samples, never the network):
+
+- `robots.txt` of each host is read once per crawl; the crawler's own group (`MacContestLogger-calendar`) wins over
+  `*`, the longest matching rule decides. A missing file (4xx) allows everything; a server error or an unreachable
+  file disallows the host for that crawl.
+- At least `minimumIntervalSeconds` (default 5, the published configuration uses 10) between two requests to one
+  host, `robots.txt` included.
+- Conditional requests with `If-None-Match` / `If-Modified-Since` from `fetch-state.json`.
+- `User-Agent: MacContestLogger-calendar (+https://github.com/ok1xoe/MacContestLogger)`, a 30-second timeout, at most
+  8 MB per document.
+- No retries: a failed request is reported in the summary and the crawl goes on; after `429` or a `5xx` answer the
+  host is left alone for the rest of the crawl.
+- Only the URLs in `sources.json` are requested; links are never followed.
+
+### Scheduled workflow
+
+`.github/workflows/calendar-crawl.yml` runs every Monday (and on demand from the Actions tab). It builds
+`mcl-calendar`, runs `crawl` on the default branch and, when `calendar.json` or a staged list changed, commits the
+`contest-data/calendar/` changes to the branch `bot/calendar-update` and opens a pull request (or updates the open
+one) with the change summary as its description. It never pushes to `main`; publishing is merging that pull request
+after review. The workflow needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+A pull request opened with the workflow's token does not start the CI run by itself; closing and reopening it (or
+pushing a review fix to it) does.
+
+### Seeding the calendar once
+
+The seed is run by hand, once, from a file saved beforehand; nothing is fetched:
+
+```bash
+swift run mcl-calendar seed ~/Downloads/contests.ics --dry-run   # look at the summary first
+swift run mcl-calendar seed ~/Downloads/contests.ics             # write contest-data/calendar/calendar.json
+swift run mcl-calendar check
+```
+
+- The format is recognised from the content: iCalendar (`VEVENT` with `SUMMARY`, `DTSTART`, `DTEND` or `DURATION`;
+  UTC, floating, `TZID` and all-day times), an RSS feed whose items give the times as `0000Z, Nov 28 to 2400Z, Nov 29`
+  or `1900Z-2030Z, Dec 2` (several joined by `and`), or an HTML table with a link naming each contest and its times in
+  the same form. Dates without a year take the year nearest to the feed's date or the day of the run.
+- Entries are recorded under the source `wa7bnm` (attribution "WA7BNM Contest Calendar"; another configured source
+  with `--source`) and merged with the existing calendar; rows that cannot be read are listed in the summary.
+- Commit the result in its own pull request; the next crawl adds the organisers' rules and the UA9QCQ entries.
+
 ## Licence and attribution
 
 - The calendar file is published with the repository (GPL-3.0) as far as it is our work: the structure, the
@@ -261,16 +392,16 @@ scheduled workflow. Network access is confined to that workflow; tests use saved
 - the `MCLContestCalendar` library: the model, canonical JSON with `schemaVersion`, merge with conflicts, validation,
   change detection, tests on synthetic data only.
 
-**MCL-181 — crawler:**
+**MCL-181 — crawler** (see [Crawler](#crawler-mcl-calendar)):
 
-- the `mcl-calendar` executable over `MCLContestCalendar`: source adapters (organisers' pages first, then public
-  calendars), each tested on saved samples;
-- the list of sources and their terms, and the per-event crawl configuration (rules URL, list URLs) in
-  `contest-data/calendar/`;
-- rules hashing, list download and conversion to the common list format (`mcl-lists`);
+- the `mcl-calendar` executable over `MCLContestCalendar` (`crawl`, `seed`, `check`): adapters for the organisers'
+  pages, the UA9QCQ calendar and the seed export, each tested on saved samples;
+- the list of sources and the per-contest crawl configuration (rules URL, list URLs) in
+  `contest-data/calendar/sources.json`;
+- rules hashing, list download and conversion to the common list format (`mcl-lists convert`);
 - polite fetching: `robots.txt`, rate limit per host, conditional requests, descriptive `User-Agent`;
 - the scheduled workflow that opens a pull request with the change summary, conflicts and rules changes;
-- the first `calendar/calendar.json`, reviewed by hand.
+- the first `calendar/calendar.json` comes from the seed and the first crawl, reviewed in their pull requests.
 
 **MCL-182 — API and client in MCL:**
 

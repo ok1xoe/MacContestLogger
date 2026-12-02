@@ -10,3 +10,4 @@ Tests/MCLCoreTests/Fixtures/radio-logic-java.json.gz binary
 Tests/MCLCoreTests/Fixtures/radio-conversation-java.json.gz binary
 Tests/MCLCoreTests/Fixtures/mqtt-paho-transcript.tsv -text
 Tests/MCLCoreTests/Fixtures/net-logic-java.json.gz binary
+Tests/MCLCalendarCrawlerTests/Fixtures/*.ics -text

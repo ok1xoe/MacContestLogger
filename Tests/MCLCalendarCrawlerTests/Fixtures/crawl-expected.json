@@ -1,0 +1,180 @@
+{
+  "events" : [
+    {
+      "bands" : [
+        "10m",
+        "15m",
+        "160m",
+        "20m",
+        "40m",
+        "80m"
+      ],
+      "definitionId" : "example-dx-cw",
+      "id" : "example-dx-cw-20261128",
+      "intervals" : [
+        {
+          "end" : "2026-11-30T00:00:00Z",
+          "start" : "2026-11-28T00:00:00Z"
+        }
+      ],
+      "lists" : [
+        {
+          "id" : "example_zones",
+          "kind" : "CODES",
+          "sha256" : "9bc32b8bc59153b44511927cfd3ce2d6b1b2ec2c8c4858e47dcd9215186c2847",
+          "url" : "https://example.org/exdx/zones.csv"
+        }
+      ],
+      "modes" : [
+        "CW"
+      ],
+      "name" : "Example DX Contest CW",
+      "organiser" : "Example Radio Club",
+      "rules" : {
+        "checkedOn" : "2026-11-20",
+        "sha256" : "911fe46106c08fbc336b5168438491f8ae5b3bc345ad10bfc7bba528a2786b20",
+        "url" : "https://example.org/exdx/rules.html",
+        "version" : "2.1"
+      },
+      "sources" : [
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "organiser",
+          "url" : "https://example.org/exdx/rules.html"
+        },
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "ua9qcq",
+          "url" : "https://calendar.example.org/contests.html"
+        }
+      ]
+    },
+    {
+      "bands" : [
+        "160m"
+      ],
+      "id" : "example-160m-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T12:00:00Z",
+          "start" : "2026-12-05T12:00:00Z"
+        }
+      ],
+      "modes" : [
+        "CW"
+      ],
+      "name" : "Example 160m Contest",
+      "rules" : {
+        "url" : "https://calendar.example.org/rules/160.html"
+      },
+      "sources" : [
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "ua9qcq",
+          "url" : "https://calendar.example.org/contests.html"
+        }
+      ]
+    },
+    {
+      "bands" : [
+        "40m",
+        "80m"
+      ],
+      "id" : "kubok-primera-zima-20261212",
+      "intervals" : [
+        {
+          "end" : "2026-12-12T06:59:00Z",
+          "start" : "2026-12-12T03:00:00Z"
+        }
+      ],
+      "modes" : [
+        "CW",
+        "SSB"
+      ],
+      "name" : "Кубок Примера «Зима»",
+      "sources" : [
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "ua9qcq",
+          "url" : "https://calendar.example.org/contests.html"
+        }
+      ]
+    },
+    {
+      "bands" : [
+        "80m"
+      ],
+      "id" : "example-sprint-rtty-20261219",
+      "intervals" : [
+        {
+          "end" : "2026-12-20T00:00:00Z",
+          "start" : "2026-12-19T00:00:00Z"
+        }
+      ],
+      "modes" : [
+        "RTTY"
+      ],
+      "name" : "Example Sprint RTTY",
+      "sources" : [
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "ua9qcq",
+          "url" : "https://calendar.example.org/contests.html"
+        }
+      ]
+    },
+    {
+      "bands" : [
+        "10m",
+        "15m",
+        "160m",
+        "20m",
+        "40m",
+        "80m"
+      ],
+      "id" : "example-new-year-20270102",
+      "intervals" : [
+        {
+          "end" : "2027-01-04T00:00:00Z",
+          "start" : "2027-01-02T00:00:00Z"
+        }
+      ],
+      "modes" : [
+        "SSB"
+      ],
+      "name" : "Example New Year Contest",
+      "sources" : [
+        {
+          "retrievedOn" : "2026-11-20",
+          "source" : "ua9qcq",
+          "url" : "https://calendar.example.org/contests.html"
+        }
+      ]
+    }
+  ],
+  "generatedAt" : "2026-11-20T06:00:00Z",
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "attribution" : "Contest organisers",
+      "id" : "organiser",
+      "name" : "Organisers' own pages",
+      "terms" : "Public rules pages of the organisers.",
+      "url" : "https://example.org/organisers"
+    },
+    {
+      "attribution" : "UA9QCQ contest calendar",
+      "id" : "ua9qcq",
+      "name" : "UA9QCQ contest calendar",
+      "terms" : "Public contest calendar page.",
+      "url" : "https://calendar.example.org/"
+    },
+    {
+      "attribution" : "WA7BNM Contest Calendar",
+      "id" : "wa7bnm",
+      "name" : "WA7BNM Contest Calendar",
+      "terms" : "Calendar export imported once from a file.",
+      "url" : "https://seed.example.org/"
+    }
+  ]
+}
