@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: north_carolina_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "North Carolina QSO Party (NCQP): multiplier values", description: "Multiplier values of North Carolina QSO Party (NCQP)." }
+valuesFile: north_carolina_qso_party_areas.csv

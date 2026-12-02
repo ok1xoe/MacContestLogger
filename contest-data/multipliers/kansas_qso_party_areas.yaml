@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: kansas_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Kansas QSO Party (KSQP): multiplier values", description: "Multiplier values of Kansas QSO Party (KSQP). The other spellings in the aliases column count as their code." }
+valuesFile: kansas_qso_party_areas.yml

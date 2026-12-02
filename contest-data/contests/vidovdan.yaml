@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: vidovdan
+metadata:
+  name: "Vidovdan Contest"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: qsoPoints * (mult.mult1 + 3 * mult.vd). The multiplier VD is worth 3."
+  officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/Contest%20rules%20VIDOVDAN%202025.pdf"
+period: { durationHours: 2, durationMinutes: 90, sessions: { start: "1730", minutes: 45, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: false }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { mode: CW }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * (mult.mult1 + 3 * mult.vd)"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: vidovdan_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, fieldMatches: { field: exch, regex: "^(?!VD$).*" } } }
+  - { id: vd, set: vidovdan_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, fieldMatches: { field: exch, regex: "^VD$" } } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "VIDOVDAN", sentOrder: [rst, nr, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

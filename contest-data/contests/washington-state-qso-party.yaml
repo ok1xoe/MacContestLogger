@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: washington-state-qso-party
+metadata:
+  name: "Washington State QSO Party (Salmon Run)"
+  description: "CW and SSB on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country; worked station. Score: qsoPoints * (mult.mult1 + min(mult.countries, 10)) + 500 * mult.calls. Only the first 10 DXCC countries count as multipliers; 500 bonus points for working W7DX in each mode."
+  officialUrl: "http://salmonrun.wwdxc.org/rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3,4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # All other QSO are worth 3 points for CW and 2 points for Phone
+      - { when: { mode: SSB }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * (mult.mult1 + min(mult.countries, 10)) + 500 * mult.calls"
+
+multipliers:
+  # County, state, and province multiplier for in-state stations County multiplier for out-of-state stations
+  - { id: mult1, set: washington_state_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: washington_state_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+  # Bonus station W7DX
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_MODE, when: { callMatches: "^W7DX(/M)?$" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "WA-SALMON-RUN", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

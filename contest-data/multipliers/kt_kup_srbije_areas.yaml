@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: kt_kup_srbije_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "KT Kup Srbije: multiplier values", description: "Multiplier values of KT Kup Srbije." }
+valuesFile: kt_kup_srbije_areas.csv

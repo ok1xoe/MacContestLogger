@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ylrl-yl-om
+metadata:
+  name: "YLRL YL-OM Contest"
+  description: "CW, SSB, RTTY and PSK on 160-10 m. Exchange: RST, serial number, exchange. Multipliers: ARRL/RAC section; DXCC country. Score: qsoPoints*(mult.mult1+mult.countries)/10."
+  officialUrl: "https://ylrl.net/contests"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QRP power multiplier is 3 and LOW power multiplier is 1.5
+      # Cannot use fractional factors so use points*10
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 30 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 15 } }
+      - { when: {}, value: { fixed: 10 } }
+  total: "qsoPoints*(mult.mult1+mult.countries)/10"
+
+multipliers:
+  # ARRL/RAC section multiplier
+  - { id: mult1, set: ylrl_dx_na_yl_anniversary_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [K, KH6, KL, VE] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "YL-OM", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

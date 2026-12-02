@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: vidovdan_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Vidovdan Contest: multiplier values", description: "Multiplier values of Vidovdan Contest." }
+valuesFile: vidovdan_areas.csv

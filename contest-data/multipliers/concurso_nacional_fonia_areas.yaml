@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: concurso_nacional_fonia_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Concurso Nacional Fonia: multiplier values", description: "Multiplier values of Concurso Nacional Fonia." }
+valuesFile: concurso_nacional_fonia_areas.csv

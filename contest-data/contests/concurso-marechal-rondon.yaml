@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: concurso-marechal-rondon
+metadata:
+  name: "Concurso Marechal Rondon"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, second exchange field. Multipliers: brazilian state; exchange value. Score: qsoPoints * (mult.mult1 + 3 * mult.ro). The state RO is worth 3 multipliers."
+  officialUrl: "https://hampass.com/marechal-rondon"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|)$).*" } }
+    - { id: exch2, type: TEXT, required: false, validation: { regex: ".*(?:^(JO|YL|CH|CL|CM|GE|ON|OR|)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { dxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { not: { ownDxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # QSO with JO or YL station is 2 points
+      - { when: { fieldMatches: { field: exch2, regex: ".*(?:^(JO|YL)$).*" } }, value: { fixed: 2 } }
+      # QSO with class G station is 3 points
+      - { when: { fieldMatches: { field: exch2, regex: ".*(?:^(CH|CL|CM)$).*" } }, value: { fixed: 3 } }
+      # QSO with GE station is 5 points
+      - { when: { fieldMatches: { field: exch2, regex: "^GE$" } }, value: { fixed: 5 } }
+      # QSO with OR station is 10 points
+      - { when: { fieldMatches: { field: exch2, regex: "^OR$" } }, value: { fixed: 10 } }
+      # QSO with ON station is 50 points
+      - { when: { fieldMatches: { field: exch2, regex: "^ON$" } }, value: { fixed: 50 } }
+      # QSO with class A, B or C station is 1 point
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * (mult.mult1 + 3 * mult.ro)"
+
+multipliers:
+  # Brazilian state multiplier
+  - { id: mult1, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^(?!RO$).*" } } }
+  - { id: ro, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^RO$" } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "MARECHALRONDON", sentOrder: [rst, exch], receivedOrder: [rst, exch, exch2] }
+ui:
+  entryOrder: [call, exch, exch2]
+  logColumns: [time, call, band, mode, rst, exch, exch2, points, mult]

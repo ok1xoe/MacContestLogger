@@ -1,0 +1,42 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: iparc-contest
+metadata:
+  name: "IPARC Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, serial number, exchange, second exchange field. Multipliers: DXCC country; states and provinces. Score: QSO points times multipliers. The serial number runs through the whole log, not separately for each mode."
+  officialUrl: "https://dl0ipa.darc.de/IPARC-Contest_engl_allgemein.pdf"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(|IPA)$).*" } }
+    - { id: exch2, type: TEXT, required: false, validation: { regex: ".*(?:^(|AL|AK|AR|AZ|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^IPA$" } }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [K, KH6, KL] }, fieldMatches: { field: exch, regex: "^IPA$" } } }
+  # States and provinces.
+  - { id: mult2, set: iparc_contest_areas, from: exch2, scope: PER_BAND, when: { allOf: [{ not: { receivedEqualsSent: { field: exch2, sent: exch } } }, { fieldMatches: { field: exch2, regex: ".*(?:^(AL|AK|AR|AZ|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY)$).*" } }, { fieldMatches: { field: exch, regex: "^IPA$" } }] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "IPARC", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch, exch2] }
+ui:
+  entryOrder: [call, nr, exch, exch2]
+  logColumns: [time, call, band, mode, rst, nr, exch, exch2, points, mult]

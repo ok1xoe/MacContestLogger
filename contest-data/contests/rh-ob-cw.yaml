@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: rh-ob-cw
+metadata:
+  name: "RH-OB CW"
+  description: "CW on 80 m. Exchange: RST, serial number. Multipliers: worked station. Score: QSO points times multipliers."
+period: { durationHours: 1, sessions: { start: "0700", minutes: 10 } }
+bands: [80m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_MODE }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "RH-OB", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

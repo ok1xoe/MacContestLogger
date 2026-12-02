@@ -1,0 +1,42 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: orari-dx-dx-stations
+metadata:
+  name: "ORARI DX Contest (DX stations)"
+  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, exchange. Multipliers: worked station; prefix; DXCC country. Score: QSO points times multipliers. The fixed text column of the rules is not written to the Cabrillo export."
+  officialUrl: "https://www.oraricontest.id/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|ORARI)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QSO with YB station give 5 point
+      - { when: { not: { ownDxccIn: [YB] }, dxccIn: [YB] }, value: { fixed: 5 } }
+      # All other QSO give 1 point
+      - { when: { not: { ownDxccIn: [YB] } }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # YB station multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { dxccIn: [YB] } }
+  # WPX prefix multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  # DXCC entity multiplier Use strict DXCC list
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ORARI-DX", sentOrder: [rst], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

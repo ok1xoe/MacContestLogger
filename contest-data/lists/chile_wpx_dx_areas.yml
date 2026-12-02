@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: chile_wpx_dx_areas
+type: CODES
+metadata:
+  name: "Chile WPX Contest (DX stations): multiplier values"
+  description: "Multiplier values of Chile WPX Contest (DX stations)."
+  source: "https://www.chilecontest.com"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [AP, Arica and Parinacota]
+  - [TA, Tarapacá]
+  - [AN, Antofagasta]
+  - [AT, Atacama]
+  - [CO, Coquimbo]
+  - [VA, Valparaíso]
+  - [RM, Metropolitan]
+  - [OH, "O'Higgins"]
+  - [MU, Maule]
+  - [UN, Ñuble]
+  - [BI, Biobío]
+  - [AR, Araucanía]
+  - [LR, Los Rios]
+  - [LL, Los Lagos]
+  - [AY, Aysén]
+  - [MA, Magallanes]
+  - [AC, Chilean Antarctica]
+

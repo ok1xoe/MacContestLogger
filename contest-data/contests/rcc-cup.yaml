@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: rcc-cup
+metadata:
+  name: "RCC Cup"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, ITU zone. Multipliers: ITU zone; RCC member. Score: QSO points times multipliers."
+  officialUrl: "https://www.contest.ru/rcc-cup-rules/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: ITU_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: zone, regex: ".*(?:^RCC).*" } }, value: { fixed: 10 } }
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # ITU zone multiplier
+  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND, when: { fieldMatches: { field: zone, regex: "^[0-9]{1,2}$" } } }
+  # RCC member multiplier
+  - { id: hq, set: iaru_hq, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^RCC[1-9][0-9]{0,3}$" } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RCC-CUP", sentOrder: [rst, exch], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

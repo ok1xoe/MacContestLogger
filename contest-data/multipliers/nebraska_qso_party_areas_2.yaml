@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nebraska_qso_party_areas_2
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Nebraska QSO Party (NEQP): multiplier values (2)", description: "Multiplier values of Nebraska QSO Party (NEQP). The other spellings in the aliases column count as their code." }
+valuesFile: nebraska_qso_party_areas_2.yml

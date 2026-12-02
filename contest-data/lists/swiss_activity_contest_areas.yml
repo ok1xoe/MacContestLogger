@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: swiss_activity_contest_areas
+type: CODES
+metadata:
+  name: "Swiss Activity Contest: multiplier values"
+  description: "Multiplier values of Swiss Activity Contest."
+  source: "https://www.uska.ch/en/download/swac-rules-eng/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [WA, Wallis]
+  - [TI, Ticino]
+  - [UR, Uri]
+  - [GR, Graubünden]
+

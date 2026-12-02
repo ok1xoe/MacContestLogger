@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: agcw-yl-cw-party
+metadata:
+  name: "AGCW YL-CW Party"
+  description: "CW on 80 m. Exchange: RST, serial number, exchange, name. Multipliers: DXCC country. Score: qsoPoints+mult.countries. The Cabrillo export does not reproduce the slash-joined sent exchange columns of the rules."
+  officialUrl: "https://www.agcw.de/contest/yl-cw-party/yl-cw-party-engl"
+bands: [80m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: name, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(YL|)$).*" } }
+    - { id: name, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, fieldMatches: { field: exch, regex: "^YL$" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^YL$" }, not: { fieldMatches: { field: exch, regex: "^YL$" } } }, value: { fixed: 1 } }
+      - { when: { not: { sentMatches: { field: exch, regex: "^YL$" } }, fieldMatches: { field: exch, regex: "^YL$" } }, value: { fixed: 1 } }
+      - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^YL$" } } }, { not: { fieldMatches: { field: exch, regex: "^YL$" } } }] }, value: { fixed: 0 } }
+  total: "qsoPoints+mult.countries"
+
+multipliers:
+  # Each new DXCC gives one extra QSO point
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AGCW-YL-CWP", sentOrder: [rst, nr, exch, name], receivedOrder: [rst, nr, name] }
+ui:
+  entryOrder: [call, nr, exch, name]
+  logColumns: [time, call, band, mode, rst, nr, exch, name, points, mult]

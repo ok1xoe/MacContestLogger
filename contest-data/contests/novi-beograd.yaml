@@ -1,0 +1,42 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: novi-beograd
+metadata:
+  name: "Novi Beograd Contest"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange, second exchange field. Multipliers: exchange value. Score: QSO points times multipliers."
+period: { durationHours: 2, sessions: { start: "1600", minutes: 30, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+    - { id: exch2, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: "^YU1FJK$", mode: CW }, value: { fixed: 20 } }
+      - { when: { callMatches: "^YU1FJK$", mode: SSB }, value: { fixed: 10 } }
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: novi_beograd_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "NOVI BEOGRAD", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch, exch2] }
+ui:
+  entryOrder: [call, nr, exch, exch2]
+  logColumns: [time, call, band, mode, rst, nr, exch, exch2, points, mult]

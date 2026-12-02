@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: kansas-qso-party
+metadata:
+  name: "Kansas QSO Party (KSQP)"
+  description: "CW, SSB, FM and RTTY on 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: county for out-of-state stations; state and province for in-state stations; worked station. Score: qsoPoints * (mult.mult1 + mult.mult2) + 100 * min(mult.calls, 1). 100 bonus points for working the bonus station KS0KS."
+  officialUrl: "https://ksqsoparty.org"
+bands: [80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * (mult.mult1 + mult.mult2) + 100 * min(mult.calls, 1)"
+
+multipliers:
+  # County multiplier for out-of-state stations
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, dxccIn: [K], fieldMatches: { field: exch, regex: ".*(?:^(ALL|AND|ATC|BAR|BOU|BRO|BRT|BUT|CHE|CHS|CHT|CHY|CLK|CLO|CLY|COF|COM|COW|CRA|DEC|DIC|DON|DOU|EDW|ELK|ELL|ELS|FIN|FOR|FRA|GEA|GLY|GOV|GRE|GRM|GRT|GRY|HAM|HAS|HOG|HPR|HVY|JAC|JEF|JEW|JOH|KEA|KIN|KIO|LAB|LAN|LCN|LEA|LIN|LOG|LYO|MCP|MEA|MGY|MIA|MIT|MOR|MRN|MSH|MTN|NEM|NEO|NES|NOR|OSA|OSB|OTT|PAW|PHI|POT|PRA|RAW|REN|REP|RIC|RIL|ROO|RSL|RUS|SAL|SCO|SED|SEW|SHA|SHE|SMI|SMN|STA|STE|STN|SUM|THO|TRE|WAB|WAL|WAS|WIC|WIL|WOO|WYA)$).*" } } }
+  # State and province multiplier for in-state stations
+  - { id: mult2, set: kansas_qso_party_areas, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  # Bonus station for all
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^KS0KS).*" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "KS-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

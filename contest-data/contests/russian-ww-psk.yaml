@@ -1,0 +1,54 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: russian-ww-psk
+metadata:
+  name: "Russian WW PSK Contest"
+  description: "PSK on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: oblast; exchange value; DXCC country. Score: QSO points times multipliers. The rule that QSOs with the same station must be at least 3 minutes apart is not checked."
+  officialUrl: "http://www.rdrclub.ru/russian-ww-psk-contest/49-rus-ww-psk-rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [CE9, R1FJ, UA, UA2, UA9] } }
+  - { id: serial, when: { not: { dxccIn: [CE9, R1FJ, UA, UA2, UA9] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Same DXCC
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # Same continent
+      - { when: { sameContinent: true }, value: { fixed: 3 } }
+      # Other continent
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+    factors:
+      - { when: { bandIn: [160m] }, factor: 2 }
+      - { when: { bandIn: [80m] }, factor: 2 }
+      - { when: { bandIn: [40m] }, factor: 2 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Oblast multiplier
+  - { id: mult1, set: rda_oblasts, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { allOf: [{ not: { dxccIn: [R1FJ, UA, UA2, UA9] } }, { not: { callMatches: ".*(?:^RI1AN).*" } }, { not: {} }] } }
+  - { id: mult1_1, countsAs: mult1, set: rda_oblasts, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [R1FJ, UA, UA2, UA9] } }
+  - { id: mult1_2, countsAs: mult1, set: rda_oblasts, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { callMatches: ".*(?:^RI1AN).*" } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RUS-WW-PSK", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

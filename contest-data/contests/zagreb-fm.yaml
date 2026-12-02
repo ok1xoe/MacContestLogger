@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: zagreb-fm
+metadata:
+  name: "Zagreb FM Contest"
+  description: "FM on 2 m. Exchange: RS, serial number, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://www.hrvhf.net/index.php/pravila-ukv-natjecanja/zagreb-fm-contest"
+period: { durationHours: 24, sessions: { start: "1400", minutes: 360 } }
+bands: [2m]
+modes: [FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints"
+
+multipliers:
+  # Silent multiplier for displaying worked grids in custom multiplier field
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  # Silent mult to make sure worked DXCC is updated when logging
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "ZAGREB-FM", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: bucuresti-hf
+metadata:
+  name: "Bucuresti HF Contest"
+  description: "CW, SSB and PSK on 80, 40 m. Exchange: RST, serial number, exchange. Multipliers: sector code. Score: QSO points times multipliers."
+bands: [80m, 40m]
+modes: [CW, SSB, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [YO], fieldMatches: { field: exch, regex: ".*(?:^X).*" } }, value: { fixed: 4 } }
+      - { when: { dxccIn: [YO], not: { fieldMatches: { field: exch, regex: ".*(?:^X).*" } } }, value: { fixed: 2 } }
+      - { when: { not: { dxccIn: [YO] } }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Sector code multiplier
+  - { id: mult1, set: bucuresti_hf_areas, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "BUCURESTI", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: illinois-qso-party
+metadata:
+  name: "Illinois QSO Party (ILQP)"
+  description: "CW, SSB, FM, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country. Score: qsoPoints * (mult.mult1 + min(mult.countries, 5)). Only the first 5 DXCC countries count as multipliers."
+  officialUrl: "https://w9awe.org/ilqp"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3,4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # All other QSO give one point
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+      # CW/Digital QSO give two points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * (mult.mult1 + min(mult.countries, 5))"
+
+multipliers:
+  # State/province/county multiplier for in-state stations County multiplier for out-of-state stations
+  - { id: mult1, set: illinois_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: illinois_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # DXCC multiplier for in-state stations K, VE, KL, KH6, and /MM do not count. Only first five count, this is taken care of in the score summary below Unfortunately all DXCC will display as valid mults
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "IL-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

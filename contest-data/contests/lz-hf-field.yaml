@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: lz-hf-field
+metadata:
+  name: "LZ HF Field Contest"
+  description: "CW on 80 m. Exchange: serial number, exchange. Score: QSO points, no multipliers. The part of the sent exchange that repeats the previous QSO's received value is not logged or exported."
+  officialUrl: "http://new.lzhfqrp.org/rules/"
+bands: [80m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_MODE, reworkMinutes: 15 }
+
+cabrillo: { contestName: "LZ-HF-FIELD", sentOrder: [nr], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, nr, exch, points, mult]

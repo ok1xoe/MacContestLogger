@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: north-carolina-qso-party
+metadata:
+  name: "North Carolina QSO Party (NCQP)"
+  description: "CW, SSB, FM and RTTY on 160-10 m. Exchange: exchange. Multipliers: state and province for in-state stations; county for all; worked station. Score: qsoPoints * (mult.mult1 + mult.mult2) + 50 * mult.calls + 200 * floor(mult.calls / 5). 50 bonus points for each of the five bonus stations and 200 more for working all five."
+  officialUrl: "http://ncqsoparty.org/rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NM|NV|NH|NJ|NY|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NU|NT|ON|PE|QC|SK|YK|ALA|ALE|ALL|ANS|ASH|AVE|BEA|BER|BLA|BRU|BUN|BUR|CAB|CAL|CAM|CAR|CAS|CAT|CHA|CHE|CHO|CLA|CLE|COL|CRA|CUM|CUR|DAR|DVD|DAV|DUP|DUR|EDG|FOR|FRA|GAS|GAT|GRM|GRA|GRE|GUI|HAL|HAR|HAY|HEN|HER|HOK|HYD|IRE|JAC|JOH|JON|LEE|LEN|LIN|MAC|MAD|MAR|MCD|MEC|MIT|MON|MOO|NAS|NEW|NOR|ONS|ORA|PAM|PAS|PEN|PEQ|PER|PIT|POL|RAN|RIC|ROB|ROC|ROW|RUT|SAM|SCO|STA|STO|SUR|SWA|TRA|TYR|UNI|VAN|WAK|WAR|WAS|WAT|WAY|WLK|WIL|YAD|YAN)$).*" }, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # CW
+      - { when: { mode: CW }, value: { fixed: 3 } }
+      # Phone
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
+      # Digital
+      - { when: {}, value: { fixed: 5 } }
+  total: "qsoPoints * (mult.mult1 + mult.mult2) + 50 * mult.calls + 200 * floor(mult.calls / 5)"
+
+multipliers:
+  # State and province multiplier for in-state stations
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NM|NV|NH|NJ|NY|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NU|NT|ON|PE|QC|SK|YK)$).*" }, not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  # County multiplier for all
+  - { id: mult2, set: north_carolina_qso_party_areas, from: exch, scope: ONCE }
+  # Bonus stations
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(N4D|N4U|N4K|N4E|NC4QP)$).*" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "NC-QSO-PARTY", sentOrder: [exch], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: bucuresti_hf_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Bucuresti HF Contest: multiplier values", description: "Multiplier values of Bucuresti HF Contest." }
+valuesFile: bucuresti_hf_areas.csv

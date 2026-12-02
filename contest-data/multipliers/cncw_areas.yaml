@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: cncw_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Concurso Nacional CW (CNCW): multiplier values", description: "Multiplier values of Concurso Nacional CW (CNCW)." }
+valuesFile: cncw_areas.csv

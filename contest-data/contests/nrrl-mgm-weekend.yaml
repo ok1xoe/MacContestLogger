@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: nrrl-mgm-weekend
+metadata:
+  name: "NRRL MGM Weekend"
+  description: "PSK, RTTY, FT8, FT4 and JT65 on 10, 6, 2 m. Exchange: RST, grid locator. Multipliers: exchange value. Score: QSO points times multipliers. Only Norwegian stations score, one point per km. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  officialUrl: "https://nrrlcontest.no/index.php/nrrl-contests/vhf-uhf-50mhz-70mhz/nrrl-mgm-weekend-contest/355-nrrl-mgm-weekend-contest-2.html"
+bands: [10m, 6m, 2m]
+modes: [PSK, RTTY, FT8, FT4, JT65]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { dxccIn: [LA] } }, value: { fixed: 0 } }
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier for worked grids
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "value" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "NRRL-MGM", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

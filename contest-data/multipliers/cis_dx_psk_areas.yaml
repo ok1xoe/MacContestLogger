@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: cis_dx_psk_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "CIS DX PSK Contest: multiplier values", description: "Multiplier values of CIS DX PSK Contest." }
+valuesFile: cis_dx_psk_areas.csv

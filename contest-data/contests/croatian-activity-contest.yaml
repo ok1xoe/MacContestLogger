@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: croatian-activity-contest
+metadata:
+  name: "Croatian Activity Contest"
+  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm. Exchange: RST, grid locator. Multipliers: exchange value. Score: QSO points times multipliers. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  officialUrl: "https://www.hrvhf.net/index.php/cac-hrvatski-aktiviti-contest"
+bands: [6m, 2m, 70cm, 23cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier is large square
+  - { id: mult1, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "CAC", sentOrder: [rst, nr], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

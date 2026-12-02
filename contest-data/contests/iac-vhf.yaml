@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: iac-vhf
+metadata:
+  name: "IAC VHF Contest"
+  description: "CW and SSB on 6m, 2m, 70cm, 23cm. Exchange: RST, name, grid locator. Multipliers: exchange value. Score: qsoPoints + 250 * mult.sq250 + 500 * mult.sq500 + 1000 * mult.sq1000. Bonus points for each new Italian grid square: 250, 500 or 1000 depending on the square. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  officialUrl: "http://www.ari.it/en/contest-vhf-up/iac/regolamento.html"
+bands: [6m, 2m, 70cm, 23cm]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: false }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints + 250 * mult.sq250 + 500 * mult.sq500 + 1000 * mult.sq1000"
+
+multipliers:
+  # Bonus points for Italian grid squares 250  bonus points for new squares: JN35, JN44, JN45, JN53, JN54, JN55, JN65 500  bonus points for new squares: JN33, JN34, JN40, JN41, JN43, JN46, JN52, JN56, JN61, JN62, JN63, JN64, JN66, JN72 1000 bonus points for new squares: JM48, JM49, JM56, JM65, JM66, JM67, JM68, JM76, JM77, JM78, JM79, JM87, JM88, JM89, JM99, JN36, JN51, JN57, JN60, JN67, JN70, JN71, JN80, JN81, JN90
+  - { id: sq250, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)", when: { dxccIn: [I, IG9, IS, IT9], fieldMatches: { field: grid, regex: "^(JN35|JN44|JN45|JN53|JN54|JN55|JN65)[A-X]{2}$" } } }
+  - { id: sq500, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)", when: { dxccIn: [I, IG9, IS, IT9], fieldMatches: { field: grid, regex: "^(JN33|JN34|JN40|JN41|JN43|JN46|JN52|JN56|JN61|JN62|JN63|JN64|JN66|JN72)[A-X]{2}$" } } }
+  - { id: sq1000, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)", when: { dxccIn: [I, IG9, IS, IT9], fieldMatches: { field: grid, regex: "^(JM48|JM49|JM56|JM65|JM66|JM67|JM68|JM76|JM77|JM78|JM79|JM87|JM88|JM89|JM99|JN36|JN51|JN57|JN60|JN67|JN70|JN71|JN80|JN81|JN90)[A-X]{2}$" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "IAC-VHF", sentOrder: [rst, nr], receivedOrder: [rst, name, grid] }
+ui:
+  entryOrder: [call, name, grid]
+  logColumns: [time, call, band, mode, rst, name, grid, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: illinois_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Illinois QSO Party (ILQP): multiplier values", description: "Multiplier values of Illinois QSO Party (ILQP)." }
+valuesFile: illinois_qso_party_areas.csv

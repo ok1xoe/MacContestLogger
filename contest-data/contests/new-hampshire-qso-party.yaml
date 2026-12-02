@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: new-hampshire-qso-party
+metadata:
+  name: "New Hampshire QSO Party (NHQP)"
+  description: "CW, SSB, FM, RTTY and PSK on 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all; state and province for in-state stations; DXCC country. Score: qsoPoints * (mult.mult1 + mult.mult2 + min(mult.countries, 10)). Only the first 10 DXCC countries count as multipliers."
+  officialUrl: "https://w1wqm.org/nh-qso-party/"
+bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')", validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|IN|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|MB|NB|NL|NT|NS|NU|ON|PE|QC|SK|YT|BEL|CAR|CHE|COO|GRA|HIL|MER|ROC|STR|SUL)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
+      # CW and digital modes
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * (mult.mult1 + mult.mult2 + min(mult.countries, 10))"
+
+multipliers:
+  # County multiplier for all
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, when: { fieldMatches: { field: exch, regex: ".*(?:^(BEL|CAR|CHE|COO|GRA|HIL|MER|ROC|STR|SUL)$).*" } } }
+  # State and province multiplier for in-state stations
+  - { id: mult2, set: new_hampshire_qso_party_areas, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE] } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "NH-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

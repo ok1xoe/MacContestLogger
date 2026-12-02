@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: foc-marathon
+metadata:
+  name: "FOC Marathon"
+  description: "CW on 160-10 m. Exchange: RST, exchange, name. Multipliers: DXCC country; continent bonus; exchange value. Score: qsoPoints+2*mult.countries+5*mult.continents. Enter the FOC member number (non-members 0000). The score does not include the band and special callsign bonuses. Each new country is worth 2 points and each new continent 5."
+  officialUrl: "https://www.g4foc.org/foc-marathon/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+    - { id: name, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:4FOC$).*", dxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, value: { fixed: 2 } }
+      - { when: { fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 1 } }
+      # Bandmap fall through rule
+      - { when: {}, value: { fixed: 0 } }
+  total: "qsoPoints+2*mult.countries+5*mult.continents"
+
+multipliers:
+  # DXCC entity bonus
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" }, workedMaritimeMobile: false } }
+  # Continent bonus
+  - { id: continents, set: open_codes, from: callsign, scope: ONCE, key: "continent", when: { not: { callMatches: "^DP1POL$" }, fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } } }
+  - { id: continents_1, countsAs: continents, set: open_codes, value: "AN", scope: ONCE, when: { callMatches: "^DP1POL$" } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "FOC-MARATHON", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch, name]
+  logColumns: [time, call, band, mode, rst, exch, name, points, mult]
