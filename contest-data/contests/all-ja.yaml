@@ -2,7 +2,8 @@ schemaVersion: 1
 id: all-ja
 metadata:
   name: "All JA Contest"
-  description: "CW and SSB on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange, second exchange field. Multipliers: prefecture/region number. Score: QSO points times multipliers."
+  organizer: "Japan Amateur Radio League (JARL)"
+  description: "24-hour contest from 21:00 JST on the Saturday before the last Sunday of April, for stations in Japan only. CW and SSB (also AM/FM) on 160-6 m without the WARC bands, no cross-band or cross-mode QSOs. Exchange: RS(T), the prefecture or Hokkaido-subprefecture number of the operating location and a letter for the output power used (H over 100 W, M over 10 W (20 W on 6 m) up to 100 W, L over 5 W up to 10 W (20 W), P up to 5 W), for example 5910L or 599106M. 1 point per QSO; multipliers: each prefecture/region once per band. Score = total QSO points x total multipliers over all bands."
   officialUrl: "https://www.jarl.org/Japanese/1_Tanoshimo/1-1_Contest/allja_rules.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW, SSB]
@@ -11,6 +12,7 @@ exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
     - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: exch2, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
     - { id: exch, type: TEXT, required: true }
@@ -30,7 +32,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "ALL-JA", sentOrder: [rst, exch], receivedOrder: [rst, exch, exch2] }
+cabrillo: { contestName: "ALL-JA", sentOrder: [rst, exch, exch2], receivedOrder: [rst, exch, exch2] }
 ui:
   entryOrder: [call, exch, exch2]
   logColumns: [time, call, band, mode, rst, exch, exch2, points, mult]

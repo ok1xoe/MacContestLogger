@@ -2,10 +2,12 @@ schemaVersion: 1
 id: africa-all-mode-dx
 metadata:
   name: "Africa All Mode International DX Contest"
-  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+  organizer: "South African Radio League (SARL)"
+  description: "24-hour contest on the fourth full weekend of March (12:00 UTC Saturday to 12:00 UTC Sunday): CW and SSB on 160-10 m without the WARC bands and 60 m. Exchange: RS(T) and a serial number. 1 point per QSO, a station may be worked once per band and mode. Multipliers: each African DXCC entity once per band and mode. Score = QSO points x multipliers. Not modelled: ship and aeronautical stations give no multiplier."
   officialUrl: "https://mysarl.org.za/contest-resources/"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
-modes: [CW, SSB, RTTY]
+modes: [CW, SSB]
 
 exchange:
   sent:
@@ -25,7 +27,7 @@ scoring:
 
 multipliers:
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { continentIs: AF } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { continentIs: AF } }
 
 dupe: { scope: PER_BAND_MODE }
 

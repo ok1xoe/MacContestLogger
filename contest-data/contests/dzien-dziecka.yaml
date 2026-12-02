@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: dzien-dziecka
 metadata:
   name: "Dzień Dziecka (Children's Day) Contest"
-  description: "CW and SSB on 80 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Zespol Radioreaktywacji and Radioklub SP5PRF"
+  description: "Polish children's contest on 1 June, 15:30-16:59 UTC, on 80 m: CW and SSB, 100 W maximum, everybody works everybody. Exchange: RS(T) and a three-letter control group: the letter of the voivodeship (X for stations outside Poland) followed by the operator class DD (junior), DS (junior with assistance), SD (senior assisted by a junior) or SS (senior). QSO points by the worked station's class, CW/SSB: DD 8/6, DS 6 (SSB), SD 3/2, SS 2/1. Multipliers: each voivodeship letter once regardless of mode. A station may be worked once per mode. Score = QSO points x multipliers."
   officialUrl: "https://dd.reaktywacja.org.pl/regulamin/"
+period: { durationHours: 2, durationMinutes: 90, startTime: "1530" }
 bands: [80m]
 modes: [CW, SSB]
 
@@ -24,7 +26,7 @@ scoring:
       - { when: { fieldMatches: { field: exch, regex: "^\\wDD$" }, mode: CW }, value: { fixed: 8 } }
       - { when: { fieldMatches: { field: exch, regex: "^\\wDD$" } }, value: { fixed: 6 } }
       - { when: { fieldMatches: { field: exch, regex: "^\\wDS$" }, mode: CW }, value: { fixed: 6 } }
-      - { when: { fieldMatches: { field: exch, regex: "^\\wDS$" } }, value: { fixed: 4 } }
+      - { when: { fieldMatches: { field: exch, regex: "^\\wDS$" } }, value: { fixed: 6 } }
       - { when: { fieldMatches: { field: exch, regex: "^\\wSD$" }, mode: CW }, value: { fixed: 3 } }
       - { when: { fieldMatches: { field: exch, regex: "^\\wSD$" } }, value: { fixed: 2 } }
       - { when: { fieldMatches: { field: exch, regex: "^\\wSS$" }, mode: CW }, value: { fixed: 2 } }

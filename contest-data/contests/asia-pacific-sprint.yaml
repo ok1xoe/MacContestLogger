@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: asia-pacific-sprint
 metadata:
-  name: "Asia-Pacific Sprint Contest"
-  description: "CW and SSB on 40, 20, 15 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
+  name: "Asia-Pacific Sprint"
+  organizer: "Japan Sprint Fan Club (JSFC)"
+  description: "Two-hour sprint held three times a year (CW 20/40 m in February, SSB 15/20 m in June, CW 15/20 m in October). Stations outside the Asia-Pacific region work Asia-Pacific stations; Asia-Pacific stations (and UA0) work everybody. Exchange: RS(T) and a serial number starting at 001. 1 point per QSO; multipliers: each WPX prefix once (not per band). A station may be worked once per band. Score = QSOs x prefix multipliers."
   officialUrl: "https://jsfc.org/apsprint/aprule.txt"
 bands: [40m, 20m, 15m]
 modes: [CW, SSB]

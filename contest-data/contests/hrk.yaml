@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: hrk
 metadata:
   name: "Hrvatski radioamaterski kup (HRK)"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Hrvatski radioamaterski savez (HRS)"
+  description: "Croatian domestic 80 m contest on the last Saturday of April, four 30-minute periods starting at 16:00 local time (14:00 UTC): CW, SSB, CW, SSB, for stations in Croatia. Exchange: RS(T), serial number continuing through all periods and the car registration code of the place of operation. QSO points: CW 3, SSB 2. Multipliers: each registration code once per period (the own code does not count). Score = QSO points x multipliers."
   officialUrl: "https://www.hamradio.hr/download/Hrvatski_radioamaterski_kup_2023.pdf"
-period: { durationHours: 2, sessions: { start: "1600", minutes: 30, resetMultipliers: true } }
+period: { durationHours: 2, sessions: { start: "1400", minutes: 30, resetMultipliers: true } }
 bands: [80m]
 modes: [CW, SSB]
 

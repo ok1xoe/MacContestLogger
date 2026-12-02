@@ -1,9 +1,10 @@
 schemaVersion: 1
 id: ari-sezioni
 metadata:
-  name: "ARI Sezioni Contest"
-  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, exchange. Multipliers: ASC. Score: QSO points times multipliers."
-  officialUrl: "http://www.ari.it/en/contest-hf/contest-sezioni.html"
+  name: "ARI Sections Contest"
+  organizer: "Associazione Radioamatori Italiani (ARI)"
+  description: "24-hour contest on the second full weekend of June (12:00 UTC Saturday to 11:59 UTC Sunday) for ARI member stations: CW, SSB and RTTY on 160-10 m without the WARC bands (RTTY 80-10 m). Only QSOs with Italian stations whose callsign begins with I count. Exchange: RS(T) and the ASC code of the own ARI section (a letter and two digits, for example R01 for Rome). QSO points by band: 40 m 1, 80 m and 20 m 2, 160 m and 15 m 3, 10 m 4. Multipliers: each ASC code once per band and mode. A station may be worked once per band and mode. Score = total QSO points x total multipliers."
+  officialUrl: "https://www.ari.it/en/contest-hf/contest-sezioni.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY]
 

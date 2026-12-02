@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: lz-vasil-levski
 metadata:
   name: "LZ Vasil Levski Contest"
-  description: "CW and SSB on 80 m. Exchange: serial number, exchange. Score: QSO points, no multipliers. Members of the Balkan Contest Group and stations from the Karlov region enter \"WL\" in Exchange field. All other stations enter \"DX\"."
+  organizer: "Balkan Contest Group Radio Club, Karlovo (LZ1KCG)"
+  description: "Bulgarian HF championship in February in memory of Vasil Levski, 15:00-18:59 local time (13:00-16:59 UTC), CW and SSB on 80 m. Exchange: the own serial number and the serial number received from the previous correspondent (starting with 001 000); members of the Balkan Contest Group and stations from the Karlovo region send their serial number and WL. 2 points per QSO, 6 points for a QSO with a WL station (2 between WL stations). A station may be worked once per mode every 30 minutes. No multipliers."
   officialUrl: "http://www.bfra.org/node/116"
+period: { durationHours: 4, startTime: "1300" }
 bands: [80m]
 modes: [CW, SSB]
 

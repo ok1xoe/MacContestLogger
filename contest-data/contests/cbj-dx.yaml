@@ -1,9 +1,11 @@
 schemaVersion: 1
 id: cbj-dx
 metadata:
-  name: "CBJ-DX Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, ITU zone. Multipliers: prefix. Score: QSO points times multipliers."
+  name: "CBJ-DX Contest (Batalha do Jenipapo)"
+  organizer: "ARPI (Associacao de Radioamadores do Piaui) / HamPass"
+  description: "27-hour contest in late April (18:00 UTC Saturday to 21:00 UTC Sunday) commemorating the Battle of Jenipapo: CW and SSB on 160-10 m. Exchange: RS(T) and the own ITU zone. 3 points per QSO, also with the own country. Multipliers: each prefix once per band and mode. A station may be worked once per band and mode. Score = total QSO points x total multipliers."
   officialUrl: "https://hampass.org/cbjdx"
+period: { durationHours: 27, startWeekday: SAT, startTime: "1800" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 

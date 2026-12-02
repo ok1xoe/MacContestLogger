@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: istra-open-contest
 metadata:
   name: "Istra Open Contest"
-  description: "CW and SSB on 40 m. Exchange: RST, grid locator. Multipliers: large square, per period. Score: QSO points times multipliers."
+  organizer: "Istra Contest Conference / 9A1P"
+  description: "Open 40 m contest on the second-to-last Sunday of May in four 30-minute periods from 13:00 UTC: CW, SSB, CW, SSB. Exchange: RS(T) and the four-character locator. 1 point per QSO. Multipliers: each locator square once per period (the own square does not count). Score = QSO points x multipliers."
   officialUrl: "https://ioc.9a1p.com/index.html"
 period: { durationHours: 2, sessions: { start: "1300", minutes: 30, resetMultipliers: true } }
 bands: [40m]
@@ -27,7 +28,7 @@ scoring:
 
 multipliers:
   # Large square multiplier, per period
-  - { id: mult1, set: open_codes, from: grid, scope: ONCE, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
+  - { id: mult1, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)", when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
 
 dupe: { scope: ONCE }
 

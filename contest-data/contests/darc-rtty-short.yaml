@@ -2,8 +2,10 @@ schemaVersion: 1
 id: darc-rtty-short
 metadata:
   name: "DARC RTTY Short Contest"
-  description: "RTTY on 80, 40 m. Exchange: RST, exchange, serial number. Multipliers: prefix; DOK. NM does not count.. Score: QSO points times multipliers."
+  organizer: "Deutscher Amateur-Radio-Club (DARC)"
+  description: "Quarterly short RTTY contest on the second Tuesday of January, April, July and October, 18:00-19:29 UTC, on 80 and 40 m. German stations send RST and their DOK or NM (non-members); all other stations send RST and a serial number. 1 point per QSO. Multipliers: each DOK and each prefix once per band (NM does not count). A station may be worked once per band. Score = QSO points x multipliers."
   officialUrl: "https://www.darc.de/der-club/referate/conteste/rtty-kurz/darc-rtty-contest-english-version/darc-rtty-rules/"
+period: { durationHours: 2, durationMinutes: 90, startTime: "1800" }
 bands: [80m, 40m]
 modes: [RTTY]
 

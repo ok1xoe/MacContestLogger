@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: darc-easter
 metadata:
   name: "DARC Easter Contest"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange, serial number. Multipliers: prefix; DOK is. NM does not count.. Score: QSO points times multipliers."
+  organizer: "Deutscher Amateur-Radio-Club (DARC)"
+  description: "Sprint on Easter Monday, 15:00-17:29 UTC: CW and SSB on 80 and 40 m. German stations send RS(T) and their DOK (club members) or NM (non-members); all other stations send RS(T) and a serial number. 1 point per QSO. Multipliers: each DOK and each prefix once per band and mode (NM does not count). A station may be worked once per band and mode. Score = QSO points x multipliers."
   officialUrl: "https://www.darc.de/der-club/referate/conteste/ostercontest/rules-easter-contest"
+period: { durationHours: 3, durationMinutes: 150, startTime: "1500" }
 bands: [80m, 40m]
 modes: [CW, SSB]
 

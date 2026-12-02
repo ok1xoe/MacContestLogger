@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: bartg-psk63-sprint
 metadata:
-  name: "BARTG PSK63 Sprint Contest"
-  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country; continent; prefix area; exchange value. Score: qsoPoints*(mult.countries+mult.areas)*mult.continents."
-  officialUrl: "https://bartg.org.uk/wp/bartg-sprint-psk63-contest"
+  name: "BARTG Sprint PSK63 Contest"
+  organizer: "British Amateur Radio Teledata Group (BARTG)"
+  description: "4-hour PSK63 sprint on the third Sunday of September, 17:00-20:59 UTC, on 80-10 m (no WARC). Exchange: a serial number only (three or four digits starting at 001, no signal report). 1 point per QSO, a station may be worked once per band. Multipliers, counted once over the whole contest: DXCC countries, the JA, W, VE and VK call areas and the continents (maximum six). Score = QSO points x (country multipliers + call-area multipliers) x continents."
+  officialUrl: "https://bartg.org.uk/wp-content/uploads/2025/05/bartg-psk63-rules-2025-v3.pdf"
+period: { durationHours: 4, startWeekday: SUN, startTime: "1700" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 
@@ -12,7 +14,6 @@ exchange:
   sent:
     - { id: nr, type: SERIAL, source: AUTO_SERIAL }
   received:
-    - { id: rst, type: RST, required: true }
     - { id: nr, type: SERIAL, required: true }
 
 scoring:
@@ -25,16 +26,16 @@ scoring:
 
 multipliers:
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [JA, K, VE, VK] } } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [JA, K, VE, VK] } } }
   # Continent multiplier
   - { id: continents, set: open_codes, from: callsign, scope: ONCE, key: "continent" }
   # Prefix area multiplier
-  - { id: areas, set: open_codes, from: callsign, scope: ONCE, key: "prefixArea", when: { not: { callMatches: ".*(?:^7[K-N][1-4]).*" }, dxccIn: [JA, K, VE, VK] } }
-  - { id: areas_1, countsAs: areas, set: open_codes, value: "JA.1", scope: ONCE, when: { callMatches: ".*(?:^7[K-N][1-4]).*" } }
+  - { id: areas, set: prefix_areas, from: callsign, scope: ONCE, key: "prefixArea", when: { not: { callMatches: ".*(?:^7[K-N][1-4]).*" }, dxccIn: [JA, K, VE, VK] } }
+  - { id: areas_1, countsAs: areas, set: prefix_areas, value: "JA.1", scope: ONCE, when: { callMatches: ".*(?:^7[K-N][1-4]).*" } }
 
 dupe: { scope: PER_BAND }
 
 cabrillo: { contestName: "BARTG-PSK63", sentOrder: [nr], receivedOrder: [nr] }
 ui:
   entryOrder: [call, nr]
-  logColumns: [time, call, band, mode, rst, nr, points, mult]
+  logColumns: [time, call, band, mode, nr, points, mult]

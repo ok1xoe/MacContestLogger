@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: farroupilha
 metadata:
-  name: "Farroupilha Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: brazilian state. Score: QSO points times multipliers."
+  name: "Farroupilha HF Contest"
+  organizer: "LABRE-RS (Liga de Amadores Brasileiros de Radio Emissao, Rio Grande do Sul)"
+  description: "Domestic Brazilian contest on the third weekend of September (18:00 UTC Saturday to 21:00 UTC Sunday), commemorating the Farroupilha Revolution: CW and SSB on 80-10 m, only Brazilian stations work each other. Exchange: RS(T) and the state; YL stations send YL, QRP stations QRP, LABRE headquarters HQ, LABRE-RS and the Farroupilha capital key stations FRP. QSO points: PY3AA 15, key stations (FRP) 15, HQ 10, YL 5, QRP 5, all others 2. Multipliers: each Brazilian state and island group once per band regardless of mode. A station may be worked once per band and mode. Score = QSO points x multipliers."
   officialUrl: "https://hampass.org/farroupilha"
+period: { durationHours: 27, startWeekday: SAT, startTime: "1800" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -24,6 +26,8 @@ scoring:
       - { when: { not: { dxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { not: { ownDxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { callMatches: "^PY3AA$" }, value: { fixed: 15 } }
+      # LABRE-RS and the Farroupilha capital key stations send FRP
+      - { when: { fieldMatches: { field: exch, regex: "^FRP$" } }, value: { fixed: 15 } }
       - { when: { fieldMatches: { field: exch, regex: "^HQ$" } }, value: { fixed: 10 } }
       - { when: { fieldMatches: { field: exch, regex: ".*(?:^(YL|QRP)$).*" } }, value: { fixed: 5 } }
       - { when: {}, value: { fixed: 2 } }

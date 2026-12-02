@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: cqmm-dx
 metadata:
   name: "CQMM DX (CQ Manchester Mineira DX) Contest"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, cont. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  organizer: "CWJF Group"
+  description: "39-hour CW-only contest on the third weekend of April (09:00 UTC Saturday to 23:59 UTC Sunday) on 80, 40, 20, 15 and 10 m. Exchange: RST and the continent abbreviation, followed by a letter for special stations: M for CWJF Group members, Q for QRP, Y for YLs, C for multi-operator stations and clubs. QSO points: same country 1; same continent 2 (10/15/20 m) or 4 (40/80 m); other continent 3 or 6; a QSO with an M, Q or Y station 10 points; a /MM station 3 points and no multiplier. Multipliers: each South American prefix once per band, and each DXCC entity once on any band. A station may be worked once per band. Score = total QSO points x total multipliers."
   officialUrl: "https://www.cqmmdx.com/rules"
+period: { durationHours: 39, startWeekday: SAT, startTime: "0900" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]
 

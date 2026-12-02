@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: labre-dx
 metadata:
   name: "LABRE DX Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, exchange, cont. Multipliers: brazilian state; DXCC country. Score: QSO points times multipliers."
+  organizer: "Liga de Amadores Brasileiros de Radio Emissao (LABRE)"
+  description: "48-hour contest on the third weekend of July (00:00 UTC Saturday to 23:59 UTC Sunday) for contacts with Brazil: CW and SSB on 160-10 m without the WARC bands; single operators may operate 36 of the 48 hours with off times of at least 60 minutes. Exchange: RS(T) and the state abbreviation from Brazilian stations, RS(T) and the continent abbreviation from all others. QSO points: different continents 3 points on 20/15/10 m and 6 points on 160/80/40 m; same continent, different DXCC entity 2 and 4; same DXCC entity 1 and 2. Multipliers, once per band: DXCC entities and Brazilian states. A station may be worked once per band and mode. Score = total QSO points x total multipliers. Not modelled: the multiplier for the official LABRE stations that send HQ."
   officialUrl: "https://www.labre.org.br/contest/en/regulamento/"
+period: { durationHours: 48, startWeekday: SAT, startTime: "0000" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
