@@ -2,8 +2,10 @@ schemaVersion: 1
 id: samuel-morse-memorial-contest
 metadata:
   name: "Samuel Morse Memorial Contest"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, ITU zone. Multipliers: DXCC country. Score: QSO points times multipliers."
+  organizer: "Hungarian Radioamateur Society (MRASZ)"
+  description: "Six-hour CW contest on the Sunday before Morse's birthday (14:00-19:59 UTC), 80-10 m. Exchange: RST and ITU zone. QSO points: 1 for the own country, 3 for the own continent, 5 for other continents. Multipliers: each DXCC entity, once over all bands. Score = QSO points x multipliers. One QSO per station and band."
   officialUrl: "https://samuelmorsecontest.com/contest-rules.html"
+period: { durationHours: 6, startWeekday: SUN, startTime: "1400" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]
 

@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ccf-joulusprint
 metadata:
-  name: "CCF Joulusprint"
-  description: "CW, SSB and RTTY on 80, 40 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: qsoPoints*mult.mult1."
+  name: "CCF Joulu Sprint"
+  organizer: "Contest Club Finland (CCF)"
+  description: "Finnish Boxing Day sprint on 26 December, three one-hour sections (SSB 08:30-09:30, CW 10:00-11:00, RTTY 11:30-12:30 UTC) on 80 and 40 m. Exchange: RS(T), serial number from 001 and the Finnish county code. A complete QSO between Finnish stations scores 2 points. Multipliers: each county, once per band, own county excluded. Score = QSO points x multipliers."
   officialUrl: "http://contestclubfinland.com/CCF-Joulu-Sprint.php"
 bands: [80m, 40m]
 modes: [CW, SSB, RTTY]

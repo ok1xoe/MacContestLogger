@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: ta-vhf-uhf
 metadata:
   name: "TA VHF UHF Contest"
-  description: "CW, SSB and FM on 6m, 2m, 70cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  organizer: "Turkish Amateur Radio Society (TRAC)"
+  description: "24-hour VHF/UHF contest in July (12:00 UTC Saturday to 12:00 UTC Sunday) on 6 m, 2 m and 70 cm, simplex, analogue modes only. Exchange: RS(T), serial number per band and six-character locator. QSO points: kilometres times a band factor (6 m 1, 2 m 2, 70 cm 3) and a mode factor (FM 1, SSB 2, CW 3). No multipliers; the score is the sum of QSO points. One QSO per station and band, even across modes."
   officialUrl: "https://trac.org.tr/tr/ta-vhf-uhf-contest-2023-english"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [6m, 2m, 70cm]
 modes: [CW, SSB, FM]
 

@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: tara-rtty-melee
 metadata:
   name: "TARA RTTY Melee Contest"
-  description: "RTTY on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: state/province; exchange value; DXCC country. Score: QSO points times multipliers."
+  description: "RTTY contest of 24 hours (00:00-24:00 UTC on 7 December in 2013, at most 16 hours of operation) on 160-10 m without the WARC bands. US and Canadian stations send RST and state/province, others RST and a serial number. One point per QSO. Multipliers, counted once over all bands: US states (without KH6 and KL7) and DC, Canadian provinces and territories, DXCC entities (KH6 and KL7 separate; US and Canada excluded). Score = QSO points x multipliers. One QSO per station and band. Based on the 2013 rules."
   officialUrl: "http://www.n2ty.org/seasons/tara_melee_rules.html"
+period: { durationHours: 24, startTime: "0000" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 

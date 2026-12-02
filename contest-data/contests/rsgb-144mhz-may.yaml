@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: rsgb-144mhz-may
 metadata:
   name: "RSGB 144MHz May Contest"
-  description: "CW, SSB and FM on 2 m. Exchange: RST, serial number, grid locator, exchange. Multipliers: DXCC country; large square bonus; postcode bonus. Score: qsoPoints+200*(mult.countries+mult.mult2+mult.mult3)."
-  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?&contest=may144"
+  organizer: "Radio Society of Great Britain (RSGB)"
+  description: "24-hour 144 MHz contest in mid-May (14:00 UTC Saturday to 14:00 UTC Sunday). Exchange: RS(T), serial number, locator, and the two-letter postcode area for UK stations. QSO points: 1 per kilometre (part kilometres count as full). Bonus of 200 points for each DXCC country, UK postcode area and large locator square worked. Score = QSO points + bonuses. One QSO per station."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?year=2026&contest=may144"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1400" }
 bands: [2m]
 modes: [CW, SSB, FM]
 

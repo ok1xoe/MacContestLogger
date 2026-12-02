@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: iron-ham
 metadata:
-  name: "Iron Ham Contest"
-  description: "CW, SSB and RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, CQ zone. Multipliers: DXCC country; CQ zone. Score: QSO points times multipliers."
+  name: "World Wide Iron Ham Contest"
+  organizer: "Araucaria DX Group (ADXG)"
+  description: "24-hour contest (second full weekend of June, 12:00 UTC Saturday to 11:59 UTC Sunday), CW, phone and RTTY on 80-10 m, at most 8 hours per mode. Exchange: RS(T) and CQ zone. QSO points: 1 for the same DXCC entity, 2 for the same continent, 3 for other continents (maritime mobile 3). Multipliers: DXCC entities and CQ zones, once per mode regardless of band. Score per mode = points x multipliers; the contest score is the sum over the modes. One QSO per band and mode. Based on the 2012 rules; the current rules text could not be retrieved."
   officialUrl: "http://www.araucariadx.com/ih/IRON_HAM_CONTEST_ENGLISH.pdf"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY]
 

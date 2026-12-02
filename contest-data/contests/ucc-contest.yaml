@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ucc-contest
 metadata:
   name: "UCC Contest"
-  description: "CW and SSB on 80 m. Exchange: RST, exchange. Multipliers: UCC member. Score: QSO points times multipliers."
+  organizer: "Ukrainian Contest Club (UCC)"
+  description: "Four-hour contest on 80 m (19:00-22:59 UTC, April 2021 edition), CW and SSB, split into four one-hour mini tours. UCC members send RS(T), 'UCC' and their member number, others RS(T) and a serial number. One point per QSO. Multipliers: each UCC member number, once per mini tour and mode. Score = QSO points x multipliers. A station may be worked once per mode in each mini tour."
   officialUrl: "https://www.ucc.in.ua/ucc%20cup%202021%20eng.htm"
 period: { durationHours: 4, sessions: { start: "1900", minutes: 60, resetMultipliers: true } }
 bands: [80m]

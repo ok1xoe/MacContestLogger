@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: vk-shires
 metadata:
   name: "VK Shires Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, exchange, CQ zone. Multipliers: shire for all stations; exchange value; CQ zone. Score: QSO points times multipliers."
+  organizer: "Wireless Institute of Australia (WIA)"
+  description: "24-hour contest on the weekend before the second Monday of June (00:00 UTC Saturday to 00:00 UTC Sunday), CW and SSB on 160-10 m. VK stations send RS(T) and their shire code, others RS(T) and CQ zone. One point per QSO with a VK station. Multipliers, once per band and mode: VK shires; for VK stations also CQ zones. Score = QSO points x multipliers. Stations may be worked again in each 4-hour block."
   officialUrl: "https://www.wia.org.au/members/contests/wavks/"
 period: { durationHours: 24, sessions: { start: "0000", minutes: 240 } }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
@@ -36,7 +37,7 @@ multipliers:
   - { id: mult1, set: vk_shires_areas, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { allOf: [{ not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }, { not: {} }] } }
   - { id: mult1_1, countsAs: mult1, set: vk_shires_areas, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }
   # CQ zone multiplier only for VK stations
-  - { id: zones, set: cq_zones, from: zone, scope: PER_BAND_MODE, appliesWhen: { workedClass: zone }, when: { not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } } }
+  - { id: zones, set: cq_zones, from: zone, scope: PER_BAND_MODE, appliesWhen: { workedClass: zone }, when: { not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] }, ownDxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }
 
 dupe: { scope: PER_BAND_MODE }
 

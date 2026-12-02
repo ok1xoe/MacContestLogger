@@ -2,11 +2,13 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: border-guard-day
 metadata:
-  name: "Border Guard Day (RCPW)"
-  description: "CW, SSB and RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: PW members ares, per band. Score: QSO points times multipliers."
+  name: "Border Guard Day Contest"
+  organizer: "RCPW (border guard radio club)"
+  description: "Two-hour contest in May (05:00-06:59 UTC on 22 May in 2027), CW and SSB on 40, 20, 15 and 10 m. Border guard club members send RS(T) and their club number (PW + number), all others RS(T) and a serial number. QSO points: 3 for a club member, 1 for any other station. Multipliers: each club member number, once per band. Score = QSO points x multipliers. A station may be worked again on another band or mode."
   officialUrl: "http://www.qrz.ru/contest/detail/213.html"
-bands: [80m, 40m, 20m, 15m, 10m]
-modes: [CW, SSB, RTTY]
+period: { durationHours: 2, startTime: "0500" }
+bands: [40m, 20m, 15m, 10m]
+modes: [CW, SSB]
 
 exchange:
   sent:

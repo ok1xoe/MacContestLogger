@@ -2,8 +2,10 @@ schemaVersion: 1
 id: kcj
 metadata:
   name: "KCJ Contest"
-  description: "CW on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange, CQ zone. Multipliers: prefecture; CQ zone. Score: QSO points times multipliers."
+  organizer: "Keymen's Club of Japan (KCJ)"
+  description: "24-hour CW contest (1200 UTC on the third weekend of August to 1200 UTC next day) on 160-6 m without the WARC bands. Japanese stations send RS(T) and their prefecture/district code, others RS(T) and CQ zone. QSO points: 1 for JA-JA and DX-DX, 2 between JA and DX. Multipliers, per band: Japanese prefectures/districts for everybody; CQ zones additionally for Japanese stations. Score = QSO points x multipliers. Only QSOs confirmed by the other station's log count."
   officialUrl: "https://kcj-cw.com/e_index.htm"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW]
 

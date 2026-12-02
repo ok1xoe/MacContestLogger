@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: scottish-dx-contest
 metadata:
   name: "Scottish DX Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC country; council area. Score: QSO points times multipliers."
+  description: "24-hour contest in July (12:00 UTC Saturday to 11:59 UTC Sunday), CW and SSB on 160-10 m without the WARC bands. Scottish stations send RS(T) and a two-letter council area code, all others RS(T) and a serial number. QSO points: 1 for the own country, 3 for the own continent, 5 for other continents, 7 for a Scottish station. Multipliers: DXCC entities and Scottish council areas, once per band. Score = QSO points x multipliers. One QSO per station, band and mode. Based on the 2017 rules."
   officialUrl: "http://scottishdxc.wixsite.com/contest/rules"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 

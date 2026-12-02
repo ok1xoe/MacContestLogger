@@ -2,8 +2,10 @@ schemaVersion: 1
 id: rcwc-rpx
 metadata:
   name: "RCWC RPX Contest"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
-  officialUrl: "https://rcwc.ru/3178-rcwc-4-seasons-2026-contest-summer-stage.html"
+  organizer: "Russian CW Club (RCWC)"
+  description: "Four-hour CW contest (12:00-15:59 UTC in 2020) on 80-10 m. Exchange: RST and serial number. QSO points: 10 for a station in the Russian Federation, 5 for any other. Multipliers: each Russian Federation prefix, once over all bands; foreign stations give no multiplier. Score = QSO points x multipliers. Based on the 2020 rules; the Russian CW Club now also runs the RCWC 4 Seasons contests."
+  officialUrl: "https://rcwc.ru/2607-rcwc-rpx-contest-2020.html"
+period: { durationHours: 4, startTime: "1200" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]
 
@@ -27,7 +29,7 @@ scoring:
 
 multipliers:
   # Prefix is multiplier
-  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE }
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE, when: { dxccIn: [R1FJ, UA, UA2, UA9] } }
 
 dupe: { scope: PER_BAND }
 

@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: two-capitals
 metadata:
   name: "Two Capitals Contest"
-  description: "CW on 80, 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  description: "Two-hour CW contest (05:00-06:59 UTC on 14 November in 2026) on 80 and 40 m between teams of Moscow and St. Petersburg. Exchange: RST, QSO number and a team letter (M or L; neutral stations send none). One point per QSO, no multipliers; team bonuses are not modelled. A station may be worked again on a different band."
   officialUrl: "https://www.qrz.ru/contest/detail/291.html"
+period: { durationHours: 2, durationMinutes: 119, startTime: "0500" }   # older apps read the hours (rounded up)
 bands: [80m, 40m]
 modes: [CW]
 

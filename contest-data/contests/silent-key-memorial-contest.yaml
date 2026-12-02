@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: silent-key-memorial-contest
 metadata:
   name: "Silent Key Memorial Contest"
-  description: "CW on 80, 40 m. Exchange: RST, exchange. Multipliers: memorial callsign. Score: QSO points times multipliers."
+  description: "Three-hour CW contest on 1 November (06:00-08:59 UTC) on 80 and 40 m. Exchange: RST and a callsign of a Silent Key chosen by the operator. One point per QSO; multipliers: each distinct Silent Key callsign worked, once per band. Score = QSO points x multipliers."
   officialUrl: "https://skmc.hu/en/rules.html"
+period: { durationHours: 3, startTime: "0600" }
 bands: [80m, 40m]
 modes: [CW]
 
