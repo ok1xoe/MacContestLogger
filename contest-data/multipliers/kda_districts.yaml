@@ -8,3 +8,4 @@ metadata:
   description: "The 212 KDA district codes Kazakh stations send in the UN DX Contest (one letter + two digits, e.g. L17), from the official list on undxc.kz."
 validation: { keyPattern: "^[A-Z][0-9]{2}$" }
 valuesFile: kda_districts.yml
+# Left open on purpose (MCL-212): the KDA district codes are maintained by the organiser (undxc.kz) and may change between years.

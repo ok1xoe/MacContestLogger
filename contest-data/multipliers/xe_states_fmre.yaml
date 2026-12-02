@@ -8,3 +8,5 @@ metadata:
   description: "The 32 Mexican states and Ciudad de México with the abbreviations of the FMRE XE RTTY Contest rules (BC, CHS, CDMX, NL, QTR, TMS differ from the ARRL list)."
 validation: { keyPattern: "^[A-Z]{2,4}$" }
 valuesFile: xe_states_fmre.yml
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

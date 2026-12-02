@@ -8,3 +8,4 @@ metadata:
   description: "The 2788 RDA district codes of the official RDA list (rdaward.org, 2784 districts as of 01.01.2026; deleted ones left out), written without the dash (TB02), plus DO00, HE00, LU00 and ZP00, the control numbers of the RDA Contest."
 validation: { keyPattern: "^[A-Z]{2}[0-9]{2}$" }
 valuesFile: rda_districts.yml
+# Left open on purpose (MCL-212): the official RDA list is extended and revised by the organiser, so a valid new district must still count.

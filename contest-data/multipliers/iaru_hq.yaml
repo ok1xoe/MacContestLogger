@@ -12,3 +12,4 @@ metadata:
 validation: { keyPattern: "^(?=.*[A-Za-z])[A-Za-z0-9/]{1,12}$" }
 # HQ zkratky + volačky se načítají z externího CSV (dodej/aktualizuj podle ročníku)
 valuesFile: iaru_hq.csv
+# Left open on purpose (MCL-212): the list of societies and HQ calls changes every year and is supplied externally in iaru_hq.csv.

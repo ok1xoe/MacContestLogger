@@ -8,3 +8,4 @@ metadata:
   description: "The 34 licence-plate area abbreviations 9A stations send in the 9A DX Contest (ZG, ST, RI…), from the official rules (9adx-contest.com/rules.php)."
 validation: { keyPattern: "^[A-Z]{2}$" }
 valuesFile: hr_counties.yml
+# Left open on purpose (MCL-212): the licence-plate area list is the organiser's and may gain areas; a valid new area must still count.

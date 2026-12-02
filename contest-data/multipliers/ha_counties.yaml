@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Hungarian counties (HA-DX)", description: "The 20 two-letter county codes (19 counties + BP Budapest) listed in the official HA-DX Contest rules." }
 valuesFile: ha_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

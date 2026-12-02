@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "UK/EI district codes (UKEI DX)", description: "The 155 two-letter UK/EI district codes from Appendix 2 of the official UK/EI DX Contest rules." }
 valuesFile: ukei_districts.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

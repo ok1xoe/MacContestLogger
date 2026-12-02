@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Swiss cantons (Helvetia)", description: "The 26 two-letter canton abbreviations from the official USKA Helvetia Contest rules." }
 valuesFile: hb_cantons.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

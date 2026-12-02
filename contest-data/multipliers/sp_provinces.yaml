@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Polská vojvodství (SP DX Contest)" }
 valuesFile: sp_provinces.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

@@ -7,3 +7,4 @@ metadata:
   name: "Portugal Day Contest districts and counties"
   description: "18 districts of mainland Portugal plus the counties (concelhos) of Madeira and the Azores, abbreviations from the REP rules."
 valuesFile: pt_districts.csv
+# Left open on purpose (MCL-212): mixes districts with the Madeira and Azores counties from the REP rules; the abbreviations are not guaranteed complete.

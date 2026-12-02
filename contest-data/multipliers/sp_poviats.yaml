@@ -8,3 +8,4 @@ metadata:
   description: "The 380 two-letter poviat codes Polish stations send in the SP DX RTTY Contest, from the official SP-Poviats list of the organiser (PK RVG)."
 validation: { keyPattern: "^[A-Z]{2}$" }
 valuesFile: sp_poviats.yml
+# Left open on purpose (MCL-212): the poviat list is the organiser's table, not a fixed legal list; a missing valid poviat must still count.

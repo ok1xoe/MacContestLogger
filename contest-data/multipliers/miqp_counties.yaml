@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Michigan counties (MiQP)", description: "The 83 Michigan counties as MiQP abbreviations (OAKL, WAYN): the multipliers of stations outside Michigan." }
 valuesFile: miqp_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

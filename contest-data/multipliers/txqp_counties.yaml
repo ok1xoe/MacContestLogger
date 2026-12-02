@@ -5,3 +5,5 @@ keyType: TEXT
 enumerable: true
 metadata: { name: "Texas counties (TQP)", description: "The 254 Texas counties as Texas QSO Party abbreviations (HARR, TRAV)." }
 valuesFile: txqp_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true
