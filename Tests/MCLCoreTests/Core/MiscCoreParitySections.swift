@@ -58,7 +58,8 @@ enum MiscCoreParitySections {
                                                    runOnCqFreq: X.bool(f[5]))
             return [(path, [result?.rawValue ?? "~"])]
         case "cqFreq":
-            let band: Band? = try element(Band.allCases, f[1])
+            // The Java reference indexes the 13 bands of Java v1.1.1; bands added after the port (70 MHz, 222 MHz…) shift `allCases`.
+            let band: Band? = try element(Band.javaV111Cases, f[1])
             return [(path, [tracker.cqFrequency(band).map { String($0) } ?? "~"])]
         default:
             throw X.Malformed(text: "unknown event \(f[0])")
