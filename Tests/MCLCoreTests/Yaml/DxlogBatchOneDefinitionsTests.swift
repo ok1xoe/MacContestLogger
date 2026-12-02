@@ -148,4 +148,94 @@ import Testing
         #expect(SessionFixture.newMultipliers(again) == 0, "CT counts once over all bands")
         #expect(Int(first.points) == 2 && Int(again.points) == 1, "80 m 2 points, 40 m 1 point")
     }
+
+    /// Review of group C (MCL-223): the prefix-area multipliers of the BARTG PSK63 Sprint and the SARTG New Year RTTY
+    /// contest count now (the key of a prefix area carries a dot, which the set `prefix_areas` allows).
+    @Test func prefixAreaMultipliersCount() throws {
+        let bartg = try Self.session("bartg-psk63-sprint", own: "OK1XOE")
+        func bartgLog(_ call: String, _ minute: Int64) throws -> Int {
+            SessionFixture.newMultipliers(try CalendarContestDefinitionsTests.log(
+                bartg, call, [("nr", "12")], band: "80m", mode: "PSK", minute: minute, sent: "1"))
+        }
+        #expect(try bartgLog("W1AW", 0) == 2, "area K.1 and the continent North America")
+        #expect(try bartgLog("W1XYZ", 1) == 0, "K.1 counts once")
+        #expect(try bartgLog("W2ABC", 2) == 1, "area K.2")
+        #expect(try bartgLog("7K1ABC", 3) == 2, "area JA.1 and the continent Asia")
+
+        let sartg = try Self.session("sartg-new-year-rtty", own: "OK1XOE")
+        func sartgLog(_ call: String, _ minute: Int64) throws -> Int {
+            SessionFixture.newMultipliers(try CalendarContestDefinitionsTests.log(
+                sartg, call, [("rst", "599"), ("nr", "12"), ("name", "AB")], band: "80m", mode: "RTTY", minute: minute, sent: "599 1 TOM"))
+        }
+        #expect(try sartgLog("SM5ABC", 0) == 1, "area SM.5")
+        #expect(try sartgLog("SM5XYZ", 1) == 0, "SM.5 counts once per band")
+        #expect(try sartgLog("SM6ABC", 2) == 1, "area SM.6")
+    }
+
+    /// Review of group C (MCL-223): BARTG PSK63 Sprint counts DXCC countries once over all bands.
+    @Test func bartgCountsCountriesOnce() throws {
+        let s = try Self.session("bartg-psk63-sprint", own: "OK1XOE")
+        let a = try CalendarContestDefinitionsTests.log(s, "I2ABC", [("nr", "1")], band: "80m", mode: "PSK", minute: 0, sent: "1")
+        let b = try CalendarContestDefinitionsTests.log(s, "I3ABC", [("nr", "2")], band: "40m", mode: "PSK", minute: 1, sent: "2")
+        #expect(SessionFixture.newMultipliers(a) == 2, "Italy and the continent Europe")
+        #expect(SessionFixture.newMultipliers(b) == 0, "nothing new on another band")
+    }
+
+    /// Review of group C (MCL-223): Africa All Mode counts an African entity once per band and mode.
+    @Test func africaAllModeMultipliersPerBandAndMode() throws {
+        let s = try Self.session("africa-all-mode-dx", own: "OK1XOE")
+        func mults(_ call: String, _ band: String, _ mode: String, _ minute: Int64) throws -> Int {
+            SessionFixture.newMultipliers(try CalendarContestDefinitionsTests.log(
+                s, call, [("rst", mode == "SSB" ? "59" : "599"), ("nr", "12")], band: band, mode: mode, minute: minute, sent: "599 1"))
+        }
+        #expect(try mults("ZS1ABC", "20m", "CW", 0) == 1)
+        #expect(try mults("ZS1XYZ", "20m", "CW", 1) == 0)
+        #expect(try mults("ZS1DEF", "15m", "CW", 2) == 1, "another band")
+        #expect(try mults("ZS1GHI", "20m", "SSB", 3) == 1, "another mode")
+        #expect(try mults("W1AW", "20m", "CW", 4) == 0, "a non-African entity is no multiplier")
+    }
+
+    /// Review of group C (MCL-223): Maratona QRS-10 points by the exchange of the worked station and multipliers
+    /// per band (countries and Brazilian states).
+    @Test func maratonaPointsAndMultipliers() throws {
+        let s = try Self.session("maratona-qrs10", own: "OK1XOE")
+        func log(_ call: String, _ exch: String, _ band: String, _ minute: Int64) throws -> (Int, Int) {
+            let r = try CalendarContestDefinitionsTests.log(s, call, [("rst", "599"), ("exch", exch)], band: band, mode: "CW",
+                                                            minute: minute, sent: "599 EU")
+            return (Int(r.points), SessionFixture.newMultipliers(r))
+        }
+        #expect(try log("PY2ABC", "SP", "40m", 0) == (5, 2), "DX 5 points; state SP and country PY")
+        #expect(try log("PY2XYZ", "QRP", "40m", 1) == (10, 1), "QRP station 10 points; the QRP exchange counts as a multiplier like a state")
+        #expect(try log("PY3ABC", "YL", "40m", 2) == (10, 1), "YL station 10 points")
+        #expect(try log("PY4ABC", "BP", "40m", 3) == (7, 1), "scout station 7 points")
+        #expect(try log("PY2DEF", "SP", "15m", 4) == (5, 2), "state and country count again on another band")
+    }
+
+    /// Review of group C (MCL-223): the Lithuanian championship scores kilometres times a band factor (a QSO in
+    /// the own square scores three times the factor), and also runs on 5.7 and 10 GHz.
+    @Test func lithuanianPointsPerBand() throws {
+        let s = try Self.session("lithuanian-ultrashort-wave-championship", own: "OK1XOE")
+        func points(_ band: String, _ grid: String, _ minute: Int64) throws -> Int {
+            Int(try CalendarContestDefinitionsTests.log(s, "LY1AB\(minute)", [("nr", "1"), ("grid", grid)], band: band, mode: "CW",
+                                                         minute: minute, sent: "599 1 JO70").points)
+        }
+        #expect(try points("2m", "JO62", 0) == 262)
+        #expect(try points("70cm", "JO62", 1) == 524)
+        #expect(try points("3cm", "JO62", 2) == 2620)
+        #expect(try points("2m", "JO70", 3) == 3, "same square, 144 MHz")
+        #expect(try points("70cm", "JO70", 4) == 6, "same square, 432 MHz")
+        #expect(try points("3cm", "JO70", 5) == 30, "same square, 10 GHz")
+    }
+
+    /// Review of group C (MCL-223): Dzien Dziecka scores a junior with assistance (DS) with 6 points on SSB, and
+    /// Farroupilha scores the key stations (control group FRP) with 15 points.
+    @Test func childrensDayAndFarroupilhaPoints() throws {
+        let dd = try Self.session("dzien-dziecka", own: "OK1XOE")
+        let ds = try CalendarContestDefinitionsTests.log(dd, "SP5ABC", [("exch", "RDS")], band: "80m", mode: "SSB", minute: 0, sent: "59 XSS")
+        #expect(Int(ds.points) == 6)
+        let far = try Self.session("farroupilha", own: "PY2XYZ")
+        let frp = try CalendarContestDefinitionsTests.log(far, "ZV3FRP", [("exch", "FRP")], band: "80m", mode: "CW", minute: 0, sent: "599 SP")
+        let other = try CalendarContestDefinitionsTests.log(far, "PY4ABC", [("exch", "MG")], band: "80m", mode: "CW", minute: 1, sent: "599 SP")
+        #expect(Int(frp.points) == 15 && Int(other.points) == 2)
+    }
 }

@@ -1,9 +1,10 @@
 schemaVersion: 1
 id: darc-hsw
 metadata:
-  name: "DARC HSW Contest"
-  description: "CW, SSB and FM on 80m, 10m, 2m, 70cm. Exchange: RST, serial number, exchange. Multipliers: h, S, and W DOK. Score: QSO points times multipliers."
-  officialUrl: "https://www.darc.de/fileadmin/filemounts/distrikte/w/Distriktseite_Sachsen-Anhalt/Dateien/HSW/HSW_2021_Ausschreibung_2021-04-18.pdf"
+  name: "HSW Contest (DARC districts H, S, W)"
+  organizer: "DARC districts Niedersachsen (H), Sachsen (S) and Sachsen-Anhalt (W)"
+  description: "Activity contest on the last Saturday of August in separate one- or two-hour windows: 80 m SSB 06:00, 80 m CW 07:00, 10 m SSB 08:00, 10 m CW 09:00, 2 m (CW/SSB/FM) 12:00-13:59 and 70 cm (CW/SSB/FM) 14:00 UTC; each class numbers its QSOs consecutively. Exchange: RS(T), serial number and DOK; German stations without a DOK and foreign stations send NM. QSO points: each new callsign once per band, 1 point. Multipliers, once per band: each DOK and special DOK of the districts H, S and W and the VFDB DOKs Z01, Z08, Z35, Z47, Z78, Z84 and Z85. Score = QSO points x multipliers."
+  officialUrl: "https://www.darc.de/fileadmin/filemounts/distrikte/w/Distriktseite_Sachsen-Anhalt/Dateien/HSW/HSW_2026_Ausschreibung_2026-08-11.pdf"
 bands: [80m, 10m, 2m, 70cm]
 modes: [CW, SSB, FM]
 

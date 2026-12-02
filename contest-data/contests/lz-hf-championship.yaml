@@ -2,7 +2,8 @@ schemaVersion: 1
 id: lz-hf-championship
 metadata:
   name: "LZ HF Championship"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number. Score: QSO points, no multipliers."
+  organizer: "Bulgarian Federation of Radio Amateurs (BFRA)"
+  description: "Bulgarian national 80 m championships, held separately for CW (second Saturday of April) and SSB (fourth Saturday of April), 16:00-18:59 local time (13:00-15:59 UTC) in 15-minute rounds; Bulgarian stations work each other. Exchange: RS(T) and a serial number. 2 points per QSO; the same station may be worked once in each 15-minute round. No multipliers."
   officialUrl: "http://www.bfra.bg/news/526"
 period: { durationHours: 3, sessions: { start: "1300", minutes: 15 } }
 bands: [80m]

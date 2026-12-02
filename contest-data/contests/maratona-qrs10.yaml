@@ -1,10 +1,12 @@
 schemaVersion: 1
 id: maratona-qrs10
 metadata:
-  name: "Maratona QRS 10"
-  description: "CW on 40 m. Exchange: RST, exchange. Multipliers: brazilian state; DXCC country. Score: QSO points times multipliers."
+  name: "Maratona QRS-10"
+  organizer: "599 DX Group"
+  description: "Monthly low-speed CW stage (up to 15 wpm) on the first Sunday of the month, 18:00-23:00 UTC (bonus stages 15:00-23:00 UTC with doubled score, not modelled), on 40, 15 and 10 m. Exchange: RST and the state for Brazilian stations, the continent for DX stations, or QRP, YL or BP (scouts) for those categories. QSO points: same country 3, DX 5, QRP or YL station 10, scout (BP) station 7. Multipliers, once per band: each country and each state (the QRP, YL and BP exchanges count like a state). A station may be worked once per band. Score = total QSO points x total multipliers."
   officialUrl: "https://hampass.org/mqrs10"
-bands: [40m]
+period: { durationHours: 5, startWeekday: SUN, startTime: "1800" }
+bands: [40m, 15m, 10m]
 modes: [CW]
 
 exchange:
@@ -13,26 +15,28 @@ exchange:
     - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
-    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(YL|GA|QRP|DX)$|^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RS|RO|RN|RR|SC|SP|SE|TO)$).*" } }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RS|RO|RN|RR|SC|SP|SE|TO|SA|NA|EU|AS|OC|AF|QRP|YL|BP)$" } }
 
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
     rules:
-      # QRP, YL, and GA give 5 points
-      - { when: { continentIs: SA, fieldMatches: { field: exch, regex: ".*(?:^(QRP|YL|GA)$).*" } }, value: { fixed: 5 } }
-      # DX gives 3 points
-      - { when: { continentIs: SA, fieldMatches: { field: exch, regex: "^DX$" } }, value: { fixed: 3 } }
-      # A/B/C give 2 points
-      - { when: { continentIs: SA }, value: { fixed: 2 } }
+      # QRP and YL stations
+      - { when: { fieldMatches: { field: exch, regex: "^(QRP|YL)$" } }, value: { fixed: 10 } }
+      # Scout stations
+      - { when: { fieldMatches: { field: exch, regex: "^BP$" } }, value: { fixed: 7 } }
+      # Same country
+      - { when: { ownDxcc: true }, value: { fixed: 3 } }
+      # DX
+      - { when: {}, value: { fixed: 5 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
-  # Brazilian state multiplier
-  - { id: mult1, set: maratona_qrs10_areas, from: exch, scope: ONCE, when: { dxccIn: [PY, PY0F, PY0S, PY0T] } }
-  # SA DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { continentIs: SA } }
+  # Brazilian state multiplier, once per band
+  - { id: mult1, set: maratona_qrs10_areas, from: exch, scope: PER_BAND, when: { dxccIn: [PY, PY0F, PY0S, PY0T] } }
+  # Country multiplier, once per band
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
 
 dupe: { scope: PER_BAND }
 

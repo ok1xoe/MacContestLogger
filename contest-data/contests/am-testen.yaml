@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: am-testen
 metadata:
   name: "AM-Testen"
-  description: "AM on 80 m. Exchange: RS, name, exchange. Score: QSO points, no multipliers."
+  organizer: "Arboga Radioklubb and Arboga FRO"
+  description: "Friendly AM-only contest on the first Saturday of August and of February (10:00-12:00 Swedish time, 08:00-10:00 or 09:00-11:00 UTC) on 3600-3750 kHz, double sideband AM with carrier, 100 W maximum. Classes: fixed station and portable station. Exchange: RS, first name and QTH. A QSO with a fixed station scores 1 point, with a portable station 2; a portable station doubles its point sum. No multipliers."
   officialUrl: "https://sm5b.se/am-test-regler-2/"
 bands: [80m]
 modes: [AM]

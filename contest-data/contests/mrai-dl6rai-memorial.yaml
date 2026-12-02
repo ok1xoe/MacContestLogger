@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: mrai-dl6rai-memorial
 metadata:
-  name: "MRAI DL6RAI Memorial Contest"
-  description: "CW, SSB and RTTY on 80 m. Exchange: RST, exchange. Multipliers: first QSO year. Score: QSO points times multipliers."
+  name: "MRAI - DL6RAI Memorial Contest"
+  organizer: "Bavarian Contest Club (BCC)"
+  description: "One-off memorial contest of 18 May 2024 (17:00-18:29 UTC CW and SSB, 18:30-19:59 UTC RTTY and FT4/FT8) on 80 m, low power only. Exchange: RS(T) and the two-digit year of the first QSO with DL6RAI, or NQ if there was none. QSO points: 1 per station and mode, 5 for a QSO with DA0BCC, DL0LA or DQ4W. Multipliers: each year once per mode. A station may be worked once per mode. Score = QSO points x multipliers. Not modelled: FT4/FT8 (the locator is exchanged there)."
   officialUrl: "https://www.bavarian-contest-club.de/2024/04/mrai-dl6rai-memorial-contest/"
 bands: [80m]
 modes: [CW, SSB, RTTY]

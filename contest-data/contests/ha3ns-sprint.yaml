@@ -2,7 +2,8 @@ schemaVersion: 1
 id: ha3ns-sprint
 metadata:
   name: "HA3NS Sprint Memorial Contest"
-  description: "CW on 80, 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "HACWG"
+  description: "Annual CW sprint in memory of HA3NS, two 30-minute periods in the evening (19:00-19:29 UTC on 40 m, then 19:30-19:59 UTC on 80 m). Exchange: 599 and the HACWG membership number, or NM for all other stations. 1 point per valid QSO, no multipliers. QSY rule: after a QSO following a CQ or QRZ the calling station must change frequency."
   officialUrl: "https://radioamator.honlapepites.hu/?p=1280"
 bands: [80m, 40m]
 modes: [CW]

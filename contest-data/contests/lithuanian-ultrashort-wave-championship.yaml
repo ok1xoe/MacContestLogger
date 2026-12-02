@@ -3,9 +3,11 @@ requires: { engine: 2 }
 id: lithuanian-ultrashort-wave-championship
 metadata:
   name: "Lithuanian Ultrashort Wave Championship"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  organizer: "Lietuvos radijo megeju draugija (LRMD)"
+  description: "Six-hour VHF/UHF/microwave contest on the third Saturday of August, 15:00-21:00 UTC, held together with the Estonian and Latvian championships: CW, SSB and FM on 144, 432 and 1296 MHz, 5.7 GHz and 10 GHz; at least one contact with an LY, YL or ES station is required. Exchange: RS(T), a serial number per band and the six-character locator. Points per kilometre: 144 MHz 1, 432 MHz 2, 1296 MHz 4, 5.7 GHz 5, 10 GHz 10; a QSO within one locator square scores 3, 6, 12, 15 and 30 points. Score = sum of the points of all bands, no multipliers (a QSO a few kilometres away in another square is scored by distance, at least the same-square value)."
   officialUrl: "https://www.qrz.lt/ly2sa/rules1.htm"
-bands: [2m, 70cm, 23cm]
+period: { durationHours: 6, startWeekday: SAT, startTime: "1500" }
+bands: [2m, 70cm, 23cm, 6cm, 3cm]
 modes: [CW, SSB, FM]
 
 exchange:
@@ -23,7 +25,12 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+      # Points per kilometre by band; a QSO within one locator square scores 3 times the band factor
+      - { when: { bandIn: [70cm] }, value: { perKm: { field: grid, factor: 2, round: CEIL, min: 6 } } }
+      - { when: { bandIn: [23cm] }, value: { perKm: { field: grid, factor: 4, round: CEIL, min: 12 } } }
+      - { when: { bandIn: [6cm] }, value: { perKm: { field: grid, factor: 5, round: CEIL, min: 15 } } }
+      - { when: { bandIn: [3cm] }, value: { perKm: { field: grid, factor: 10, round: CEIL, min: 30 } } }
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 3 } } }
   total: "qsoPoints"
 
 multipliers:

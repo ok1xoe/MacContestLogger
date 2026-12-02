@@ -28,7 +28,7 @@ scoring:
 
 multipliers:
   # Scandinavian prefix area multiplier
-  - { id: areas, set: scandinavian_prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [JW, JX, LA, OH, OH0, OJ0, OX, OY, OZ, SM, TF] } }
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [JW, JX, LA, OH, OH0, OJ0, OX, OY, OZ, SM, TF] } }
   # DXCC multiplier
   - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [JW, JX, LA, OH, OH0, OJ0, OX, OY, OZ, SM, TF] } } }
 

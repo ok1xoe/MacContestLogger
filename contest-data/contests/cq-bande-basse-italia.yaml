@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: cq-bande-basse-italia
 metadata:
-  name: "CQ Bande Basse Italia"
-  description: "CW and SSB on 160, 80, 40 m. Exchange: RST, exchange, second exchange field. Multipliers: province; member number. Score: QSO points times multipliers."
+  name: "CQ Bande Basse Italia (CQBBI)"
+  organizer: "Mediterraneo DX Club (MDXC)"
+  description: "24-hour contest on the second weekend of January (13:00 UTC Saturday to 12:59 UTC Sunday): CW and SSB on 160, 80 and 40 m for Italian, San Marino, Vatican, SMOM and Ticino/Italian-Grisons stations, who work each other. Exchange: RS(T) and the province abbreviation; members of the club add their MDXC number. QSO points: SSB 1, CW 2, any QSO with an IQ or IY station 10. Multipliers: each province (including TI, GRI, SCV, RSM, SMM) and each MDXC member, once per band and mode. A station may be worked once per band and mode. Score = total QSO points x total multipliers."
   officialUrl: "https://www.mdxc.org/cqbbi/regolamento/"
 bands: [160m, 80m, 40m]
 modes: [CW, SSB]
