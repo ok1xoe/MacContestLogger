@@ -19,6 +19,15 @@ Klik pravým tlačítkem kamkoli do zadávacího okna (mimo textová pole) otev�
 
 Volby se ukládají s nastavením.
 
+## 70 MHz
+
+Pásmo IARU Regionu 1 70 MHz (4 m, 70,0–70,5 MHz) je samostatné pásmo, v pořadí frekvencí mezi 6 m a 2 m (ADIF
+`4m`; Cabrillo `70`; EDI `70 MHz`; `{OTHERBAND}` a pásmo N1MM UDP `70`; online XML skóre `4`). Jeho tlačítko pásma
+(`4`) se objeví v závodech, jejichž definice pásmo uvádí (například závody RSGB VHF, evropské závody VKV/UKV/SHF
+a švýcarské, chorvatské a italské VKV aktivity), a filtr spotů DX clusteru ho má ve skupině VHF. Řádek v zadávacím
+okně začíná na CW 70,100, SSB 70,200 a digitálních 70,154 MHz. Definice, která uvádí `4m`, deklaruje
+`requires: { engine: 2 }`, takže ji starší aplikace v0.9.0-rc1 nenačte.
+
 ## 222 MHz a 902 MHz
 
 Pásma Regionu 2 222 MHz (1,25 m, 222–225 MHz) a 902 MHz (33 cm, 902–928 MHz) jsou samostatná pásma,

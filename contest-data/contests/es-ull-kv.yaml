@@ -3,9 +3,9 @@ requires: { engine: 2 }
 id: es-ull-kv
 metadata:
   name: "ES ULL-KV"
-  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm. Exchange: RST, grid locator. Multipliers: large square grid bonus. Score: qsoPoints+mult.mult1*500. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, grid locator. Multipliers: large square grid bonus. Score: qsoPoints+mult.mult1*500."
   officialUrl: "https://erau.ee/images/Voistlustulemused/ULL_KV/eesti%20ull%20karikavoistlused_juhend.pdf"
-bands: [6m, 2m, 70cm, 23cm]
+bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 
 exchange:

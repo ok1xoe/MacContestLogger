@@ -103,7 +103,7 @@ import Testing
     @Test func bandsModesAndPeriod() throws {
         let result = Self.convert("""
             CONTESTNAME=Bands
-            BANDS=160;80;50;70;144;432;1296;10G
+            BANDS=160;80;50;70;144;432;1296;10G;99
             MODES=CW;SSB;FM;PSK31;PSK63;FT8;MSK144
             CONTEST_LENGTH=1440
             PERIOD=ON
@@ -114,13 +114,15 @@ import Testing
         let check = Self.check(result)
         #expect(!check.hasErrors, "\(check.issues) \(result.yaml)")
         let definition = try #require(check.definition)
-        #expect(definition.bands == ["160m", "80m", "6m", "2m", "70cm", "23cm", "3cm"])
+        #expect(definition.bands == ["160m", "80m", "6m", "4m", "2m", "70cm", "23cm", "3cm"])
+        // The band 4m is unknown to the definition language level 1 (MCL-224).
+        #expect(definition.requires?.engine == 2)
         #expect(definition.modes == ["CW", "SSB", "FM", "PSK", "FT8", "DIGITAL"])
         #expect(definition.period?.durationHours == 24)
         #expect(definition.period?.sessions?.start == "1200")
         #expect(definition.period?.sessions?.minutes == 60)
         #expect(definition.operating?.offTime?.minimumMinutes == 60)
-        #expect(result.notes.map(\.construct) == ["band 70"])
+        #expect(result.notes.map(\.construct) == ["band 99"])
     }
 
     @Test func dupeRules() throws {

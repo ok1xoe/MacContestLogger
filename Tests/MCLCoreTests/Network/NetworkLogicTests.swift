@@ -162,6 +162,8 @@ import Testing
     // MARK: - own station status
 
     @Test func stationStatusMatchesTheJvm() {
+        // The frozen JVM table knows no band above 70 cm: replay it with the Java band table (MCL-224: 70 MHz).
+        JavaV111Gate.run {
         let rows = NetworkProbeTable.area("status")
         #expect(rows.count == 34)
         for row in rows {
@@ -189,6 +191,7 @@ import Testing
                 "online=\(status.online)", "ts=" + e(status.timestampUtc), "entry=" + e(status.entryCall),
             ]
             #expect(parts.joined(separator: ";") == row.result, "\(row.input)")
+        }
         }
     }
 

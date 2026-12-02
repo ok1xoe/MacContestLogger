@@ -775,7 +775,7 @@ public enum UdcImport {
         // MARK: helpers
 
         static func band(_ text: String) -> String? {
-            let bands = ["160M", "80M", "60M", "40M", "30M", "20M", "17M", "15M", "12M", "10M", "6M", "2M",
+            let bands = ["160M", "80M", "60M", "40M", "30M", "20M", "17M", "15M", "12M", "10M", "6M", "4M", "2M",
                          "1.25M", "70CM", "33CM", "23CM", "13CM", "9CM", "6CM", "3CM", "1.25CM", "6MM", "4MM", "2.5MM", "2MM", "1MM"]
             return bands.contains(text) ? text.lowercased() : nil
         }
@@ -783,7 +783,7 @@ public enum UdcImport {
         static func bandFromMHz(_ text: String) -> String? {
             let map: [String: String] = ["1.8": "160m", "3.5": "80m", "5": "60m", "7": "40m", "10": "30m",
                                          "14": "20m", "18": "17m", "21": "15m", "24": "12m", "28": "10m",
-                                         "50": "6m", "144": "2m", "222": "1.25m", "420": "70cm", "432": "70cm",
+                                         "50": "6m", "70": "4m", "144": "2m", "222": "1.25m", "420": "70cm", "432": "70cm",
                                          "902": "33cm", "903": "33cm", "1240": "23cm",
                                          "1296": "23cm", "2300": "13cm", "3300": "9cm", "5650": "6cm",
                                          "10000": "3cm", "10368": "3cm", "24000": "1.25cm", "24048": "1.25cm",

@@ -21,6 +21,7 @@ enum MacroFrequency {
         guard freqHz > 0, let band = Band.from(frequencyHz: Int(clamping: freqHz)) else { return "" }
         switch band {
         case .m6: return "50"
+        case .m4: return "70"
         case .m2: return "144"
         case .m125: return "222"
         case .cm70: return "432"

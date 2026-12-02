@@ -3,9 +3,9 @@ requires: { engine: 2 }
 id: iac-vhf
 metadata:
   name: "IAC VHF Contest"
-  description: "CW and SSB on 6m, 2m, 70cm, 23cm. Exchange: RST, name, grid locator. Multipliers: exchange value. Score: qsoPoints + 250 * mult.sq250 + 500 * mult.sq500 + 1000 * mult.sq1000. Bonus points for each new Italian grid square: 250, 500 or 1000 depending on the square. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "CW and SSB on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, name, grid locator. Multipliers: exchange value. Score: qsoPoints + 250 * mult.sq250 + 500 * mult.sq500 + 1000 * mult.sq1000. Bonus points for each new Italian grid square: 250, 500 or 1000 depending on the square."
   officialUrl: "http://www.ari.it/en/contest-vhf-up/iac/regolamento.html"
-bands: [6m, 2m, 70cm, 23cm]
+bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB]
 
 exchange:

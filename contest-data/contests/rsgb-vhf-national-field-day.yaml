@@ -1,10 +1,11 @@
 schemaVersion: 1
+requires: { engine: 2 }   # band 4m (MCL-224)
 id: rsgb-vhf-national-field-day
 metadata:
   name: "RSGB VHF National Field Day"
-  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
   officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?contest=VHFNFD"
-bands: [6m, 2m, 70cm, 23cm]
+bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 
 exchange:

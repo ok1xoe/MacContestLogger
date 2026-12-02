@@ -206,10 +206,11 @@ Zveřejněná složka nese dva seznamy souborů:
   Většina definic převedených ze souborů závodů DXLog.net (MCL-218, MCL-221) používá novější klíč (`normalize` pole, `key` násobiče,
   `sentMatches`, `callMatches`...), sadu worked_calls nebo sadu násobičů, která v souboru hodnot (YAML) uvádí jiné zápisy kódu,
   takže jsou také jen v `index-v2.txt`; ostatní jsou v obou seznamech.
+  Definice, které uvádějí pásmo `4m` (závody RSGB VHF, evropské závody VKV/UKV/SHF a další), jsou také jen v `index-v2.txt`.
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
-`resetDupes`, u výměny `stages`), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+`resetDupes`, u výměny `stages`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie

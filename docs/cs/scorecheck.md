@@ -12,7 +12,7 @@ deníky: referenci jednoho sestavení lze porovnat s referencí jiného.
 2. Přiřadí závodu definici (`cabrillo.contestName` v YAML), rozebere řádky `QSO:`
    a vyhodnotí body a násobiče.
    Frekvence na řádku `QSO:` je buď v kHz, nebo od 50 MHz výš označení pásma podle Cabrilla
-   (`50`, `144`, `222`, `432`, `902`, `1.2G`, `2.3G` … `241G`).
+   (`50`, `70`, `144`, `222`, `432`, `902`, `1.2G`, `2.3G` … `241G`).
 3. Za každý deník zapíše jeden řádek TSV se stavem, počtem QSO, body, násobiči,
    vypočteným a deklarovaným skóre.
 

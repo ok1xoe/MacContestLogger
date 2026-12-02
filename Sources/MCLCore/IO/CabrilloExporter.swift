@@ -265,6 +265,7 @@ public enum CabrilloExporter {
             if isAny(value, ["DIGITAL", "FT8", "FT4", "PSK", "JT65", "Q65", "FT2"]) { return "DIGI" }
             if isAny(value, ["PH", "PHONE"]) { return "SSB" }
         } else if dim == "BAND" {
+            if JavaText.equals("4M", value) { return "70" }
             if JavaText.equals("1.25M", value) { return "222" }
             if JavaText.equals("70CM", value) { return "432" }
             if JavaText.equals("33CM", value) { return "902" }
@@ -577,6 +578,7 @@ extension Band {
         switch self {
         case .m160, .m80, .m60, .m40, .m30, .m20, .m17, .m15, .m12, .m10: nil
         case .m6: "50"
+        case .m4: "70"
         case .m2: "144"
         case .m125: "222"
         case .cm70: "432"

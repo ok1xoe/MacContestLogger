@@ -3,9 +3,9 @@ requires: { engine: 2 }
 id: rsgb-ukac-vushf
 metadata:
   name: "RSGB UK Activity Contests (UKAC VHF/UHF/SHF)"
-  description: "SSB, FM and CW on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm. Exchange: RST, serial number, grid locator. Multipliers: large square bonus. Score: qsoPoints+(mult.mult1*500). The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "SSB, FM and CW on 6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm. Exchange: RST, serial number, grid locator. Multipliers: large square bonus. Score: qsoPoints+(mult.mult1*500)."
   officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?contest=2mukac"
-bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
+bands: [6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
 modes: [SSB, FM, CW]
 
 exchange:

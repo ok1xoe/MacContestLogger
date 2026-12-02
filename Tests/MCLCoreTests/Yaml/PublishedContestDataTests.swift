@@ -277,12 +277,18 @@ import Testing
         "contests/wake-up-qrp-sprint.yaml",
         "contests/brazil-independence-day-rtty.yaml",
         "contests/om-activity.yaml",
+        // the band 4m (70 MHz, MCL-224), which rc1 does not know; the definitions that had to leave it out now list it
+        "contests/9a-activity-contest.yaml", "contests/rsgb-vhf-national-field-day.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
     /// condition holds for every QSO (and its `not` for none). A definition using one is left out of `index.txt`.
     /// (The Swift-only keys from before this guard, e.g. `ownEntityIn`, are still published to rc1.)
     static let rc1UnknownConditionKeys: [String] = ContestDefinition.engineLevel2Keys
+
+    /// Bands added after rc1 (MCL-224): rc1 cannot place a QSO on them, so a definition listing one is left out of
+    /// `index.txt` and declares `requires: { engine: 2 }`.
+    static let rc1UnknownBands: Set<String> = ["4m"]
 
     /// Definitions that use a level-2 key and still stay in `index.txt`, because v0.9.0-rc1, ignoring the key, scores
     /// them exactly as the version published before the key: VKV Provozní aktiv without `includeOwn` (MCL-209) counts
@@ -367,7 +373,10 @@ import Testing
             let check = DefinitionEditing.check(text, fileId: url.deletingPathExtension().lastPathComponent,
                                                 knownSets: known)
             let newKey = Self.rc1UnknownConditionKeys.contains(where: { text.contains($0 + ":") })
-            if check.hasErrors || (newKey && !Self.rc1ScoresAsBefore.contains(path)) {
+            let newBand = try ContestDefinitionLoader.load(Data(text.utf8)).bands?.contains {
+                Self.rc1UnknownBands.contains($0 ?? "")
+            } ?? false
+            if check.hasErrors || newBand || (newKey && !Self.rc1ScoresAsBefore.contains(path)) {
                 problems.append(path)
             }
         }
@@ -475,6 +484,25 @@ import Testing
             }
         }
         #expect(missing.isEmpty, "\(missing)")
+    }
+
+    /// MCL-224: a definition listing a band of `rc1UnknownBands` declares `requires: { engine: 2 }` (an app that knows
+    /// only level 1 skips it) and the 4 m definitions the DXLog.net conversion had to leave out now list the band.
+    @Test func definitionsWithNewBandsDeclareTheEngineLevel() throws {
+        var missing: [String] = []
+        var withFourMetres: [String] = []
+        for definition in try ContestCatalog.fromDir(Self.root.appendingPathComponent("contests")) {
+            guard definition.bands?.contains(where: { Self.rc1UnknownBands.contains($0 ?? "") }) == true else { continue }
+            withFourMetres.append(definition.id ?? "?")
+            if definition.requires?.engine != 2 { missing.append(definition.id ?? "?") }
+        }
+        #expect(missing.isEmpty, "\(missing)")
+        #expect(Set(withFourMetres).isSuperset(of: ["rsgb-vhf-m4", "rsgb-vhf-national-field-day", "9a-activity-contest"]))
+        // The text the conversion left behind is gone.
+        for name in try Self.files("contests") {
+            let text = try String(contentsOf: Self.root.appendingPathComponent(name), encoding: .utf8)
+            #expect(!text.contains("not offered by this definition"), "\(name)")
+        }
     }
 
     /// MCL-211: `period.durationMinutes` is not a level-2 key — v0.9.0-rc1 ignores it and reads `durationHours` as
