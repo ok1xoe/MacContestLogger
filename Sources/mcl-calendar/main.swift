@@ -14,7 +14,8 @@ let environment = CalendarCommand.Environment(
     readFile: { try Data(contentsOf: resolve($0)) },
     writeFile: { path, data in try data.write(to: resolve(path), options: .atomic) },
     transport: inert ? InertTransport() : URLSessionTransport(),
-    clock: SystemClock())
+    clock: SystemClock(),
+    definitions: { DefinitionName.read(directory: resolve($0).deletingLastPathComponent().appendingPathComponent("contests")) })
 let output = await CalendarCommand.run(Array(CommandLine.arguments.dropFirst()), environment: environment)
 if !output.text.isEmpty { FileHandle.standardOutput.write(Data(output.text.utf8)) }
 if !output.errors.isEmpty { FileHandle.standardError.write(Data((output.errors + "\n").utf8)) }

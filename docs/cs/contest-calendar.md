@@ -41,6 +41,12 @@ definice zůstanou).
 Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
 Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů.
 
+Nástroj kalendáře (`mcl-calendar`) propojí událost s definicí, když se název události, porovnaný tak, jak se názvy
+závodů porovnávají všude jinde (na velikosti písmen, interpunkci, letopočtech a výplňových slovech nezáleží), přesně
+shoduje s názvem jedné zveřejněné definice. Název, který sdílejí dvě definice, nepropojí nic, a výslovná položka
+`definitionLinks` v `sources.json` má vždy přednost. Definice přidaná do `contest-data/contests` se tak zachytí při
+příštím crawlu bez úpravy odkazů.
+
 ### Závod bez definice
 
 U ostatních, například sprinty SKCC, NAQCC nebo QRP fox hunty, detail uvede, že program zatím definici tohoto

@@ -394,3 +394,87 @@ import MCLContestCalendar
         }
     }
 }
+
+@Suite struct DefinitionNameLinkTests {
+    let ics = """
+    BEGIN:VCALENDAR
+    BEGIN:VEVENT
+    UID:a
+    SUMMARY:Alpha Sprint
+    DTSTART:20261125T130000Z
+    DTEND:20261125T140000Z
+    END:VEVENT
+    BEGIN:VEVENT
+    UID:b
+    SUMMARY:Twin Contest
+    DTSTART:20261126T130000Z
+    DTEND:20261126T140000Z
+    END:VEVENT
+    BEGIN:VEVENT
+    UID:c
+    SUMMARY:Beta Cup
+    DTSTART:20261127T130000Z
+    DTEND:20261127T140000Z
+    END:VEVENT
+    BEGIN:VEVENT
+    UID:d
+    SUMMARY:Unlisted Event
+    DTSTART:20261128T130000Z
+    DTEND:20261128T140000Z
+    END:VEVENT
+    END:VCALENDAR
+    """
+
+    func definitionIds(_ names: [DefinitionName], links: [CrawlConfig.DefinitionLink] = []) throws -> [String: String?] {
+        var config = CrawlerFixtures.config()
+        config.definitionLinks = links
+        let crawler = CalendarCrawler(config: config, fetcher: PoliteFetcher(transport: InertTransport()),
+                                      now: CrawlerFixtures.now, definitionNames: names)
+        let result = try crawler.seed(ics, source: "web-seed", previous: nil)
+        return Dictionary(uniqueKeysWithValues: result.calendar.events.map { ($0.name, $0.definitionId) })
+    }
+
+    @Test func aDefinitionWithTheSameNameIsLinked() throws {
+        let ids = try definitionIds([DefinitionName(id: "alpha-sprint", names: ["Alpha Sprint"])])
+        #expect(ids["Alpha Sprint"] == "alpha-sprint")
+        #expect(ids["Unlisted Event"] == .some(nil))
+    }
+
+    @Test func aNameTwoDefinitionsShareLinksNothing() throws {
+        let ids = try definitionIds([DefinitionName(id: "twin-a", names: ["Twin Contest"]),
+                                     DefinitionName(id: "twin-b", names: ["Twin Contest"])])
+        #expect(ids["Twin Contest"] == .some(nil))
+    }
+
+    @Test func anExplicitLinkWinsOverTheName() throws {
+        let ids = try definitionIds([DefinitionName(id: "beta-cup", names: ["Beta Cup"])],
+                                    links: [.init(definitionId: "beta-special", names: ["Beta Cup"])])
+        #expect(ids["Beta Cup"] == "beta-special")
+    }
+
+    @Test func definitionNamesAreReadFromDisk() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mcl-names-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let yaml = """
+        schemaVersion: 1
+        id: sample-dx
+        metadata:
+          name: "Sample DX Contest (Sample Cup)"
+        bands: [20m]
+        modes: [CW]
+        exchange:
+          sent:
+            - { id: rst, type: RST, source: AUTO_RST }
+          received:
+            - { id: rst, type: RST, required: true }
+        scoring:
+          qsoPoints: { mode: FIRST_MATCH, default: 1 }
+          total: "qsoPoints"
+        """
+        try Data(yaml.utf8).write(to: dir.appendingPathComponent("sample-dx.yaml"))
+        try Data("not: [valid".utf8).write(to: dir.appendingPathComponent("broken.yaml"))
+        let read = DefinitionName.read(directory: dir)
+        #expect(read == [DefinitionName(id: "sample-dx", names: ["Sample DX Contest (Sample Cup)", "Sample DX Contest"])])
+    }
+}

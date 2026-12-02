@@ -99,11 +99,15 @@ public struct CalendarCrawler {
     public var config: CrawlConfig
     public var fetcher: PoliteFetcher
     public var now: Date
+    /// The names of the published definitions: an event without a definition whose normalised name equals exactly one
+    /// definition's name gets that definition (after the explicit `definitionLinks`).
+    public var definitionNames: [DefinitionName]
 
-    public init(config: CrawlConfig, fetcher: PoliteFetcher, now: Date) {
+    public init(config: CrawlConfig, fetcher: PoliteFetcher, now: Date, definitionNames: [DefinitionName] = []) {
         self.config = config
         self.fetcher = fetcher
         self.now = now
+        self.definitionNames = definitionNames
     }
 
     var day: String { UtcStamp.day(now) }
@@ -308,6 +312,19 @@ public struct CalendarCrawler {
         for link in config.definitionLinks ?? [] {
             for name in link.names { byName[ContestNames.normalised(name)] = link.definitionId }
         }
+        // A name that two definitions share is ambiguous and links nothing; explicit links always win.
+        var byDefinition: [String: String] = [:]
+        var ambiguous = Set<String>()
+        for definition in definitionNames {
+            for name in definition.names {
+                let key = ContestNames.normalised(name)
+                if key.isEmpty { continue }
+                if let known = byDefinition[key], known != definition.id { ambiguous.insert(key) }
+                byDefinition[key] = definition.id
+            }
+        }
+        for key in ambiguous { byDefinition[key] = nil }
+        for (key, id) in byDefinition where byName[key] == nil { byName[key] = id }
         var templates: [String: String] = [:]
         for link in config.templateLinks ?? [] {
             for name in link.names { templates[ContestNames.normalised(name)] = link.templateId }
