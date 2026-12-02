@@ -38,3 +38,6 @@ cabrillo: { contestName: AGCW-QRP, sentOrder: [rst, nr, cls, mbr], receivedOrder
 ui:
   entryOrder: [call, nr, cls, mbr]
   logColumns: [time, call, band, mode, rst, nr, cls, mbr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the AGCW-DL member list).
+callHistory: agcw_member_list.yml

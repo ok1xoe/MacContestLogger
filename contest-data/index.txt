@@ -312,6 +312,7 @@ contests/yuri-gagarin-dx.yaml
 digi_frequencies.yaml
 multipliers/agb_members.csv
 multipliers/agb_members.yaml
+multipliers/agcw_member_list.yml
 multipliers/agcw_members.yaml
 multipliers/alabama_qso_party_areas.yml
 multipliers/all_austrian_160m_areas.csv
@@ -365,6 +366,7 @@ multipliers/cwt_exchange.yaml
 multipliers/darc_hsw_areas.csv
 multipliers/darc_hsw_areas.yaml
 multipliers/deqp_counties.yaml
+multipliers/dig_member_list.yml
 multipliers/dig_members.yaml
 multipliers/dme_municipalities.yaml
 multipliers/dok.yaml
@@ -377,11 +379,13 @@ multipliers/epc_ukraine_dx_areas.csv
 multipliers/epc_ukraine_dx_areas.yaml
 multipliers/es_ll_valipaev_areas.csv
 multipliers/es_ll_valipaev_areas.yaml
+multipliers/eu_psk_areas.csv
 multipliers/eu_psk_areas.yaml
 multipliers/eucw_clubs.csv
 multipliers/eucw_clubs.yaml
 multipliers/european_union_dx_areas.csv
 multipliers/european_union_dx_areas.yaml
+multipliers/feldhell_member_list.yml
 multipliers/finland_regions.csv
 multipliers/finland_regions.yaml
 multipliers/fqp_counties.csv
@@ -511,6 +515,7 @@ multipliers/ok_om_districts.csv
 multipliers/ok_om_districts.yaml
 multipliers/ok_om_postcodes.yaml
 multipliers/oklahoma_qso_party_areas.yml
+multipliers/okqrp_member_list.yml
 multipliers/ontario_qso_party_areas.yml
 multipliers/open_codes.yaml
 multipliers/pa_provinces.csv
@@ -561,6 +566,7 @@ multipliers/scottish_dx_contest_areas.csv
 multipliers/scottish_dx_contest_areas.yaml
 multipliers/sevenqp_counties.csv
 multipliers/sevenqp_counties.yaml
+multipliers/skcc_member_list.yml
 multipliers/skcc_numbers.yaml
 multipliers/south_carolina_qso_party_areas.csv
 multipliers/south_carolina_qso_party_areas.yaml

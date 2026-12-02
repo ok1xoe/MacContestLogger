@@ -1,9 +1,9 @@
 import Foundation
 
-/// The EU Area list of the European PSK Club as a local multiplier set (MCL-192). The club's list is copyrighted, so
-/// the app never ships it: the user saves the sheet "Europe" of `euareas.xls` as CSV and `mcl-lists epc-areas` turns
-/// it into a `CODES` list plus a set definition in the local multiplier folder, which overrides the published
-/// `eu_psk_areas` (format checking only).
+/// The EU Area list of the European PSK Club as a multiplier set (MCL-192, MCL-227). The published `eu_psk_areas` set
+/// carries edition 5-01 of the list; for a newer edition the user saves the sheet "Europe" of `euareas.xls` as CSV and
+/// `mcl-lists epc-areas` turns it into a `CODES` list plus a set definition in the local multiplier folder, which
+/// overrides the published set.
 public enum EpcAreas {
 
     public static let listFileName: String = "eu_psk_areas.yml"
@@ -30,8 +30,8 @@ public enum EpcAreas {
         let raw = try ContestListConverter.convert(
             csv, format: .csv, type: .CODES, id: "eu_psk_areas",
             metadata: .init(name: "EPC EU Areas",
-                            description: "EU Area codes of the European PSK Club, made locally from the club's "
-                                + "euareas.xls (not distributed with the app).",
+                            description: "EU Area codes of the European PSK Club: the code as sent in the EU PSK DX "
+                                + "Contest, written without dots, with the area name and the prefix.",
                             source: "https://eupsk.club/documents/euareas.xls"),
             columns: nil, delimiter: delimiter,
             select: ContestListConverter.Selection.parse("EPC Code=code,EPC Name=name,Prefix=prefix"))
@@ -67,7 +67,7 @@ public enum EpcAreas {
         enumerable: true
         metadata:
           name: "EPC EU Areas (local list)"
-          description: "Made locally from the club's euareas.xls with mcl-lists epc-areas."
+          description: "Made from the club's euareas.xls with mcl-lists epc-areas."
         validation: { keyPattern: "\(keyPattern)" }
         valuesFile: \(listFileName)
 
