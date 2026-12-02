@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: vhf-kup-srrs
 metadata:
   name: "VHF Kup SRRS"
-  description: "CW, SSB and FM on 2 m. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://www.hamradiors.org/index.php/downloads/download/2-takmicenja/181-vhf-kup-srrs-2024-eng-rules"
+  organizer: "Savez radio-amatera Republike Srpske (SRRS)"
+  description: "Annual two-metre cup (first weekend of September, 16:00 local time Saturday to 16:00 Sunday) in CW, SSB and FM. Exchange: RS(T), a serial number and the locator. Points: kilometres of the distance. The same contact on the same band does not score twice."
+  officialUrl: "https://hamradiors.org/en/takmicenja/vhf-kup-srrs"
+period: { durationHours: 24 }
 bands: [2m]
 modes: [CW, SSB, FM]
 

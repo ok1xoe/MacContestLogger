@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: r3r-wolf-hunt
 metadata:
   name: "R3R Wolf Hunt"
-  description: "CW and SSB on 160, 80, 40 m. Exchange: RST, exchange. Multipliers: member. Score: QSO points times multipliers."
+  organizer: "Radio club Kvant, Tambov"
+  description: "Three one-hour rounds on the first Friday of March (16:00 to 18:59 UTC; the 2026 edition was on 6 March) on 160, 80 and 40 m, CW and SSB. Members of the club send RS(T) and W plus the membership number, all other stations RS(T) and a serial number running through all rounds. QSO points: 1, 3 for a club member. Multiplier: every club member once per band and mode, regardless of the round (at most 3 per mode, 6 for mixed). A station may be worked again in each round on the same band and mode. Score = QSO points x multipliers."
   officialUrl: "https://www.r3r.ru/index.php?option=com_content&task=view&id=975"
 period: { durationHours: 3, sessions: { start: "1600", minutes: 60 } }
 bands: [160m, 80m, 40m]
