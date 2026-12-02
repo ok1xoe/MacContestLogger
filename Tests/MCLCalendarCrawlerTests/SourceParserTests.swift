@@ -224,3 +224,28 @@ import MCLContestCalendar
         #expect(SeedImport.icsDuration("junk") == nil)
     }
 }
+
+@Suite struct SeedSameDayTests {
+    @Test func twoSessionsOnOneDayBecomeOneEvent() {
+        let ics = """
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        UID:a
+        SUMMARY:Weekly Test
+        DTSTART:20261202T130000Z
+        DTEND:20261202T140000Z
+        END:VEVENT
+        BEGIN:VEVENT
+        UID:b
+        SUMMARY:Weekly Test
+        DTSTART:20261202T190000Z
+        DTEND:20261202T200000Z
+        END:VEVENT
+        END:VCALENDAR
+        """
+        let page = SeedImport.parse(ics, source: "web-seed", retrievedOn: "2026-12-02", reference: CrawlerFixtures.now)
+        #expect(page.events.count == 1)
+        #expect(page.events[0].intervals.count == 2)
+        #expect(page.events[0].sources.count == 2)
+    }
+}

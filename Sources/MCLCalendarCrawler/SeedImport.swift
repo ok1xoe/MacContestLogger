@@ -20,11 +20,32 @@ public enum SeedImport {
     /// nearest to the feed's own date (`lastBuildDate`/`pubDate`) or else to `reference`.
     public static func parse(_ text: String, source: String, retrievedOn: String, reference: Date,
                              page: URL? = nil) -> ParsedPage {
+        var parsed: ParsedPage
         switch detect(text) {
-        case .ics: return parseICS(text, source: source, retrievedOn: retrievedOn)
-        case .rss: return parseRSS(text, source: source, retrievedOn: retrievedOn, reference: reference)
-        case .html: return parseHTML(text, source: source, retrievedOn: retrievedOn, reference: reference, page: page)
+        case .ics: parsed = parseICS(text, source: source, retrievedOn: retrievedOn)
+        case .rss: parsed = parseRSS(text, source: source, retrievedOn: retrievedOn, reference: reference)
+        case .html: parsed = parseHTML(text, source: source, retrievedOn: retrievedOn, reference: reference, page: page)
         }
+        parsed.events = mergingSameDay(parsed.events)
+        return parsed
+    }
+
+    /// A contest with several sessions on one UTC day (e.g. a weekly test run twice) is one event with several
+    /// intervals, so the ids stay unique.
+    static func mergingSameDay(_ events: [ContestEvent]) -> [ContestEvent] {
+        var order: [String] = []
+        var byId: [String: ContestEvent] = [:]
+        for event in events {
+            if var existing = byId[event.id] {
+                existing.intervals = Array(Set(existing.intervals + event.intervals)).sorted()
+                for ref in event.sources where !existing.sources.contains(ref) { existing.sources.append(ref) }
+                byId[event.id] = existing
+            } else {
+                order.append(event.id)
+                byId[event.id] = event
+            }
+        }
+        return order.compactMap { byId[$0] }
     }
 
     // MARK: - iCalendar
