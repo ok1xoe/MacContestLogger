@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "priority": ["maintainer", "organiser", "ua9qcq", "wa7bnm"],
+  "priority": ["maintainer", "organiser", "ua9qcq", "web-seed"],
   "minimumIntervalSeconds": 10,
   "pastDays": 31,
   "futureDays": 400,
@@ -23,11 +23,11 @@
       "pages": ["https://ua9qcq.com/"]
     },
     {
-      "id": "wa7bnm",
-      "name": "WA7BNM Contest Calendar",
+      "id": "web-seed",
+      "name": "Seed calendar",
       "url": "https://www.contestcalendar.com/",
       "terms": "Calendar export imported once from a file (mcl-calendar seed); entries attributed.",
-      "attribution": "WA7BNM Contest Calendar",
+      "attribution": "Seed calendar",
       "adapter": "seed"
     }
   ],

@@ -170,9 +170,9 @@
       "url" : "https://calendar.example.org/"
     },
     {
-      "attribution" : "WA7BNM Contest Calendar",
-      "id" : "wa7bnm",
-      "name" : "WA7BNM Contest Calendar",
+      "attribution" : "Seed calendar",
+      "id" : "web-seed",
+      "name" : "Seed calendar",
       "terms" : "Calendar export imported once from a file.",
       "url" : "https://seed.example.org/"
     }

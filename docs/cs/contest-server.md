@@ -42,14 +42,14 @@ definice se mění ručně ve vlastním pull requestu.
 |---|---|---|---|
 | Vlastní stránky pořadatelů (`organiser`) | Podmínky, jejich verze a hash, seznamy | Při každém procházení stránky podmínek a soubory seznamů uvedené v `sources.json` | Contest organisers |
 | Kalendář UA9QCQ (`ua9qcq`) | Ruské a regionální závody: termíny, pásma, druhy provozu, odkazy na podmínky | Při každém procházení stránka kalendáře | UA9QCQ contest calendar |
-| Kalendář WA7BNM (`wa7bnm`) | První sada termínů kalendáře | Jednou, z exportovaného souboru (`mcl-calendar seed`) | WA7BNM Contest Calendar |
+| Počáteční kalendář (`web-seed`) | První sada termínů kalendáře | Jednou, z exportovaného souboru (`mcl-calendar seed`) | Seed calendar |
 | Záznamy správce (`maintainer`) | Opravy a rozhodnutí | Ručně, v pull requestu | — |
 
 ### Počáteční naplnění
 
 První kalendář se jednorázově naplní z exportu kalendáře uloženého do souboru (iCalendar, RSS nebo HTML tabulka)
 příkazem `mcl-calendar seed` (viz [Jednorázové naplnění kalendáře](#jednorázové-naplnění-kalendáře)); naplnění není
-součástí plánované úlohy a nic nestahuje. Jeho záznamy nesou zdroj `wa7bnm` s označením „WA7BNM Contest Calendar“
+součástí plánované úlohy a nic nestahuje. Jeho záznamy nesou zdroj `web-seed` s označením „Seed calendar“
 a zůstávají v kalendáři i při dalším procházení; crawler k nim doplní podmínky pořadatelů a záznamy kalendáře UA9QCQ.
 
 ### Kalendář UA9QCQ
@@ -259,7 +259,7 @@ průběh procházení) a `MCLContestCalendar` (model). Jeho soubory jsou v `cont
 
 ```bash
 swift run mcl-calendar crawl [--data contest-data/calendar] [--summary summary.md] [--dry-run]
-swift run mcl-calendar seed <export.ics|.rss|.html> [--source wa7bnm] [--dry-run]
+swift run mcl-calendar seed <export.ics|.rss|.html> [--source web-seed] [--dry-run]
 swift run mcl-calendar check [calendar.json]
 ```
 
@@ -344,7 +344,7 @@ swift run mcl-calendar check
   plovoucí, s `TZID` i celodenní), RSS, jehož položky uvádějí časy jako `0000Z, Nov 28 to 2400Z, Nov 29` nebo
   `1900Z-2030Z, Dec 2` (několik spojených `and`), nebo HTML tabulka s odkazem nesoucím název závodu a časy ve stejném
   tvaru. Data bez roku dostanou rok nejbližší datu kanálu nebo dni běhu.
-- Záznamy se zapíší se zdrojem `wa7bnm` (označení „WA7BNM Contest Calendar“; jiný nakonfigurovaný zdroj přes
+- Záznamy se zapíší se zdrojem `web-seed` (označení „Seed calendar“; jiný nakonfigurovaný zdroj přes
   `--source`) a sloučí se se stávajícím kalendářem; řádky, které nejdou přečíst, uvede souhrn.
 - Výsledek commitnout ve vlastním pull requestu; další procházení doplní podmínky pořadatelů a záznamy UA9QCQ.
 

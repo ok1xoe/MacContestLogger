@@ -197,15 +197,15 @@ import MCLCore
         let (first, _) = await Self.crawl(Self.transport(), previous: nil, files: files)
         let crawler = CalendarCrawler(config: CrawlerFixtures.config(),
                                       fetcher: PoliteFetcher(transport: InertTransport()), now: CrawlerFixtures.now)
-        let seeded = try crawler.seed(CrawlerFixtures.text("seed-export.ics"), source: "wa7bnm",
+        let seeded = try crawler.seed(CrawlerFixtures.text("seed-export.ics"), source: "web-seed",
                                       previous: first.calendar)
         #expect(seeded.errors.isEmpty, "\(seeded.errors)")
         // The seed's "Example DX Contest, CW" is the same occurrence as the crawled one: one event, both sources.
         let dx = try #require(seeded.calendar.events.first { $0.id == "example-dx-cw-20261128" })
-        #expect(dx.sources.map(\.source) == ["organiser", "ua9qcq", "wa7bnm"])
+        #expect(dx.sources.map(\.source) == ["organiser", "ua9qcq", "web-seed"])
         #expect(seeded.changes.added.sorted() == ["example-qso-party-20261212", "example-weekday-sprint-20261203",
                                                   "example-zoned-rtty-20261219"])
-        #expect(seeded.calendar.sources.first { $0.id == "wa7bnm" }?.attribution == "WA7BNM Contest Calendar")
+        #expect(seeded.calendar.sources.first { $0.id == "web-seed" }?.attribution == "Seed calendar")
 
         // A crawl after the seed keeps the seeded entries (the seed is never fetched).
         let (after, _) = await Self.crawl(Self.transport(), previous: seeded.calendar, files: files)
@@ -239,8 +239,8 @@ import MCLCore
         let calendar = ContestCalendar(sources: config.sources.map(\.calendarSource), events: [])
         #expect(calendar.problems().isEmpty)
         #expect(config.source("ua9qcq")?.attribution == "UA9QCQ contest calendar")
-        #expect(config.source("wa7bnm")?.attribution == "WA7BNM Contest Calendar")
-        #expect(config.source("wa7bnm")?.adapter == .seed)
+        #expect(config.source("web-seed")?.attribution == "Seed calendar")
+        #expect(config.source("web-seed")?.adapter == .seed)
         // Every definition the organisers' entries name is published.
         let contests = url.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("contests")
         for id in config.organisers.compactMap(\.definitionId) {

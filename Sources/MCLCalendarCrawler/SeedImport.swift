@@ -5,7 +5,7 @@ import MCLContestCalendar
 /// (`.ics`), an RSS feed or an HTML page of contest rows. The format is recognised from the content. Every entry is
 /// recorded with the seed's source id, so it keeps its attribution through every later merge.
 public enum SeedImport {
-    public static let attribution = "WA7BNM Contest Calendar"
+    public static let attribution = "Seed calendar"
 
     public enum Format: String, Sendable { case ics, rss, html }
 

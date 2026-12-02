@@ -46,15 +46,15 @@ flag; the definition is changed by hand in its own pull request.
 |---|---|---|---|
 | Organisers' own pages (`organiser`) | Rules, their version and hash, lists | Each crawl, the rules page and list files named in `sources.json` | Contest organisers |
 | UA9QCQ contest calendar (`ua9qcq`) | Russian and regional contests: dates, bands, modes, rules links | Each crawl, the calendar page | UA9QCQ contest calendar |
-| WA7BNM Contest Calendar (`wa7bnm`) | The first set of dates of the calendar | Once, from an exported file (`mcl-calendar seed`) | WA7BNM Contest Calendar |
+| Seed calendar (`web-seed`) | The first set of dates of the calendar | Once, from an exported file (`mcl-calendar seed`) | Seed calendar |
 | Maintainer entries (`maintainer`) | Corrections and decisions | By hand, in a pull request | — |
 
 ### Seed
 
 The first calendar is seeded once from a calendar export saved as a file (iCalendar, RSS or an HTML table), with
 `mcl-calendar seed` (see [Seeding the calendar once](#seeding-the-calendar-once)); the seed is not part of the
-scheduled job and never fetches anything. Its entries carry the source `wa7bnm` with the attribution "WA7BNM Contest
-Calendar" and stay in the calendar through later crawls; the crawl adds the organisers' rules and the UA9QCQ
+scheduled job and never fetches anything. Its entries carry the source `web-seed` with the attribution "Seed
+calendar" and stay in the calendar through later crawls; the crawl adds the organisers' rules and the UA9QCQ
 calendar's entries to them.
 
 ### UA9QCQ contest calendar
@@ -267,7 +267,7 @@ crawl pipeline) and `MCLContestCalendar` (the model). Its files live in `contest
 
 ```bash
 swift run mcl-calendar crawl [--data contest-data/calendar] [--summary summary.md] [--dry-run]
-swift run mcl-calendar seed <export.ics|.rss|.html> [--source wa7bnm] [--dry-run]
+swift run mcl-calendar seed <export.ics|.rss|.html> [--source web-seed] [--dry-run]
 swift run mcl-calendar check [calendar.json]
 ```
 
@@ -286,7 +286,7 @@ swift run mcl-calendar check [calendar.json]
 ```json
 {
   "schemaVersion": 1,
-  "priority": ["maintainer", "organiser", "ua9qcq", "wa7bnm"],
+  "priority": ["maintainer", "organiser", "ua9qcq", "web-seed"],
   "minimumIntervalSeconds": 10,
   "pastDays": 31,
   "futureDays": 400,
@@ -373,7 +373,7 @@ swift run mcl-calendar check
   UTC, floating, `TZID` and all-day times), an RSS feed whose items give the times as `0000Z, Nov 28 to 2400Z, Nov 29`
   or `1900Z-2030Z, Dec 2` (several joined by `and`), or an HTML table with a link naming each contest and its times in
   the same form. Dates without a year take the year nearest to the feed's date or the day of the run.
-- Entries are recorded under the source `wa7bnm` (attribution "WA7BNM Contest Calendar"; another configured source
+- Entries are recorded under the source `web-seed` (attribution "Seed calendar"; another configured source
   with `--source`) and merged with the existing calendar; rows that cannot be read are listed in the summary.
 - Commit the result in its own pull request; the next crawl adds the organisers' rules and the UA9QCQ entries.
 

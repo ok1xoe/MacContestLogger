@@ -33,7 +33,7 @@ public enum CalendarCommand {
     }
 
     public static let defaultDataDir = "contest-data/calendar"
-    public static let defaultSeedSource = "wa7bnm"
+    public static let defaultSeedSource = "web-seed"
 
     public static let usage: String = """
     Usage:

@@ -163,7 +163,7 @@ import MCLContestCalendar
     }
 
     func parse(_ fixture: String) -> ParsedPage {
-        SeedImport.parse(CrawlerFixtures.text(fixture), source: "wa7bnm", retrievedOn: "2026-11-20",
+        SeedImport.parse(CrawlerFixtures.text(fixture), source: "web-seed", retrievedOn: "2026-11-20",
                          reference: CrawlerFixtures.now)
     }
 
@@ -182,7 +182,7 @@ import MCLContestCalendar
         let dx = try #require(byName["Example DX Contest, CW"])  // escaped comma
         #expect(span(dx) == ["2026-11-28T00:00:00Z/2026-11-30T00:00:00Z"])
         #expect(dx.modes == ["CW"])
-        #expect(dx.sources == [SourceRef(source: "wa7bnm", externalId: "exdx-cw-2026@example.org",
+        #expect(dx.sources == [SourceRef(source: "web-seed", externalId: "exdx-cw-2026@example.org",
                                          url: "https://example.org/calendar/exdx", retrievedOn: "2026-11-20")])
         // A folded SUMMARY line and a DURATION.
         #expect(span(byName["Example Weekday Sprint"]) == ["2026-12-03T02:00:00Z/2026-12-03T04:00:00Z"])
@@ -207,7 +207,7 @@ import MCLContestCalendar
     }
 
     @Test func readsAnHtmlTable() {
-        let result = SeedImport.parse(CrawlerFixtures.text("seed-page.html"), source: "wa7bnm",
+        let result = SeedImport.parse(CrawlerFixtures.text("seed-page.html"), source: "web-seed",
                                       retrievedOn: "2026-11-20", reference: CrawlerFixtures.now,
                                       page: URL(string: "https://seed.example.org/weekly.html"))
         #expect(result.events.map(\.name).sorted() == ["Example DX Contest, CW", "Example Weekday Sprint"])

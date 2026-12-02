@@ -97,11 +97,11 @@ import MCLContestCalendar
         let output = await run(["seed", "export.ics", "--now", "2026-11-20"], box, transport: transport)
         #expect(output.code == 0, "\(output.errors)")
         #expect(transport.requests.isEmpty)
-        #expect(output.text.hasPrefix("## Contest calendar seed from WA7BNM Contest Calendar"))
+        #expect(output.text.hasPrefix("## Contest calendar seed from Seed calendar"))
         let files = try #require(box.dataDirs[CalendarCommand.defaultDataDir])
         let calendar = try ContestCalendar.decode(try #require(files["calendar.json"]))
         #expect(calendar.events.count == 4)
-        #expect(calendar.events.allSatisfy { $0.sources.map(\.source) == ["wa7bnm"] })
+        #expect(calendar.events.allSatisfy { $0.sources.map(\.source) == ["web-seed"] })
 
         #expect(await run(["seed", "missing.ics"], box).errors == "missing.ics not found")
         #expect(await run(["seed", "export.ics", "--source", "nobody"], box).errors

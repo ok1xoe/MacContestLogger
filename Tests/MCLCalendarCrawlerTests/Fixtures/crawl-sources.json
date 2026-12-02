@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "priority": ["maintainer", "organiser", "ua9qcq", "wa7bnm"],
+  "priority": ["maintainer", "organiser", "ua9qcq", "web-seed"],
   "minimumIntervalSeconds": 5,
   "sources": [
     { "id": "organiser", "name": "Organisers' own pages", "url": "https://example.org/organisers",
@@ -8,8 +8,8 @@
     { "id": "ua9qcq", "name": "UA9QCQ contest calendar", "url": "https://calendar.example.org/",
       "terms": "Public contest calendar page.", "attribution": "UA9QCQ contest calendar", "adapter": "ua9qcq",
       "pages": ["https://calendar.example.org/contests.html"] },
-    { "id": "wa7bnm", "name": "WA7BNM Contest Calendar", "url": "https://seed.example.org/",
-      "terms": "Calendar export imported once from a file.", "attribution": "WA7BNM Contest Calendar",
+    { "id": "web-seed", "name": "Seed calendar", "url": "https://seed.example.org/",
+      "terms": "Calendar export imported once from a file.", "attribution": "Seed calendar",
       "adapter": "seed" }
   ],
   "organisers": [
