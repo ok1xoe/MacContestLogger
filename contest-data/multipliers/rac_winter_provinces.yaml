@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: rac_winter_provinces
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "RAC Winter provinces", description: "Canadian provinces and territories for the RAC Canada Winter Contest." }
+valuesFile: rac_winter_provinces.csv

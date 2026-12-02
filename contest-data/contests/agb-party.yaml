@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: agb-party
+metadata:
+  name: "AGB Party Contest"
+  description: "AGB Party, one hour starting at 1600 UTC in 15-minute periods on 80 and 40 m (CW, SSB, FT4, FT8). Exchange: RST, serial number and the AGB member number (DX stations send nothing). Points: digital 1, member 5, same continent 1, other continent 3. Multipliers: AGB member numbers and DXCC/WAE countries, each once."
+  officialUrl: "http://ev5agb.com/contest/contests.htm"
+period: { durationHours: 1, sessions: { start: "1600", minutes: 15 } }
+bands: [80m, 40m]
+modes: [CW, SSB, FT4, FT8]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: "^[0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { anyOf: [{ mode: FT4 }, { mode: FT8 }] }, value: { fixed: 1 } }
+      - { when: { fieldMatches: { field: exch, regex: "^[0-9]+$" } }, value: { fixed: 5 } }
+      - { when: { sameContinent: true }, value: { fixed: 1 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # AGB member number multiplier
+  - { id: mult1, set: agb_members, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+  # DXCC+WAE multiplier
+  - { id: countries, set: cqww_countries, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "AGB-PARTY", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

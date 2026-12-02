@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: ari-40-80
+metadata:
+  name: "ARI 40/80"
+  description: "ARI 40/80 contest on 80 and 40 m in CW, SSB and RTTY. Exchange: RST and the province (ARI section for Italian stations). Only QSOs with Italian stations score: CW 3, RTTY 2, SSB 1 point. Multiplier: Italian province per band and mode."
+  officialUrl: "http://www.ari.it/en/contest-hf/contest-4080.html"
+bands: [80m, 40m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [IT, I, IG9, IS, IT9], mode: CW }, value: { fixed: 3 } }
+      - { when: { dxccIn: [IT, I, IG9, IS, IT9], mode: RTTY }, value: { fixed: 2 } }
+      - { when: { dxccIn: [IT, I, IG9, IS, IT9] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Province multiplier
+  - { id: mult1, set: it_provinces, from: exch, scope: PER_BAND_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ARI-40-80", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

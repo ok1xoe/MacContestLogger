@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: agcw-vhf-uhf
+metadata:
+  name: "AGCW VHF/UHF-Contest"
+  description: "AGCW VHF/UHF contest, CW on 2 m and 70 cm. Exchange: RST, serial number (per band), power class (A up to 5 W, B up to 50 W, C over 50 W) and locator. Score is the distance in km per QSO; the worked large squares are shown as the multiplier column."
+  officialUrl: "https://www.agcw.de/contest/vhf-uhf/"
+bands: [2m, 70cm]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(A|B|C)$).*" } }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints"
+
+multipliers:
+  # Silent multiplier for displaying worked grids in custom multiplier field
+  - { id: mult1, set: grid_squares, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  # Silent multiplier to make sure worked DXCC is updated when logging
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "AGCW-VHF", sentOrder: [rst, nr], receivedOrder: [rst, nr, exch, grid] }
+ui:
+  entryOrder: [call, nr, exch, grid]
+  logColumns: [time, call, band, mode, rst, nr, exch, grid, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: pmc_cities
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "PMC cities", description: "PMC city abbreviations for the WW PMC Contest." }
+valuesFile: pmc_cities.csv

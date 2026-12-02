@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: irts_counties
+type: CODES
+metadata:
+  name: "Irish counties"
+  description: "Counties of Ireland and Northern Ireland for the IRTS HF Counties Contest."
+  source: "https://www.irts.ie/cgi/st.cgi?r_hfcrules.html"
+columns: [code, name]
+entries:
+  - [ANT, Antrim]
+  - [ARM, Armagh]
+  - [CAR, Carlow]
+  - [CAV, Cavan]
+  - [CLA, Clare]
+  - [COR, Cork]
+  - [DER, Derry]
+  - [DON, Donegal]
+  - [DOW, Down]
+  - [DUB, Dublin]
+  - [FER, Fermanagh]
+  - [GAL, Galway]
+  - [KER, Kerry]
+  - [KLD, Kildare]
+  - [KLK, Lilkenny]
+  - [LAO, Laois]
+  - [LEI, Leitrim]
+  - [LIM, Limerick]
+  - [LON, Longford]
+  - [LOU, Louth]
+  - [MAY, Mayo]
+  - [MEA, Meath]
+  - [MON, Monaghan]
+  - ["OFF", Offaly]
+  - [ROS, Roscommon]
+  - [SLI, Sligo]
+  - [TIP, Tipperary]
+  - [TYR, Tyrone]
+  - [WAT, Waterford]
+  - [WES, Westmeath]
+  - [WEX, Wexford]
+  - [WIC, Wicklow]

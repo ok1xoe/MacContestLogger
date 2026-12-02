@@ -39,6 +39,11 @@ its tooltip says so. When the calendar names a definition the application does n
 **Aktualizovat definice z internetu**: it runs the same update as **Nástroje → Aktualizovat definice z internetu**
 (locally edited definitions are kept).
 
+Many of the weekly and monthly sprints and tests of the calendar have a definition (for example the Weekly RTTY Test,
+K1USN Slow Speed Test, NCCC Sprint, Wednesday Mini-Test and PRO CW Contest), as have many national contests. The
+contests without one, such as the SKCC sprints, the NAQCC and QRP fox hunts, stay greyed out until a definition is
+added.
+
 ## Alerts when a contest changes
 
 Every check compares the stored calendar with the new one. When the **dates** or the **rules** (their link, version

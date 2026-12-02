@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: eucw_clubs
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "European CW clubs", description: "CW club abbreviations for the EUCW 160 m party." }
+valuesFile: eucw_clubs.csv

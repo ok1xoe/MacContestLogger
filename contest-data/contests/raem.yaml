@@ -1,0 +1,31 @@
+# Not translated: the RAEM point rule (based on the exchanged coordinates); every QSO counts 1 point.
+schemaVersion: 1
+id: raem
+metadata:
+  name: "RAEM International Contest"
+  description: "RAEM International Contest, CW on 80-10 m. Exchange: serial number and latitude/longitude rounded to one degree (e.g. 46N16O)."
+  officialUrl: "https://raem.srr.ru/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([0-8]?[0-9]|90)[NS](180|1[0-7][0-9]|[0-9][0-9]?)[OW]$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RAEM", sentOrder: [nr, exch], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

@@ -38,6 +38,10 @@ vysvětlí. Pokud kalendář uvádí definici, kterou program ještě nemá, nab
 z internetu**: spustí stejnou aktualizaci jako **Nástroje → Aktualizovat definice z internetu** (lokálně upravené
 definice zůstanou).
 
+Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
+Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů. Závody bez
+definice, například sprinty SKCC, NAQCC nebo QRP fox hunty, zůstanou šedé, dokud definice nepřibude.
+
 ## Upozornění na změny závodu
 
 Každá kontrola porovná uložený kalendář s novým. Když se u sledovaného závodu změní **termín** nebo **pravidla**

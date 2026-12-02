@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sartg-new-year-rtty
+metadata:
+  name: "SARTG New Year RTTY Contest"
+  description: "SARTG New Year RTTY Contest on 80 and 40 m. Exchange: RST, serial number and name. 1 point per QSO; multipliers per band: Scandinavian prefix areas and DXCC countries."
+  officialUrl: "http://www.sartg.com/contest/nyrules.htm"
+bands: [80m, 40m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: name, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: name, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Scandinavian prefix area multiplier
+  - { id: areas, set: scandinavian_prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [JW, JX, LA, OH, OH0, OJ0, OX, OY, OZ, SM, TF] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [JW, JX, LA, OH, OH0, OJ0, OX, OY, OZ, SM, TF] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SARTG-NY-RTTY", sentOrder: [rst, nr, name], receivedOrder: [rst, nr, name] }
+ui:
+  entryOrder: [call, nr, name]
+  logColumns: [time, call, band, mode, rst, nr, name, points, mult]

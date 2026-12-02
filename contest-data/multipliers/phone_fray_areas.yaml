@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: phone_fray_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "US states and Canadian provinces", description: "US states and Canadian provinces for the Weekly Phone Test." }
+valuesFile: phone_fray_areas.csv

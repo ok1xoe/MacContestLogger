@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: yota_ages
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "YOTA ages", description: "Ages that count as multipliers in the YOTA Contest." }
+valuesFile: yota_ages.csv

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: scandinavian_prefix_areas
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata: { name: "Scandinavian prefix areas", description: "Open set: the prefix area (prefix with call area digit) of a Scandinavian station." }
+validation: { keyPattern: "^[A-Z0-9/]{1,12}$" }

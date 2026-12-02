@@ -1,0 +1,36 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: nrau-nac-10m
+metadata:
+  name: "NRAU NAC 10m Contest"
+  description: "NRAU NAC 10 m contest. Exchange: RST and 6-character locator. Points: 1 per km; 500 bonus points for each large grid square (e.g. JO59) worked."
+  officialUrl: "https://www.nrau.net/nrau-contests"
+bands: [10m]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints + 500 * multTotal"
+
+multipliers:
+  # 500 bonus points per worked large grid
+  - { id: mult1, set: grid_squares, from: grid, scope: ONCE, key: "left(value, 4)" }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "NRAU-10M", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

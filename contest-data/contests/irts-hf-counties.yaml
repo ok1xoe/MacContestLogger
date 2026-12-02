@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: irts-hf-counties
+metadata:
+  name: "IRTS HF Counties Contest"
+  description: "IRTS HF Counties Contest on 80 m (CW and SSB). EI/GI stations work everyone, DX stations only EI/GI stations. Exchange: RST, serial number and county (DX for stations outside Ireland). Points: EI/GI station 8 (CW) or 4 (SSB); for EI/GI stations, DX station 2 (CW) or 1 (SSB). Multipliers: counties and, for EI/GI stations, DXCC countries."
+  officialUrl: "https://www.irts.ie/cgi/st.cgi?r_hfcrules.html"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # DX stations cannot work other DX stations
+      - { when: { sentMatches: { field: exch, regex: "^DX$" }, not: { dxccIn: [IE, EI, GI] } }, value: { fixed: 0 } }   # the QSO does not count
+      # QSO with EI/GI station gives 8 points for all on CW, 4 points on SSB
+      - { when: { dxccIn: [IE, EI, GI], mode: CW }, value: { fixed: 8 } }
+      - { when: { dxccIn: [IE, EI, GI] }, value: { fixed: 4 } }
+      # QSO with DX stations for EI/GI stations give 2 points on CW, 1 point on SSB
+      - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^DX$" } } }, { not: { dxccIn: [IE, EI, GI] } }, { mode: CW }] }, value: { fixed: 2 } }
+      - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^DX$" } } }, { not: { dxccIn: [IE, EI, GI] } }] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # County multiplier
+  - { id: mult1, set: irts_counties, from: exch, scope: ONCE, when: { dxccIn: [IE, EI, GI] } }
+  # DXCC multiplier, only for EI/GI stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [IE, EI, GI] }, ownDxccIn: [EI, GI] } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "IRTS-80-CONTEST", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: icwc-mst
+metadata:
+  name: "ICWC Medium Speed Test"
+  description: "ICWC Medium Speed Test, CW on 160-10 m. Exchange: name and serial number. 1 point per QSO, each callsign counts once as a multiplier."
+  officialUrl: "https://internationalcwcouncil.org/mst-contest"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: name, type: TEXT, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Call is multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ICWC-MST", sentOrder: [name, nr], receivedOrder: [name, nr] }
+ui:
+  entryOrder: [call, name, nr]
+  logColumns: [time, call, band, mode, name, nr, points, mult]
