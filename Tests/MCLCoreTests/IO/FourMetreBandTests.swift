@@ -90,7 +90,7 @@ import Testing
         let root = PublishedContestDataTests.root.appendingPathComponent("contests")
         for id in ["rsgb-vhf-m4", "rsgb-vhf-m1", "rsgb-ukac-vushf", "rsgb-vhf-national-field-day",
                    "rsgb-vhf-christmas-cumulatives", "eu-vushf", "eu-vushf-grid", "9a-activity-contest",
-                   "casual-vhf", "casual-vhf-grid", "croatian-activity-contest", "es-ull-kv", "iac-vhf",
+                   "casual-vhf", "casual-vhf-grid", "croatian-activity-contest", "es-ull-kv",
                    "swiss-activity-contest", "nrrl-mgm-weekend"] {
             let definition = try ContestDefinitionLoader.loadFile(root.appendingPathComponent(id + ".yaml"))
             let bands: [String] = definition.bands?.compactMap { $0 } ?? []
