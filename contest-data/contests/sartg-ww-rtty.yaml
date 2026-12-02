@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: sartg-ww-rtty
 metadata:
   name: "SARTG WW RTTY Contest"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country; exchange value. Score: QSO points times multipliers."
+  organizer: "Scandinavian Amateur Radio Teleprinter Group (SARTG)"
+  description: "RTTY contest on the third full weekend of August in three periods (0000-0800 UTC Saturday, 1600-2400 UTC Saturday, 0800-1600 UTC Sunday; the periods are not separated here), 80-10 m. Exchange: RST and a serial number starting at 001. QSO points: 5 within the own country, 10 with another country of the own continent, 15 with another continent. Multipliers, per band: each DXCC country, and additionally each call area of W, VE, JA and VK. Score = QSO points x multipliers. A station may be worked once per band."
   officialUrl: "http://www.sartg.com/contest/wwrules.htm"
+period: { durationHours: 40, startWeekday: SAT, startTime: "0000" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 

@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: sp-otc
 metadata:
   name: "SP-OTC Contest (Zawody SPOTC)"
-  description: "CW and SSB on 80 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers. A QSO scores the received number of licence years, plus 100 for the station SP0OTC and 25 for an OT station."
+  organizer: "SP OTC Club, Polish Amateur Radio Union (PZK)"
+  description: "One hour contest of the Seniors Club of the Polish Amateur Radio Union (SP OTC), 06:00-06:59 UTC on a Sunday in January, CW and SSB on 80 m, power up to 100 W. Exchange: RS(T) and the number of years of the licence, with OT added by SP OTC members. A QSO scores the received number of years, plus a bonus of 25 for a station sending OT and 100 for the organizer station SP0OTC (both when SP0OTC sends OT); the own number of years is added once (not modelled). No multipliers. The same station may be worked once on CW and once on SSB."
   officialUrl: "https://spotc.pzk.org.pl/zawody-spotc/regulamin-zawodow"
+period: { durationHours: 1, startWeekday: SUN, startTime: "0600" }
 bands: [80m]
 modes: [CW, SSB]
 
@@ -25,6 +27,7 @@ scoring:
       # Dummy rule to avoid error message when entering QSO
       - { when: { not: { fieldPresent: exch } }, value: { fixed: 0 } }
       # Real rules
+      - { when: { callMatches: "SP0OTC", fieldMatches: { field: exch2, regex: "^OT$" } }, value: { expr: "exch + 125" } }
       - { when: { callMatches: "SP0OTC" }, value: { expr: "exch + 100" } }
       - { when: { fieldMatches: { field: exch2, regex: "^OT$" } }, value: { expr: "exch + 25" } }
       - { when: {}, value: { expr: "exch" } }

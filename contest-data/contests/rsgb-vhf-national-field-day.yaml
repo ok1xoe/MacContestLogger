@@ -3,8 +3,10 @@ requires: { engine: 2 }   # band 4m (MCL-224)
 id: rsgb-vhf-national-field-day
 metadata:
   name: "RSGB VHF National Field Day"
-  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?contest=VHFNFD"
+  organizer: "Radio Society of Great Britain (RSGB) VHF Contest Committee"
+  description: "RSGB VHF National Field Day, first full weekend of July (Saturday 14:00 to Sunday 14:00 UTC), portable stations on 50 MHz (Saturday 14:00-22:00 only), 70, 144, 432 and 1296 MHz. All modes. Exchange: RS(T), a serial number starting at 001 on each band and a 6 character locator. Scoring: 1 point per kilometre, no multipliers; a station counts only once per band. The 500 point bonus that fixed stations get for working portable stations is part of the separate VHF Fixed Station Contest."
+  officialUrl: "https://www.rsgbcc.org/vhf/rules/2026/VHFNFD.shtml"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1400" }
 bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 

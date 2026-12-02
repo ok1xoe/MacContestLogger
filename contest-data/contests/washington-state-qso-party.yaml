@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: washington-state-qso-party
 metadata:
-  name: "Washington State QSO Party (Salmon Run)"
-  description: "CW and SSB on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country; worked station. Score: qsoPoints * (mult.mult1 + min(mult.countries, 10)) + 500 * mult.calls. Only the first 10 DXCC countries count as multipliers; 500 bonus points for working W7DX in each mode."
+  name: "Washington Salmon Run"
+  organizer: "Western Washington DX Club (WWDXC)"
+  description: "Third full weekend of September: 16:00 UTC Saturday to 07:00 UTC Sunday and 16:00-24:00 UTC Sunday, CW and phone on 160-6 m (not on the WARC bands). Washington stations send RS(T) and the county, US stations the state, Canadians the province or territory, DX stations their DXCC prefix. QSO points: 3 for CW, 2 for phone. Washington stations work everybody, others only Washington stations. Multipliers, each once over all bands and modes: Washington counties for everybody; Washington stations also count states, Canadian multipliers and up to 10 DXCC entities. A QSO with W7DX gives 500 bonus points in each mode, added after multiplying. Score = QSO points x multipliers + bonus."
   officialUrl: "http://salmonrun.wwdxc.org/rules"
+period: { durationHours: 32, startWeekday: SAT, startTime: "1600" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW, SSB]
 

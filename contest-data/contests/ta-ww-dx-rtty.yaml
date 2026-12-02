@@ -2,8 +2,10 @@ schemaVersion: 1
 id: ta-ww-dx-rtty
 metadata:
   name: "TA World-Wide DX Contest (RTTY)"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, CQ zone. Multipliers: DXCC and WAE country; CQ zone. Score: QSO points times multipliers."
+  organizer: "TA World-Wide DX Contest Committee (Turkiye)"
+  description: "RTTY part of the TA-WW-DX Contest (in September, 00:00 UTC Saturday to 23:59 UTC Sunday), 80-10 m; the CW and SSB parts are separate contests. Exchange: RST and CQ zone. QSO points: 1 within the own country, 2 for another country of the own continent, 3 for another continent; a station outside Turkiye scores 5 for any QSO with a TA station (golden point). Multipliers, per band: each CQ zone and each country of the WAE list (TA and TA1 count separately). Score = QSO points x (zones + countries)."
   officialUrl: "https://tawwdx.com/rules"
+period: { durationHours: 48, startWeekday: SAT, startTime: "0000" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 

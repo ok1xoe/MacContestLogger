@@ -2,8 +2,10 @@ schemaVersion: 1
 id: ssa-jultest
 metadata:
   name: "SSA Jultest"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, serial number, exchange. Score: QSO points, no multipliers. The part of the sent exchange that repeats the previous QSO's received value is not logged or exported."
+  organizer: "Sveriges Sändareamatörer (SSA)"
+  description: "Swedish domestic Christmas contest, 25 December 08:00-09:29 UTC, CW and SSB on 80 and 40 m. Exchange: RST, a serial number from 001 and a five letter group that changes with every QSO (for example 599 017 LUCIA). Each Swedish station may be worked once per band and mode. Each valid QSO with a Swedish station scores 2 points; no multipliers. Score = sum of the QSO points."
   officialUrl: "https://hfcontest.ssa.se/ssa-jt/regler.html"
+period: { durationHours: 2, durationMinutes: 90, startTime: "0800" }
 bands: [80m, 40m]
 modes: [CW, SSB]
 
@@ -24,7 +26,7 @@ scoring:
       - { when: { ownDxccIn: [SM], dxccIn: [SM] }, value: { fixed: 2 } }
   total: "qsoPoints"
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
 
 cabrillo: { contestName: "SSA-JULTEST", sentOrder: [rst, nr], receivedOrder: [rst, nr, exch] }
 ui:

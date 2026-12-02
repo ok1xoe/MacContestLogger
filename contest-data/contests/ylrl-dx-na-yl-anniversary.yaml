@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: ylrl-dx-na-yl-anniversary
 metadata:
   name: "YLRL DX/NA-YL Anniversary Contest"
-  description: "CW, SSB, RTTY and PSK on 160-10 m. Exchange: RST, serial number, exchange. Multipliers: ARRL/RAC section; DXCC country. Score: qsoPoints*(mult.mult1+mult.countries)/10."
-  officialUrl: "https://ylrl.net/contests"
+  organizer: "Young Ladies Radio League (YLRL)"
+  description: "DX/NA-YL Anniversary Contest of the Young Ladies Radio League for licensed women, 36 hours starting 14:00 UTC (in October), all bands except WARC (24 of the 36 hours may be operated), SSB, CW and digital modes (digital counts as CW); QSOs with OMs do not count (not checked). DX YLs call CQ North American YL and North American YLs call CQ DX YL. Exchange: RS(T), a serial number and the ARRL section, Canadian province or DXCC country. QSO points: 1 between stations of the ARRL sections and provinces (or of the same continent), 2 for a DX station. Multipliers: each ARRL section, province and country, once per mode. Score = QSO points x multipliers, times a power factor (QRP up to 5 W x3, low power up to 100 W x1.5)."
+  officialUrl: "https://ylrl.net/contests/"
+period: { durationHours: 36, startTime: "1400" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY, PSK]
 
@@ -23,20 +25,26 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      # QRP power multiplier is 3 and LOW power multiplier is 1.5
-      # Cannot use fractional factors so use points*10
-      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 30 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 15 } }
-      - { when: {}, value: { fixed: 10 } }
+      # Power factor of the rules (QRP x3, low power x1.5) with the points scaled by 10.
+      # A QSO between two stations of the ARRL sections and Canadian provinces, or of the same continent, is worth 1, a DX QSO 2.
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, ownDxccIn: [K, KH6, KL, VE], dxccIn: [K, KH6, KL, VE] }, value: { fixed: 30 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, sameContinent: true }, value: { fixed: 30 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 60 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, ownDxccIn: [K, KH6, KL, VE], dxccIn: [K, KH6, KL, VE] }, value: { fixed: 15 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, sameContinent: true }, value: { fixed: 15 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 30 } }
+      - { when: { ownDxccIn: [K, KH6, KL, VE], dxccIn: [K, KH6, KL, VE] }, value: { fixed: 10 } }
+      - { when: { sameContinent: true }, value: { fixed: 10 } }
+      - { when: {}, value: { fixed: 20 } }
   total: "qsoPoints*(mult.mult1+mult.countries)/10"
 
 multipliers:
   # ARRL/RAC section multiplier
-  - { id: mult1, set: ylrl_dx_na_yl_anniversary_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE] } }
+  - { id: mult1, set: ylrl_dx_na_yl_anniversary_areas, from: exch, scope: PER_MODE, when: { dxccIn: [K, KH6, KL, VE] } }
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [K, KH6, KL, VE] } } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { not: { dxccIn: [K, KH6, KL, VE] } } }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
 
 cabrillo: { contestName: "YLRL-DX", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
 ui:

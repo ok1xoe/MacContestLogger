@@ -246,10 +246,11 @@ import Testing
         #expect(try Self.log(antique, "W2AW", [("name", "AB"), ("grid", "FN30")], minute: 1, sent: "599 AB JO70").points == 2, "a QRP station scores 2")
     }
 
-    /// `expr: "zone == ownItuZone"`: the same ITU zone as my own scores 1 point.
+    /// `expr: "zone == ownItuZone"`: the same ITU zone as my own has its own points
+    /// (Nauryz DX 1 point, RRTC 2 points).
     @Test func sameItuZone() throws {
         let rrtc = try Self.session("russian-radio-team-championship", itu: "28")
-        #expect(try Self.log(rrtc, "OK2ABC", [("zone", "28")], band: "20m", mode: "CW", sent: "599 28").points == 1)
+        #expect(try Self.log(rrtc, "OK2ABC", [("zone", "28")], band: "20m", mode: "CW", sent: "599 28").points == 2)
         let nauryz = try Self.session("nauryz-dx", itu: "28")
         #expect(try Self.log(nauryz, "OK2ABC", [("zone", "28")], band: "20m", mode: "CW", sent: "599 QX 28").points == 1)
     }

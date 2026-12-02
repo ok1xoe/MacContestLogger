@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: vidovdan
 metadata:
   name: "Vidovdan Contest"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: qsoPoints * (mult.mult1 + 3 * mult.vd). The multiplier VD is worth 3."
+  organizer: "Radio Club Bagdala YU1ADO, Krusevac"
+  description: "80 m contest of the radio club Bagdala for the day of the municipality of Krusevac, 27 June (17:30 UTC onward) in two periods: CW 17:30-18:14 UTC (3510-3580 kHz) and SSB 18:15-18:59 UTC (3675-3775 kHz). Exchange: RS(T), a serial number (continuing in the second period) and the Serbian car registration mark; stations outside Serbia send NY, the organizer station YU1ADO sends VD. QSO points: 3 for CW, 2 for SSB. Multipliers: the registration marks and NY, each counted in every period; VD counts as three multipliers; the own mark does not count. Score of each period = points x multipliers, the periods are added."
   officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/Contest%20rules%20VIDOVDAN%202025.pdf"
 period: { durationHours: 2, durationMinutes: 90, sessions: { start: "1730", minutes: 45, resetMultipliers: true } }
 bands: [80m]

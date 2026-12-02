@@ -2,10 +2,12 @@ schemaVersion: 1
 id: ta-ww-dx-cw
 metadata:
   name: "TA World-Wide DX Contest (CW)"
-  description: "CW and SSB on 160-10 m. Exchange: RST, CQ zone. Multipliers: DXCC and WAE country; CQ zone. Score: QSO points times multipliers."
+  organizer: "TA World-Wide DX Contest Committee (Turkiye)"
+  description: "CW part of the TA-WW-DX Contest (in March, 00:00 UTC Saturday to 23:59 UTC Sunday), 160-10 m; the SSB and RTTY parts are separate contests. Exchange: RST and CQ zone. QSO points: 1 within the own country, 2 for another country of the own continent, 3 for another continent; a station outside Turkiye scores 5 for any QSO with a TA station (golden point). Multipliers, per band: each CQ zone and each country of the WAE list (TA and TA1 count separately). Score = QSO points x (zones + countries)."
   officialUrl: "https://tawwdx.com/rules"
+period: { durationHours: 48, startWeekday: SAT, startTime: "0000" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
-modes: [CW, SSB]
+modes: [CW]
 
 exchange:
   sent:
