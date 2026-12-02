@@ -87,15 +87,43 @@ kopii a vyberete ji jako další soubor call history (Nastavení → Závod → 
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | viz níže |
 | DIG | DIG QSO Party HF a VHF, DIG Short Contests (`dig-qso-party-hf-cw`, `dig-qso-party-hf-ssb`, `dig-qso-party-vhf`, `dig-short-cw`, `dig-short-ssb`) | ne | [viz níže](#seznam-členů-dig) |
-| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | viz níže |
-| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | viz níže |
+| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | ne | [viz níže](#seznamy-skcc-a-feld-hell-vlastní-výroba) |
+| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | ne | [viz níže](#seznamy-skcc-a-feld-hell-vlastní-výroba) |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
 | OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | ne | [viz níže](#seznam-členů-ok-qrp-klubu) |
 
 Příkazy (`curl` a `mcl-lists convert`) jsou v [anglické stránce](../contest-lists.md#club-member-lists): CWops
-`--select "Callsign=call,Number=nr"`, SKCC `--delimiter '|' --select "call,skccnr=nr"` (číslo si nechá příponu
-C/T/S, bývalá značka má /SK nebo /EX), Feld Hell `--select "CALLSIGN=call,FHC#=nr"`. Seznam Feld Hell má pár řádků,
-které nejsou jedna značka (`OS2AD (ON2AD, OO2AD …)`, `RESERVED`); `mcl-lists check` je ohlásí.
+`--select "Callsign=call,Number=nr"`; SKCC a Feld Hell viz následující oddíl.
+
+### Seznamy SKCC a Feld Hell (vlastní výroba)
+
+Tyto dva seznamy členů **se s MacContestLoggerem nedistribuují**, ani v `contest-data/`, ani v aplikaci. Vydavatelé
+k jejich šíření nedávají licenci a seznam členů jsou osobní údaje členů. Definice závodů (`skcc-wes`, `skcc-sks`,
+`skcc-qso-party`, `feld-hell-sprint`) se bez seznamu počítají správně: člena poznají podle čísla zadaného ve výměně.
+Vlastní seznam jen **předvyplní členské číslo** po zadání značky. Vyrobíte si ho sami ze souboru, který klub
+zveřejňuje, a zůstane jen ve vašem počítači.
+
+1. Stáhněte seznam (řádky `curl` v [anglické stránce](../contest-lists.md#club-member-lists)) nebo uložte stránku
+   klubu jako CSV.
+2. Převeďte ho. `--clean` je pro ručně vedené seznamy: buňka s více značkami (`OS2AD (ON2AD, OO2AD …)`) se rozdělí na
+   řádek pro každou značku se stejným číslem a buňka bez značky (`RESERVED`, prázdná) řádek vyřadí. Bez něj zůstane
+   špinavý řádek, jak je, a ohlásí ho `mcl-lists check`. Soubor SKCC je strojový, čištění nepotřebuje.
+
+   ```bash
+   swift run mcl-lists convert --type MEMBERS --from csv --delimiter '|' skcclist.txt --select "call,skccnr=nr" \
+       --id skcc_members --contests skcc-wes,skcc-sks,skcc-qso-party --name "SKCC member numbers" -o skcc_members.yml
+   swift run mcl-lists convert --type MEMBERS --from csv feldhell.csv --select "CALLSIGN=call,FHC#=nr" --clean \
+       --id feldhell_members --contests feld-hell-sprint --name "Feld Hell Club member numbers" -o feldhell_members.yml
+   swift run mcl-lists check skcc_members.yml feldhell_members.yml
+   ```
+
+3. Soubor vyberte jako call history závodu: **Nový závod → Call history závodu**, nebo **Přiřadit závodu…** v
+   Nastavení → Závod → Call history. S `--contests` se seznam zapne jen v těchto závodech (viz
+   [call history](call-history.md)). Číslo (`1234T`, `77C`) vyplní pole `nr` i s příponou C/T/S.
+4. Chcete-li novější data, převod zopakujte; soubor se přepíše.
+
+`mcl-lists check` dál ohlásí značku pod dvěma čísly a značku s příponou `/SK` nebo `/EX` (bývalá značka); řádky
+nechte, nebo smažte.
 
 ### Seznam členů VRK
 
@@ -197,3 +225,32 @@ v UTF-8, se čte jako Windows-1250.
   sloupce v daném pořadí a pod danými jmény (`--select "Callsign=call,Number=nr"`; samotné `call` si jméno nechá).
   Tak se vynechají jména a adresy.
 - Řádek opakovaný slovo od slova zůstane jednou.
+- `--clean` (`MEMBERS`): čte klíčový sloupec jako volný text a nechá jen značky v něm: `OS2AD (ON2AD, OO2AD …)` dá tři
+  řádky se stejnými ostatními sloupci, `RESERVED`, `n/a` a prázdné buňky žádný.
+
+## Vlastní seznam oblastí EU PSK (EU PSK DX Contest)
+
+Kódy oblastí EU Area Evropského PSK klubu (`EU.OM.PM`, odesílané jako `EUOMPM`) jsou v klubovém souboru
+[euareas.xls](https://eupsk.club/documents/euareas.xls), který je © EPC, a proto **není součástí dat závodů**.
+Zveřejněná sada `eu_psk_areas` jen kontroluje tvar kódu (2-8 písmen nebo číslic). Chcete-li i názvy oblastí a seznam
+očekávaných kódů, sestavte sadu u sebe:
+
+1. Stáhněte `euareas.xls` a otevřete ho v Excelu nebo Numbers. Vyberte list **Europe** (záhlaví `Prefix`, `EPC Name`,
+   `Native Name`, souřadnice, `EPC Code`) a exportujte ho jako **CSV**. Nástroj `.xls` nečte.
+2. Převeďte ho:
+
+   ```bash
+   swift run mcl-lists epc-areas Europe.csv
+   ```
+
+   CSV se `;` mezi buňkami (český nebo německý export) potřebuje `--delimiter ';'`. Kód se zapíše bez teček
+   velkými písmeny (`EUOMPM`) a dalšími sloupci jsou `name` (EPC Name) a `prefix`. Řádek bez platného kódu (2-6
+   písmen nebo číslic) nebo s opakovaným kódem se vynechá a vypíše. Sedm a půl tisíce oblastí se převede a načte
+   za méně než vteřinu.
+3. Příkaz zapíše dva soubory do `~/Library/Application Support/MacContestLogger/local-multipliers/` (jinou složku
+   zvolí `MCL_DATA_DIR` nebo `--out-dir <složka>`): `eu_psk_areas.yml` (seznam, formát viz výše) a
+   `eu_psk_areas.yaml` (sada, `enumerable: true`). Restartujte program, nebo znovu otevřete závod.
+
+Složka `local-multipliers` obsahuje vaše vlastní sady násobičů. Program ji čte po zveřejněných sadách, takže sada se
+stejným id nahradí zveřejněnou; aktualizace dat závodů se jí nedotkne. Smažte oba soubory a vrátíte se ke zveřejněné
+sadě, která kontroluje jen tvar.

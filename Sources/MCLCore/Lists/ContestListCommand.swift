@@ -14,7 +14,8 @@ public enum ContestListCommand {
     Usage:
       mcl-lists convert --type CODES|MEMBERS --from csv|n1mm|eq|tsv <input> --id <id>
                         [--columns code,name] [--delimiter <char>] [--skip <lines>] [--select Header=column,…]
-                        [--contests <id,…>] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
+                        [--clean] [--contests <id,…>] [--name <name>] [--description <text>] [--source <url>] [--updated YYYY-MM-DD] [-o <out.yaml>]
+      mcl-lists epc-areas <euareas.csv> [--delimiter <char>] [--out-dir <folder>]
       mcl-lists export --to csv|n1mm <list.yaml> [-o <out>]
       mcl-lists check <list.yaml>…
     """
@@ -28,7 +29,10 @@ public enum ContestListCommand {
         var index = 1
         while index < argv.count {
             let arg = argv[index]
-            if arg.hasPrefix("-") && arg.count > 1 {
+            if arg == "--clean" {
+                options[arg] = "1"
+                index += 1
+            } else if arg.hasPrefix("-") && arg.count > 1 {
                 guard index + 1 < argv.count else { return Output(text: "", errors: "Missing value for \(arg)\n" + usage, code: 2) }
                 options[arg] = argv[index + 1]
                 index += 2
@@ -66,11 +70,30 @@ public enum ContestListCommand {
                 let list = try ContestListConverter.convert(try read(input), format: format, type: type, id: id,
                                                             metadata: metadata, columns: columns,
                                                             delimiter: delimiter, skip: skip,
-                                                            select: options["--select"].map(ContestListConverter.Selection.parse))
+                                                            select: options["--select"].map(ContestListConverter.Selection.parse),
+                                                            clean: options["--clean"] != nil)
                 let problems = list.problems()
                 let report = "\(list.entries.count) entries" + (problems.isEmpty ? "" : ", \(problems.count) problems:\n"
                     + problems.prefix(20).joined(separator: "\n"))
                 return try emit(list.yaml(), to: options["-o"], write: write, report: report)
+            case "epc-areas":
+                guard let input = positional.first else { return Output(text: "", errors: usage, code: 2) }
+                var delimiter: Character = ","
+                if let text = options["--delimiter"] {
+                    guard let parsed = delimiterCharacter(text) else {
+                        return Output(text: "", errors: "--delimiter takes one character (or tab)\n" + usage, code: 2)
+                    }
+                    delimiter = parsed
+                }
+                let result = try EpcAreas.convert(try read(input), delimiter: delimiter)
+                let directory = options["--out-dir"] ?? EpcAreas.defaultDirectory().path
+                try write(directory + "/" + EpcAreas.listFileName, result.list.yaml())
+                try write(directory + "/" + EpcAreas.setFileName, EpcAreas.setYaml())
+                var report = "\(result.list.entries.count) EU Areas written to \(directory)"
+                if !result.skipped.isEmpty {
+                    report += "\n\(result.skipped.count) rows skipped:\n" + result.skipped.prefix(20).joined(separator: "\n")
+                }
+                return Output(text: "", errors: report, code: 0)
             case "export":
                 guard let input = positional.first, let to = options["--to"] else { return Output(text: "", errors: usage, code: 2) }
                 let list = try ContestList.parse(try read(input))

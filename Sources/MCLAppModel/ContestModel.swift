@@ -131,7 +131,8 @@ public final class ContestModel {
             let clubLog: ClubLogCtyData? = clubLogDxcc && !imported ? cache.load() : nil
             var environment = ContestEnvironment.load(dataRoot: contestDataDir, dxccDir: dxcc,
                                                       fallbackDataRoot: fallback, clubLog: clubLog,
-                                                      overrides: overrides, userCty: imported ? userCty : nil)
+                                                      overrides: overrides, userCty: imported ? userCty : nil,
+                                                      localMultipliers: EpcAreas.localDirectory(dataDir: dataDir))
             if environment.dxcc != nil {
                 environment.dxccStamp = DxccDataStamp.current(
                     clubLogInUse: clubLog != nil, clubLogState: clubLog != nil ? cache.readState() : nil,

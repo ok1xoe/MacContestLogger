@@ -88,8 +88,8 @@ local copy, which you choose as an additional call history file (Settings → Co
 |---|---|---|---|
 | CWops | CWT (`callHistory: cwops_members.yml`) | `multipliers/cwops_members.yml` | see below |
 | DIG | DIG QSO Party HF and VHF, DIG Short Contests (`dig-qso-party-hf-cw`, `dig-qso-party-hf-ssb`, `dig-qso-party-vhf`, `dig-short-cw`, `dig-short-ssb`) | no | [see below](#the-dig-member-list) |
-| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | no | see below |
-| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | no | see below |
+| SKCC | Weekend Sprintathon (WES), Straight Key Sprint (SKS), QSO Party (`skcc-wes`, `skcc-sks`, `skcc-qso-party`) | no | [see below](#the-skcc-and-feld-hell-lists-built-locally) |
+| Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | no | [see below](#the-skcc-and-feld-hell-lists-built-locally) |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, straight key contest | no | [see below](#the-vrk-member-list) |
 | OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | no | [see below](#the-ok-qrp-club-member-list) |
 
@@ -110,8 +110,35 @@ swift run mcl-lists convert --type MEMBERS --from csv feldhell.csv --select "CAL
     --id feldhell_members --name "Feld Hell Club member numbers" -o feldhell_members.yml
 ```
 
-The Feld Hell list has a few rows that are not one call (`OS2AD (ON2AD, OO2AD …)`, `RESERVED`); `mcl-lists check`
-reports them, so you can fix or delete them by hand.
+### The SKCC and Feld Hell lists, built locally
+
+These two rosters are **not distributed** with MacContestLogger, neither in `contest-data/` nor in the app. Their
+publishers give no licence to redistribute the lists, and a member roster is personal data of the members. The
+contest definitions (`skcc-wes`, `skcc-sks`, `skcc-qso-party`, `feld-hell-sprint`) score correctly without any list:
+they recognise a member by the number typed in the exchange. A local list only **fills in the member number** after
+you type a call. You make it yourself, from the file the club publishes, and it stays on your computer.
+
+1. Download the roster (the `curl` lines above), or save the club's page as CSV.
+2. Convert it. `--clean` is for hand-kept rosters: a cell with several calls (`OS2AD (ON2AD, OO2AD …)`) becomes one
+   row per call with the same number, and a cell with no call (`RESERVED`, blank) leaves the row out. Without it, a
+   dirty row stays as it is and `mcl-lists check` reports it. The SKCC file is machine-made, so it needs no cleaning.
+
+   ```bash
+   swift run mcl-lists convert --type MEMBERS --from csv --delimiter '|' skcclist.txt --select "call,skccnr=nr" \
+       --id skcc_members --contests skcc-wes,skcc-sks,skcc-qso-party --name "SKCC member numbers" -o skcc_members.yml
+   swift run mcl-lists convert --type MEMBERS --from csv feldhell.csv --select "CALLSIGN=call,FHC#=nr" --clean \
+       --id feldhell_members --contests feld-hell-sprint --name "Feld Hell Club member numbers" -o feldhell_members.yml
+   swift run mcl-lists check skcc_members.yml feldhell_members.yml
+   ```
+
+3. Choose the file as the contest's call history: **Nový závod → Call history závodu** for the contest, or
+   **Přiřadit závodu…** in Settings → Contest → Call history. With `--contests` the list is turned on in those
+   contests only (see [call history](call-history.md#associating-a-file-with-contests-contest-lines)). The number
+   (`1234T`, `77C`) fills the `nr` field, with its C/T/S suffix.
+4. Run the conversion again when you want newer data; the file is replaced.
+
+`mcl-lists check` still reports a call that appears under two numbers and a call with a `/SK` or `/EX` suffix (a
+former call); keep or delete those rows as you like.
 
 ### The VRK member list
 
@@ -215,3 +242,33 @@ UTF-8 is read as Windows-1250.
   given order and under the given names (`--select "Callsign=call,Number=nr"`; a bare `call` keeps its name). Use
   it to leave out names and addresses.
 - A row repeated word for word is kept once.
+- `--clean` (`MEMBERS`): reads the key column as free text and keeps only the calls in it: `OS2AD (ON2AD, OO2AD …)`
+  gives three rows with the same other columns, `RESERVED`, `n/a` and blank cells give none.
+
+## A local EU PSK areas list (EU PSK DX Contest)
+
+The EU Area codes of the European PSK Club (`EU.OM.PM`, sent as `EUOMPM`) are listed in the club's
+[euareas.xls](https://eupsk.club/documents/euareas.xls), which is © EPC and so is **not part of the contest data**.
+The published `eu_psk_areas` set only checks the format of a code (2-8 letters or digits). To also have the area names
+and the list of expected codes, build the set locally:
+
+1. Download `euareas.xls` and open it in Excel or Numbers. Choose the sheet **Europe** (header cells `Prefix`,
+   `EPC Name`, `Native Name`, coordinates, `EPC Code`) and export it as **CSV**. The tool reads no `.xls` file.
+2. Convert it:
+
+   ```bash
+   swift run mcl-lists epc-areas Europe.csv
+   ```
+
+   A CSV with `;` between the cells (a Czech or German export) needs `--delimiter ';'`. The code is written without
+   dots, in capitals (`EUOMPM`), with `name` (EPC Name) and `prefix` as the other columns. A row without a valid code
+   (2-6 letters or digits) or with a repeated one is left out and listed. Seven and a half thousand areas convert and
+   load in under a second.
+3. The command writes two files into `~/Library/Application Support/MacContestLogger/local-multipliers/`
+   (`MCL_DATA_DIR` or `--out-dir <folder>` choose another folder): `eu_psk_areas.yml` (the list, format as
+   above) and `eu_psk_areas.yaml` (the set, `enumerable: true`). Restart the logger, or reopen the contest.
+
+The folder `local-multipliers` holds your own multiplier sets. The logger reads it after the published sets, so a
+set with the same id replaces the published one; the update of contest data never touches it. Delete the two files to
+return to the published, format-checking set.
+
