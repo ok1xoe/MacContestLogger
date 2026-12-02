@@ -145,6 +145,7 @@
       ]
     },
     {
+      "definitionId" : "qrp-fox-hunt",
       "id" : "qrp-fox-hunt-20261202",
       "intervals" : [
         {
@@ -158,8 +159,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
       "definitionId" : "weekly-phone-test",
@@ -237,6 +237,7 @@
       ]
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-20261202",
       "intervals" : [
         {
@@ -253,8 +254,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
       "definitionId" : "wednesday-mini-test",
@@ -291,6 +291,7 @@
       "templateDefinitionId" : "dx-serial"
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-na-20261203",
       "intervals" : [
         {
@@ -307,8 +308,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
       "id" : "walk-for-bacon-qrp-20261203",
@@ -382,6 +382,7 @@
       ]
     },
     {
+      "definitionId" : "skcc-skse",
       "id" : "skcc-sprint-europe-20261203",
       "intervals" : [
         {
@@ -395,10 +396,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
+      "definitionId" : "nccc-ft4-sprint",
       "id" : "nccc-ft4-sprint-20261204",
       "intervals" : [
         {
@@ -415,8 +416,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
       "definitionId" : "weekly-rtty-test",
@@ -439,6 +439,7 @@
       ]
     },
     {
+      "definitionId" : "qrp-fox-hunt",
       "id" : "qrp-fox-hunt-20261204",
       "intervals" : [
         {
@@ -452,8 +453,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
       "definitionId" : "nccc-sprint",
@@ -524,6 +524,7 @@
       "templateDefinitionId" : "dx-serial"
     },
     {
+      "definitionId" : "wake-up-qrp-sprint",
       "id" : "wake-up-qrp-sprint-20261205",
       "intervals" : [
         {
@@ -549,8 +550,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
       "definitionId" : "pro-cw",
@@ -644,6 +644,7 @@
       ]
     },
     {
+      "definitionId" : "naqcc-cw-sprint",
       "id" : "naqcc-cw-sprint-20261209",
       "intervals" : [
         {
@@ -660,10 +661,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-20261209",
       "intervals" : [
         {
@@ -680,10 +681,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-na-20261210",
       "intervals" : [
         {
@@ -700,8 +701,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
       "definitionId" : "arrl-10m",
@@ -826,6 +826,7 @@
       ]
     },
     {
+      "definitionId" : "4sqrp-second-sunday-sprint",
       "id" : "4-states-qrp-group-second-sunday-sprint-20261214",
       "intervals" : [
         {
@@ -839,10 +840,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
+      "definitionId" : "naqcc-cw-sprint",
       "id" : "naqcc-cw-sprint-20261216",
       "intervals" : [
         {
@@ -859,10 +860,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-20261216",
       "intervals" : [
         {
@@ -879,10 +880,10 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
+      "definitionId" : "vhf-uhf-ft8-activity",
       "id" : "vhf-uhf-ft8-activity-na-20261217",
       "intervals" : [
         {
@@ -899,8 +900,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "vhf-dx"
+      ]
     },
     {
       "id" : "walk-for-bacon-qrp-20261217",
@@ -1049,6 +1049,7 @@
       "templateDefinitionId" : "dx-serial"
     },
     {
+      "definitionId" : "skcc-sks",
       "id" : "skcc-sprint-20261223",
       "intervals" : [
         {
@@ -1062,8 +1063,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
       "definitionId" : "darc-xmas",
@@ -1206,6 +1206,7 @@
       "templateDefinitionId" : "dx-serial"
     },
     {
+      "definitionId" : "bogor-old-and-new-contest",
       "id" : "bogor-old-new-20261231",
       "intervals" : [
         {
@@ -1219,8 +1220,7 @@
           "retrievedOn" : "2026-12-02",
           "source" : "web-seed"
         }
-      ],
-      "templateDefinitionId" : "dx-serial"
+      ]
     },
     {
       "id" : "agb-new-year-snowball-20270101",

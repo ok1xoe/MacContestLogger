@@ -104,10 +104,10 @@
     }
   ],
   "templateLinks": [
-    { "templateId": "dx-serial", "names": ["QRP ARCI Topband Sprint", "Walk for the Bacon QRP Contest", "Run for the Bacon QRP Contest", "SKCC Sprint", "SKCC Sprint Europe", "QRP Fox Hunt", "Kalbar Contest", "Wake-Up! QRP Sprint", "ARS Spartan Sprint", "NAQCC CW Sprint", "4 States QRP Group Second Sunday Sprint", "AGB New Year Snowball Contest", "QCX Challenge", "Bogor Old and New Contest"] },
-    { "templateId": "vhf-dx", "names": ["VHF-UHF FT8 Activity Contest", "VHF-UHF FT8 Activity Contest-NA", "NCCC FT4 Sprint"] },
+    { "templateId": "dx-serial", "names": ["QRP ARCI Topband Sprint", "Walk for the Bacon QRP Contest", "Run for the Bacon QRP Contest", "Kalbar Contest", "ARS Spartan Sprint", "AGB New Year Snowball Contest", "QCX Challenge"] },
     { "templateId": "dx", "names": ["FT4 Field Day", "ARRL Kids Day"] }
   ],
+
   "definitionLinks": [
     { "definitionId": "9a-dx", "names": ["9A DX Contest"] },
     { "definitionId": "agcw-happy-new-year", "names": ["AGCW Happy New Year Contest"] },
@@ -159,6 +159,9 @@
     { "definitionId": "weekly-rtty-test", "names": ["Weekly RTTY Test"] },
     { "definitionId": "ww-pmc", "names": ["WW PMC Contest"] },
     { "definitionId": "wwsac", "names": ["Worldwide Sideband Activity Contest"] },
-    { "definitionId": "yota", "names": ["YOTA Contest"] }
+    { "definitionId": "yota", "names": ["YOTA Contest"] },
+    { "definitionId": "skcc-sks", "names": ["SKCC Sprint"] },
+    { "definitionId": "skcc-skse", "names": ["SKCC Sprint Europe"] },
+    { "definitionId": "vhf-uhf-ft8-activity", "names": ["VHF-UHF FT8 Activity Contest-NA"] }
   ]
 }
