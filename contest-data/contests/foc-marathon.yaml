@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: foc-marathon
 metadata:
   name: "FOC Marathon"
-  description: "CW on 160-10 m. Exchange: RST, exchange, name. Multipliers: DXCC country; continent bonus; exchange value. Score: qsoPoints+2*mult.countries+5*mult.continents. Enter the FOC member number (non-members 0000). The score does not include the band and special callsign bonuses. Each new country is worth 2 points and each new continent 5."
+  organizer: "First Class CW Operators Club (FOC)"
+  description: "CW operating event of FOC, from 2100 UTC Friday to 2100 UTC Sunday of the first full weekend in February, on 160-10 m. Exchange: RST and the FOC membership number (0000 for a non-member, who gives no points). One point per member worked per band; bonus points: 2 per new DXCC entity and 5 per new continent (the 5-band and 6-band bonuses and the doubled points of the HQ station are not modelled)."
   officialUrl: "https://www.g4foc.org/foc-marathon/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW]

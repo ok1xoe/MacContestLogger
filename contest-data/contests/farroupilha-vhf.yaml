@@ -3,36 +3,36 @@ requires: { engine: 2 }
 id: farroupilha-vhf
 metadata:
   name: "Farroupilha Contest VHF"
-  description: "CW, SSB and FM on 2 m. Exchange: RST, grid locator. Multipliers: worked 4-character gridsquares; worked station. Score: qsoPoints+mult.mult1*mult.calls. Each station worked on 2 m counts twice."
+  organizer: "HamPass"
+  description: "Contest of the state of Rio Grande do Sul on the fourth weekend of September (1800 UTC Saturday to 2359 UTC Sunday), 2 m FM simplex only, between stations located in the state. No exchange. 1 point per QSO, each station once during the whole contest. Multipliers: the different Rio Grande do Sul prefix groups of the worked calls (PY3, PU3, ZZ3, PP3 ...). Score = QSOs x prefix groups."
   officialUrl: "https://hampass.org/farroupilha-vhf"
+period: { startWeekday: SAT, startTime: "1800", durationHours: 30 }
 bands: [2m]
-modes: [CW, SSB, FM]
+modes: [FM]
 
 exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
-    - { id: grid, type: LOCATOR, source: FROM_STATION }
   received:
-    - { id: rst, type: RST, required: true }
-    - { id: grid, type: LOCATOR, required: true }
+    - { id: rst, type: RST, required: false }
 
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
-  total: "qsoPoints+mult.mult1*mult.calls"
+      # Only stations of Rio Grande do Sul (call area 3 of Brazil) count
+      - { when: { not: { callMatches: "^(P[P-Y]|Z[V-Z])3.*" } }, value: { fixed: 0 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * mult.prefixes"
 
 multipliers:
-  # Worked 4-character gridsquares
-  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
-  # 2 QSO points per QSO
-  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, bandWeights: { 2m: 2 } }
+  # Distinct Rio Grande do Sul prefix groups
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE, when: { callMatches: "^(P[P-Y]|Z[V-Z])3.*" } }
 
-dupe: { scope: PER_MODE }
+dupe: { scope: ONCE }
 
-cabrillo: { contestName: "CONCURSO-FARROUPILHA-VHF", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+cabrillo: { contestName: "CONCURSO-FARROUPILHA-VHF", sentOrder: [rst], receivedOrder: [rst] }
 ui:
-  entryOrder: [call, grid]
-  logColumns: [time, call, band, mode, rst, grid, points, mult]
+  entryOrder: [call]
+  logColumns: [time, call, band, mode, rst, points, mult]

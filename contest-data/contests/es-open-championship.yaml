@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: es-open-championship
 metadata:
   name: "ES Open Championship"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, serial number. Multipliers: prefix area. Score: QSO points times multipliers. Your own call area is not excluded from the prefix area multipliers."
+  organizer: "Estonian Radio Amateurs Union (ERAU)"
+  description: "HF championship on the third Saturday of April, 0500-0859 UTC, CW and SSB on 80 and 40 m. Exchange: RS(T) and a serial number that is continuous over the bands. Estonian stations work everybody, others only Estonian stations; Russia and Belarus do not count. A station may be worked once in CW and once in SSB in every full hour on each band. QSO points: CW 2, SSB 1. Multipliers: the Estonian prefix areas ES1-ES0 per band and mode (the own area counts). Score = QSO points x multipliers."
   officialUrl: "https://erau.ee/images/LL/ES-Open_rules.pdf"
 period: { durationHours: 4, sessions: { start: "0500", minutes: 60 } }
 bands: [80m, 40m]

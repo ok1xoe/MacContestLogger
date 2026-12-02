@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: balkan-hf
 metadata:
   name: "Balkan HF Contest"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, serial number. Multipliers: prefix: the first three characters of the call. Score: QSO points times multipliers. The prefix is the first three characters of the call (a slash counted as 0 in the rules is not replaced)."
+  organizer: "Bulgarian Federation of Radio Amateurs (BFRA)"
+  description: "Four-hour contest for stations of the Balkan countries (13:00-17:00 UTC on a Sunday in February), CW and SSB on 80 and 40 m. Exchange: RS(T) and a serial number that continues across bands and modes. A station counts once per band regardless of mode. QSO points: 1, a QRP station (/QRP) 2. Multipliers per band: the Balkan prefixes (first three characters of the call). Score = sum over the bands of QSO points x multipliers."
   officialUrl: "https://arabih.ba/wp-content/uploads/2022/01/Balkan-HF-Contest-2022-Rules.pdf"
 bands: [80m, 40m]
 modes: [CW, SSB]

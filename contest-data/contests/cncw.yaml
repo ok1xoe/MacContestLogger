@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: cncw
 metadata:
   name: "Concurso Nacional CW (CNCW)"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: province/SU; district; exchange value. Score: QSO points times multipliers. URE members outside Spain send SU, which counts as one multiplier. Your own call area is not excluded from the district multipliers."
+  organizer: "Union of Spanish Radio Amateurs (URE)"
+  description: "National CW contest, the third weekend of July: Saturday 1200-2259 UTC and Sunday 0500-1159 UTC (two periods, a station may be worked again in each period). CW on 80-10 m. Exchange: RST and the province code (EA4URE sends HQ, URE members abroad send SU). One point per QSO. Multipliers, once per band: provinces (not the own one), HQ, SU and call districts. Score = QSO points x multipliers."
   officialUrl: "https://concursos.ure.es/cncw/bases"
 period: { sessions: { start: "0000", minutes: 1440 } }
 bands: [80m, 40m, 20m, 15m, 10m]

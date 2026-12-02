@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: fists-sprint
 metadata:
   name: "FISTS Sprint"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, name, exchange, second exchange field. Multipliers: location; dummy to highlight members. Score: qsoPoints*mult.mult1."
+  organizer: "FISTS CW Club"
+  description: "CW sprint of the FISTS CW Club on 80-10 m (the Americas chapter ran four sprints a year). The club announced that the sprints are not continued in 2026; the exchange fields of this definition come from the original conversion and have not been compared with rules, which are no longer published."
   officialUrl: "https://fistsna.org/operating.php#sprints"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]
