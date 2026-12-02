@@ -42,6 +42,12 @@ its tooltip says so. When the calendar names a definition the application does n
 Many of the weekly and monthly sprints and tests of the calendar have a definition (for example the Weekly RTTY Test,
 K1USN Slow Speed Test, NCCC Sprint, Wednesday Mini-Test and PRO CW Contest), as have many national contests.
 
+The calendar tool (`mcl-calendar`) links an event to its definition when the name of the event, compared the way
+contest names are compared everywhere (case, punctuation, years and filler words do not matter), is exactly the name of
+one published definition. A name that two definitions share links nothing, and an explicit entry of `definitionLinks`
+in `sources.json` always wins. So a definition added to `contest-data/contests` is picked up by the next crawl without
+editing the links.
+
 ### A contest without a definition
 
 For the others, such as the SKCC sprints, the NAQCC sprints and the QRP fox hunts, the detail says that the program

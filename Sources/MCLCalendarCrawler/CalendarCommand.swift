@@ -20,10 +20,13 @@ public enum CalendarCommand {
         public var writeFile: (String, Data) throws -> Void
         public var transport: FetchTransport
         public var clock: FetchClock
+        /// The published definitions beside a data directory (`../contests`), to link events by name.
+        public var definitions: (String) -> [DefinitionName]
 
         public init(files: @escaping (String) -> CrawlerFiles, readFile: @escaping (String) throws -> Data,
                     writeFile: @escaping (String, Data) throws -> Void, transport: FetchTransport,
-                    clock: FetchClock) {
+                    clock: FetchClock, definitions: @escaping (String) -> [DefinitionName] = { _ in [] }) {
+            self.definitions = definitions
             self.files = files
             self.readFile = readFile
             self.writeFile = writeFile
@@ -132,7 +135,8 @@ public enum CalendarCommand {
         let fetcher = PoliteFetcher(transport: environment.transport, clock: environment.clock,
                                     state: FetchState.decode(stateData),
                                     minimumInterval: config.minimumIntervalSeconds ?? 5)
-        let crawler = CalendarCrawler(config: config, fetcher: fetcher, now: now)
+        let crawler = CalendarCrawler(config: config, fetcher: fetcher, now: now,
+                                      definitionNames: environment.definitions(dataDir))
         let result = await crawler.crawl(previous: previous, files: files)
         var summary = result.summary()
         if !result.requests.isEmpty {
@@ -161,7 +165,8 @@ public enum CalendarCommand {
         let text = String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
         let source = options["--source"] ?? defaultSeedSource
         // The seed never fetches: the fetcher is built over a transport that refuses every request.
-        let crawler = CalendarCrawler(config: config, fetcher: PoliteFetcher(transport: InertTransport()), now: now)
+        let crawler = CalendarCrawler(config: config, fetcher: PoliteFetcher(transport: InertTransport()), now: now,
+                                      definitionNames: environment.definitions(dataDir))
         let result = try crawler.seed(text, source: source, previous: previous)
         let summary = result.summary(title: "Contest calendar seed from \(config.source(source)?.name ?? source)")
         guard result.errors.isEmpty else {
