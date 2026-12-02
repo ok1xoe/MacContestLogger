@@ -67,6 +67,7 @@
     {
       "id": "contest", "label": "Závod", "state": "enable",
       "children": [
+        { "id": "contest.calendar", "label": "Kalendář závodů…", "state": "enable" },
         { "id": "contest.postcontest", "label": "Dodatečné zadání (papírový deník)", "state": "enable" },
         { "id": "contest.record", "label": "Nahrávat závod (zap / vyp)", "state": "enable" },
         { "id": "contest.none", "label": "Žádný (volné logování)", "state": "enable" }

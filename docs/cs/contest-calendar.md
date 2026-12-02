@@ -1,0 +1,64 @@
+# Kalendář závodů
+
+**Závod → Kalendář závodů…** otevře kalendář nadcházejících radioamatérských závodů: jejich termíny v UTC i v místním
+čase, pořadatele, odkaz na pravidla a, pokud pro závod MacContestLogger má definici, tlačítko, které pro něj připraví
+nový deník.
+
+Kalendář se zveřejňuje spolu s definicemi závodů (`contest-data/calendar/calendar.json` v repozitáři projektu) a
+před zveřejněním se kontroluje stejně jako definice (viz [Server závodů: návrh](contest-server.md)). Program si
+poslední stažený kalendář ukládá do své datové složky (`contest-calendar/`), takže okno funguje i bez připojení.
+
+## Okno
+
+- **Horní lišta**: přepínač **Kontrolovat kalendář závodů**, tlačítko **Zkontrolovat nyní** a výsledek poslední
+  kontroly (nebo kdy byl kalendář naposledy zkontrolován). Vpravo jsou tlačítka velikosti písma jako v každém okně.
+- **Filtry**: **Pásmo** (jedno pásmo nebo všechna), **Mód** (jeden druh provozu nebo všechny), **Období** (příštích
+  7, 30, 90 nebo 365 dní, nebo vše dopředu) a **Hledat** (část názvu, pořadatele, id události nebo id definice
+  závodu; na velikosti písmen a diakritice nezáleží).
+- **Seznam** (vlevo): závody, které ještě neskončily, seřazené podle začátku v UTC. Každý řádek ukazuje název,
+  začátek v UTC (`Z`), druhy provozu a pásma. Právě probíhající závod zůstává v seznamu až do konce.
+- **Detail** (vpravo) závodu vybraného v seznamu:
+  - **Termín (UTC)** a **Termín (místní čas, …)**: každá provozní perioda od začátku do konce, v UTC a v časovém
+    pásmu vašeho Macu;
+  - pořadatel, sponzor, jak se závod opakuje, pásma, druhy provozu, krátké shrnutí výměny a násobičů a verze
+    pravidel;
+  - **Zdroj**: odkud záznam pochází (například od pořadatelů závodu). Ukazuje se u každého závodu;
+  - **Otevřít pravidla** otevře stránku pravidel v prohlížeči;
+  - **Vytvořit závod** (viz níže).
+
+Pokud okno hlásí, že kalendář zatím není k dispozici, žádný kalendář ještě nebyl zveřejněn ani stažen.
+
+## Vytvoření závodu z kalendáře
+
+**Vytvořit závod** otevře obvyklé okno **Nový závod** s již vybranou definicí závodu a vyplněným začátkem a koncem
+(UTC). Zkontrolujte kategorie a odesílanou výměnu a okno potvrďte jako obvykle.
+
+Tlačítko je dostupné jen tehdy, když MacContestLogger pro závod definici má; jinak je šedé a jeho nápověda to
+vysvětlí. Pokud kalendář uvádí definici, kterou program ještě nemá, nabídne detail také **Aktualizovat definice
+z internetu**: spustí stejnou aktualizaci jako **Nástroje → Aktualizovat definice z internetu** (lokálně upravené
+definice zůstanou).
+
+## Upozornění na změny závodu
+
+Každá kontrola porovná uložený kalendář s novým. Když se u sledovaného závodu změní **termín** nebo **pravidla**
+(jejich odkaz, verze nebo kontrolní součet dokumentu pravidel), program vás upozorní:
+
+- oznámením nahoře v okně kalendáře (kliknutím se závod zobrazí, křížek oznámení skryje);
+- řádkem ve stavovém řádku hlavního okna;
+- řádkem ve zprávách programu v okně **Info**.
+
+Závod sledujete, když jeho definice patří otevřenému závodu nebo kterémukoli závodu v aktuální databázi. Změny
+závodů, které už skončily, se nehlásí, a první stažení (není s čím porovnat) žádná upozornění nevyvolá.
+
+Když se změnila pravidla sledovaného závodu, oznámení nabídne **Aktualizovat definice z internetu**: správci po
+přečtení nových pravidel definici upraví, takže může být zveřejněna novější.
+
+## Nastavení
+
+- **Kontrolovat kalendář závodů** (v okně kalendáře, standardně zapnuto): při spuštění se program na nový kalendář
+  zeptá nejvýš jednou denně. Server se ptá s ETagem uložené kopie, takže nezměněný kalendář se znovu nestahuje.
+  Přepínač se ukládá s ostatním nastavením.
+- **Zkontrolovat nyní** se zeptá hned, i když je přepínač vypnutý.
+
+Nepovedená kontrola (bez připojení, chyba serveru, soubor, který nejde přečíst) ponechá kalendář, který už máte.
+S nastavenou proměnnou prostředí `MCL_INERT_NETWORK` se nic nestahuje a okno ukazuje uloženou kopii.

@@ -25,7 +25,7 @@ public final class WindowsModel {
         "log", "defeditor", "profiles", "catLog", "rotator", "cwkeyboard", "cwreader", "digitalinterface", "waterfall",
         "digitalinterface2", "cwreader2", "waterfall2", "availMult2",
         "dxCluster", "bandmap", "availMult", "blacklist", "netstatus", "chat", "partner", "wsjtxdecodes", "hamqthLog",
-        "keyboards", "layouts", "rigGuide",
+        "keyboards", "layouts", "rigGuide", "calendar",
     ]).union(infoToolWindows)
 
     /// The info and tool windows: the Info window (`rate`), the goal editor and the goals from an
@@ -65,7 +65,7 @@ public final class WindowsModel {
         "window.propagation": "propagation", "window.bandnotes": "bandnotes", "window.simulator": "simulator",
         "mult.dxcc": "mult:dxcc", "mult.grid": "mult:grid", "mult.itu": "mult:itu", "mult.cq": "mult:cq",
         "mult.districts": "mult:districts", "mult.other": "mult:other", "mult.sections": "mult:sections",
-        "mult.gridmap": "gridmap", "so2r.keyboards": "keyboards",
+        "mult.gridmap": "gridmap", "so2r.keyboards": "keyboards", "contest.calendar": "calendar",
     ]
 
     /// Windows Kotlin never saves in `config.openWindows` (their `showXxx` flag starts `false`): `profiles`

@@ -103,6 +103,8 @@ public struct NetworkPorts: Sendable {
     public var fetchManual: ManualFetcher = NetworkPorts.inertManual
     /// The opt-in download of the published DX cluster list (Settings → DX Cluster); `nil` = nothing is downloaded.
     public var clusterList: (any DataFetcher)?
+    /// The download of the contest calendar (`ContestCalendarModel`); `nil` = nothing is downloaded.
+    public var contestCalendar: (any CalendarTransport)?
 
     /// The network services default to inert, so a test that passes only the spot ports opens nothing else.
     public init(makeSession: @escaping @Sendable (ClusterHooks) -> any ClusterSessionPort, http: any HttpGetter,
@@ -185,6 +187,7 @@ public struct NetworkPorts: Sendable {
         ports.discoverBrokers = BonjourBrokerBrowser.live
         ports.discoverTailscale = TailscaleClusterBrowser.live
         ports.clusterList = BoundedDataFetcher()
+        ports.contestCalendar = URLSessionCalendarTransport()
         ports.fetchManual = { url, format in await ManualDownloader().fetch(url, format: format) }
         return ports
     }()

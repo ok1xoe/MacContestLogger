@@ -79,7 +79,7 @@ import Testing
                                                   "so2r.swapTail", "so2r.swapLead", "so2r.winkeyer2", "so2r.so2vRepeat",
                                                   "so2r.twoKeyboards", "so2r.keyboards",
                                                   "so2r.voice1", "so2r.voice2"])
-        #expect(try children("contest") == ["contest.postcontest", "contest.record", "contest.none"])
+        #expect(try children("contest") == ["contest.calendar", "contest.postcontest", "contest.record", "contest.none"])
         #expect(try children("help") == ["help.docs", "help.shortcuts", "help.commands", "help.contestRules",
                                          "help.contestCalendar", "help.report", "help.errorLog", "help.dataFolder",
                                          "help.checkUpdates", "help.pdfManual", "help.htmlManual"])

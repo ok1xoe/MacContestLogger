@@ -314,7 +314,7 @@ import Testing
                                "callHistoryLookupEnabled", "callHistoryExtraFiles", "callHistoryShowUserInfo",
                                "colorOverrides", "fontFamily", "fixedFontFamily", "spotTooltips",
                                "digiRadioMode", "stationPerDatabase",
-                               "checkUpdatesAtStart", "catAutoConnect", "catConnectedAtQuit", "rigGuideShown", "accessibilityAnnouncements", "qtcSetup", "rotorSetup", "spectrumSetup", "so2rSetup", "builtinModemSetup", "windowSetup", "builtinModem",
+                               "checkUpdatesAtStart", "checkContestCalendar", "catAutoConnect", "catConnectedAtQuit", "rigGuideShown", "accessibilityAnnouncements", "qtcSetup", "rotorSetup", "spectrumSetup", "so2rSetup", "builtinModemSetup", "windowSetup", "builtinModem",
                                "rotors", "offset", "bidirectional",
                                "callHistoryFile", "functionKeyFiles", "firstSerial", "scpFile", "goalFile",
                                "civAddress", "pollRate", "reverseCw", "muteMicOnVoice", "subReceiverOn",

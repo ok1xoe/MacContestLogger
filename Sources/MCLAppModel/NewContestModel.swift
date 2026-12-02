@@ -155,6 +155,13 @@ public final class NewContestModel {
         prefill()
     }
 
+    /// Chooses a definition by id (the contest calendar's „Vytvořit závod"); an unknown id changes nothing.
+    public func select(id: String) {
+        guard !isEditing, id != selectedId, contests.contains(where: { $0.id == id }) else { return }
+        selectedId = id
+        prefill()
+    }
+
     public func category(_ key: String) -> String {
         form.category[key] ?? ""
     }

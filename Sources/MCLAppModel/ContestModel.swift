@@ -439,6 +439,20 @@ public final class ContestModel {
         return label ?? nil
     }
 
+    /// The definitions the contest calendar follows: the open contest's and those of the contests in the log
+    /// (read off the main thread).
+    public func followedDefinitionIds() async -> Set<String> {
+        var ids: Set<String> = []
+        if let id = definition?.id {
+            ids.insert(id)
+        }
+        let logged: [String]? = try? await database.handle.run { access in
+            try access.contests.listSummaries().map(\.definitionId)
+        }
+        ids.formUnion((logged ?? []).filter { !$0.isEmpty })
+        return ids
+    }
+
     /// Kotlin `contestBrowserRows()`, read once off the main thread.
     public func browserRows() async -> [ContestBrowserRow] {
         let store: ConfigStore = config.store

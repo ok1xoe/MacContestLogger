@@ -274,6 +274,8 @@ public final class AppModel {
     @ObservationIgnored public internal(set) var grabList: GrabListModel!
     /// Tools / Help → check for a new program version.
     @ObservationIgnored public internal(set) var updates: UpdateCheckModel!
+    /// The contest calendar window and its daily check.
+    @ObservationIgnored public internal(set) var contestCalendar: ContestCalendarModel!
     /// Program announcements for blind operators (VoiceOver).
     @ObservationIgnored public internal(set) var announcements: AnnouncementsModel!
     /// The CQ repeat loop of the main entry window.

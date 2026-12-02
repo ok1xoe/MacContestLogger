@@ -1,0 +1,66 @@
+# Contest calendar
+
+**Závod → Kalendář závodů…** opens a calendar of the amateur radio contests ahead: their dates in UTC and in your
+local time, the organiser, a link to the rules and, when MacContestLogger has a definition for the contest, a button
+that prepares a new log for it.
+
+The calendar is published with the contest definitions (`contest-data/calendar/calendar.json` in the project
+repository) and reviewed before it is published, the same way as the definitions are (see
+[Contest server: design](contest-server.md)). The application keeps the last calendar it downloaded in its data
+folder (`contest-calendar/`), so the window works offline too.
+
+## The window
+
+- **Top bar**: the **Kontrolovat kalendář závodů** switch, the **Zkontrolovat nyní** button and the result of the
+  last check (or when the calendar was last checked). The font size buttons are on the right, as in every window.
+- **Filters**: **Pásmo** (one band or all), **Mód** (one mode or all), **Období** (the next 7, 30, 90 or 365 days,
+  or everything ahead) and **Hledat** (a part of the name, the organiser, the event id or the contest definition id;
+  letter case and diacritics do not matter).
+- **List** (left): the contests that are not over yet, sorted by their start in UTC. Each row shows the name, the UTC
+  start (`Z`), the modes and the bands. A contest that is running now stays in the list until it ends.
+- **Detail** (right), for the contest chosen in the list:
+  - **Termín (UTC)** and **Termín (místní čas, …)**: every operating period, start to end, in UTC and in the time
+    zone of your Mac;
+  - the organiser, the sponsor, how the contest repeats, bands, modes, a short summary of the exchange and the
+    multipliers, and the version of the rules;
+  - **Zdroj**: where the entry comes from (for example the contest organisers). It is shown for every contest;
+  - **Otevřít pravidla** opens the rules page in the browser;
+  - **Vytvořit závod** (see below).
+
+If the window says the calendar is not available yet, no calendar has been published or downloaded so far.
+
+## Creating a contest from the calendar
+
+**Vytvořit závod** opens the usual **Nový závod** window with the contest's definition already chosen and its start
+and end (UTC) filled in. Check the categories and the sent exchange and confirm the window as usual.
+
+The button is available only when MacContestLogger has a definition for the contest; otherwise it is greyed out and
+its tooltip says so. When the calendar names a definition the application does not have yet, the detail also offers
+**Aktualizovat definice z internetu**: it runs the same update as **Nástroje → Aktualizovat definice z internetu**
+(locally edited definitions are kept).
+
+## Alerts when a contest changes
+
+Every check compares the stored calendar with the new one. When the **dates** or the **rules** (their link, version
+or the checksum of the rules document) change for a contest you follow, the application tells you:
+
+- a notice at the top of the calendar window (click it to show the contest; the cross hides it);
+- a line in the status bar of the main window;
+- a line in the program messages of the **Info** window.
+
+You follow a contest when its definition is the one of the open contest or of any contest in the current database.
+Changes of contests that are already over are not reported, and the first download (with nothing to compare) raises
+no alerts.
+
+When the rules of a followed contest changed, the notice offers **Aktualizovat definice z internetu**: the
+maintainers adjust a definition after reading new rules, so a newer definition may be published.
+
+## Settings
+
+- **Kontrolovat kalendář závodů** (in the calendar window, on by default): at start the application asks for a new
+  calendar at most once a day. The server is asked with the ETag of the stored copy, so an unchanged calendar is not
+  downloaded again. The switch is saved with the other settings.
+- **Zkontrolovat nyní** asks at once, also when the switch is off.
+
+A failed check (no connection, a server error, a file that cannot be read) keeps the calendar you already have.
+With the `MCL_INERT_NETWORK` environment variable set, nothing is downloaded and the window shows the stored copy.

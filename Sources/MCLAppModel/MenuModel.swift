@@ -16,7 +16,7 @@ public final class MenuModel {
     /// contest recording and radio tool windows, the spot windows, the network windows and the info and tool windows).
     public static let implementedActions: Set<String> = [
         "contest.new", "contest.open", "contest.setup", "contest.rescore", "contest.none", "database.new", "database.open",
-        "window.log", "settings.exportCabrillo", "settings.export", "settings.downloadScp", "contest.postcontest",
+        "window.log", "contest.calendar", "settings.exportCabrillo", "settings.export", "settings.downloadScp", "contest.postcontest",
         "settings.import", "settings.merge", "settings.exportEdi", "settings.exportOther", "settings.exportByBand", "settings.exportFormatted", "settings.print",
         "database.refillDxcc", "database.updateClubLogDxcc", "contest.updateCallHistory", "contest.updateDefinitions", "contest.editor",
         "settings.profiles", "settings.open", "contest.record", "window.catlog", "window.rotator",

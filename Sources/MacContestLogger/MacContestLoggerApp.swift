@@ -150,6 +150,11 @@ struct MacContestLoggerApp: App {
             HamQthLogWindowView(host: host)
         }
 
+        // The contest calendar (Contest → „Kalendář závodů…"), reopened from `config.openWindows`.
+        toolWindow("Kalendář závodů", id: ContestCalendarWindowView.id, size: CGSize(width: 900, height: 560)) {
+            ContestCalendarWindowView(host: host)
+        }
+
         infoToolScenes
 
         // The windows of the window plugins (`plugin:<plugin>/<window>`): one group keyed by the window key, opened
