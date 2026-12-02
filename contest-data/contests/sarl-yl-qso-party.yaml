@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: sarl-yl-qso-party
 metadata:
   name: "SARL YL QSO Party"
-  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Bo Karoo Amateur Radio Club (SARL)"
+  description: "One-hour party on 40 m on the first Saturday of March and on National Women's Day, 9 August (14:00-15:00 UTC): CW and phone. Exchange: RS(T) and YL or OM. QSO points: YL with YL 6, YL with OM 3, OM with OM 2; a YL station working a DX station (outside South Africa) scores 7, or 10 when the DX station is a YL. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [40m]
 modes: [CW, SSB]

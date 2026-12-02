@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: north-dakota-qso-party
 metadata:
   name: "North Dakota QSO Party (NDQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: county for all stations; state and province for in-state stations. Score: QSO points times multipliers."
-  officialUrl: "https://www.ndarrlsection.com"
-bands: [80m, 40m, 20m, 15m, 10m]
+  organizer: "ARRL North Dakota Section"
+  description: "24 hours in April (1800 UTC Saturday to 1800 UTC Sunday): CW, phone (SSB, FM) and digital (RTTY, PSK; no FT8) on 160-10 m (no WARC bands), 6 m and 2 m. Exchange: RS(T) and county (North Dakota stations), state/province or DX (other stations). North Dakota stations work everybody, other stations work North Dakota stations only. 1 point per QSO. Multipliers, once over the whole contest: the 53 North Dakota counties for stations outside North Dakota; counties, other states (DC included), Canadian provinces and territories for North Dakota stations (DX counts for points only). Score = QSO points x multipliers. A station is worked once per band and mode."
+  officialUrl: "https://ndarrlsection.com/2026/2026_nd_qsp_party_rules.pdf"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY, PSK]
 
 exchange:
@@ -32,9 +33,9 @@ scoring:
 
 multipliers:
   # County multiplier for all stations
-  - { id: mult1, set: open_codes, from: exch, scope: PER_MODE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ADM|BLL|BOT|BOW|BRK|BRN|BSN|BUR|CAV|CSS|DIK|DIV|DUN|EDY|EMN|FOS|GFK|GNT|GNV|GRG|HET|KDR|LMR|LOG|MCH|MCI|MCK|MCL|MCR|MRL|MTN|NEL|OLR|PBA|PRC|REN|RLD|RMY|ROL|RSM|SGT|SIX|SLP|SRN|STK|STL|STN|TRL|TWR|WLH|WLM|WLS|WRD)$).*" } } }
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ADM|BLL|BOT|BOW|BRK|BRN|BSN|BUR|CAV|CSS|DIK|DIV|DUN|EDY|EMN|FOS|GFK|GNT|GNV|GRG|HET|KDR|LMR|LOG|MCH|MCI|MCK|MCL|MCR|MRL|MTN|NEL|OLR|PBA|PRC|REN|RLD|RMY|ROL|RSM|SGT|SIX|SLP|SRN|STK|STL|STN|TRL|TWR|WLH|WLM|WLS|WRD)$).*" } } }
   # State and province multiplier for in-state stations
-  - { id: mult2, set: north_dakota_qso_party_areas, from: exch, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE] } }
+  - { id: mult2, set: north_dakota_qso_party_areas, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE], fieldMatches: { field: exch, regex: "^[A-Z]{2}$" } } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

@@ -3,10 +3,11 @@ requires: { engine: 2 }
 id: south-carolina-qso-party
 metadata:
   name: "South Carolina QSO Party (SCQP)"
-  description: "CW, SSB, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: (qsoPoints*mult.mult1)+mult.calls*250."
+  organizer: "Columbia Amateur Radio Club (with the Swamp Fox Contest Group and York County ARS)"
+  description: "11 hours on the fourth Saturday of February (1500-0159 UTC): CW, phone and digital on 160-2 m (no WARC bands). Exchange: RS(T) and county (South Carolina stations), state/province or DX (other stations). South Carolina stations work everybody, other stations work South Carolina stations only. QSO points: 2 for a QSO with a South Carolina station, 4 for a South Carolina station working outside the state. Multipliers, once per band and mode: the 46 South Carolina counties for stations outside the state; counties, US states (DC included) and Canadian provinces for South Carolina stations (DX counts for points only). Score = QSO points x multipliers + bonus points per band and mode for the bonus stations W4CAE (350), WW4SF (250) and K4YTZ (250). Not modelled: one multiplier per county activated by expeditions and mobiles; all digital modes count as one mode for dupes."
   officialUrl: "https://scqso.com/"
-bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
-modes: [CW, SSB, RTTY, PSK]
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
+modes: [CW, SSB, RTTY, PSK, FT8, FT4]
 
 exchange:
   sent:
@@ -30,14 +31,20 @@ scoring:
       - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }] }, value: { fixed: 4 } }
       # All other valid QSO give 2 points
       - { when: {}, value: { fixed: 2 } }
-  total: "(qsoPoints*mult.mult1)+mult.calls*250"
+  bonuses:
+    # bonus stations, once per band and mode (a mobile bonus station counts once whatever its county)
+    - { id: w4cae, when: { callMatches: "^W4CAE(/.*)?$" }, value: { fixed: 350 }, scope: PER_BAND_MODE }
+    - { id: ww4sf, when: { callMatches: "^WW4SF(/.*)?$" }, value: { fixed: 250 }, scope: PER_BAND_MODE }
+    - { id: k4ytz, when: { callMatches: "^K4YTZ(/.*)?$" }, value: { fixed: 250 }, scope: PER_BAND_MODE }
+  total: "qsoPoints*multTotal+bonusPoints"
 
 multipliers:
   # County multiplier for out-of-state stations State/province multiplier for in-state stations
-  - { id: mult1, set: south_carolina_qso_party_areas, from: exch, scope: PER_MODE, when: { sentMatches: { field: exch, regex: "^\\w\\w$" } } }
-  - { id: mult1_v2, countsAs: mult1, set: south_carolina_qso_party_areas_2, from: exch, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  - { id: mult1, set: south_carolina_qso_party_areas, from: exch, scope: PER_BAND_MODE, when: { sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  # South Carolina stations also count each South Carolina county (the state set counts the home state once)
+  - { id: mult3, set: open_codes, from: exch, scope: PER_BAND_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } }, dxccIn: [K], fieldMatches: { field: exch, regex: "^[A-Z]{4}$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: south_carolina_qso_party_areas_2, from: exch, scope: PER_BAND_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
   # Bonus stations
-  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND, when: { callMatches: ".*(?:^(W4CAE|WW4SF|K4YTZ)$).*" } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

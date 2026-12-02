@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: arizona-qso-party
 metadata:
   name: "Arizona QSO Party (AZQP)"
-  description: "CW and SSB on 160-10 m. Exchange: RST, exchange. Multipliers: county for out-of-state stations; state and province for in-state stations; DXCC country. Score: qsoPoints*(mult.mult1+mult.mult2+mult.countries)."
+  organizer: "Arizona QSO Party committee"
+  description: "14-hour contest on the second Saturday of October (1500-0500 UTC): CW and phone on 160-10 m (no WARC bands). Exchange: RS(T) and county (Arizona stations), state/province (other W/VE) or DXCC prefix (DX). Arizona stations work everybody, other stations work Arizona stations only. QSO points: CW 2, phone 1. Multipliers: Arizona counties for stations outside Arizona (once per band and mode); US states, Canadian provinces and DXCC countries for Arizona stations (once per mode). Score = QSO points x multipliers + 100 bonus points once for a QSO with K7A."
   officialUrl: "https://www.azqp.org/rules"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -30,7 +31,10 @@ scoring:
       - { when: { mode: CW }, value: { fixed: 2 } }
       # All other QSO give one point
       - { when: {}, value: { fixed: 1 } }
-  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries)"
+  bonuses:
+    # one-time bonus for a QSO with K7A on any band or mode
+    - { id: k7a, when: { callMatches: "^K7A$" }, value: { fixed: 100 }, scope: ONCE }
+  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries)+bonusPoints"
 
 multipliers:
   # County multiplier for out-of-state stations

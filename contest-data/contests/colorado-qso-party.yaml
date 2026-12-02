@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: colorado-qso-party
 metadata:
   name: "Colorado QSO Party (COQP)"
-  description: "CW, SSB and FM on 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all; state/Province for in-state stations. Score: QSO points times multipliers. Log county line stations as multiple QSO. Note: Bonus county multipliers points for mobile stations are not supported."
+  organizer: "Grand Mesa Contesters of Colorado"
+  description: "Second Saturday in September, 14 hours (1400-0359 UTC): CW and phone (SSB, AM, FM) on 80-10 m, 6 m and 2 m. Exchange: RS(T) and county (Colorado stations), state/province or DX (other stations). Colorado stations work everybody, other stations work Colorado stations only. 2 points per QSO. Multipliers, once per mode: Colorado counties for stations outside Colorado; Colorado counties, US states, Canadian provinces and one DX multiplier for Colorado stations. Score = QSO points x multipliers. Not modelled: 500 bonus points per county activated by Colorado mobile and portable stations (15 QSOs per county)."
   officialUrl: "https://coloradoqsoparty.org/getting-started/rules"
 bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM]

@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: foc-bw-qso-party
 metadata:
-  name: "FOC BW QSO Party"
-  description: "CW on 160-10 m. Exchange: RST, name, exchange. Score: QSO points, no multipliers."
+  name: "Bill Windle QSO Party (BWQP)"
+  organizer: "First Class CW Operators' Club (FOC)"
+  description: "Activity day held twice a year in memory of Bill Windle, G8VG (24 hours, 0000-2359 UTC): CW on all bands except the WARC bands, calling CQ BW. Exchange: RST, name and FOC number (non-members send RST and name only). The sponsor ranks stations by the number of QSOs and asks for no log; here every QSO scores 1 point and there are no multipliers."
   officialUrl: "https://g4foc.org/qsoparty"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW]

@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: minnesota-qso-party
 metadata:
   name: "Minnesota QSO Party (MNQP)"
-  description: "CW and SSB on 160-10 m. Exchange: exchange, second exchange field. Multipliers: county for all; state and province for in-state stations. Score: QSO points times multipliers."
+  organizer: "Minnesota QSO Party committee (W0AA)"
+  description: "First Saturday of February, 10 hours (1400-2359 UTC): CW and phone on 160-10 m (no WARC bands). Exchange: first name and county (Minnesota stations), state/province (other W/VE) or DX. Minnesota stations work everybody, other stations work Minnesota stations only. QSO points (rules of 2027): CW 3, phone 2. Multipliers, once per mode: the 87 Minnesota counties for stations outside Minnesota; US states, DC, Canadian provinces and territories and one DX multiplier for Minnesota stations (counties no longer count for them). Score = QSO points x multipliers. A station is worked once per band and mode, a Minnesota mobile or rover once per county."
   officialUrl: "https://www.w0aa.org/mnqp-rules"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -26,16 +27,19 @@ scoring:
       # Non-US and out-of-state stations are invalid for out-of-state stations
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch2, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { mode: CW }, value: { fixed: 3 } }
       - { when: {}, value: { fixed: 2 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
   # County multiplier for all
-  - { id: mult1, set: open_codes, from: exch2, scope: ONCE, when: { fieldMatches: { field: exch2, regex: ".*(?:^(AIT|ANO|BEC|BEL|BEN|BIG|BLU|BRO|CAS|CHP|CHS|CLA|CLE|COO|COT|CRL|CRO|CRV|DAK|DOD|DOU|FAI|FIL|FRE|GOO|GRA|HEN|HOU|HUB|ISA|ITA|JAC|KIT|KNB|KND|KOO|LAC|LAK|LES|LIN|LKW|LYO|MAH|MCL|MEE|MIL|MOR|MOW|MRS|MRT|MUR|NIC|NOB|NOR|OLM|OTT|PEN|PIN|PIP|POL|POP|RAM|RDL|RDW|REN|RIC|ROC|ROS|SCO|SHE|SIB|STE|STL|STR|STV|SWI|TOD|TRA|WAB|WAD|WAT|WIL|WIN|WRI|WSC|WSH|YEL)$).*" } } }
+  - { id: mult1, set: open_codes, from: exch2, scope: PER_MODE, when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, fieldMatches: { field: exch2, regex: ".*(?:^(AIT|ANO|BEC|BEL|BEN|BIG|BLU|BRO|CAS|CHP|CHS|CLA|CLE|COO|COT|CRL|CRO|CRV|DAK|DOD|DOU|FAI|FIL|FRE|GOO|GRA|HEN|HOU|HUB|ISA|ITA|JAC|KIT|KNB|KND|KOO|LAC|LAK|LES|LIN|LKW|LYO|MAH|MCL|MEE|MIL|MOR|MOW|MRS|MRT|MUR|NIC|NOB|NOR|OLM|OTT|PEN|PIN|PIP|POL|POP|RAM|RDL|RDW|REN|RIC|ROC|ROS|SCO|SHE|SIB|STE|STL|STR|STV|SWI|TOD|TRA|WAB|WAD|WAT|WIL|WIN|WRI|WSC|WSH|YEL)$).*" } } }
   # State and province multiplier for in-state stations
-  - { id: mult2, set: minnesota_qso_party_areas, from: exch2, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, fieldMatches: { field: exch2, regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IA|IN|KS|KY|LA|ME|MD|MA|MI|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)$).*" } } }
+  - { id: mult2, set: minnesota_qso_party_areas, from: exch2, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, fieldMatches: { field: exch2, regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IA|IN|KS|KY|LA|ME|MD|MA|MI|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)$).*" } } }
+  # Minnesota counts as one of the states for Minnesota stations
+  - { id: mult3, set: open_codes, from: exch2, key: "'MN'", scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K], fieldMatches: { field: exch2, regex: "^[A-Z]{3}$" } } }
 
-dupe: { scope: PER_BAND_MODE, byField: exch }
+dupe: { scope: PER_BAND_MODE, byField: exch2 }
 
 cabrillo: { contestName: "MN-QSO-PARTY", sentOrder: [name, exch], receivedOrder: [exch, exch2] }
 ui:

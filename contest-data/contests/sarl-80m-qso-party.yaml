@@ -2,7 +2,8 @@ schemaVersion: 1
 id: sarl-80m-qso-party
 metadata:
   name: "SARL 80m QSO Party"
-  description: "SSB on 80 m. Exchange: RS, serial number, exchange. Score: QSO points, no multipliers."
+  organizer: "Durban Amateur Radio Club (SARL)"
+  description: "3-hour phone party on the first Thursday of April and of October (17:00-20:00 UTC), SSB on 80 m (3603-3650 and 3703-3800 kHz). Exchange: RS and the operator's name. QSO points: 10 for a station in South Africa, 15 for a station outside South Africa. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [80m]
 modes: [SSB]
@@ -10,12 +11,10 @@ modes: [SSB]
 exchange:
   sent:
     - { id: rst, type: RS, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
-    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: name, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RS, required: true }
-    - { id: nr, type: SERIAL, required: true }
-    - { id: exch, type: TEXT, required: false }
+    - { id: name, type: TEXT, required: true }
 
 scoring:
   qsoPoints:
@@ -28,7 +27,7 @@ scoring:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "SARL-80M-QP", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+cabrillo: { contestName: "SARL-80M-QP", sentOrder: [rst, name], receivedOrder: [rst, name] }
 ui:
-  entryOrder: [call, nr, exch]
-  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]
+  entryOrder: [call, name]
+  logColumns: [time, call, band, mode, rst, name, points, mult]

@@ -2,7 +2,8 @@ schemaVersion: 1
 id: mississippi-qso-party
 metadata:
   name: "Mississippi QSO Party (MSQP)"
-  description: "CW, SSB, RTTY, FT4 and FT8 on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county; grid. Score: QSO points times multipliers."
+  organizer: "ARRL Mississippi Section (Vicksburg Amateur Radio Club)"
+  description: "Saturday in early April, 12 hours (1400-0200 UTC): CW, SSB, RTTY and FT4/FT8 on 160-2 m. Exchange: RS(T) and county (Mississippi stations), state/province or country (other stations); FT4/FT8 stations send a grid square instead. Stations outside Mississippi work Mississippi stations only. QSO points: SSB 1, CW, RTTY and FT4/FT8 2. Multipliers, once regardless of band and mode: the 82 Mississippi counties and the nine Mississippi grid squares (EM41-44, EM50-54) worked on FT4/FT8. Score = QSO points x multipliers. This definition is for stations outside Mississippi."
   officialUrl: "https://arrlmiss.org/mississippi-qso-party/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, RTTY, FT4, FT8]

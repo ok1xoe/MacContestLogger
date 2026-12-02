@@ -2,8 +2,9 @@ schemaVersion: 1
 id: maine-qso-party
 metadata:
   name: "Maine QSO Party (MEQP)"
-  description: "CW, SSB and FM on 160-10 m. Exchange: RST, exchange. Multipliers: county for all; state, and province for all; DXCC country. Score: QSO points times multipliers."
-  officialUrl: "http://www.ws1sm.com/Images/Maine_QSO_Party_Rules.pdf"
+  organizer: "Wireless Society of Southern Maine (WSSM)"
+  description: "24 hours in late September (1200 UTC Saturday to 1200 UTC Sunday): CW and phone (SSB, FM, AM) on 160-10 m (no WARC bands). Exchange: RS(T) and county (Maine stations), state/province (other W/VE) or DX. 2 points per QSO with a Maine station, 1 point otherwise. Multipliers, once per band and mode and the same for everybody: Maine counties (16), US states (DC counts as MD), Canadian provinces (NF and LB count separately) and DXCC entities. Score = QSO points x multipliers. A station is worked once per band and mode."
+  officialUrl: "http://www.ws1sm.com/MEQP.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, FM]
 

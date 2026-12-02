@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: hawaii-qso-party-hawaii-stations
 metadata:
   name: "Hawaii QSO Party (HIQP) — Hawaii stations"
-  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, exchange. Multipliers: district/state/province; DXCC country. Score: QSO points times multipliers."
+  organizer: "Hawaii QSO Party committee"
+  description: "36-hour contest in late August: CW, SSB and digital on 160-10 m (no WARC bands). Exchange: RS(T) and island/district (Hawaii stations), state/province (other W/VE) or DX. Hawaii stations work everybody. QSO points: SSB 2, CW and digital 3. Multipliers, once over the whole contest: the 14 Hawaii districts, US states (DC included), Canadian provinces and DXCC entities. Score = QSO points x multipliers. This definition is for stations in Hawaii."
   officialUrl: "https://www.hawaiiqsoparty.org/rules-page"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY]

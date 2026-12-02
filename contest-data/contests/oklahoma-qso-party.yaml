@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: oklahoma-qso-party
 metadata:
   name: "Oklahoma QSO Party (OKQP)"
-  description: "CW, SSB, FM and RTTY on 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: county for all stations; exchange value; DXCC country. Score: QSO points times multipliers."
+  organizer: "Oklahoma QSO Party committee (K5CM)"
+  description: "19 hours in March (1400-0200 UTC Saturday and 1400-2200 UTC Sunday): CW, phone and digital (PSK, RTTY, JS8; no FT8/FT4) on 80-10 m, 6 m and 2 m. Exchange: RS(T) and county (Oklahoma stations), state/province or DXCC prefix (other stations). Oklahoma stations work everybody, other stations work Oklahoma stations only. QSO points: phone 2, CW and digital 3. Multipliers, once regardless of band and mode: the 77 Oklahoma counties for stations outside Oklahoma; counties, US states (DC counts as MD), Canadian provinces and DXCC countries for Oklahoma stations. Score = QSO points x multipliers. Not modelled: 500 bonus points per county for Oklahoma mobile stations with at least 10 QSOs."
   officialUrl: "http://k5cm.com/okqp.htm"
-bands: [80m, 40m, 20m, 15m, 10m, 6m]
+bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY]
 
 exchange:

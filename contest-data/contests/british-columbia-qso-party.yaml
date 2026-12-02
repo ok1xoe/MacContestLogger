@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: british-columbia-qso-party
 metadata:
   name: "British Columbia QSO Party (BCQP)"
-  description: "CW and SSB on 160-10 m. Exchange: RST, exchange. Multipliers: british Columbia districts for all; states and provinces for in-state stations; worked station. Score: qsoPoints*(mult.mult1+mult.mult2)+mult.calls*20."
+  organizer: "Orca DX and Contest Club"
+  description: "Weekend in early February in two segments (12 hours from 1600 UTC Saturday and 8 hours from 1600 UTC Sunday): CW and phone on 160-10 m (no WARC bands). Exchange: RS(T) and electoral district (BC stations), state/province or DX (other stations). BC stations work everybody, other stations work BC stations only. QSO points: phone 2, CW 4. Multipliers, once per band and mode: BC federal electoral districts; BC stations also count Canadian provinces and US states. Score = QSO points x multipliers + 20 bonus points for each QSO with VA7ODX (per band and mode)."
   officialUrl: "http://www.orcadxcc.org/bcqp_rules.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]

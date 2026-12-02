@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: zs1-qso-party
 metadata:
   name: "ZS1 QSO Party"
-  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Cape Town Amateur Radio Club"
+  description: "One-hour party on 40 m on the last Sunday of July (16:00-17:00 UTC), CW and SSB. Exchange: RS(T) and provincial or country abbreviation. QSO points: a ZS1 station scores 1 for a QSO with another ZS1 station and 2 for a QSO with other ZS call areas or Southern African countries; other stations score 2 for a QSO with ZS1 and 1 for any other; each ZS1 club station (ZS1CT, ZS1OAR, ZS1WRC, ZS1WK, ZS1BAK) is worth 5 points. One contact per station. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [40m]
 modes: [CW, SSB]
@@ -22,7 +23,7 @@ scoring:
     default: 0
     rules:
       # QSO with bonus station is 5 points
-      - { when: { callMatches: ".*(?:^(ZS1CT|ZS1OAR|ZS1WRC|ZS1BAK)).*" }, value: { fixed: 5 } }
+      - { when: { callMatches: ".*(?:^(ZS1CT|ZS1OAR|ZS1WRC|ZS1WK|ZS1BAK)).*" }, value: { fixed: 5 } }
       # ZS1 to ZS1 is 1 point
       - { when: { ownPrefixAreaMatches: ".*(?:ZS.1).*", prefixAreaMatches: ".*(?:ZS.1).*" }, value: { fixed: 1 } }
       # ZS1 to other is 2 points
@@ -33,7 +34,7 @@ scoring:
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints"
 
-dupe: { scope: PER_MODE }
+dupe: { scope: PER_BAND }
 
 cabrillo: { contestName: "ZS1-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
 ui:

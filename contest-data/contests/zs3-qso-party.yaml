@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: zs3-qso-party
 metadata:
   name: "ZS3 QSO Party"
-  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Northern Cape Amateur Radio Club"
+  description: "One-hour party on 40 m on the third Sunday of May (14:00-15:00 UTC), CW and SSB. Exchange: RS(T) and provincial or country abbreviation. QSO points: a ZS3 station scores 1 for a QSO with another ZS3 station and 2 for a QSO with other ZS call areas or Southern African countries; other stations score 2 for a QSO with ZS3 and 1 for any other; each ZS3 club station (ZS3NC, ZS3FLY, ZR3VDK, ZS3KBY) is worth 5 points. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [40m]
 modes: [CW, SSB]
@@ -22,7 +23,7 @@ scoring:
     default: 0
     rules:
       # QSO with bonus station is 5 points
-      - { when: { callMatches: ".*(?:^(ZS3NC|ZS3FLY|ZS3VDK|ZS3KBY)).*" }, value: { fixed: 5 } }
+      - { when: { callMatches: ".*(?:^(ZS3NC|ZS3FLY|ZR3VDK|ZS3KBY)).*" }, value: { fixed: 5 } }
       # ZS3 to ZS3 is 1 point
       - { when: { ownPrefixAreaMatches: ".*(?:ZS.3).*", prefixAreaMatches: ".*(?:ZS.3).*" }, value: { fixed: 1 } }
       # ZS3 to other is 2 points
