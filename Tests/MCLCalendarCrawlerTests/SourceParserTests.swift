@@ -249,3 +249,29 @@ import MCLContestCalendar
         #expect(page.events[0].sources.count == 2)
     }
 }
+
+@Suite struct SeedFiveWeekPageTests {
+    let html = """
+    <table>
+    <tr ><td><span class="expandlink"><a href="contestdetails.php?ref=681">+</a></span> K1USN Slow Speed Test</td>
+    <td>0000Z-0100Z, Monday ( Nov 30)</td><tr class="x"><td><span class="expandlink"><a href="contestdetails.php?ref=720">+</a></span> ICWC Medium Speed Test</td>
+    <td>1300Z-1400Z, Monday ( Nov 30)</td></tr>
+    <tr><td><span class="expandlink"><a href="contestdetails.php?ref=194">+</a></span> ARRL 160-Meter Contest</td><td>2200Z, Dec 4 to 1600Z, Dec 6</td></tr>
+    </table>
+    """
+
+    @Test func plusLinkRowsKeepTheContestName() {
+        let page = SeedImport.parse(html, source: "web-seed", retrievedOn: "2026-12-02",
+                                    reference: CrawlerFixtures.now)
+        let names = page.events.map(\.name).sorted()
+        #expect(names == ["ARRL 160-Meter Contest", "ICWC Medium Speed Test", "K1USN Slow Speed Test"])
+    }
+
+    @Test func weekdayDatesAreRead() {
+        let page = SeedImport.parse(html, source: "web-seed", retrievedOn: "2026-12-02",
+                                    reference: CrawlerFixtures.now)
+        let k1usn = page.events.first { $0.name == "K1USN Slow Speed Test" }
+        #expect(k1usn?.intervals.count == 1)
+        #expect(k1usn.map { $0.intervals[0].end.timeIntervalSince($0.intervals[0].start) } == 3600)
+    }
+}
