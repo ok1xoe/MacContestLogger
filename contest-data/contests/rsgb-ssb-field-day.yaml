@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: rsgb-ssb-field-day
 metadata:
   name: "RSGB SSB Field Day"
-  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+  organizer: "Radio Society of Great Britain (RSGB) HF Contest Committee"
+  description: "RSGB SSB Field Day, first full weekend of September (Saturday 13:00 to Sunday 13:00 UTC), SSB on 80, 40, 20, 15 and 10 m. Exchange: RS and a serial number. QSO points: 2 for a fixed station in Europe, 3 for a fixed station outside Europe, 4 for a portable or mobile station in Europe, 6 for a portable or mobile station outside Europe; fixed stations score only with portable stations (fixed-to-fixed QSOs count for multipliers only). Multipliers: each DXCC entity once per band. Score = QSO points x multipliers."
   officialUrl: "https://www.rsgbcc.org/cgi-bin/hfcontest_rules.pl?contest=NFD"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1300" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 

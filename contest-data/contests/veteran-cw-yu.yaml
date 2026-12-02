@@ -1,8 +1,10 @@
 schemaVersion: 1
 id: veteran-cw-yu
 metadata:
-  name: "Veteran CW Contest (YU)"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: worked station. Score: QSO points times multipliers."
+  name: "Veteran Contest (YUOTC)"
+  organizer: "Serbian Old Timer Club (YUOTC)"
+  description: "HF contest of the Serbian Old Timer Club on the last Friday of March, 17:00-17:59 UTC in two 30 minute periods: CW 17:00-17:29 UTC (3510-3570 kHz) and SSB 17:30-17:59 UTC (3650-3770 kHz), 80 m, power up to 150 W. Exchange: RS(T), a serial number (continuing in the second period) and OTC from the club station YU0OTC, V from club members, nothing else from the other stations. QSO points: 10 CW or 5 SSB for the club station, 2 CW or 1 SSB for any other station. Multipliers: the club station and the club members (V). Score of each period = points x multipliers, the periods are added. One QSO with a station per period."
+  officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/VETERAN%202024%20eng.pdf"
 period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
 bands: [80m]
 modes: [CW, SSB]

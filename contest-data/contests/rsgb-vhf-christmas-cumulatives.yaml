@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: rsgb-vhf-christmas-cumulatives
 metadata:
   name: "RSGB VHF Christmas Cumulatives"
-  description: "SSB, FM and CW on 6m, 4m, 2m, 70cm. Exchange: RST, serial number, grid locator. Multipliers: DXCC country; large square bonus. Score: qsoPoints+200*(mult.countries+mult.mult2)."
-  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl"
+  organizer: "Radio Society of Great Britain (RSGB) VHF Contest Committee"
+  description: "RSGB Christmas Cumulatives: four two-hour contests at the end of December, one each on 50, 70, 144 and 432 MHz (the 144 MHz one is on 29 December, 1500-1700 UTC). SSB, CW, FM and digital modes. Exchange: RS(T), a serial number starting at 001 and a 6 character locator. Scoring: 1 point per kilometre plus a 200 point bonus for each DXCC country and each large square worked on the band. UK contest callsigns are not allowed."
+  officialUrl: "https://www.rsgbcc.org/cgi-bin/contest_rules.pl?year=2026&contest=xmasfun3"
 bands: [6m, 4m, 2m, 70cm]
 modes: [SSB, FM, CW]
 

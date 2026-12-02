@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: zagreb-fm
 metadata:
   name: "Zagreb FM Contest"
-  description: "FM on 2 m. Exchange: RS, serial number, grid locator. Score: QSO points, no multipliers."
+  organizer: "Radio club Zagreb (Croatian Amateur Radio Union, HRS)"
+  description: "FM contest of the radio club Zagreb in four periods a year (first full weekend of March, May, July and September), 14:00 UTC Saturday to 14:00 UTC Sunday, FM on 144-146 MHz following the band plan; contacts through repeaters, with mobile stations and on the channels V40 and V46 do not count. Exchange: RS, a serial number and a 6 character locator. Scoring: 1 point per kilometre, no multipliers; a station may be worked once per period."
   officialUrl: "https://www.hrvhf.net/index.php/pravila-ukv-natjecanja/zagreb-fm-contest"
-period: { durationHours: 24, sessions: { start: "1400", minutes: 360 } }
+period: { durationHours: 24, startWeekday: SAT, startTime: "1400" }
 bands: [2m]
 modes: [FM]
 

@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: russian-ww-psk
 metadata:
   name: "Russian WW PSK Contest"
-  description: "PSK on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: oblast; exchange value; DXCC country. Score: QSO points times multipliers. The rule that QSOs with the same station must be at least 3 minutes apart is not checked."
-  officialUrl: "http://www.rdrclub.ru/russian-ww-psk-contest/49-rus-ww-psk-rules"
+  organizer: "Russian Digital Radio Club (RDRC)"
+  description: "Annual PSK contest on the penultimate weekend of February, 12:00 UTC Saturday to 11:59 UTC Sunday, BPSK on 160-10 m, everybody works everybody. Russian stations send RS(T) and the two-letter oblast code, all others RS(T) and a serial number starting at 001. QSO points: 1 within the own country, 3 with another country, 5 with another continent, doubled on 160, 80 and 40 m. Multipliers: each DXCC country and Russian oblast once per band. Score = QSO points x multipliers. The same station may be worked again on another band, provided the QSOs are at least 3 minutes apart (not checked)."
+  officialUrl: "https://www.rdrclub.ru/russian-ww-psk-contest/49-rus-ww-psk-rules"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 

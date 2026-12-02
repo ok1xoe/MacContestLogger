@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: ylrl-yl-om
 metadata:
   name: "YLRL YL-OM Contest"
-  description: "CW, SSB, RTTY and PSK on 160-10 m. Exchange: RST, serial number, exchange. Multipliers: ARRL/RAC section; DXCC country. Score: qsoPoints*(mult.mult1+mult.countries)/10."
-  officialUrl: "https://ylrl.net/contests"
+  organizer: "Young Ladies Radio League (YLRL)"
+  description: "YL-OM Contest of the Young Ladies Radio League, 00:00 UTC Friday to 24:00 UTC Saturday in mid-February (36 of the 48 hours may be operated), all bands except WARC, SSB, CW and digital modes (digital counts as CW); OMs call CQ YL and YLs call CQ OM, and YLs work only OMs and the other way round (not checked). Exchange: RS(T), a serial number and the ARRL section, Canadian province or DXCC country. One point per station worked on each band and mode; multipliers: each ARRL section, province and country, once per mode. Score = QSO points x multipliers, times a power factor (QRP up to 5 W x3, low power up to 100 W x1.5)."
+  officialUrl: "https://ylrl.net/contests/"
+period: { durationHours: 48, startTime: "0000" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY, PSK]
 
@@ -32,11 +34,11 @@ scoring:
 
 multipliers:
   # ARRL/RAC section multiplier
-  - { id: mult1, set: ylrl_dx_na_yl_anniversary_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE] } }
+  - { id: mult1, set: ylrl_dx_na_yl_anniversary_areas, from: exch, scope: PER_MODE, when: { dxccIn: [K, KH6, KL, VE] } }
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [K, KH6, KL, VE] } } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { not: { dxccIn: [K, KH6, KL, VE] } } }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
 
 cabrillo: { contestName: "YL-OM", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
 ui:

@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: triathlon-dx
 metadata:
   name: "Triathlon DX Contest"
-  description: "CW, SSB and RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: worked station; DXCC country. Score: QSO points times multipliers."
+  organizer: "Triathlon DX Contest Committee (Greece)"
+  description: "Contest of the three modes on the first full weekend of February, 00:00-23:59 UTC Saturday: CW from 00:00, SSB from 08:00 and RTTY from 16:00 UTC (the mode periods are not enforced here), 80-10 m. Exchange: RST and a serial number. QSO points: 1 within the own country, 2 for another country of the own continent, 3 for another continent; 3 extra points for every QSO with a Greek station (SV, SV5, SV9, SV/A). Multipliers: each DXCC entity once per band and mode, and each Greek station once over all bands and modes. Score = QSO points x multipliers."
   officialUrl: "http://triathlon-dx-contest.blogspot.com/p/rules.html"
+period: { durationHours: 24, startWeekday: SAT, startTime: "0000" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY]
 

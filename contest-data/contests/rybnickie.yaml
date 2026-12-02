@@ -2,7 +2,8 @@ schemaVersion: 1
 id: rybnickie
 metadata:
   name: "Rybnik Contest (Zawody Rybnickie)"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers. A QSO scores the received number of years, plus 5 when the station sends R."
+  organizer: "OT 31 PZK Rybnik (Polish Amateur Radio Union)"
+  description: "Contest of the Rybnik branch of the Polish Amateur Radio Union, two rounds in November (Saturday 14:00-15:59 UTC and Sunday 10:00-11:59 UTC), CW and SSB on 80 and 40 m, power up to 100 W. Exchange: RST and the number of years of the licence, with the letter R added by stations of the Rybnik area (for example 599 25R). A QSO scores the received number of years, plus 5 when the station sends R; no multipliers. The same station may be worked once per band and mode. The two rounds are not modelled."
   officialUrl: "https://ot31.pzk.org.pl/index.php/zawody-rybnickie/"
 bands: [80m, 40m]
 modes: [CW, SSB]
