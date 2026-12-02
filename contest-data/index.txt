@@ -24,11 +24,12 @@
 #   worked_calls set (see rc1Incompatible in PublishedContestDataTests).
 #   Also left out: the definitions converted from DXLog.net contest files (MCL-218) that use a newer rule key or a
 #   multiplier set with a YAML values list (see rc1Incompatible in PublishedContestDataTests).
+#   Also left out: the definitions listing the band 4m (MCL-224), which rc1 does not know (see rc1Incompatible in
+#   PublishedContestDataTests).
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/4sqrp-second-sunday-sprint.yaml
 contests/7th-area-qso-party.yaml
-contests/9a-activity-contest.yaml
 contests/africa-all-mode-dx.yaml
 contests/agcw-happy-new-year.yaml
 contests/agcw-qrp.yaml
@@ -235,7 +236,6 @@ contests/rsgb-hope-qso-party-ft4.yaml
 contests/rsgb-hope-qso-party.yaml
 contests/rsgb-low-power.yaml
 contests/rsgb-rolo.yaml
-contests/rsgb-vhf-national-field-day.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weeksprint.yaml
 contests/rybnickie.yaml

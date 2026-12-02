@@ -19,6 +19,15 @@ A right click anywhere in the entry window (outside the text fields) opens N1MM'
 
 The choices are saved with the settings.
 
+## 70 MHz
+
+The IARU Region 1 band 70 MHz (4 m, 70.0–70.5 MHz) is a band of its own, in frequency order between 6 m and 2 m (ADIF
+`4m`; Cabrillo `70`; EDI `70 MHz`; `{OTHERBAND}` and the N1MM UDP band `70`; the online score XML `4`). Its band button
+(`4`) appears in contests whose definition lists the band (for example the RSGB VHF contests, the EU VHF/UHF/SHF
+contests and the Swiss, Croatian and Italian VHF activity contests), and the DX cluster spot filter has it in its VHF
+group. The entry window row starts at CW 70.100, SSB 70.200 and digital 70.154 MHz. A definition listing `4m` declares
+`requires: { engine: 2 }`, so the older v0.9.0-rc1 app does not load it.
+
 ## 222 MHz and 902 MHz
 
 The Region 2 bands 222 MHz (1.25 m, 222–225 MHz) and 902 MHz (33 cm, 902–928 MHz) are bands of their own, in

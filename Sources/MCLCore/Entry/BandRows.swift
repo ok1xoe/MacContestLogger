@@ -40,6 +40,8 @@ public enum BandRows {
         Row(band: .m12, label: "12", cwKHz: 24890.0, phKHz: 24940.0, rttyKHz: 24920.0, diKHz: 24915.0),
         Row(band: .m10, label: "10", cwKHz: 28000.0, phKHz: 28300.0, rttyKHz: 28080.0, diKHz: 28074.0),
         Row(band: .m6, label: "6", cwKHz: 50090.0, phKHz: 50150.0, rttyKHz: 50300.0, diKHz: 50313.0),
+        // Post-port 4 m row (IARU Region 1 band plan: CW 70.100, SSB calling 70.200, FT8 70.154); no RTTY segment.
+        Row(band: .m4, label: "4", cwKHz: 70100.0, phKHz: 70200.0, rttyKHz: nil, diKHz: 70154.0),
         Row(band: .m2, label: "2", cwKHz: 144050.0, phKHz: 144300.0, rttyKHz: 144600.0, diKHz: 144174.0),
         // Post-port Region 2 rows: 222 MHz and 902 MHz (ARRL band plan calling frequencies, FT8 on 222.065).
         Row(band: .m125, label: "1.25m", cwKHz: 222050.0, phKHz: 222100.0, rttyKHz: nil, diKHz: 222065.0),

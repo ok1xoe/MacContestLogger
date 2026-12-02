@@ -1,10 +1,11 @@
 schemaVersion: 1
+requires: { engine: 2 }   # band 4m (MCL-224)
 id: 9a-activity-contest
 metadata:
   name: "9A Activity Contest"
-  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
   officialUrl: "https://www.hrvhf.net/index.php/9a-activity-contest"
-bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
+bands: [6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
 modes: [CW, SSB, FM]
 
 exchange:

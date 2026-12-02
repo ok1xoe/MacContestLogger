@@ -455,7 +455,7 @@ okně DX Cluster (tečka za popiskem znamená, že je filtr aktivní) nebo v *Na
 okně platí a ukládají se hned; v Nastavení platí po Uložit. Stav je v sekci `dxCluster` souboru
 `config.json` (klíče `spotFilter*`; konfigurace bez nich znamená „vše zapnuto“).
 
-**Pásma.** Jedno zaškrtávátko pro každé pásmo, které MCL zná, ve čtyřech skupinách: KV (160 m až 10 m, včetně 60 m), VKV (6 m, 2 m, 1,25 m = 222 MHz),
+**Pásma.** Jedno zaškrtávátko pro každé pásmo, které MCL zná, ve čtyřech skupinách: KV (160 m až 10 m, včetně 60 m), VKV (6 m, 4 m = 70 MHz, 2 m, 1,25 m = 222 MHz),
 UKV (70 cm, 33 cm = 902 MHz, 23 cm) a Mw (13 cm, 9 cm, 6 cm, 3 cm a milimetrová pásma 24, 47, 76, 122, 134 a 241 GHz). Tlačítka skupin přepínají celou skupinu: když je vše zapnuto, vypnou ji,
 jinak vše zapnou.
 

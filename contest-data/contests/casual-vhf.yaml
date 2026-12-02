@@ -3,8 +3,8 @@ requires: { engine: 2 }
 id: casual-vhf
 metadata:
   name: "Casual VHF Operation"
-  description: "CW, SSB, AM, FM, FT8, FT4, FT2, JT65, DIGITAL and Q65 on 6m, 2m, 70cm, 23cm. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. A generic log: only the callsign is mandatory. The 70 MHz (4 m) band of the rules is not offered by this definition."
-bands: [6m, 2m, 70cm, 23cm]
+  description: "CW, SSB, AM, FM, FT8, FT4, FT2, JT65, DIGITAL and Q65 on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. A generic log: only the callsign is mandatory."
+bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, AM, FM, FT8, FT4, FT2, JT65, DIGITAL, Q65]
 
 exchange:

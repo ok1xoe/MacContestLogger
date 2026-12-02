@@ -18,7 +18,7 @@ extension AvailMultModel {
     public static let bandGroups: [BandGroup] = [
         BandGroup(title: "HF",
                   bands: [.m160, .m80, .m60, .m40, .m30, .m20, .m17, .m15, .m12, .m10], extra: []),
-        BandGroup(title: "VHF", bands: [.m6, .m2, .m125], extra: []),
+        BandGroup(title: "VHF", bands: [.m6, .m4, .m2, .m125], extra: []),
         BandGroup(title: "UHF", bands: [.cm70, .cm33, .cm23], extra: []),
         // Post-port: the microwave bands 13 cm – 3 cm are real bands now (Kotlin listed them as disabled extras).
         BandGroup(title: "Mw", bands: [.cm13, .cm9, .cm6, .cm3, .cm125, .mm6, .mm4, .mm25, .mm2, .mm1], extra: []),
@@ -43,6 +43,7 @@ extension AvailMultModel {
         case .m12: "24"
         case .m10: "28"
         case .m6: "50"
+        case .m4: "70"
         case .m2: "144"
         case .m125: "222"
         case .cm70: "430"

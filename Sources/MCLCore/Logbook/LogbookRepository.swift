@@ -573,6 +573,7 @@ extension Band {
         case .m12: "M12"
         case .m10: "M10"
         case .m6: "M6"
+        case .m4: "M4"
         case .m2: "M2"
         case .m125: "M125"
         case .cm70: "CM70"
@@ -604,6 +605,7 @@ extension Band {
         case "M12": self = .m12
         case "M10": self = .m10
         case "M6": self = .m6
+        case "M4": self = .m4
         case "M2": self = .m2
         case "M125": self = .m125
         case "CM70": self = .cm70

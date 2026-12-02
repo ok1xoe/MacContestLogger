@@ -210,10 +210,11 @@ The published directory carries two lists of files:
   Most of the definitions converted from DXLog.net contest files (MCL-218, MCL-221) use a newer key (a field's `normalize`,
   a multiplier's `key`, `sentMatches`, `callMatches`...), the worked_calls set, or a multiplier set that lists other
   spellings of a code in a YAML values file, so they are listed only in `index-v2.txt` too; the others are in both lists.
+  The definitions that list the band `4m` (the RSGB VHF contests, the EU VHF/UHF/SHF contests and others) are listed only in `index-v2.txt` as well.
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
-`normalize`, the sessions' `resetDupes`, the exchange's `stages`) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+`normalize`, the sessions' `resetDupes`, the exchange's `stages`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of

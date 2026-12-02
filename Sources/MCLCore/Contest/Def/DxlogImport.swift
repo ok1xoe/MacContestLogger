@@ -324,7 +324,8 @@ public enum DxlogImport {
             }
             // A draft using a key an older app would get wrong says so (`requires`, MCL-201).
             let body = lines.joined(separator: "\n")
-            if ContestDefinition.engineLevel2Keys.contains(where: { body.contains($0 + ":") }),
+            // The band 4m is unknown to level 1 as well (MCL-224).
+            if ContestDefinition.engineLevel2Keys.contains(where: { body.contains($0 + ":") }) || bands.contains("4m"),
                let index = lines.firstIndex(of: "schemaVersion: 1") {
                 lines.insert("requires: { engine: 2 }", at: index + 1)
             }
@@ -1755,7 +1756,7 @@ public enum DxlogImport {
         static func band(_ text: String) -> String? {
             let map: [String: String] = ["160": "160m", "80": "80m", "60": "60m", "40": "40m", "30": "30m",
                                          "20": "20m", "17": "17m", "15": "15m", "12": "12m", "10": "10m",
-                                         "50": "6m", "144": "2m", "222": "1.25m", "432": "70cm", "902": "33cm",
+                                         "50": "6m", "70": "4m", "144": "2m", "222": "1.25m", "432": "70cm", "902": "33cm",
                                          "1296": "23cm", "2300": "13cm", "2320": "13cm", "3400": "9cm",
                                          "5650": "6cm", "5760": "6cm", "10G": "3cm", "24G": "1.25cm",
                                          "47G": "6mm", "76G": "4mm", "122G": "2.5mm", "134G": "2mm", "241G": "1mm"]

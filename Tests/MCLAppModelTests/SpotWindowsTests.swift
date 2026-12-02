@@ -220,10 +220,10 @@ import Testing
         #expect(AvailMultModel.bandGroups.map(\.title) == ["HF", "VHF", "UHF", "Mw"])
         #expect(AvailMultModel.bandGroups.flatMap(\.bands).count == Band.allCases.count)
         let labels: [String] = Band.allCases.map { AvailMultModel.bandLabel($0) }
-        #expect(labels == ["1.8", "3.5", "5", "7", "10", "14", "18", "21", "24", "28", "50", "144", "222", "430",
+        #expect(labels == ["1.8", "3.5", "5", "7", "10", "14", "18", "21", "24", "28", "50", "70", "144", "222", "430",
                            "902", "1296", "2.3G", "3.4G", "5.7G", "10G", "24G", "47G", "76G", "122G", "134G", "241G"])
         // 222 and 902 MHz are real bands now (Kotlin listed them as disabled extras).
-        #expect(AvailMultModel.bandGroups[1].bands == [.m6, .m2, .m125])
+        #expect(AvailMultModel.bandGroups[1].bands == [.m6, .m4, .m2, .m125])
         #expect(AvailMultModel.bandGroups[2].bands == [.cm70, .cm33, .cm23])
         #expect(AvailMultModel.bandGroups.allSatisfy { $0.extra.isEmpty })
         #expect(AvailMultModel.modeChoices.map(\.label) == ["CW", "Phone", "Digi"])

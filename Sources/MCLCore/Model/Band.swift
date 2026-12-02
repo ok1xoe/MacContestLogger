@@ -14,6 +14,8 @@ public enum Band: String, CaseIterable, Codable, Sendable {
     case m12 = "12m"
     case m10 = "10m"
     case m6 = "6m"
+    // 70 MHz (ADIF 4m): the IARU Region 1 band 70.0–70.5 MHz, a post-port addition placed in frequency order.
+    case m4 = "4m"
     case m2 = "2m"
     // 222 MHz (ADIF 1.25m) and 902 MHz (ADIF 33cm): Region 2 bands, a post-port addition placed in frequency order.
     case m125 = "1.25m"
@@ -70,6 +72,7 @@ public enum Band: String, CaseIterable, Codable, Sendable {
         case .m12: 24_890_000
         case .m10: 28_000_000
         case .m6: 50_000_000
+        case .m4: 70_000_000
         case .m2: 144_000_000
         case .m125: 222_000_000
         case .cm70: 430_000_000
@@ -101,6 +104,7 @@ public enum Band: String, CaseIterable, Codable, Sendable {
         case .m12: 24_990_000
         case .m10: 29_700_000
         case .m6: 54_000_000
+        case .m4: 70_500_000
         case .m2: 148_000_000
         case .m125: 225_000_000
         case .cm70: 440_000_000

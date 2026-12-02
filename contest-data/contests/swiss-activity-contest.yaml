@@ -3,9 +3,9 @@ requires: { engine: 2 }
 id: swiss-activity-contest
 metadata:
   name: "Swiss Activity Contest"
-  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, grid locator, exchange. Multipliers: canton bonus; locator square bonus. Score: qsoPoints+mult.mult1*250+mult.mult2*250. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, grid locator, exchange. Multipliers: canton bonus; locator square bonus. Score: qsoPoints+mult.mult1*250+mult.mult2*250."
   officialUrl: "https://www.uska.ch/en/download/swac-rules-eng/"
-bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
+bands: [6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
 modes: [CW, SSB, FM]
 
 exchange:

@@ -37,6 +37,7 @@ public enum EdiExporter {
     public static func bandName(_ band: Band) -> String {
         switch band {
         case .m6: return "50 MHz"
+        case .m4: return "70 MHz"
         case .m2: return "144 MHz"
         case .m125: return "222 MHz"
         case .cm70: return "432 MHz"
