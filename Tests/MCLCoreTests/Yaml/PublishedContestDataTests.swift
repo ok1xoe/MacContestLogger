@@ -46,6 +46,12 @@ import Testing
                 #expect(tail == "\(Self.closedComment)\nclosed: true\n"
                         || tail == "\n\(Self.closedComment)\nclosed: true\n",
                         "\(path): only the closed key may follow")
+            } else if Self.openNoteAfterPort.contains(path) {
+                // The Java definition unchanged, followed only by the comment saying why the set stays open (MCL-212).
+                #expect(a.starts(with: b), "\(path) changed beyond the appended comment")
+                let tail = String(decoding: a.dropFirst(b.count), as: UTF8.self)
+                #expect(tail.hasPrefix("# Left open on purpose (MCL-212)") && tail.hasSuffix("\n")
+                        && tail.filter { $0 == "\n" }.count == 1, "\(path): only the open-set comment may follow")
             } else if Self.operatingAddedAfterPort.contains(path) {
                 // The Java definition unchanged, followed only by the `operating` block verified since (MCL-28).
                 #expect(a.starts(with: b), "\(path) changed beyond the appended operating block")
@@ -69,6 +75,8 @@ import Testing
     /// Fixture multiplier sets published with `closed: true` appended after the port (MCL-212); a closed set is
     /// ignored by versions that do not know the key. The fixture keeps the Java bytes.
     static let closedAfterPort: Set<String> = ["multipliers/na_areas.yaml", "multipliers/sp_provinces.yaml"]
+    /// Fixture sets kept open on purpose; the published file only gained a trailing comment saying why (MCL-212).
+    static let openNoteAfterPort: Set<String> = ["multipliers/it_provinces.yaml", "multipliers/iaru_hq.yaml"]
     static let closedComment: String =
         "# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212)."
 
