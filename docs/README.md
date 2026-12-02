@@ -71,6 +71,10 @@ slightly different, but the controls and their meaning are the same.
 
 - [mcl-scorecheck: verifying scores against claimed results](scorecheck.md)
 
+## Design
+
+- [Contest server: design](contest-server.md)
+
 ## Reference files
 
 - [cluster-mosquitto.conf](cluster-mosquitto.conf) and [cluster-aclfile](cluster-aclfile): sample Mosquitto broker configuration for the network logbook

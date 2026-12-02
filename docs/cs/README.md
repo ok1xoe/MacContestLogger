@@ -70,6 +70,10 @@ v dřívější javové verzi aplikace; současná nativní verze pro macOS vypa
 
 - [mcl-scorecheck: ověření skóre proti deklarovaným výsledkům](scorecheck.md)
 
+## Návrh
+
+- [Server závodů: návrh](contest-server.md)
+
 ## Referenční soubory
 
 - [cluster-mosquitto.conf](../cluster-mosquitto.conf) a [cluster-aclfile](../cluster-aclfile): ukázková konfigurace brokeru Mosquitto pro síťový deník

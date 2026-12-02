@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "MCLCore", targets: ["MCLCore"]),
+        .library(name: "MCLContestCalendar", targets: ["MCLContestCalendar"]),
         .executable(name: "mcl-scorecheck", targets: ["mcl-scorecheck"]),
         .executable(name: "MacContestLogger", targets: ["MacContestLogger"]),
         .executable(name: "mcl-manual", targets: ["mcl-manual"]),
@@ -50,6 +51,11 @@ let package = Package(
         .executableTarget(name: "mcl-dxlog", dependencies: ["MCLCore"]),
         // Contest control lists (MCL-179): converts organisers' lists into the common list format, exports, checks.
         .executableTarget(name: "mcl-lists", dependencies: ["MCLCore"]),
+        // The contest calendar of the contest server (MCL-180, `docs/contest-server.md`): the unified data model,
+        // canonical JSON, the merge of entries from several sources, validation and change detection. Foundation
+        // only, so the crawler (MCL-181) and the app's client (MCL-182) can both use it.
+        .target(name: "MCLContestCalendar"),
+        .testTarget(name: "MCLContestCalendarTests", dependencies: ["MCLContestCalendar"]),
         .testTarget(
             name: "MCLCoreTests",
             dependencies: ["MCLCore", "MCLManual", "RTTYSignalKit"],
