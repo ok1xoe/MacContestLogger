@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: africa-all-mode-dx
+metadata:
+  name: "Africa All Mode International DX Contest"
+  description: "CW, SSB and RTTY on 160-10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://mysarl.org.za/contest-resources/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { continentIs: AF } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "AF-ALL-MODE-DX", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

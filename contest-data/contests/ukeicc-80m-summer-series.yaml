@@ -1,0 +1,32 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ukeicc-80m-summer-series
+metadata:
+  name: "UKEICC 80m Summer Series"
+  description: "CW and SSB on 80 m. Exchange: grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://www.ukeicc.com/80m-rules.php"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: grid, type: LOCATOR, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { distanceMatches: { field: grid, expr: "km<=3939" } }, value: { perKm: { field: grid, factor: 1, formula: "1+floor(km/101)" } } }
+      - { when: { distanceMatches: { field: grid, expr: "km>3939" } }, value: { fixed: 40 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "UKEICC-SUMMER", sentOrder: [rst, grid], receivedOrder: [grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, grid, points, mult]

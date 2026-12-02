@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: e7-activity
+metadata:
+  name: "E7 Activity Contest"
+  description: "CW, SSB and FM on 2m, 70cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://arabih.ba/1195-2/"
+bands: [2m, 70cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints"
+
+multipliers:
+  # Silent multiplier for displaying worked grids in custom multiplier field
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  # Silent mult to make sure worked DXCC is updated when logging
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "VHF-REG-1", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

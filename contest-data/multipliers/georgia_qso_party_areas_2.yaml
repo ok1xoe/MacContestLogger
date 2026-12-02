@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: georgia_qso_party_areas_2
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Georgia QSO Party (GQP): multiplier values (2)", description: "Multiplier values of Georgia QSO Party (GQP). The other spellings in the aliases column count as their code." }
+valuesFile: georgia_qso_party_areas_2.yml

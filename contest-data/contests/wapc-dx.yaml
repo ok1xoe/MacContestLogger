@@ -1,0 +1,74 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: wapc-dx
+metadata:
+  name: "WAPC — Worked All Provinces of China DX Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: province; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "http://www.mulandxc.com/index/match"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [BS7, BV, BV9P, BY, VR, XX9] } }
+  - { id: serial, when: { not: { dxccIn: [BS7, BV, BV9P, BY, VR, XX9] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # AM and MM stations are 2 points for everyone on 10, 15, and 20m.
+      - { when: { workedMaritimeMobile: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+      # AM and MM stations are 4 points for everyone on 40 and 80m.
+      - { when: { workedMaritimeMobile: true, bandIn: [80m, 40m] }, value: { fixed: 4 } }
+      # For Chinese and Taiwanese stations:
+      # Asian stations are worth 1 point on 10, 15, and 20m
+      - { when: { ownDxccIn: [BS7, BV, BV9P, BY, VR, XX9], continentIs: AS, bandIn: [20m, 15m, 10m] }, value: { fixed: 1 } }
+      # Asian stations are worth 2 points on 40 and 80m
+      - { when: { ownDxccIn: [BS7, BV, BV9P, BY, VR, XX9], continentIs: AS, bandIn: [80m, 40m] }, value: { fixed: 2 } }
+      # Stations from other continents are worth 3 points on 10, 15, and 20m
+      - { when: { ownDxccIn: [BS7, BV, BV9P, BY, VR, XX9], not: { continentIs: AS }, bandIn: [20m, 15m, 10m] }, value: { fixed: 3 } }
+      # Stations from other continents are worth 6 points on 40 and 80m
+      - { when: { ownDxccIn: [BS7, BV, BV9P, BY, VR, XX9], not: { continentIs: AS }, bandIn: [80m, 40m] }, value: { fixed: 6 } }
+      # For non-Chinese/Taiwanese, Asian stations
+      # Chinese stations are worth 2 points on 10, 15, and 20m.
+      - { when: { ownContinentIs: AS, dxccIn: [BS7, BV, BV9P, BY, VR, XX9], bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+      # Chinese stations are worth 4 points on 40 and 80m
+      - { when: { ownContinentIs: AS, dxccIn: [BS7, BV, BV9P, BY, VR, XX9], bandIn: [80m, 40m] }, value: { fixed: 4 } }
+      # For non-Chinese/Taiwanese, non-Asian stations
+      # Chinese stations are worth 6 points on 10, 15, and 20m.
+      - { when: { not: { ownContinentIs: AS }, dxccIn: [BS7, BV, BV9P, BY, VR, XX9], bandIn: [20m, 15m, 10m] }, value: { fixed: 6 } }
+      # Chinese stations are worth 12 points on 40 and 80m
+      - { when: { not: { ownContinentIs: AS }, dxccIn: [BS7, BV, BV9P, BY, VR, XX9], bandIn: [80m, 40m] }, value: { fixed: 12 } }
+      # For non-Chinese/Taiwanese stations
+      # Same continent stations are 1 point on 10, 15, and 20m.
+      - { when: { sameContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 1 } }
+      # Same continent stations are 2 points on 40 and 80m.
+      - { when: { sameContinent: true, bandIn: [80m, 40m] }, value: { fixed: 2 } }
+      # Different continent stations are 3 point on 10, 15, and 20m.
+      - { when: { otherContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 3 } }
+      # Same continent stations are 6 points on 40 and 80m.
+      - { when: { otherContinent: true, bandIn: [80m, 40m] }, value: { fixed: 6 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Province multiplier
+  - { id: mult1, set: wapc_dx_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [BS7, BV, BV9P, BY, VR, XX9] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "WAPC-DX", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

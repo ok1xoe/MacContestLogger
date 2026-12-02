@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: telephone_pioneers_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Telephone Pioneers QSO Party (TPQSO): multiplier values", description: "Multiplier values of Telephone Pioneers QSO Party (TPQSO)." }
+valuesFile: telephone_pioneers_qso_party_areas.csv

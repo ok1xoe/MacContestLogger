@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: podxs-31-flavors
+metadata:
+  name: "PODXS 31 Flavors Contest"
+  description: "PSK on 20 m. Exchange: exchange. Multipliers: state and province; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/31-flavors"
+bands: [20m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # State and province multiplier
+  - { id: mult1, set: podxs_psk_areas, from: exch, scope: PER_MODE, when: { dxccIn: [K, KH6, KL, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "PODXS-31-FLAVORS", sentOrder: [rst, nr], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

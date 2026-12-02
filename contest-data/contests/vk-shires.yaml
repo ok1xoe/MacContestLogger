@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: vk-shires
+metadata:
+  name: "VK Shires Contest"
+  description: "CW and SSB on 160-10 m. Exchange: RST, exchange, CQ zone. Multipliers: shire for all stations; exchange value; CQ zone. Score: QSO points times multipliers."
+  officialUrl: "https://www.wia.org.au/members/contests/wavks/"
+period: { durationHours: 24, sessions: { start: "0000", minutes: 240 } }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }
+  - { id: zone, when: { not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: zone, type: CQ_ZONE, required: true, appliesWhen: { workedClass: zone } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] }, value: { fixed: 1 } }
+      - { when: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Shire multiplier for all stations
+  - { id: mult1, set: vk_shires_areas, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { allOf: [{ not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }, { not: {} }] } }
+  - { id: mult1_1, countsAs: mult1, set: vk_shires_areas, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } }
+  # CQ zone multiplier only for VK stations
+  - { id: zones, set: cq_zones, from: zone, scope: PER_BAND_MODE, appliesWhen: { workedClass: zone }, when: { not: { dxccIn: [VK, VK0H, VK0M, VK9C, VK9L, VK9M, VK9N, VK9W, VK9X] } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "VK-SHIRES", sentOrder: [rst, exch], receivedOrder: [rst, exch, zone] }
+ui:
+  entryOrder: [call, exch, zone]
+  logColumns: [time, call, band, mode, rst, exch, zone, points, mult]

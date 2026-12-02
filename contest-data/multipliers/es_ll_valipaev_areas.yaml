@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: es_ll_valipaev_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "ES-LL Valipaev: multiplier values", description: "Multiplier values of ES-LL Valipaev." }
+valuesFile: es_ll_valipaev_areas.csv

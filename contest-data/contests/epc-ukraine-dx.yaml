@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: epc-ukraine-dx
+metadata:
+  name: "EPC Ukraine DX Contest"
+  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: region; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://epc-ukraina.ucoz.com/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [UR] } }
+  - { id: serial, when: { not: { dxccIn: [UR] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 3 } }
+      - { when: { not: { ownDxccIn: [UR] }, dxccIn: [UR] }, value: { fixed: 10 } }
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Region multiplier
+  - { id: mult1, set: epc_ukraine_dx_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "EPC-UKR-DX", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: urc_dx_rtty_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "URC DX RTTY Contest: multiplier values", description: "Multiplier values of URC DX RTTY Contest." }
+valuesFile: urc_dx_rtty_areas.csv

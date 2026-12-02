@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: south-carolina-qso-party
+metadata:
+  name: "South Carolina QSO Party (SCQP)"
+  description: "CW, SSB, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: (qsoPoints*mult.mult1)+mult.calls*250."
+  officialUrl: "https://scqso.com/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW, SSB, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT|ABBE|AIKE|ALLE|ANDE|BAMB|BARN|BEAU|BERK|CHOU|CHAR|CHES|CHFD|CKEE|CLRN|COLL|DARL|DILL|DORC|EDGE|FAIR|FLOR|GEOR|GRWD|GVIL|HAMP|HORR|JASP|KERS|LAUR|LEE|LEXI|LNCS|MARI|MARL|MCOR|NEWB|OCON|ORNG|PICK|RICH|SALU|SPAR|SUMT|UNIO|WILL|YORK)(/(ABBE|AIKE|ALLE|ANDE|BAMB|BARN|BEAU|BERK|CHOU|CHAR|CHES|CHFD|CKEE|CLRN|COLL|DARL|DILL|DORC|EDGE|FAIR|FLOR|GEOR|GRWD|GVIL|HAMP|HORR|JASP|KERS|LAUR|LEE|LEXI|LNCS|MARI|MARL|MCOR|NEWB|OCON|ORNG|PICK|RICH|SALU|SPAR|SUMT|UNIO|WILL|YORK))?$).*" }, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Out-of-state stations give four points for in-state stations
+      - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }] }, value: { fixed: 4 } }
+      # All other valid QSO give 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "(qsoPoints*mult.mult1)+mult.calls*250"
+
+multipliers:
+  # County multiplier for out-of-state stations State/province multiplier for in-state stations
+  - { id: mult1, set: south_carolina_qso_party_areas, from: exch, scope: PER_MODE, when: { sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: south_carolina_qso_party_areas_2, from: exch, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # Bonus stations
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND, when: { callMatches: ".*(?:^(W4CAE|WW4SF|K4YTZ)$).*" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "SC-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

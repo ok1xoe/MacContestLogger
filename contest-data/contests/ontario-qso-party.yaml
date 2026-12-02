@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ontario-qso-party
+metadata:
+  name: "Ontario QSO Party (OQP)"
+  description: "CW, SSB and FM on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all; US states and Canadian province for in-state stations; DXCC country. Score: QSO points times multipliers. Note: Slashed exchanges are not supported for logging, only transmission. Log twice when working a county line station."
+  officialUrl: "http://www.va3cco.com/oqp/rules.htm"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap rule for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [VE] }, value: { fixed: 0 } }
+      # Out-of-state stations cannot work out-of-state stations.
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [VE] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Bonus stations give 10 points
+      - { when: { callMatches: ".*(?:^(VA3CCO|VE3CCO|VE3ODX|VA3RAC|VE3RHQ)$).*" }, value: { fixed: 10 } }
+      # All QSO give 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # County multiplier for all
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, when: { fieldMatches: { field: exch, regex: ".*(?:^(ALG|BRA|BFD|BRU|CHK|COC|DUF|DUR|ELG|ESX|FRO|GRY|HAL|HLB|HTN|HAM|HAS|HUR|KAW|KEN|LAM|LAN|LGR|LXA|MAN|MSX|MUS|NIA|NIP|NFK|NOR|OTT|OXF|PSD|PEL|PER|PET|PRU|PED|RAI|REN|SIM|SDG|SUD|TBY|TIM|TOR|WAT|WEL|YRK)$).*" }, dxccIn: [VE] } }
+  # US states and Canadian province multiplier for in-state stations
+  - { id: mult2, set: ontario_qso_party_areas, from: exch, scope: PER_BAND, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE] } }
+  # DXCC entity multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "ON-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

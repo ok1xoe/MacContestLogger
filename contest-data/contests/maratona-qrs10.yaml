@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: maratona-qrs10
+metadata:
+  name: "Maratona QRS 10"
+  description: "CW on 40 m. Exchange: RST, exchange. Multipliers: brazilian state; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://hampass.org/mqrs10"
+bands: [40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(YL|GA|QRP|DX)$|^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RS|RO|RN|RR|SC|SP|SE|TO)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QRP, YL, and GA give 5 points
+      - { when: { continentIs: SA, fieldMatches: { field: exch, regex: ".*(?:^(QRP|YL|GA)$).*" } }, value: { fixed: 5 } }
+      # DX gives 3 points
+      - { when: { continentIs: SA, fieldMatches: { field: exch, regex: "^DX$" } }, value: { fixed: 3 } }
+      # A/B/C give 2 points
+      - { when: { continentIs: SA }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Brazilian state multiplier
+  - { id: mult1, set: maratona_qrs10_areas, from: exch, scope: ONCE, when: { dxccIn: [PY, PY0F, PY0S, PY0T] } }
+  # SA DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { continentIs: SA } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "Maratona QRS10 CW DX", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

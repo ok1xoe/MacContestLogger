@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: all_ja_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "All JA Contest: multiplier values", description: "Multiplier values of All JA Contest." }
+valuesFile: all_ja_areas.csv

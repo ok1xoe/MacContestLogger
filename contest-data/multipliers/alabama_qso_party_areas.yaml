@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: alabama_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Alabama QSO Party (AQP): multiplier values", description: "Multiplier values of Alabama QSO Party (AQP). The other spellings in the aliases column count as their code." }
+valuesFile: alabama_qso_party_areas.yml

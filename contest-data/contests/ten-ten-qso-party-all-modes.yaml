@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: ten-ten-qso-party-all-modes
+metadata:
+  name: "10-10 International QSO Party — All Modes"
+  description: "CW, SSB, FM, AM, PSK and RTTY on 10 m. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers."
+  officialUrl: "https://www.ten-ten.org/qso-party-rules/"
+bands: [10m]
+modes: [CW, SSB, FM, AM, PSK, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: false }
+    - { id: exch2, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "TENTEN-CW", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

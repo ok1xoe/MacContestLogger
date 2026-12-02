@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: rlp_activity_districts
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Rheinland-Pfalz Aktivitätsabend: districts", description: "Multiplier values of Rheinland-Pfalz Aktivitätsabend 80/10 m and Rheinland-Pfalz Aktivitätsabend 2 m and Rheinland-Pfalz Aktivitätsabend 70 cm." }
+valuesFile: rlp_activity_districts.csv

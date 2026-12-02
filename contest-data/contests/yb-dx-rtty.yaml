@@ -1,0 +1,54 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: yb-dx-rtty
+metadata:
+  name: "YB DX Contest RTTY"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://rtty.ybdxcontest.com"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # For YB stations
+      # QSO with YB station give 0 points but multiplier
+      - { when: { ownDxccIn: [YB], dxccIn: [YB] }, value: { fixed: 0 } }
+      # QSO with same continent give 5 points
+      - { when: { ownDxccIn: [YB], sameContinent: true }, value: { fixed: 5 } }
+      # QSO with other continent give 10 points
+      - { when: { ownDxccIn: [YB], otherContinent: true }, value: { fixed: 10 } }
+      # For non YB stations. (No QSO for YB stations fall through to these rules.)
+      # QSO with YB give 10 points
+      - { when: { dxccIn: [YB] }, value: { fixed: 10 } }
+      # QSO with own DXCC give 1 point
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # QSO with same continent give 2 points
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      # QSO with other continent give 3 point
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # YB WPX prefixes are multipliers for non-YB stations All WPX prefixes are multipliers for YB stations
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { not: { ownDxccIn: [YB] }, dxccIn: [YB] } }
+  - { id: prefixes_1, countsAs: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { ownDxccIn: [YB] } }
+  # DXCC entities are multipliers for all Use strict DXCC list
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "YB-DX-CONTEST", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

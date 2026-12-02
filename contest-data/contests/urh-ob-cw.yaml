@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: urh-ob-cw
+metadata:
+  name: "URH-OB — CW"
+  description: "CW on 2 m. Exchange: RST, serial number, grid locator. Multipliers: worked station. Score: QSO points times multipliers."
+period: { durationHours: 1, sessions: { start: "0900", minutes: 10 } }
+bands: [2m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Callsign multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_MODE }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "HGOB", sentOrder: [grid, rst, nr], receivedOrder: [grid, rst, nr] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

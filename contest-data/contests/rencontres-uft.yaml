@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rencontres-uft
+metadata:
+  name: "Rencontres UFT"
+  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: worked station; exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://www.uft.net/activites-et-concours/rencontres-uft/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(\\d+|NM)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: "^F8UFT$" }, value: { fixed: 20 } }
+      - { when: { fieldMatches: { field: exch, regex: "^\\d+$" }, sameContinent: true }, value: { fixed: 5 } }
+      - { when: { fieldMatches: { field: exch, regex: "^\\d+$" } }, value: { fixed: 10 } }
+      - { when: { not: { fieldMatches: { field: exch, regex: "^\\d+$" } }, sameContinent: true }, value: { fixed: 1 } }
+      - { when: { not: { fieldMatches: { field: exch, regex: "^\\d+$" } } }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Member callsign multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND, when: { not: { callMatches: "^F8UFT$" }, fieldMatches: { field: exch, regex: "^\\d+$" } } }
+  - { id: calls_1, countsAs: calls, set: open_codes, value: "F8UFT", scope: PER_BAND, when: { callMatches: "^F8UFT$" } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RENCONTRES-UFT", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

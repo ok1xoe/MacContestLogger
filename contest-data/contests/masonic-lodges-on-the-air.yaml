@@ -1,0 +1,34 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: masonic-lodges-on-the-air
+metadata:
+  name: "Masonic Lodges on the Air (MLOTA)"
+  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: exchange. Multipliers: lodge. Score: QSO points times multipliers."
+  officialUrl: "http://cqmorelight.com/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^([A-Z]{2}([0-9]+)?)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Lodge multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, fieldMatches: { field: exch, regex: ".*(?:[0-9]$).*" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "MLOTA", sentOrder: [exch], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

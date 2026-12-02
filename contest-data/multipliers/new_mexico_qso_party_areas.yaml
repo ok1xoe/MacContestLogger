@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: new_mexico_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "New Mexico QSO Party (NMQP): multiplier values", description: "Multiplier values of New Mexico QSO Party (NMQP). The other spellings in the aliases column count as their code." }
+valuesFile: new_mexico_qso_party_areas.yml

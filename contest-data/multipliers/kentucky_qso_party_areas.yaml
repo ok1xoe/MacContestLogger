@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: kentucky_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Kentucky QSO Party (KYQP): multiplier values", description: "Multiplier values of Kentucky QSO Party (KYQP). The other spellings in the aliases column count as their code." }
+valuesFile: kentucky_qso_party_areas.yml

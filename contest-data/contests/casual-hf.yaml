@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: casual-hf
+metadata:
+  name: "Casual HF Operation"
+  description: "CW, SSB, AM, FM, RTTY, PSK, FT8, FT4, FT2 and JT65 on 160, 80, 60, 40, 30, 20, 17, 15, 12, 10, 6 m. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. Generic log: only the callsign is mandatory."
+bands: [160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m]
+modes: [CW, SSB, AM, FM, RTTY, PSK, FT8, FT4, FT2, JT65]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: false }
+    - { id: exch, type: TEXT, required: false }
+    - { id: exch2, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+multipliers:
+  # New country counter
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "CASUAL", sentOrder: [rst, nr], receivedOrder: [rst, name, exch, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: moscow_hf_championship_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Moscow HF Championship: multiplier values", description: "Multiplier values of Moscow HF Championship." }
+valuesFile: moscow_hf_championship_areas.csv

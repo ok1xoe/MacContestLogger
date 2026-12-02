@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: sa-sprint
+metadata:
+  name: "SA Sprint"
+  description: "CW and SSB on 40, 20 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers."
+bands: [40m, 20m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefix multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: ONCE, when: { continentIs: SA } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SA-SPRINT", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

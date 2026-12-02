@@ -1,0 +1,52 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: virginia-qso-party
+metadata:
+  name: "Virginia QSO Party (VAQP)"
+  description: "CW, SSB, FM and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: serial number, exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://www.qsl.net/sterling/VA_QSO_Party/QSOParty.htm"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT|ACC|ALB|ALL|ALX|AME|AMH|APP|ARL|AUG|BAT|BCH|BED|BHM|BLA|BOT|BRU|BRX|BVX|CAM|CCY|CHA|CHE|CHX|CLA|CLN|COX|CPX|CRA|CRL|CUL|CUM|CVX|DAX|DIC|DIN|EMX|ESS|FAU|FBX|FCX|FFX|FLO|FLU|FRA|FRE|FRX|FXX|GAX|GIL|GLO|GOO|GRA|GRN|GVL|HAL|HAN|HAX|HBX|HCO|HIG|HOX|HRY|IOW|JAM|KGE|KQN|KWM|LAN|LDN|LEE|LEX|LSA|LUN|LYX|MAD|MAT|MAX|MEC|MID|MON|MPX|MVX|NEL|NEW|NFX|NHA|NNX|NOT|NRX|NUM|ORG|PAG|PAT|PBX|PIT|POW|POX|PQX|PRE|PRG|PRW|PUL|RAP|RAX|RBR|RHM|RIC|RIX|ROA|ROX|RUS|SAX|SCO|SHA|SHE|SMY|SPO|STA|STX|SUR|SUS|SUX|TAZ|VBX|WAR|WAS|WAX|WES|WIS|WIX|WMX|WYT|YOR)$).*" }, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # QSO with mobile station give 3 points
+      - { when: { callMatches: ".*(?:/(M|P|[A-Z]{3})$).*" }, value: { fixed: 3 } }
+      # Bonus stations give 50 or 20 points
+      - { when: { callMatches: "^K4[LOVERS]$" }, value: { fixed: 50 } }
+      - { when: { callMatches: ".*(?:^(W4MYA|W4VA|K4LRG|N4FRS|W4OVH|W4NPS|W4RKC|K4XY)$).*" }, value: { fixed: 20 } }
+      # Phone QSO give 1 point
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
+      # CW and digital QSO give 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Counties for out-of-state stations Counties, US states, and Canadian provinces for in-state stations DX is a valid exchange but not a multiplier
+  - { id: mult1, set: virginia_qso_party_areas, from: exch, scope: ONCE, when: { not: { fieldMatches: { field: nr, regex: "^DX$" } }, sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: virginia_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "VA-QSO-PARTY", sentOrder: [nr, exch], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, nr, exch, points, mult]

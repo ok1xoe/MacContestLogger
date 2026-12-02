@@ -1,0 +1,74 @@
+schemaVersion: 1
+id: yuri-gagarin-dx
+metadata:
+  name: "Yuri Gagarin International DX Contest"
+  description: "CW and SSB on 160-10 m. Exchange: RST, ITU zone. Multipliers: ITU zone; special callsign. Score: QSO points times multipliers."
+  officialUrl: "https://gccontest.ru/en/rules-gc-2026/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: ITU_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Same country on 160/80m CW is 3 x 2 points
+      - { when: { ownDxcc: true, bandIn: [160m, 80m], mode: CW }, value: { fixed: 6 } }
+      # Same country on 160/80m SSB is 2 x 3 x 2 points
+      - { when: { ownDxcc: true, bandIn: [160m, 80m], mode: SSB }, value: { fixed: 12 } }
+      # Same continent on 160/80m CW is 3 x 3 points
+      - { when: { sameContinent: true, bandIn: [160m, 80m], mode: CW }, value: { fixed: 9 } }
+      # Same continent on 160/80m SSB is 2 x 3 x 3 points
+      - { when: { sameContinent: true, bandIn: [160m, 80m], mode: SSB }, value: { fixed: 18 } }
+      # Other continent on 160/80m CW is 3 x 4 points
+      - { when: { otherContinent: true, bandIn: [160m, 80m], mode: CW }, value: { fixed: 12 } }
+      # Other continent on 160/80m SSB is 2 x 3 x 4 points
+      - { when: { otherContinent: true, bandIn: [160m, 80m], mode: SSB }, value: { fixed: 24 } }
+      # Same country on 40m CW is 2 x 2 points
+      - { when: { ownDxcc: true, bandIn: [40m], mode: CW }, value: { fixed: 4 } }
+      # Same country on 40m SSB is 2 x 2 x 2 points
+      - { when: { ownDxcc: true, bandIn: [40m], mode: SSB }, value: { fixed: 8 } }
+      # Same continent on 40m CW is 2 x 3 points
+      - { when: { sameContinent: true, bandIn: [40m], mode: CW }, value: { fixed: 6 } }
+      # Same continent on 40m SSB is 2 x 2 x 3 points
+      - { when: { sameContinent: true, bandIn: [40m], mode: SSB }, value: { fixed: 12 } }
+      # Other continent on 40m CW is 2 x 4 points
+      - { when: { otherContinent: true, bandIn: [40m], mode: CW }, value: { fixed: 8 } }
+      # Other continent on 40m SSB is 2 x 2 x 4 points
+      - { when: { otherContinent: true, bandIn: [40m], mode: SSB }, value: { fixed: 16 } }
+      # Same country on 20/15/10m CW is 1 x 2 points
+      - { when: { ownDxcc: true, bandIn: [20m, 15m, 10m], mode: CW }, value: { fixed: 2 } }
+      # Same country on 20/15/10m SSB is 2 x 1 x 2 points
+      - { when: { ownDxcc: true, bandIn: [20m, 15m, 10m], mode: SSB }, value: { fixed: 4 } }
+      # Same continent on 20/15/10m CW is 1 x 3 points
+      - { when: { sameContinent: true, bandIn: [20m, 15m, 10m], mode: CW }, value: { fixed: 3 } }
+      # Same continent on 20/15/10m SSB is 2 x 1 x 3 points
+      - { when: { sameContinent: true, bandIn: [20m, 15m, 10m], mode: SSB }, value: { fixed: 6 } }
+      # Other continent on 20/15/10m CW is 1 x 4 points
+      - { when: { otherContinent: true, bandIn: [20m, 15m, 10m], mode: CW }, value: { fixed: 4 } }
+      # Other continent on 20/15/10m SSB is 2 x 1 x 4 points
+      - { when: { otherContinent: true, bandIn: [20m, 15m, 10m], mode: SSB }, value: { fixed: 8 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # ITU zone multiplier
+  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND_MODE }
+  # Special callsign multiplier
+  - { id: mult2, set: gagarin_areas, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^[A-Z]{2}$" } } }
+
+dupe: { scope: PER_BAND_MODE }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "GC", sentOrder: [rst, exch], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

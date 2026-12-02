@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: pga-digi
+metadata:
+  name: "PGA-Digi Contest"
+  description: "RTTY and PSK on 80 m. Exchange: RST, exchange, serial number. Score: QSO points, no multipliers."
+  officialUrl: "https://pga-zawody.pzk.pl/Nowy/zawody.php"
+bands: [80m]
+modes: [RTTY, PSK]
+
+stationClasses:
+  - { id: custom, when: { dxccIn: [SP] } }
+  - { id: serial, when: { not: { dxccIn: [SP] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: custom } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "PGA-DIGI", sentOrder: [rst, nr, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

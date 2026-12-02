@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: kv-prvenstvo-zrs
+metadata:
+  name: "KV Prvenstvo ZRS"
+  description: "CW and SSB on 80 m. Exchange: RST, exchange. Multipliers: license year. Score: QSO points times multipliers."
+  officialUrl: "http://kvp.hamradio.si/"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" }, normalize: "pad(value, 2)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # License year multiplier
+  - { id: mult1, set: licence_years_2d, from: exch, scope: PER_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "KVP", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

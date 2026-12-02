@@ -1,0 +1,50 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ybdxpi-ssb
+metadata:
+  name: "YBDXPI SSB Contest"
+  description: "SSB on 160-10 m. Exchange: RS, serial number. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://contest.ybdxpi.net/ssb/rules/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # For YB stations
+      # QSO with YB station give 1 point
+      - { when: { ownDxccIn: [YB], dxccIn: [YB] }, value: { fixed: 1 } }
+      # QSO with same continent give 2 points
+      - { when: { ownDxccIn: [YB], sameContinent: true }, value: { fixed: 2 } }
+      # QSO with other continent give 3 points
+      - { when: { ownDxccIn: [YB], otherContinent: true }, value: { fixed: 3 } }
+      # QSO with own DXCC give 1 point
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # QSO with same continent give 2 points
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      # QSO with other continent give 3 point
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # WPX prefixes are multipliers for all
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  # DXCC entities are multipliers for all Use strict DXCC list
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "YBDXPI-SSB-YB", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: bcc_qso_party_areas
+type: CODES
+metadata:
+  name: "BCC QSO Party: multiplier values"
+  description: "Multiplier values of BCC QSO Party. The other spellings in the aliases column count as their code."
+  source: "https://www.bavarian-contest-club.de/en/category/bcc-qp-rules/"
+  updated: 2026-12-02
+columns: [code, name, aliases]
+entries:
+  - [XS, XS]
+  - [S, S]
+  - [M, M]
+  - [L, L]
+  - [XL, XL]
+  - [2XL, 2XL, XXL]
+  - [3XL, 3XL, XXXL]
+  - [4XL, 4XL, XXXXL]
+  - [5XL, 5XL, XXXXXL]
+

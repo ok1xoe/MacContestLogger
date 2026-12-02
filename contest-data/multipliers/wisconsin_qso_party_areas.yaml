@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: wisconsin_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Wisconsin QSO Party (WIQP): multiplier values", description: "Multiplier values of Wisconsin QSO Party (WIQP). The other spellings in the aliases column count as their code." }
+valuesFile: wisconsin_qso_party_areas.yml

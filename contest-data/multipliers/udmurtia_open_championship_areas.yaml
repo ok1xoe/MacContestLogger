@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: udmurtia_open_championship_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Udmurtia Open Championship: multiplier values", description: "Multiplier values of Udmurtia Open Championship." }
+valuesFile: udmurtia_open_championship_areas.csv

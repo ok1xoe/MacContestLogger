@@ -1,0 +1,45 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: idaho-qso-party
+metadata:
+  name: "Idaho QSO Party (IDQP)"
+  description: "CW, SSB, FM and RTTY on 160-10 m. Exchange: exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://www.idahoqsoparty.org/rules.htm"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone QSO give 1 point
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
+      # CW and digital QSO give 2 points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Counties for out-of-state stations Counties, states, and provinces for in-state stations
+  - { id: mult1, set: idaho_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: idaho_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "ID-QSO-PARTY", sentOrder: [exch], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: atlantic_canada_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Atlantic Canada QSO Party (ACQP): multiplier values", description: "Multiplier values of Atlantic Canada QSO Party (ACQP)." }
+valuesFile: atlantic_canada_qso_party_areas.csv

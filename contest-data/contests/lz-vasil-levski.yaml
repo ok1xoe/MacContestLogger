@@ -1,0 +1,35 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: lz-vasil-levski
+metadata:
+  name: "LZ Vasil Levski Contest"
+  description: "CW and SSB on 80 m. Exchange: serial number, exchange. Score: QSO points, no multipliers. Members of the Balkan Contest Group and stations from the Karlov region enter \"WL\" in Exchange field. All other stations enter \"DX\"."
+  officialUrl: "http://www.bfra.org/node/116"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([0-9]{3}|WL)$).*" }, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Non-WL stations working WL station get 6 points
+      - { when: { not: { sentMatches: { field: exch, regex: "^WL$" } }, fieldMatches: { field: exch, regex: "^WL$" }, dxccIn: [LZ] }, value: { fixed: 6 } }
+      # All other QSO between LZ stations give 2 points
+      - { when: { ownDxccIn: [LZ], dxccIn: [LZ] }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_MODE, reworkMinutes: 30 }
+
+cabrillo: { contestName: "VASIL-LEVSKI", sentOrder: [nr, exch], receivedOrder: [nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, nr, exch, points, mult]

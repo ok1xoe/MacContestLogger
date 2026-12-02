@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: latvia_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Latvian contests: districts", description: "Multiplier values of Latvian 80m Contest and Latvian Republic Proclamation Contest." }
+valuesFile: latvia_areas.csv

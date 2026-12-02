@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: arizona_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Arizona QSO Party (AZQP): multiplier values", description: "Multiplier values of Arizona QSO Party (AZQP). The other spellings in the aliases column count as their code." }
+valuesFile: arizona_qso_party_areas.yml

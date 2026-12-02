@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: zs2-qso-party
+metadata:
+  name: "ZS2 QSO Party"
+  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://mysarl.org.za/contest-resources/"
+bands: [40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[A-Z0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QSO with bonus station is 5 points
+      - { when: { callMatches: ".*(?:^(ZS2PE|ZS2BRC)).*" }, value: { fixed: 5 } }
+      # ZS2 to ZS2 is 1 point
+      - { when: { ownPrefixAreaMatches: ".*(?:ZS.2).*", prefixAreaMatches: ".*(?:ZS.2).*" }, value: { fixed: 1 } }
+      # ZS2 to other is 2 points
+      - { when: { ownPrefixAreaMatches: ".*(?:ZS.2).*" }, value: { fixed: 2 } }
+      # Other to ZS2 is 2 points
+      - { when: { prefixAreaMatches: ".*(?:ZS.2).*" }, value: { fixed: 2 } }
+      # Other to other is 1 point
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "ZS2-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

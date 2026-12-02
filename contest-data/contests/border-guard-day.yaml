@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: border-guard-day
+metadata:
+  name: "Border Guard Day (RCPW)"
+  description: "CW, SSB and RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: PW members ares, per band. Score: QSO points times multipliers."
+  officialUrl: "http://www.qrz.ru/contest/detail/213.html"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^PW).*" } }, value: { fixed: 3 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # PW members are multipliers, per band
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^PW).*" } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "PW", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

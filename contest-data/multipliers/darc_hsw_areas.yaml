@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: darc_hsw_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "DARC HSW Contest: multiplier values", description: "Multiplier values of DARC HSW Contest." }
+valuesFile: darc_hsw_areas.csv

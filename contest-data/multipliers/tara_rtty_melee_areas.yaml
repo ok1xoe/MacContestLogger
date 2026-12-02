@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: tara_rtty_melee_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "TARA RTTY Melee Contest: multiplier values", description: "Multiplier values of TARA RTTY Melee Contest. The other spellings in the aliases column count as their code." }
+valuesFile: tara_rtty_melee_areas.yml

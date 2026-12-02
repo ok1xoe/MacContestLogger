@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: zimski_kv_kup_areas
+type: CODES
+metadata:
+  name: "Zimski KV Kup: multiplier values"
+  description: "Multiplier values of Zimski KV Kup."
+  source: "https://dxlog.net/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [ZG, Zagrebačka]
+  - [BP, Brodsko-posavska]
+  - [KZ, Krapinsko-zagorska]
+  - [ZD, Zadarska]
+  - [SM, Sisačko-moslavačka]
+  - [OB, Osječko-baranjska]
+  - [KA, Karlovačka]
+  - [SK, Šibensko-kninska]
+  - [VZ, Varaždinska]
+  - [VS, Vukovarsko-srijemska]
+  - [KK, Koprivničko-križevačka]
+  - [SD, Splitsko-dalmatinska]
+  - [BB, Bjelovarsko-bilogorska]
+  - [IS, Istarska]
+  - [PG, Primorsko-goranska]
+  - [DN, Dubrovačko-neretvanska]
+  - [LS, Ličko-senjska]
+  - [MD, Međimurska]
+  - [VP, Virovitičko-podravska]
+  - [PS, Požeško-slavonska]
+  - [GZ, Grad Zagreb]
+

@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: vu-dx
+metadata:
+  name: "VU International DX Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: VU state, for non VU stations; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://arsi.info/dxcontest/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [VU, VU4, VU7] } }
+  - { id: serial, when: { not: { dxccIn: [VU, VU4, VU7] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Contacts between VU and rest of world are six points
+      - { when: { not: { ownDxccIn: [VU, VU4, VU7] }, dxccIn: [VU, VU4, VU7] }, value: { fixed: 6 } }
+      - { when: { ownDxccIn: [VU, VU4, VU7], not: { dxccIn: [VU, VU4, VU7] } }, value: { fixed: 6 } }
+      # Contacts between AS and non-AS are three points
+      - { when: { ownContinentIs: AS, not: { continentIs: AS } }, value: { fixed: 3 } }
+      - { when: { not: { ownContinentIs: AS }, continentIs: AS }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # VU state multiplier, for non VU stations
+  - { id: mult1, set: vu_dx_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [VU, VU4, VU7], not: { ownDxccIn: [VU, VU4, VU7] } } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "VU-DX", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

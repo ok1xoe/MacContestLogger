@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: iafa-day
+metadata:
+  name: "IAFA Day Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: exchange value. Score: qsoPoints*mult.mult1."
+  officialUrl: "http://www.iafa.info"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^[0-9]+$|^[A-Z][A-Z,0-9]{3}$).*" }, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bonus station 4Y1A gives 5 points
+      - { when: { callMatches: "^4Y1A$" }, value: { fixed: 5 } }
+      # Activators get 3 points per QSO
+      - { when: { ownCategoryMatches: { field: OVERLAY, regex: ".*(?:ACTIVATOR).*" } }, value: { fixed: 3 } }
+      # Hunters get 3 points for a QSO with an activator
+      - { when: { ownCategoryMatches: { field: OVERLAY, regex: ".*(?:HUNTER).*" }, fieldMatches: { field: exch, regex: "^[A-Z][A-Z,0-9]{3}$" } }, value: { fixed: 3 } }
+      # 0 points for all other QSO
+      - { when: {}, value: { fixed: 0 } }
+  total: "qsoPoints*mult.mult1"
+
+multipliers:
+  # Multiplier = ICAO code
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", bandWeights: { 80m: 3, 40m: 3, 20m: 3, 15m: 3, 10m: 3 }, when: { fieldMatches: { field: exch, regex: "^[A-Z][A-Z,0-9]{3}$" } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "IAFA-DAY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

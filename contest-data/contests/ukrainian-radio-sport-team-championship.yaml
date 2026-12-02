@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ukrainian-radio-sport-team-championship
+metadata:
+  name: "Ukrainian Radio Sport Team Championship"
+  description: "CW on 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country. Score: QSO points times multipliers."
+period: { durationHours: 6, sessions: { start: "1500", minutes: 180, resetMultipliers: true } }
+bands: [40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "URSTC", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

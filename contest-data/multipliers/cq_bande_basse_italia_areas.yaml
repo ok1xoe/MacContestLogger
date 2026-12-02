@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: cq_bande_basse_italia_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "CQ Bande Basse Italia: multiplier values", description: "Multiplier values of CQ Bande Basse Italia." }
+valuesFile: cq_bande_basse_italia_areas.csv

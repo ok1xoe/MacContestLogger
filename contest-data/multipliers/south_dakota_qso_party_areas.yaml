@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: south_dakota_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "South Dakota QSO Party (SDQP): multiplier values", description: "Multiplier values of South Dakota QSO Party (SDQP). The other spellings in the aliases column count as their code." }
+valuesFile: south_dakota_qso_party_areas.yml

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: montana_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Montana QSO Party (MTQP): multiplier values", description: "Multiplier values of Montana QSO Party (MTQP)." }
+valuesFile: montana_qso_party_areas.csv

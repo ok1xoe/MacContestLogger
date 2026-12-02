@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: finland_regions
+type: CODES
+metadata:
+  name: "Finnish contests: regions"
+  description: "Multiplier values of CCF Joulusprint and K.S. Sainio Memorial Contest and Kesäkisa."
+  source: "http://contestclubfinland.com/CCF-Joulu-Sprint.php"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - [AL, Ahvenanmaa]
+  - [EK, Etela-Karjala]
+  - [EP, Etela-Pohjanmaa]
+  - [ES, Etela-Savo]
+  - [KE, Keski-Suomi]
+  - [KL, Kymenlaakso]
+  - [KP, Keski-Pohjanmaa]
+  - [KT, Kanta-Hame]
+  - [KU, Kainuu]
+  - [LA, Lappi]
+  - [PH, Paijat-Hame]
+  - [PK, Pohjois-Karjala]
+  - [PM, Pirkanmaa]
+  - [PO, Pohjanmaa]
+  - [PP, Pohjois-Pohjanmaa]
+  - [PS, Pohjois-Savo]
+  - [SA, Satakunta]
+  - [UU, Uusimaa]
+  - [VA, Varsinais-Suomi]
+

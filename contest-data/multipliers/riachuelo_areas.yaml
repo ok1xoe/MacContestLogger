@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: riachuelo_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Riachuelo Contest: multiplier values", description: "Multiplier values of Riachuelo Contest." }
+valuesFile: riachuelo_areas.csv

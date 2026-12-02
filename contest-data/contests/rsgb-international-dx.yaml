@@ -1,0 +1,55 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rsgb-international-dx
+metadata:
+  name: "RSGB International DX Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country; prefix; call area for UK stations. Score: QSO points times multipliers."
+  officialUrl: "https://www.rsgbcc.org/hf"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Scoring for participating UK&CD stations
+      # 1 point for UK&CD stations
+      - { when: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW], dxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, value: { fixed: 1 } }
+      # 2 points for EU stations
+      - { when: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW], continentIs: EU }, value: { fixed: 2 } }
+      # 6 points for other continent stations
+      - { when: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW], not: { continentIs: EU } }, value: { fixed: 6 } }
+      # Scoring for participating non UK stations
+      # 1 point for same DXCC stations
+      - { when: { not: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, ownDxcc: true }, value: { fixed: 1 } }
+      # 2 points for different DXCC but same continent stations
+      - { when: { not: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, sameContinent: true }, value: { fixed: 2 } }
+      # 6 points for different continent stations
+      - { when: { not: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, otherContinent: true }, value: { fixed: 6 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier for UK stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW], not: { dxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW, JA, K, VE, VK, ZL, ZL7, ZL8, ZL9, ZS, ZS8] } } }
+  # UK WPX prefix multiplier for non UK stations
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND_MODE, when: { not: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] }, dxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW] } }
+  # Call area multiplier for UK stations
+  - { id: areas, set: open_codes, from: callsign, scope: PER_BAND_MODE, key: "prefixArea", when: { ownDxccIn: [G, GD, GI, GJ, GM, "GM/s", GU, GW], dxccIn: [JA, K, VE, VK, ZL, ZL7, ZL8, ZL9, ZS, ZS8] } }
+
+dupe: { scope: PER_BAND_MODE }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "RSGB-DX", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

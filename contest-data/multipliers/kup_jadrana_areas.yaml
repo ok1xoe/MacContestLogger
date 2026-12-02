@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: kup_jadrana_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Kup Jadrana: multiplier values", description: "Multiplier values of Kup Jadrana." }
+valuesFile: kup_jadrana_areas.csv

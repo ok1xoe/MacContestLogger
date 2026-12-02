@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: solar-eclipse-qso-party
+metadata:
+  name: "Solar Eclipse QSO Party"
+  description: "CW, SSB, RTTY and FT8 on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, grid locator. Multipliers: large square. Score: QSO points times multipliers."
+  officialUrl: "https://hamsci.org/node/677"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW, SSB, RTTY, FT8]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Large square multiplier
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ECLIPSE-QSO", sentOrder: [rst, exch], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

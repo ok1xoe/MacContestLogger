@@ -1,0 +1,36 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: argentina-40m
+metadata:
+  name: "Argentina National 40m Contest"
+  description: "SSB on 40 m. Exchange: RS, exchange. Multipliers: license year. Score: QSO points times multipliers."
+  officialUrl: "https://www.lu4aa.org/wp/concurso-nacional-40m/"
+bands: [40m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" }, normalize: "pad(value, 2)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # License year multiplier
+  - { id: mult1, set: licence_years_2d, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ARGENTINA-4OM", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

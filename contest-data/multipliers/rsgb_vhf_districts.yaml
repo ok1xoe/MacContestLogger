@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: rsgb_vhf_districts
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "RSGB VHF contests: districts", description: "Multiplier values of RSGB 144/432MHz Low Power Contest and RSGB 144MHz May Contest." }
+valuesFile: rsgb_vhf_districts.csv

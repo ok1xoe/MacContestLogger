@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: tara-rtty-melee
+metadata:
+  name: "TARA RTTY Melee Contest"
+  description: "RTTY on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: state/province; exchange value; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "http://www.n2ty.org/seasons/tara_melee_rules.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [K, VE] } }
+  - { id: serial, when: { not: { dxccIn: [K, VE] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # State/province multiplier
+  - { id: mult1, set: tara_rtty_melee_areas, from: exch, scope: ONCE, appliesWhen: { workedClass: mult }, when: { allOf: [{ not: { dxccIn: [K, VE] } }, { not: {} }] } }
+  - { id: mult1_1, countsAs: mult1, set: tara_rtty_melee_areas, from: exch, scope: ONCE, appliesWhen: { workedClass: mult }, when: { dxccIn: [K, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { dxccIn: [K, VE] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "TARA-RTTY", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

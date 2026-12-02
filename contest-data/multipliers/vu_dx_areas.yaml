@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: vu_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "VU International DX Contest: multiplier values", description: "Multiplier values of VU International DX Contest." }
+valuesFile: vu_dx_areas.csv

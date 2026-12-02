@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: quebec_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Quebec QSO Party (QCQP): multiplier values", description: "Multiplier values of Quebec QSO Party (QCQP)." }
+valuesFile: quebec_qso_party_areas.csv

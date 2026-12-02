@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: north_dakota_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "North Dakota QSO Party (NDQP): multiplier values", description: "Multiplier values of North Dakota QSO Party (NDQP)." }
+valuesFile: north_dakota_qso_party_areas.csv

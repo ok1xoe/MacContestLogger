@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: telephone-pioneers-qso-party
+metadata:
+  name: "Telephone Pioneers QSO Party (TPQSO)"
+  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange, name. Multipliers: chapter. Score: QSO points times multipliers."
+  officialUrl: "https://tpqso.com/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: name, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+    - { id: name, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Chapter multiplier
+  - { id: mult1, set: telephone_pioneers_qso_party_areas, from: exch, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "TPQSO", sentOrder: [rst, exch, name], receivedOrder: [rst, exch, name] }
+ui:
+  entryOrder: [call, exch, name]
+  logColumns: [time, call, band, mode, rst, exch, name, points, mult]

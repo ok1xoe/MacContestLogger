@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: arizona-qso-party
+metadata:
+  name: "Arizona QSO Party (AZQP)"
+  description: "CW and SSB on 160-10 m. Exchange: RST, exchange. Multipliers: county for out-of-state stations; state and province for in-state stations; DXCC country. Score: qsoPoints*(mult.mult1+mult.mult2+mult.countries)."
+  officialUrl: "https://www.azqp.org/rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # CW QSO give two points
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      # All other QSO give one point
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries)"
+
+multipliers:
+  # County multiplier for out-of-state stations
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND_MODE, when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, fieldMatches: { field: exch, regex: ".*(?:^(APH|CHS|CNO|GLA|GHM|GLE|LPZ|MCP|MHV|NVO|PMA|PNL|SCZ|YVP|YMA)$).*" } } }
+  # State and province multiplier for in-state stations
+  - { id: mult2, set: arizona_qso_party_areas, from: exch, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE] } }
+  # DXCC multiplier for in-state stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "AZ-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

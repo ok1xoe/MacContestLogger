@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ta-vhf-uhf
+metadata:
+  name: "TA VHF UHF Contest"
+  description: "CW, SSB and FM on 6m, 2m, 70cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  officialUrl: "https://trac.org.tr/tr/ta-vhf-uhf-contest-2023-english"
+bands: [6m, 2m, 70cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { mode: CW }, value: { perKm: { field: grid, factor: 1, formula: "3*km" } } }
+      - { when: { mode: SSB }, value: { perKm: { field: grid, factor: 1, formula: "2*km" } } }
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+    factors:
+      - { when: { bandIn: [6m] }, factor: 1 }
+      - { when: { bandIn: [2m] }, factor: 2 }
+      - { when: { bandIn: [70cm] }, factor: 3 }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "TAVHFUHF", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

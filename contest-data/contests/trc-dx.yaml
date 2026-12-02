@@ -1,0 +1,43 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: trc-dx
+metadata:
+  name: "TRC-DX Contest"
+  description: "CW and SSB on 160-10 m. Exchange: RST, serial number, exchange. Multipliers: DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://trcdx.org/rules-trc-dx"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(TRC|)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownCategoryMatches: { field: OVERLAY, regex: ".*(?:^TRC).*" }, fieldMatches: { field: exch, regex: ".*(?:TRC).*" } }, value: { fixed: 1 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:TRC).*" } }, value: { fixed: 10 } }
+      - { when: { sameContinent: true }, value: { fixed: 1 } }
+      - { when: { otherContinent: true }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { workedMaritimeMobile: false } }
+  # TRC DXCC multiplier
+  - { id: countries2, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { fieldMatches: { field: exch, regex: ".*(?:TRC).*" }, workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "TRC-DX", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

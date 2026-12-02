@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: istra-open-contest
+metadata:
+  name: "Istra Open Contest"
+  description: "CW and SSB on 40 m. Exchange: RST, grid locator. Multipliers: large square, per period. Score: QSO points times multipliers."
+  officialUrl: "https://ioc.9a1p.com/index.html"
+period: { durationHours: 2, sessions: { start: "1300", minutes: 30, resetMultipliers: true } }
+bands: [40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Large square multiplier, per period
+  - { id: mult1, set: open_codes, from: grid, scope: ONCE, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "IOC", sentOrder: [rst, exch], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

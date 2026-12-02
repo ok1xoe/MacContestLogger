@@ -1,0 +1,41 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: farroupilha
+metadata:
+  name: "Farroupilha Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: brazilian state. Score: QSO points times multipliers."
+  officialUrl: "https://hampass.org/farroupilha"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { dxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { not: { ownDxccIn: [PY, PY0F, PY0S, PY0T] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { callMatches: "^PY3AA$" }, value: { fixed: 15 } }
+      - { when: { fieldMatches: { field: exch, regex: "^HQ$" } }, value: { fixed: 10 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^(YL|QRP)$).*" } }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Brazilian state multiplier
+  - { id: mult1, set: brazil_states, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "CONCURSO-FARROUPILHA-HF", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

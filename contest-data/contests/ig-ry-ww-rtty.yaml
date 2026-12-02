@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: ig-ry-ww-rtty
+metadata:
+  name: "IG-RY World Wide RTTY Contest"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: license year. Score: QSO points times multipliers. Note: There is no band change rule violation check for single operator categories."
+  officialUrl: "https://www.ig-ry.de/ig-ry-ww-contest"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # License year multiplier
+  - { id: mult1, set: licence_years, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "IG-WW-RY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

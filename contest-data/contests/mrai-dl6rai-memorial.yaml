@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: mrai-dl6rai-memorial
+metadata:
+  name: "MRAI DL6RAI Memorial Contest"
+  description: "CW, SSB and RTTY on 80 m. Exchange: RST, exchange. Multipliers: first QSO year. Score: QSO points times multipliers."
+  officialUrl: "https://www.bavarian-contest-club.de/2024/04/mrai-dl6rai-memorial-contest/"
+bands: [80m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([01789][0-9]|[2][0-3]|NQ)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:^(DA0BCC|DQ4W|DL0LA)$).*" }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # First QSO year multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: PER_MODE, when: { not: { fieldMatches: { field: exch, regex: ".*(?:NQ).*" } } } }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "MRAI", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

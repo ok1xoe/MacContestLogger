@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: colorado_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Colorado QSO Party (COQP): multiplier values", description: "Multiplier values of Colorado QSO Party (COQP). The other spellings in the aliases column count as their code." }
+valuesFile: colorado_qso_party_areas.yml

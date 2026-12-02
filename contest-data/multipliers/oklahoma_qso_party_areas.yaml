@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: oklahoma_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Oklahoma QSO Party (OKQP): multiplier values", description: "Multiplier values of Oklahoma QSO Party (OKQP). The other spellings in the aliases column count as their code." }
+valuesFile: oklahoma_qso_party_areas.yml

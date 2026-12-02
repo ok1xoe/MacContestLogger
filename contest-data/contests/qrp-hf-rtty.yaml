@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: qrp-hf-rtty
+metadata:
+  name: "QRP HF RTTY Contest"
+  description: "RTTY on 40, 20 m. Exchange: RST, CQ zone. Multipliers: CQ zone. Score: QSO points times multipliers."
+bands: [40m, 20m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: zone, type: CQ_ZONE, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: CQ_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Zone multiplier
+  - { id: zones, set: cq_zones, from: zone, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "QRP-HF-RTTY", sentOrder: [rst, zone], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

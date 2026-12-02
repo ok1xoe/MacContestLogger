@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: british_columbia_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "British Columbia QSO Party (BCQP): multiplier values", description: "Multiplier values of British Columbia QSO Party (BCQP). The other spellings in the aliases column count as their code." }
+valuesFile: british_columbia_qso_party_areas.yml

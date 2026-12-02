@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: epc_ukraine_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "EPC Ukraine DX Contest: multiplier values", description: "Multiplier values of EPC Ukraine DX Contest." }
+valuesFile: epc_ukraine_dx_areas.csv

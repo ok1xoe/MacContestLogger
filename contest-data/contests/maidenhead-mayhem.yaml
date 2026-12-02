@@ -1,0 +1,54 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: maidenhead-mayhem
+metadata:
+  name: "Maidenhead Mayhem"
+  description: "CW, SSB, RTTY, PSK, FT4 and FT8 on 160-10 m. Exchange: grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://w9et.com/rules.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY, PSK, FT4, FT8]
+
+exchange:
+  sent:
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { fieldMatches: { field: grid, regex: "^[A-R]{2}[0-9]{2}$" } } }, value: { fixed: 0 } }
+      - { when: { mode: CW, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 3 } }
+      - { when: { mode: CW, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 6 } }
+      - { when: { mode: CW, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 9 } }
+      - { when: { mode: SSB, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 2 } }
+      - { when: { mode: SSB, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 4 } }
+      - { when: { mode: SSB, bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 6 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 1 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 2 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [160m, 80m, 40m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 3 } }
+      - { when: { mode: CW, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 9 } }
+      - { when: { mode: CW, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 3 } }
+      - { when: { mode: CW, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 6 } }
+      - { when: { mode: SSB, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 6 } }
+      - { when: { mode: SSB, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 2 } }
+      - { when: { mode: SSB, bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 4 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km<=500" } }, value: { fixed: 3 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>500&&km<=2500" } }, value: { fixed: 1 } }
+      - { when: { anyOf: [{ mode: RTTY }, { mode: PSK }, { mode: FT4 }, { mode: FT8 }], bandIn: [20m, 15m, 10m], distanceMatches: { field: grid, expr: "km>2500" } }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier is two position grid square Own square counts
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND_MODE, key: "left(value, 2)" }
+
+dupe: { scope: PER_BAND_MODE }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "MAIDENHEAD-MAYHEM", sentOrder: [exch], receivedOrder: [grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, grid, points, mult]

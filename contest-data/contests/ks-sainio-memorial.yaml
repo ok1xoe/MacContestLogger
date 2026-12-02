@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ks-sainio-memorial
+metadata:
+  name: "K.S. Sainio Memorial Contest"
+  description: "CW, SSB and RTTY on 80, 40 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: qsoPoints*mult.mult1."
+bands: [80m, 40m]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [OH, OH0, OJ0], dxccIn: [OH, OH0, OJ0] }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 0 } }   # -1 (QSO does not count)
+  total: "qsoPoints*mult.mult1"
+
+multipliers:
+  # Region multiplier
+  - { id: mult1, set: finland_regions, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SAINIO", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

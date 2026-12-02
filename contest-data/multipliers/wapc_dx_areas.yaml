@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: wapc_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "WAPC — Worked All Provinces of China DX Contest: multiplier values", description: "Multiplier values of WAPC — Worked All Provinces of China DX Contest." }
+valuesFile: wapc_dx_areas.csv

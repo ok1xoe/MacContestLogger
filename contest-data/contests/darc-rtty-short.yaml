@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: darc-rtty-short
+metadata:
+  name: "DARC RTTY Short Contest"
+  description: "RTTY on 80, 40 m. Exchange: RST, exchange, serial number. Multipliers: prefix; DOK. NM does not count.. Score: QSO points times multipliers."
+  officialUrl: "https://www.darc.de/der-club/referate/conteste/rtty-kurz/darc-rtty-contest-english-version/darc-rtty-rules/"
+bands: [80m, 40m]
+modes: [RTTY]
+
+stationClasses:
+  - { id: custom, when: { dxccIn: [DL] } }
+  - { id: serial, when: { not: { dxccIn: [DL] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: custom } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # WPX prefix multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  # DOK multiplier. NM does not count.
+  - { id: mult2, set: open_codes, from: exch, scope: PER_BAND, appliesWhen: { workedClass: custom }, when: { not: { fieldMatches: { field: exch, regex: "^NM$" } }, dxccIn: [DL] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "DARC-RTTY-SHORT", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

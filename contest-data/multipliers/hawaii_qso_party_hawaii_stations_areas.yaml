@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: hawaii_qso_party_hawaii_stations_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Hawaii QSO Party (HIQP) — Hawaii stations: multiplier values", description: "Multiplier values of Hawaii QSO Party (HIQP) — Hawaii stations." }
+valuesFile: hawaii_qso_party_hawaii_stations_areas.csv

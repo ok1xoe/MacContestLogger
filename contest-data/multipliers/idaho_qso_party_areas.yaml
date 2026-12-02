@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: idaho_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Idaho QSO Party (IDQP): multiplier values", description: "Multiplier values of Idaho QSO Party (IDQP)." }
+valuesFile: idaho_qso_party_areas.csv

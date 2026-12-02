@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: british-columbia-qso-party
+metadata:
+  name: "British Columbia QSO Party (BCQP)"
+  description: "CW and SSB on 160-10 m. Exchange: RST, exchange. Multipliers: british Columbia districts for all; states and provinces for in-state stations; worked station. Score: qsoPoints*(mult.mult1+mult.mult2)+mult.calls*20."
+  officialUrl: "http://www.orcadxcc.org/bcqp_rules.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap rule: VE stations with unknown exchange should not be marked invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [VE] }, value: { fixed: 0 } }
+      # Out-of-state stations cannot work non-VE or out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [VE] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone QSO are 2 points, all other are 4 points
+      - { when: { mode: SSB }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 4 } }
+  total: "qsoPoints*(mult.mult1+mult.mult2)+mult.calls*20"
+
+multipliers:
+  # British Columbia districts for all
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND_MODE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ASL|BNS|BUC|CHP|CKS|CLC|CML|COA|CPC|CPG|DEL|ESQ|FPK|KEL|KSC|KTN|LTF|MMA|NAL|NBM|NPR|NVC|OSK|PMC|PMM|PPN|RCM|RES|SBV|SGI|SSW|SUC|SUN|SWR|VAC|VAE|VAG|VAK|VAQ|VIC|VLM|VSB|WVS)$).*" }, dxccIn: [VE] } }
+  # States and provinces for in-state stations
+  - { id: mult2, set: british_columbia_qso_party_areas, from: exch, scope: PER_BAND_MODE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, dxccIn: [K, KH6, KL, VE] } }
+  # Bonus station for all
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: ".*(?:^VA7ODX).*" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "BC-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

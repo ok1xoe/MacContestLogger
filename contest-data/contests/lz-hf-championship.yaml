@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: lz-hf-championship
+metadata:
+  name: "LZ HF Championship"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number. Score: QSO points, no multipliers."
+  officialUrl: "http://www.bfra.bg/news/526"
+period: { durationHours: 3, sessions: { start: "1300", minutes: 15 } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [LZ] }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "LZ-CHAMP", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

@@ -1,0 +1,110 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: irts-vhf-uhf-counties
+metadata:
+  name: "IRTS 2m and 70cm Counties Contest"
+  description: "FM and SSB on 2m, 70cm. Exchange: RS, serial number, exchange. Score: QSO points, no multipliers."
+  officialUrl: "https://www.irts.ie/cgi/st.cgi?r_2mrules.html"
+bands: [2m, 70cm]
+modes: [FM, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # DX stations cannot work DX stations
+      - { when: { sentMatches: { field: exch, regex: "^DX$" }, not: { dxccIn: [EI, GI] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # EI/GI stations are 4 points for DX stations
+      - { when: { sentMatches: { field: exch, regex: "^DX$" }, dxccIn: [EI, GI] }, value: { fixed: 4 } }
+      # DX stations are one point for GI/EI stations
+      - { when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^DX$" } } }, { not: { dxccIn: [EI, GI] } }] }, value: { fixed: 1 } }
+      # Same county is 1 point
+      - { when: { receivedEqualsSent: { field: exch, sent: exch } }, value: { fixed: 1 } }
+      # Adjacent county is 2 points, other counties are 6 points
+      - { when: { sentMatches: { field: exch, regex: "^ANT$" }, fieldMatches: { field: exch, regex: ".*(?:^(ARM|DER|DOW|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^ANT$" }, fieldMatches: { field: exch, regex: ".*(?:^(ARM|CAR|CAV|CLA|COR|DON|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^ARM$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|DOW|LOU|MON|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^ARM$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|CAV|CLA|COR|DER|DON|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|MAY|MEA|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^CAR$" }, fieldMatches: { field: exch, regex: ".*(?:^(KLD|KLK|LAO|WEX|WIC)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^CAR$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^CAV$" }, fieldMatches: { field: exch, regex: ".*(?:^(FER|LEI|LON|MEA|MON|WES)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^CAV$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CLA|COR|DER|DON|DOW|DUB|GAL|KER|KLD|KLK|LAO|LIM|LOU|MAY|OFF|ROS|SLI|TIP|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^CLA$" }, fieldMatches: { field: exch, regex: ".*(?:^(GAL|LIM|TIP)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^CLA$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|COR|DER|DON|DOW|DUB|FER|KER|KLD|KLK|LAO|LEI|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^COR$" }, fieldMatches: { field: exch, regex: ".*(?:^(KER|LIM|TIP|WAT)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^COR$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|DER|DON|DOW|DUB|FER|GAL|KLD|KLK|LAO|LEI|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TYR|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^DER$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|DON|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^DER$" }, fieldMatches: { field: exch, regex: ".*(?:^(ARM|CAR|CAV|CLA|COR|DOW|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^DON$" }, fieldMatches: { field: exch, regex: ".*(?:^(DER|FER|LEI|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^DON$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DOW|DUB|GAL|KER|KLD|KLK|LAO|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^DOW$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|LOU)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^DOW$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|CAV|CLA|COR|DER|DON|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^DUB$" }, fieldMatches: { field: exch, regex: ".*(?:^(KLD|MEA|WIC)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^DUB$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DER|DON|DOW|FER|GAL|KER|KLK|LAO|LEI|LIM|LON|LOU|MAY|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES|WEX)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^FER$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAV|DON|LEI|MON|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^FER$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CLA|COR|DER|DOW|DUB|GAL|KER|KLD|KLK|LAO|LIM|LON|LOU|MAY|MEA|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^GAL$" }, fieldMatches: { field: exch, regex: ".*(?:^(CLA|MAY|OFF|ROS|TIP)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^GAL$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|COR|DER|DON|DOW|DUB|FER|KER|KLD|KLK|LAO|LEI|LIM|LON|LOU|MEA|MON|SLI|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^KER$" }, fieldMatches: { field: exch, regex: ".*(?:^(COR|LIM)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^KER$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|DER|DON|DOW|DUB|FER|GAL|KLD|KLK|LAO|LEI|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^KLD$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|DUB|LAO|MEA|OFF|WIC)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^KLD$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|FER|GAL|KER|KLK|LEI|LIM|LON|LOU|MAY|MON|ROS|SLI|TIP|TYR|WAT|WES|WEX)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^KLK$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|LAO|TIP|WAT|WEX)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^KLK$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLD|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TYR|WES|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^LAO$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|KLD|KLK|OFF|TIP)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^LAO$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLK|LEI|LIM|LON|LOU|MAY|MEA|MON|ROS|SLI|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^LIM$" }, fieldMatches: { field: exch, regex: ".*(?:^(CLA|COR|KER|TIP)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^LIM$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|DER|DON|DOW|DUB|FER|GAL|KLD|KLK|LAO|LEI|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^LON$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAV|LEI|ROS|WES)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^LON$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLD|KLK|LAO|LIM|LOU|MAY|MEA|MON|OFF|SLI|TIP|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^LOU$" }, fieldMatches: { field: exch, regex: ".*(?:^(ARM|DOW|MEA|MON)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^LOU$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|CAR|CAV|CLA|COR|DER|DON|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|MAY|OFF|ROS|SLI|TIP|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^MAY$" }, fieldMatches: { field: exch, regex: ".*(?:^(GAL|ROS|SLI)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^MAY$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DER|DON|DOW|DUB|FER|KER|KLD|KLK|LAO|LEI|LIM|LON|LOU|MEA|MON|OFF|TIP|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^MEA$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAV|DUB|KLD|LOU|MON|OFF|WES)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^MEA$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CLA|COR|DER|DON|DOW|FER|GAL|KER|KLK|LAO|LEI|LIM|LON|MAY|ROS|SLI|TIP|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^MON$" }, fieldMatches: { field: exch, regex: ".*(?:^(ARM|CAV|FER|LOU|MEA|TYR)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^MON$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|CAR|CLA|COR|DER|DON|DOW|DUB|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|MAY|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^OFF$" }, fieldMatches: { field: exch, regex: ".*(?:^(GAL|KLD|LAO|MEA|ROS|TIP|WES)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^OFF$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DER|DON|DOW|DUB|FER|KER|KLK|LEI|LIM|LON|LOU|MAY|MON|SLI|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^ROS$" }, fieldMatches: { field: exch, regex: ".*(?:^(GAL|LEI|LON|MAY|OFF|SLI|WES)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^ROS$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DER|DON|DOW|DUB|FER|KER|KLD|KLK|LAO|LIM|LOU|MEA|MON|TIP|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^SLI$" }, fieldMatches: { field: exch, regex: ".*(?:^(LEI|MAY|ROS)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^SLI$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLD|KLK|LAO|LIM|LON|LOU|MEA|MON|OFF|TIP|TYR|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^TIP$" }, fieldMatches: { field: exch, regex: ".*(?:^(CLA|COR|GAL|KLK|LAO|LIM|OFF|WAT)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^TIP$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|DER|DON|DOW|DUB|FER|KER|KLD|LEI|LON|LOU|MAY|MEA|MON|ROS|SLI|TYR|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^TYR$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|DER|DON|FER|MON)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^TYR$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|CAV|CLA|COR|DOW|DUB|GAL|KER|KLD|KLK|LAO|LEI|LIM|LON|LOU|MAY|MEA|OFF|ROS|SLI|TIP|WAT|WES|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^WAT$" }, fieldMatches: { field: exch, regex: ".*(?:^(COR|KLK|TIP|WEX)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^WAT$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CAV|CLA|DER|DON|DOW|DUB|FER|GAL|KER|KLD|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TYR|WES|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^WES$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAV|LON|MEA|OFF|ROS)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^WES$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAR|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLD|KLK|LAO|LEI|LIM|LOU|MAY|MON|SLI|TIP|TYR|WAT|WEX|WIC)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^WEX$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|KLK|WAT|WIC)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^WEX$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|DUB|FER|GAL|KER|KLD|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WES)$).*" } }, value: { fixed: 6 } }
+      - { when: { sentMatches: { field: exch, regex: "^WIC$" }, fieldMatches: { field: exch, regex: ".*(?:^(CAR|DUB|KLD|WEX)$).*" } }, value: { fixed: 2 } }
+      - { when: { sentMatches: { field: exch, regex: "^WIC$" }, fieldMatches: { field: exch, regex: ".*(?:^(ANT|ARM|CAV|CLA|COR|DER|DON|DOW|FER|GAL|KER|KLK|LAO|LEI|LIM|LON|LOU|MAY|MEA|MON|OFF|ROS|SLI|TIP|TYR|WAT|WES)$).*" } }, value: { fixed: 6 } }
+      # Catch rule for bandmap. Show stations without valid prefill as workable.
+      - { when: { dxccIn: [EI, GI] }, value: { fixed: 0 } }
+  total: "qsoPoints"
+
+multipliers:
+  # Dummy county multiplier, just for statistics
+  - { id: mult1, set: irts_counties, from: exch, scope: ONCE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "IRTS-CONTEST", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

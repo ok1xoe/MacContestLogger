@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: maratona_qrs10_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Maratona QRS 10: multiplier values", description: "Multiplier values of Maratona QRS 10." }
+valuesFile: maratona_qrs10_areas.csv

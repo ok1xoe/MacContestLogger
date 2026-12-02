@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: tennessee-qso-party
+metadata:
+  name: "Tennessee QSO Party (TNQP)"
+  description: "CW, SSB and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: county, state, and province for all; exchange value; DXCC country; worked station. Score: qsoPoints*(mult.mult1+mult.countries)+mult.calls*100."
+  officialUrl: "https://tnqp.org/rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # All other QSO are worth 3 points
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints*(mult.mult1+mult.countries)+mult.calls*100"
+
+multipliers:
+  # County, state, and province multiplier for all
+  - { id: mult1, set: tennessee_qso_party_areas, from: exch, scope: PER_BAND, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: tennessee_qso_party_areas_2, from: exch, scope: PER_BAND, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  # DXCC multiplier for in-state stations If you are not an TN station, this multiplier does not apply
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+  # Bonus station TCG HQ
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: "^K4TCG(/M)?$" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "TN-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]
