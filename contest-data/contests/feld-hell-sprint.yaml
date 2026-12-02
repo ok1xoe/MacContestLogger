@@ -42,3 +42,6 @@ cabrillo: { contestName: FELD-HELL-SPRINT, sentOrder: [nr, spc, grid, pwr], rece
 ui:
   entryOrder: [call, nr, spc, grid, pwr]
   logColumns: [time, call, band, nr, spc, grid, pwr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the Feld Hell Club member list).
+callHistory: feldhell_member_list.yml

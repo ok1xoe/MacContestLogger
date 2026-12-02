@@ -35,3 +35,6 @@ cabrillo: { contestName: DIG-QSO-PARTY, sentOrder: [rst, mymbr], receivedOrder: 
 ui:
   entryOrder: [call, mbr]
   logColumns: [time, call, band, rst, mbr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the DIG member list).
+callHistory: dig_member_list.yml

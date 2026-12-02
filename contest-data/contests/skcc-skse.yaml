@@ -40,3 +40,6 @@ cabrillo: { contestName: SKCC-SKSE, sentOrder: [rst, spc, name, nr], receivedOrd
 ui:
   entryOrder: [call, spc, name, nr]
   logColumns: [time, call, band, rst, spc, name, nr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the SKCC member list).
+callHistory: skcc_member_list.yml

@@ -46,3 +46,6 @@ cabrillo: { contestName: SKCC-QSO-PARTY, sentOrder: [rst, spc, name, grid, nr], 
 ui:
   entryOrder: [call, spc, name, grid, nr]
   logColumns: [time, call, band, rst, spc, name, grid, nr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the SKCC member list).
+callHistory: skcc_member_list.yml

@@ -47,3 +47,6 @@ cabrillo: { contestName: OK-QRP, sentOrder: [rst, pwr, out, mymbr], receivedOrde
 ui:
   entryOrder: [call, pwr, district, nr]
   logColumns: [time, call, rst, pwr, district, nr, points, mult]
+
+# Members' numbers for the exchange prefill (call and number from the OK QRP club member list).
+callHistory: okqrp_member_list.yml
