@@ -60,11 +60,20 @@ public struct CrawlConfig: Codable, Equatable, Sendable {
         public var lists: [ListSource]?
     }
 
+    /// The names under which calendars list a contest, and the definition that scores it.
+    public struct DefinitionLink: Codable, Equatable, Sendable {
+        public var definitionId: String
+        public var names: [String]
+    }
+
     public var schemaVersion: Int
     /// Source ids, most authoritative first (`CalendarMerge.merge`).
     public var priority: [String]
     public var sources: [Source]
     public var organisers: [Organiser]
+    /// Calendar names that are the contests the app has a definition of (`ContestNames` compares them), for
+    /// events no organiser entry names, e.g. the weekly tests of the seed calendar.
+    public var definitionLinks: [DefinitionLink]?
     /// Seconds between two requests to one host (at least 1; default 5).
     public var minimumIntervalSeconds: Double?
     /// The window of the published calendar: days back and days ahead of the crawl (default 31 and 400).
