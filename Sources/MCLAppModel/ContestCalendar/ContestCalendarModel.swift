@@ -48,6 +48,12 @@ public final class ContestCalendarModel {
     /// Opens the new-contest window for a definition and the event's start and end (wired by the app model).
     @ObservationIgnored public var onCreateContest: @MainActor (_ definitionId: String, _ start: Date?, _ end: Date?)
         -> Void = { _, _, _ in }
+    /// The display names of the definitions the app has, by id (the template hint of an event without a definition).
+    @ObservationIgnored public var definitionNames: @MainActor () -> [String: String] = { [:] }
+    /// Opens the definition editor with a new definition for an event that has none (wired by the app model); the
+    /// editor calls `linkDefinition` when the user saves it.
+    @ObservationIgnored public var onOpenDefinitionEditor: @MainActor (_ request: CalendarDefinitionRequest) -> Void =
+        { _ in }
     /// Runs the definition update (wired by the app model to Tools → „Aktualizovat definice z internetu").
     @ObservationIgnored public var onUpdateDefinitions: @MainActor () -> Void = {}
     /// Opens a URL in the browser.
@@ -273,16 +279,72 @@ public final class ContestCalendarModel {
         CalendarListing.attributions(event, in: calendar)
     }
 
+    /// The definition the event is logged with: the published `definitionId` when the app has it, else the one the
+    /// user defined from the calendar (`config.calendarDefinitionLinks`) when the app has that.
+    public func definitionId(_ event: ContestEvent) -> String? {
+        let known: Set<String> = knownDefinitions()
+        if let id = event.definitionId {
+            return known.contains(id) ? id : nil
+        }
+        if let id = localLink(event), known.contains(id) {
+            return id
+        }
+        return nil
+    }
+
+    /// The id the user linked to the event's name, whether or not the definition is still there.
+    func localLink(_ event: ContestEvent) -> String? {
+        config.config.calendarDefinitionLinks[ContestNames.normalised(event.name)]
+    }
+
     /// „Vytvořit závod" is possible: the app has the event's definition.
     public func canCreateContest(_ event: ContestEvent) -> Bool {
-        guard let id = event.definitionId else { return false }
-        return knownDefinitions().contains(id)
+        definitionId(event) != nil
     }
 
     /// „Vytvořit závod": the new-contest window with the event's definition, start and end.
     public func createContest(_ event: ContestEvent) {
-        guard canCreateContest(event), let id = event.definitionId else { return }
+        guard let id = definitionId(event) else { return }
         onCreateContest(id, event.start, event.intervals.map(\.end).max())
+    }
+
+    /// No published definition and none the user defined (a link to a definition that is gone does not count): the
+    /// window offers to define the contest.
+    public func needsDefinition(_ event: ContestEvent) -> Bool {
+        guard event.definitionId == nil else { return false }
+        return definitionId(event) == nil
+    }
+
+    /// The generic definition the rules of an event without a definition correspond to (`nil` when none is known or
+    /// the app does not have it).
+    public func templateId(_ event: ContestEvent) -> String? {
+        guard event.definitionId == nil, let id = event.templateDefinitionId,
+              knownDefinitions().contains(id) else { return nil }
+        return id
+    }
+
+    /// The template's name for the hint („DXSERIAL — generic serial number contest").
+    public func templateName(_ event: ContestEvent) -> String? {
+        guard let id = templateId(event) else { return nil }
+        return definitionNames()[id] ?? id
+    }
+
+    /// „Otevřít definici závodu": the definition editor with a new definition made from the template (or the
+    /// editor's own template without one), named after the event.
+    public func openDefinitionEditor(_ event: ContestEvent) {
+        guard needsDefinition(event) else { return }
+        onOpenDefinitionEditor(CalendarDefinitionRequest(
+            eventName: event.name, templateId: templateId(event), suggestedId: CalendarDefinitionRequest.slug(event.name),
+            bands: event.bands, modes: event.modes))
+    }
+
+    /// The user saved the definition `id` made for the event called `eventName`: remembered, so that this event and
+    /// every later occurrence of the contest can be created from it.
+    public func linkDefinition(eventName: String, id: String) {
+        let key: String = ContestNames.normalised(eventName)
+        guard !key.isEmpty, config.config.calendarDefinitionLinks[key] != id else { return }
+        config.config.calendarDefinitionLinks[key] = id
+        config.save(failureKey: "Uložení nastavení selhalo (%s)")
     }
 
     /// The event names a definition the app does not have: the definition update may bring it.
@@ -332,5 +394,37 @@ public final class ContestCalendarModel {
                 return
             }
         }
+    }
+}
+
+/// What the definition editor needs to start a definition for a calendar event.
+public struct CalendarDefinitionRequest: Equatable, Sendable {
+    public var eventName: String
+    /// The generic definition to start from (`nil`: the editor's own template).
+    public var templateId: String?
+    public var suggestedId: String
+    /// Band and mode names the event lists (empty: the template's).
+    public var bands: [String]
+    public var modes: [String]
+
+    public init(eventName: String, templateId: String?, suggestedId: String, bands: [String] = [],
+                modes: [String] = []) {
+        self.eventName = eventName
+        self.templateId = templateId
+        self.suggestedId = suggestedId
+        self.bands = bands
+        self.modes = modes
+    }
+
+    /// A definition id for a contest name: lower-case ASCII letters and digits joined by single hyphens
+    /// (`4 States QRP Group Second Sunday Sprint` → `4-states-qrp-group-second-sunday-sprint`).
+    public static func slug(_ name: String) -> String {
+        let latin: String = name.applyingTransform(.toLatin, reverse: false) ?? name
+        let folded: String = latin.folding(options: [.diacriticInsensitive, .caseInsensitive],
+                                           locale: Locale(identifier: "en_US_POSIX")).lowercased()
+        let spaced = String(folded.unicodeScalars.map { scalar -> Character in
+            scalar.isASCII && CharacterSet.alphanumerics.contains(scalar) ? Character(scalar) : " "
+        })
+        return spaced.split(separator: " ").joined(separator: "-")
     }
 }

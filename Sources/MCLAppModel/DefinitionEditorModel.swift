@@ -72,6 +72,12 @@ public final class DefinitionEditorModel {
         currentId != nil
     }
 
+    /// Called after the definition started from the contest calendar was saved: the event's name and the saved id (the
+    /// calendar remembers the link; wired by the app model).
+    @ObservationIgnored public var onCalendarDefinitionSaved: @MainActor (_ eventName: String, _ id: String) -> Void =
+        { _, _ in }
+    /// The calendar event the open (new) definition was started for.
+    @ObservationIgnored private var calendarEvent: String?
     @ObservationIgnored private let config: ConfigModel
     @ObservationIgnored private let contest: ContestModel
     @ObservationIgnored private let language: LanguageModel
@@ -166,6 +172,7 @@ public final class DefinitionEditorModel {
         switch read {
         case .success(let content):
             currentId = id
+            calendarEvent = nil
             original = content
             text = content
             status = nil
@@ -201,6 +208,71 @@ public final class DefinitionEditorModel {
         startNew(trimmed, content: DefinitionEditing.withId(text, trimmed))
     }
 
+    /// The contest calendar's „Otevřít definici závodu": a new, unsaved definition made from the request's template
+    /// (the editor's own template without one) with the event's name, a free id and the bands and modes the event
+    /// lists; saving it tells the calendar. Refused while the text is unsaved.
+    public func startFromCalendar(_ request: CalendarDefinitionRequest) async {
+        if isDirty {
+            showStatus(ContestMessage("Neuložené změny — ulož je, nebo zahoď"))
+            return
+        }
+        let dir: URL = contestsDir
+        let templateId: String? = request.templateId
+        let generation: Int = documentGeneration
+        let loaded: (ids: [String], template: String?)? = try? await BlockingQueue.run {
+            let ids: [String] = DefinitionEditing.listIds(dir)
+            let template: String? = templateId.flatMap { id in
+                try? LogImporter.readText(dir.appendingPathComponent(id + ".yaml"))
+            }
+            return (ids, template)
+        }
+        guard generation == documentGeneration else { return }
+        let known: [String] = loaded?.ids ?? ids
+        ids = known
+        var id: String = DefinitionEditing.isValidId(request.suggestedId) ? request.suggestedId : "calendar-contest"
+        let base: String = id
+        var suffix = 2
+        while known.contains(id) {
+            id = base + "-" + String(suffix)
+            suffix += 1
+        }
+        let content: String = Self.calendarDefinition(template: loaded?.template, id: id, request: request)
+        startNew(id, content: content)
+        if currentId == id {
+            calendarEvent = request.eventName
+        }
+    }
+
+    /// The text of a definition for a calendar event: the template (or the editor's own) under the new id, with the
+    /// event's name, a note instead of the template's description, the Cabrillo name from the id, and the event's
+    /// bands and modes when it lists some.
+    static func calendarDefinition(template: String?, id: String, request: CalendarDefinitionRequest) -> String {
+        let safeName: String = request.eventName.replacingOccurrences(of: "\"", with: "'")
+        let base: String = template ?? DefinitionEditing.template(id, request.eventName)
+        var lines: [String] = DefinitionEditing.withId(base, id).components(separatedBy: "\n")
+        var named = false
+        for index in lines.indices {
+            let line: String = lines[index]
+            if line.hasPrefix("  name:"), !named {
+                lines[index] = "  name: \"" + safeName + "\""
+                named = true
+            } else if line.hasPrefix("  description:") {
+                lines[index] = "  description: \"Defined from the contest calendar"
+                    + (request.templateId.map { " after " + $0 } ?? "")
+                    + "; check the exchange, scoring and multipliers against the rules.\""
+            } else if line.hasPrefix("bands: ["), line.hasSuffix("]"), !request.bands.isEmpty {
+                lines[index] = "bands: [" + request.bands.joined(separator: ", ") + "]"
+            } else if line.hasPrefix("modes: ["), line.hasSuffix("]"), !request.modes.isEmpty {
+                lines[index] = "modes: [" + request.modes.joined(separator: ", ") + "]"
+            } else if line.hasPrefix("cabrillo:"), let range = line.range(of: "contestName: ") {
+                let rest: Substring = line[range.upperBound...]
+                let end: String.Index = rest.firstIndex { $0 == "," || $0 == " " || $0 == "}" } ?? rest.endIndex
+                lines[index] = String(line[..<range.upperBound]) + id.uppercased() + String(rest[end...])
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// „Nová QSO party…": `CountyListImport.qsoPartyTemplate` with `ContestDataPaths.qsoPartyArguments`.
     public func newQsoParty(id: String) {
         let arguments = ContestDataPaths.qsoPartyArguments(id: id)
@@ -211,6 +283,7 @@ public final class DefinitionEditorModel {
     /// Kotlin `startNew(id, content)`: an invalid or existing id is refused; otherwise the new text replaces the
     /// editor's — **unsaved changes are dropped without a question**, as in Kotlin.
     private func startNew(_ id: String, content: String) {
+        calendarEvent = nil
         if !DefinitionEditing.isValidId(id) {
             showStatus(ContestMessage("Id smí mít jen malá písmena, číslice, - a _"))
         } else if ids.contains(where: { $0.utf16.elementsEqual(id.utf16) }) {
@@ -332,11 +405,18 @@ public final class DefinitionEditorModel {
                 original = saved
             }
             refresh()
-            if reload {
+            // A definition made for a calendar event is reloaded in any case: the calendar can only create the
+            // contest from a definition the app knows.
+            let forCalendar: String? = currentId == id ? calendarEvent : nil
+            let reloaded: Bool = reload || forCalendar != nil
+            if reloaded {
                 await contest.reloadContestData()
             }
+            if let forCalendar {
+                onCalendarDefinitionSaved(forCalendar, id)
+            }
             var parts: [ContestMessage] = [ContestMessage("Uloženo %s", .string(file.lastPathComponent))]
-            if reload {
+            if reloaded {
                 parts.append(ContestMessage(" a definice přenačteny"))
             }
             status = .joined(parts, separator: "")
@@ -356,6 +436,7 @@ public final class DefinitionEditorModel {
     /// status. A pending check and an `open` still reading are dropped (generations). Not called on quit.
     public func reset() {
         currentId = nil
+        calendarEvent = nil
         original = ""
         text = ""
         checkTimer?.cancel()

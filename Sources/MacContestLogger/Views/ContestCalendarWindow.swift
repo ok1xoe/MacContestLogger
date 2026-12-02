@@ -337,6 +337,45 @@ private struct CalendarDetail: View {
     }
 
     private func actions(_ event: ContestEvent) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if model.needsDefinition(event) {
+                missingDefinition(event)
+            }
+            actionButtons(event)
+        }
+        .padding(.top, 4)
+    }
+
+    /// The contest has no definition: what the rules correspond to, and the editor to define it.
+    private func missingDefinition(_ event: ContestEvent) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: missingText(event))
+                .windowFont(12)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("calendar.noDefinition")
+            Button {
+                model.openDefinitionEditor(event)
+            } label: {
+                Text(verbatim: language.tr("Otevřít definici závodu")).windowFont(12)
+            }
+            .help(language.tr("Otevře editor definic s novou definicí tohoto závodu; po uložení půjde závod vytvořit."))
+            .accessibilityIdentifier("calendar.defineContest")
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.12)))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func missingText(_ event: ContestEvent) -> String {
+        if let template = model.templateName(event) {
+            return language.tr("Pro tento závod zatím nemáme definici. Podle pravidel odpovídá typu: %s.",
+                               .string(template))
+        }
+        return language.tr("Pro tento závod zatím nemáme definici. Můžete ji vytvořit v editoru definic.")
+    }
+
+    private func actionButtons(_ event: ContestEvent) -> some View {
         HStack(spacing: 8) {
             if CalendarListing.rulesUrl(event) != nil {
                 Button {
@@ -364,7 +403,6 @@ private struct CalendarDetail: View {
                 .accessibilityIdentifier("calendar.detailUpdateDefinitions")
             }
         }
-        .padding(.top, 4)
     }
 
     private func group(_ title: String, _ lines: [String]) -> some View {

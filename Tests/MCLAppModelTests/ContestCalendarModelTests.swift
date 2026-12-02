@@ -415,6 +415,98 @@ enum CalendarSamples {
         #expect(app.model.dialogs.isOpen(.newContest))
     }
 
+    // MARK: - contests without a definition
+
+    private func eventWithoutDefinition(template: String? = "dx-serial") -> ContestEvent {
+        var event = CalendarSamples.event("sprint-20261203", name: "Wake-Up! QRP Sprint", start: "2026-12-03T00:00:00Z",
+                                          end: "2026-12-03T01:00:00Z", bands: ["40m"], modes: ["CW"])
+        event.templateDefinitionId = template
+        return event
+    }
+
+    @Test func aContestWithoutADefinitionNeedsOneAndNamesItsTemplate() async throws {
+        let app = try await TestApp.make(fixedNow: CalendarSamples.now)
+        let model: ContestCalendarModel = app.model.contestCalendar
+        model.knownDefinitions = { ["dx-serial", "cq-ww-cw"] }
+        model.definitionNames = { ["dx-serial": "DXSERIAL — generic serial number contest"] }
+        let event = eventWithoutDefinition()
+        #expect(model.needsDefinition(event))
+        #expect(!model.canCreateContest(event))
+        #expect(model.templateId(event) == "dx-serial")
+        #expect(model.templateName(event) == "DXSERIAL — generic serial number contest")
+        // A published definition, known or not, is never a „define it" case.
+        let cqww: ContestEvent = CalendarSamples.base().events[0]
+        #expect(!model.needsDefinition(cqww))
+        #expect(model.templateId(cqww) == nil)
+        let unknown: ContestEvent = CalendarSamples.base().events[1]
+        #expect(!model.needsDefinition(unknown))
+        // Without a template, or with one the app does not have, only the neutral text applies.
+        #expect(model.templateId(eventWithoutDefinition(template: nil)) == nil)
+        #expect(model.templateId(eventWithoutDefinition(template: "no-such-template")) == nil)
+        #expect(model.templateName(eventWithoutDefinition(template: nil)) == nil)
+        #expect(model.needsDefinition(eventWithoutDefinition(template: nil)))
+    }
+
+    @Test func openingTheEditorAsksForANewDefinitionFromTheTemplate() async throws {
+        let app = try await TestApp.make(fixedNow: CalendarSamples.now)
+        let model: ContestCalendarModel = app.model.contestCalendar
+        model.knownDefinitions = { ["dx-serial"] }
+        var requests: [CalendarDefinitionRequest] = []
+        model.onOpenDefinitionEditor = { requests.append($0) }
+        model.openDefinitionEditor(CalendarSamples.base().events[0])
+        #expect(requests.isEmpty, "a contest with a definition is not defined again")
+        model.openDefinitionEditor(eventWithoutDefinition())
+        #expect(requests == [CalendarDefinitionRequest(eventName: "Wake-Up! QRP Sprint", templateId: "dx-serial",
+                                                       suggestedId: "wake-up-qrp-sprint", bands: ["40m"],
+                                                       modes: ["CW"])])
+    }
+
+    @Test func aSavedDefinitionLinkEnablesCreateContestAndIsPersisted() async throws {
+        let app = try await TestApp.make(fixedNow: CalendarSamples.now)
+        let model: ContestCalendarModel = app.model.contestCalendar
+        var known: Set<String> = ["dx-serial"]
+        model.knownDefinitions = { known }
+        var created: [String] = []
+        model.onCreateContest = { id, _, _ in created.append(id) }
+        let event = eventWithoutDefinition()
+        // Another occurrence of the same contest, as the next month's.
+        var next = eventWithoutDefinition()
+        next.id = "sprint-20270103"
+
+        model.linkDefinition(eventName: event.name, id: "wake-up-qrp-sprint")
+        #expect(model.needsDefinition(event), "the link is ignored while the definition is unknown")
+        #expect(!model.canCreateContest(event))
+        model.createContest(event)
+        #expect(created.isEmpty)
+
+        known.insert("wake-up-qrp-sprint")
+        #expect(!model.needsDefinition(event))
+        #expect(model.canCreateContest(event))
+        #expect(model.canCreateContest(next))
+        model.createContest(event)
+        #expect(created == ["wake-up-qrp-sprint"])
+
+        let saved = await app.savedConfigFlushed()
+        #expect(saved.calendarDefinitionLinks == [ContestNames.normalised("Wake-Up! QRP Sprint"): "wake-up-qrp-sprint"])
+    }
+
+    @Test func aPublishedDefinitionWinsOverALocalLink() async throws {
+        let app = try await TestApp.make(fixedNow: CalendarSamples.now)
+        let model: ContestCalendarModel = app.model.contestCalendar
+        model.knownDefinitions = { ["cq-ww-cw", "mine"] }
+        let cqww: ContestEvent = CalendarSamples.base().events[0]
+        model.linkDefinition(eventName: cqww.name, id: "mine")
+        #expect(model.definitionId(cqww) == "cq-ww-cw")
+    }
+
+    @Test func slugsOfContestNamesAreValidDefinitionIds() {
+        #expect(CalendarDefinitionRequest.slug("4 States QRP Group Second Sunday Sprint")
+            == "4-states-qrp-group-second-sunday-sprint")
+        #expect(CalendarDefinitionRequest.slug("Wake-Up! QRP Sprint") == "wake-up-qrp-sprint")
+        #expect(CalendarDefinitionRequest.slug("VHF-UHF FT8 Activity Contest-NA") == "vhf-uhf-ft8-activity-contest-na")
+        #expect(DefinitionEditing.isValidId(CalendarDefinitionRequest.slug("Łódź Šprint 2026")))
+    }
+
     @Test func menuItemOpensTheCalendarWindow() async throws {
         let app = try await TestApp.make(fixedNow: CalendarSamples.now)
         #expect(app.model.menu.isImplemented("contest.calendar"))

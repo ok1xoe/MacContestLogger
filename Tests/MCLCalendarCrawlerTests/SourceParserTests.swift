@@ -315,4 +315,82 @@ import MCLContestCalendar
                     "\(link.definitionId)")
         }
     }
+
+    /// MCL-217: events without a definition get the generic template of the link; events with one get none.
+    @Test func templateLinksApplyOnlyToEventsWithoutADefinition() throws {
+        var config = CrawlerFixtures.config()
+        config.definitionLinks = [.init(definitionId: "cwops-cwt", names: ["CWops Test"])]
+        config.templateLinks = [.init(templateId: "dx-serial", names: ["Unknown Sprint", "CWops Test"])]
+        let crawler = CalendarCrawler(config: config, fetcher: PoliteFetcher(transport: InertTransport()),
+                                      now: CrawlerFixtures.now)
+        let ics = """
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        UID:a
+        SUMMARY:CWops Test
+        DTSTART:20261125T130000Z
+        DTEND:20261125T140000Z
+        END:VEVENT
+        BEGIN:VEVENT
+        UID:b
+        SUMMARY:unknown  sprint
+        DTSTART:20261126T130000Z
+        DTEND:20261126T140000Z
+        END:VEVENT
+        BEGIN:VEVENT
+        UID:c
+        SUMMARY:Other Sprint
+        DTSTART:20261127T130000Z
+        DTEND:20261127T140000Z
+        END:VEVENT
+        END:VCALENDAR
+        """
+        let result = try crawler.seed(ics, source: "web-seed", previous: nil)
+        let byName = Dictionary(uniqueKeysWithValues: result.calendar.events.map { ($0.name, $0) })
+        #expect(byName["CWops Test"]?.definitionId == "cwops-cwt")
+        #expect(byName["CWops Test"]?.templateDefinitionId == nil, "a defined contest needs no template")
+        #expect(byName["unknown  sprint"]?.templateDefinitionId == "dx-serial")
+        #expect(byName["unknown  sprint"]?.definitionId == nil)
+        #expect(byName["Other Sprint"]?.templateDefinitionId == nil)
+        #expect(result.problems.isEmpty, "\(result.problems)")
+    }
+
+    @Test func aTemplateLinkMustBeASlug() {
+        var config = CrawlerFixtures.config()
+        config.templateLinks = [.init(templateId: "Dx Serial", names: ["X"])]
+        #expect(config.problems().contains { $0.contains("template link") })
+    }
+
+    /// Every published template link names a definition that exists, and no name is both linked to a definition
+    /// and given a template.
+    @Test func thePublishedTemplateLinksNameExistingDefinitions() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contest-data")
+        guard let data = try? Data(contentsOf: root.appendingPathComponent("calendar/sources.json")) else { return }
+        let config = try CrawlConfig.decode(data)
+        #expect(!(config.templateLinks ?? []).isEmpty)
+        var defined = Set<String>()
+        for link in config.definitionLinks ?? [] { for name in link.names { defined.insert(ContestNames.normalised(name)) } }
+        for link in config.templateLinks ?? [] {
+            #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/\(link.templateId).yaml").path),
+                    "\(link.templateId)")
+            for name in link.names { #expect(!defined.contains(ContestNames.normalised(name)), "\(name)") }
+        }
+    }
+
+    /// The published calendar carries a template for each event that has no definition, and none for the others.
+    @Test func thePublishedCalendarGivesEveryUndefinedEventATemplate() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contest-data")
+        guard let data = try? Data(contentsOf: root.appendingPathComponent("calendar/calendar.json")) else { return }
+        let calendar = try ContestCalendar.decode(data)
+        for event in calendar.events {
+            if event.definitionId != nil {
+                #expect(event.templateDefinitionId == nil, "\(event.name)")
+            } else {
+                let template = try #require(event.templateDefinitionId, "\(event.name)")
+                #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/\(template).yaml").path))
+            }
+        }
+    }
 }

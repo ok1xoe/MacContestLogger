@@ -386,4 +386,75 @@ import Testing
         #expect(editor.footerText.hasPrefix("UDC MYTEST.udc převeden"))
         #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("multipliers/cqwwcw_districts.yaml").path))
     }
+
+    // MARK: - contest calendar
+
+    @Test func aCalendarDefinitionStartsFromTheTemplateAndPassesTheCheck() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        let request = CalendarDefinitionRequest(eventName: "NCCC FT4 Sprint", templateId: "dx",
+                                                suggestedId: "nccc-ft4-sprint", bands: ["80m", "40m"],
+                                                modes: ["FT4"])
+        await editor.startFromCalendar(request)
+
+        #expect(editor.currentId == "nccc-ft4-sprint")
+        #expect(editor.isDirty)
+        #expect(editor.text.contains("id: nccc-ft4-sprint"))
+        #expect(editor.text.contains("name: \"NCCC FT4 Sprint\""))
+        #expect(editor.text.contains("bands: [80m, 40m]"))
+        #expect(editor.text.contains("modes: [FT4]"))
+        #expect(editor.text.contains("contestName: NCCC-FT4-SPRINT"))
+        #expect(!editor.text.contains("type: SERIAL"), "the exchange of the template is kept")
+        await Self.runCheck(app)
+        #expect(editor.check?.hasErrors == false, "\(String(describing: editor.check))")
+    }
+
+    @Test func aCalendarDefinitionWithoutATemplateUsesTheEditorsOwnTemplateAndAFreeId() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        let request = CalendarDefinitionRequest(eventName: "Some \"Quoted\" Sprint", templateId: nil,
+                                                suggestedId: "cq-ww-cw")
+        await editor.startFromCalendar(request)
+        #expect(editor.currentId == "cq-ww-cw-2", "an id that exists is not reused")
+        #expect(editor.text.contains("name: \"Some 'Quoted' Sprint\""))
+        #expect(editor.text.contains("type: SERIAL"))
+    }
+
+    @Test func aCalendarDefinitionIsRefusedWhileTheTextIsUnsaved() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        await editor.open("cq-ww-cw")
+        editor.text += "# edit\n"
+        await editor.startFromCalendar(CalendarDefinitionRequest(eventName: "X Sprint", templateId: "dx",
+                                                                 suggestedId: "x-sprint"))
+        #expect(editor.currentId == "cq-ww-cw")
+        #expect(editor.footerText == "Neuložené změny — ulož je, nebo zahoď")
+    }
+
+    @Test func savingACalendarDefinitionTellsTheCalendarAndReloadsTheContests() async throws {
+        let (app, editor, root) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        var linked: [String] = []
+        editor.onCalendarDefinitionSaved = { name, id in linked.append(name + "=" + id) }
+        await editor.startFromCalendar(CalendarDefinitionRequest(eventName: "Wake-Up! QRP Sprint",
+                                                                 templateId: "dx",
+                                                                 suggestedId: "wake-up-qrp-sprint"))
+        // The plain „Uložit" still reloads: the calendar needs the definition known.
+        await editor.save(reload: false)
+
+        #expect(linked == ["Wake-Up! QRP Sprint=wake-up-qrp-sprint"])
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/wake-up-qrp-sprint.yaml").path))
+        #expect(app.model.contest.runtime.available.contains { $0.id == "wake-up-qrp-sprint" })
+        #expect(editor.footerText.hasSuffix("a definice přenačteny"))
+    }
+
+    @Test func aDefinitionNotMadeForTheCalendarDoesNotTellIt() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        var linked = 0
+        editor.onCalendarDefinitionSaved = { _, _ in linked += 1 }
+        editor.startNew(id: "plain-one")
+        await editor.save(reload: false)
+        #expect(linked == 0)
+    }
 }

@@ -49,6 +49,7 @@ public struct CalendarChanges: Equatable, Sendable {
         compare("multipliers") { $0.multipliers }
         compare("rules") { $0.rules }
         compare("definitionId") { $0.definitionId }
+        compare("templateDefinitionId") { $0.templateDefinitionId }
         compare("lists") { $0.lists }
         compare("sources") { $0.sources }
         return fields.sorted()

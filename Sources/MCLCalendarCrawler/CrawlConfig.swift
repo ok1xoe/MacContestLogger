@@ -66,6 +66,13 @@ public struct CrawlConfig: Codable, Equatable, Sendable {
         public var names: [String]
     }
 
+    /// The generic published definition (`dx-serial`, `vhf-dx`…) that the rules of these contests correspond to; set
+    /// as `templateDefinitionId` on events that have no definition of their own.
+    public struct TemplateLink: Codable, Equatable, Sendable {
+        public var templateId: String
+        public var names: [String]
+    }
+
     public var schemaVersion: Int
     /// Source ids, most authoritative first (`CalendarMerge.merge`).
     public var priority: [String]
@@ -74,6 +81,8 @@ public struct CrawlConfig: Codable, Equatable, Sendable {
     /// Calendar names that are the contests the app has a definition of (`ContestNames` compares them), for
     /// events no organiser entry names, e.g. the weekly tests of the seed calendar.
     public var definitionLinks: [DefinitionLink]?
+    /// Calendar names of contests without a definition → the generic definition to start one from.
+    public var templateLinks: [TemplateLink]?
     /// Seconds between two requests to one host (at least 1; default 5).
     public var minimumIntervalSeconds: Double?
     /// The window of the published calendar: days back and days ahead of the crawl (default 31 and 400).
@@ -109,6 +118,9 @@ public struct CrawlConfig: Codable, Equatable, Sendable {
         if !organisers.isEmpty && organiserSourceId == nil { found.append("organisers listed without an organiser source") }
         for id in priority where !ids.contains(id) && id != "maintainer" {
             found.append("priority names unknown source \(id)")
+        }
+        for link in templateLinks ?? [] where !ContestCalendar.isSlug(link.templateId) {
+            found.append("template link '\(link.templateId)' is not a slug")
         }
         var listIds = Set<String>()
         for entry in organisers {

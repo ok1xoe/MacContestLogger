@@ -3200,5 +3200,9 @@
  "Zdroj: %s": "Source: %s",
  "Otevřít pravidla": "Open the rules",
  "Vytvořit závod": "Create contest",
- "Program pro tento závod nemá definici.": "The program has no definition for this contest."
+ "Program pro tento závod nemá definici.": "The program has no definition for this contest.",
+ "Pro tento závod zatím nemáme definici. Podle pravidel odpovídá typu: %s.": "This contest has no definition in the program yet. According to the rules it corresponds to the type: %s.",
+ "Pro tento závod zatím nemáme definici. Můžete ji vytvořit v editoru definic.": "This contest has no definition in the program yet. You can define it in the definition editor.",
+ "Otevřít definici závodu": "Open the contest definition",
+ "Otevře editor definic s novou definicí tohoto závodu; po uložení půjde závod vytvořit.": "Opens the definition editor with a new definition of this contest; once saved, the contest can be created."
 }

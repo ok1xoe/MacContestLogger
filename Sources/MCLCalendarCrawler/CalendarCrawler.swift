@@ -308,11 +308,18 @@ public struct CalendarCrawler {
         for link in config.definitionLinks ?? [] {
             for name in link.names { byName[ContestNames.normalised(name)] = link.definitionId }
         }
-        guard !byName.isEmpty else { return events }
+        var templates: [String: String] = [:]
+        for link in config.templateLinks ?? [] {
+            for name in link.names { templates[ContestNames.normalised(name)] = link.templateId }
+        }
+        guard !byName.isEmpty || !templates.isEmpty else { return events }
         return events.map { event in
-            guard event.definitionId == nil, let id = byName[ContestNames.normalised(event.name)] else { return event }
+            let key = ContestNames.normalised(event.name)
             var linked = event
-            linked.definitionId = id
+            if event.definitionId == nil, let id = byName[key] { linked.definitionId = id }
+            // A contest with a definition needs no template; one without keeps what a source or the links say.
+            linked.templateDefinitionId = linked.definitionId == nil
+                ? (event.templateDefinitionId ?? templates[key]) : nil
             return linked
         }
     }

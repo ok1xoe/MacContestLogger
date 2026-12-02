@@ -114,6 +114,9 @@ extension ContestCalendar {
             if let definition = event.definitionId, !Self.isSlug(definition) {
                 add(.error, .badDefinitionId, id, "definitionId '\(definition)' is not a slug")
             }
+            if let template = event.templateDefinitionId, !Self.isSlug(template) {
+                add(.error, .badDefinitionId, id, "templateDefinitionId '\(template)' is not a slug")
+            }
 
             var listIds = Set<String>()
             for list in event.lists {
