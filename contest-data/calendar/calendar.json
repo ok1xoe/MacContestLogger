@@ -1,0 +1,684 @@
+{
+  "events" : [
+    {
+      "id" : "qrp-fox-hunt-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T03:30:00Z",
+          "start" : "2026-12-02T02:00:00Z"
+        }
+      ],
+      "name" : "QRP Fox Hunt",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpeaw0020986",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003gy1eu"
+        }
+      ]
+    },
+    {
+      "id" : "phone-weekly-test-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T03:00:00Z",
+          "start" : "2026-12-02T02:30:00Z"
+        }
+      ],
+      "modes" : [
+        "SSB"
+      ],
+      "name" : "Phone Weekly Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpeca0021085",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hj9cx"
+        }
+      ]
+    },
+    {
+      "id" : "a1club-awt-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T13:00:00Z",
+          "start" : "2026-12-02T11:45:00Z"
+        }
+      ],
+      "name" : "A1Club AWT",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpf1z0021090",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hkc17"
+        }
+      ]
+    },
+    {
+      "id" : "cwops-test-cwt-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T14:00:00Z",
+          "start" : "2026-12-02T13:00:00Z"
+        },
+        {
+          "end" : "2026-12-02T20:00:00Z",
+          "start" : "2026-12-02T19:00:00Z"
+        }
+      ],
+      "name" : "CWops Test (CWT)",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpf5g0021035",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h8jhe"
+        },
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpfm40021040",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h9m2a"
+        }
+      ]
+    },
+    {
+      "id" : "mini-test-40-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T17:59:00Z",
+          "start" : "2026-12-02T17:00:00Z"
+        }
+      ],
+      "name" : "Mini-Test 40",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpfgk0021095",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hlelz"
+        }
+      ]
+    },
+    {
+      "id" : "vhf-uhf-ft8-activity-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T21:00:00Z",
+          "start" : "2026-12-02T17:00:00Z"
+        }
+      ],
+      "modes" : [
+        "FT8"
+      ],
+      "name" : "VHF-UHF FT8 Activity Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpfgk0021007",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h2jki"
+        }
+      ]
+    },
+    {
+      "id" : "mini-test-80-20261202",
+      "intervals" : [
+        {
+          "end" : "2026-12-02T18:59:00Z",
+          "start" : "2026-12-02T18:00:00Z"
+        }
+      ],
+      "name" : "Mini-Test 80",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpfjc0021100",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hmh6w"
+        }
+      ]
+    },
+    {
+      "id" : "qrp-arci-topband-sprint-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T03:00:00Z",
+          "start" : "2026-12-03T00:00:00Z"
+        }
+      ],
+      "name" : "QRP ARCI Topband Sprint",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpg000021033",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h83td"
+        }
+      ]
+    },
+    {
+      "id" : "vhf-uhf-ft8-activity-na-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T05:00:00Z",
+          "start" : "2026-12-03T00:00:00Z"
+        }
+      ],
+      "modes" : [
+        "FT8"
+      ],
+      "name" : "VHF-UHF FT8 Activity Contest-NA",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpg000021010",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h36sw"
+        }
+      ]
+    },
+    {
+      "id" : "walk-for-bacon-qrp-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T01:00:00Z",
+          "start" : "2026-12-03T00:00:00Z"
+        },
+        {
+          "end" : "2026-12-04T03:00:00Z",
+          "start" : "2026-12-04T02:00:00Z"
+        }
+      ],
+      "name" : "Walk for the Bacon QRP Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpg000021014",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h41ln"
+        }
+      ]
+    },
+    {
+      "id" : "cwops-test-cwt-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T04:00:00Z",
+          "start" : "2026-12-03T03:00:00Z"
+        },
+        {
+          "end" : "2026-12-03T08:00:00Z",
+          "start" : "2026-12-03T07:00:00Z"
+        }
+      ],
+      "name" : "CWops Test (CWT)",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpg8c0021045",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003haon6"
+        },
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpgjg0021050",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hbr82"
+        }
+      ]
+    },
+    {
+      "id" : "nrau-10m-activity-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T19:00:00Z",
+          "start" : "2026-12-03T18:00:00Z"
+        },
+        {
+          "end" : "2026-12-03T20:00:00Z",
+          "start" : "2026-12-03T19:00:00Z"
+        },
+        {
+          "end" : "2026-12-03T21:00:00Z",
+          "start" : "2026-12-03T20:00:00Z"
+        },
+        {
+          "end" : "2026-12-03T22:00:00Z",
+          "start" : "2026-12-03T21:00:00Z"
+        }
+      ],
+      "name" : "NRAU 10m Activity Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tphe00021001",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h196q"
+        }
+      ]
+    },
+    {
+      "id" : "skcc-sprint-europe-20261203",
+      "intervals" : [
+        {
+          "end" : "2026-12-03T22:00:00Z",
+          "start" : "2026-12-03T20:00:00Z"
+        }
+      ],
+      "name" : "SKCC Sprint Europe",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tphjk0021005",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h243p"
+        }
+      ]
+    },
+    {
+      "id" : "nccc-ft4-sprint-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-04T01:30:00Z",
+          "start" : "2026-12-04T01:00:00Z"
+        }
+      ],
+      "modes" : [
+        "FT4"
+      ],
+      "name" : "NCCC FT4 Sprint",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tphxg0021109",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hoenp"
+        }
+      ]
+    },
+    {
+      "id" : "weekly-rtty-test-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-04T02:15:00Z",
+          "start" : "2026-12-04T01:45:00Z"
+        }
+      ],
+      "modes" : [
+        "RTTY"
+      ],
+      "name" : "Weekly RTTY Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tphzj0021113",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hp9j5"
+        }
+      ]
+    },
+    {
+      "id" : "qrp-fox-hunt-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-04T03:30:00Z",
+          "start" : "2026-12-04T02:00:00Z"
+        }
+      ],
+      "name" : "QRP Fox Hunt",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpi080020992",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003gzbpi"
+        }
+      ]
+    },
+    {
+      "id" : "nccc-sprint-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-04T03:00:00Z",
+          "start" : "2026-12-04T02:30:00Z"
+        }
+      ],
+      "name" : "NCCC Sprint",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpi1m0021105",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hnj98"
+        }
+      ]
+    },
+    {
+      "id" : "k1usn-slow-speed-test-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-04T21:00:00Z",
+          "start" : "2026-12-04T20:00:00Z"
+        }
+      ],
+      "name" : "K1USN Slow Speed Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpje80021059",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hdot5"
+        }
+      ]
+    },
+    {
+      "id" : "arrl-160-meter-20261204",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T16:00:00Z",
+          "start" : "2026-12-04T22:00:00Z"
+        }
+      ],
+      "name" : "ARRL 160-Meter Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpjjs0021019",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h53si"
+        }
+      ]
+    },
+    {
+      "id" : "kalbar-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T23:59:00Z",
+          "start" : "2026-12-05T00:00:00Z"
+        }
+      ],
+      "name" : "Kalbar Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpjpc0021026",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h6m7y"
+        }
+      ]
+    },
+    {
+      "id" : "wake-up-qrp-sprint-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-05T06:29:00Z",
+          "start" : "2026-12-05T06:00:00Z"
+        },
+        {
+          "end" : "2026-12-05T06:59:00Z",
+          "start" : "2026-12-05T06:30:00Z"
+        },
+        {
+          "end" : "2026-12-05T07:29:00Z",
+          "start" : "2026-12-05T07:00:00Z"
+        },
+        {
+          "end" : "2026-12-05T08:00:00Z",
+          "start" : "2026-12-05T07:30:00Z"
+        }
+      ],
+      "name" : "Wake-Up! QRP Sprint",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpk600021013",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h3tkt"
+        }
+      ]
+    },
+    {
+      "id" : "pro-cw-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T11:59:00Z",
+          "start" : "2026-12-05T12:00:00Z"
+        }
+      ],
+      "modes" : [
+        "CW"
+      ],
+      "name" : "PRO CW Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpkmo0021029",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h790a"
+        }
+      ]
+    },
+    {
+      "id" : "inorc-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T13:59:00Z",
+          "start" : "2026-12-05T14:00:00Z"
+        }
+      ],
+      "name" : "INORC Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpks80021024",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h66pr"
+        }
+      ]
+    },
+    {
+      "id" : "ft-challenge-20261205",
+      "intervals" : [
+        {
+          "end" : "2026-12-06T23:59:00Z",
+          "start" : "2026-12-05T18:00:00Z"
+        }
+      ],
+      "name" : "FT Challenge",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpl3c0021023",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h5z3i"
+        }
+      ]
+    },
+    {
+      "id" : "k1usn-slow-speed-test-20261207",
+      "intervals" : [
+        {
+          "end" : "2026-12-07T01:00:00Z",
+          "start" : "2026-12-07T00:00:00Z"
+        }
+      ],
+      "name" : "K1USN Slow Speed Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpneo0021055",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hcty1"
+        }
+      ]
+    },
+    {
+      "id" : "icwc-medium-speed-test-20261207",
+      "intervals" : [
+        {
+          "end" : "2026-12-07T14:00:00Z",
+          "start" : "2026-12-07T13:00:00Z"
+        },
+        {
+          "end" : "2026-12-07T20:00:00Z",
+          "start" : "2026-12-07T19:00:00Z"
+        }
+      ],
+      "name" : "ICWC Medium Speed Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpoes0021063",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hejpc"
+        },
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpovg0021067",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hfekg"
+        }
+      ]
+    },
+    {
+      "id" : "ok1wc-memorial-mwc-20261207",
+      "intervals" : [
+        {
+          "end" : "2026-12-07T17:29:00Z",
+          "start" : "2026-12-07T16:30:00Z"
+        }
+      ],
+      "name" : "OK1WC Memorial (MWC)",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpooi0021076",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hhbzf"
+        }
+      ]
+    },
+    {
+      "id" : "ars-spartan-sprint-20261208",
+      "intervals" : [
+        {
+          "end" : "2026-12-08T03:00:00Z",
+          "start" : "2026-12-08T01:00:00Z"
+        }
+      ],
+      "name" : "ARS Spartan Sprint",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tppc40020996",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h06e3"
+        }
+      ]
+    },
+    {
+      "id" : "ww-sideband-activity-20261208",
+      "intervals" : [
+        {
+          "end" : "2026-12-08T01:59:00Z",
+          "start" : "2026-12-08T01:00:00Z"
+        }
+      ],
+      "name" : "Worldwide Sideband Activity Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tppc40021081",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hiek0"
+        }
+      ]
+    },
+    {
+      "id" : "icwc-medium-speed-test-20261208",
+      "intervals" : [
+        {
+          "end" : "2026-12-08T04:00:00Z",
+          "start" : "2026-12-08T03:00:00Z"
+        }
+      ],
+      "name" : "ICWC Medium Speed Test",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tppho0021072",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hgh5c"
+        }
+      ]
+    },
+    {
+      "id" : "darc-cw-training-20261208",
+      "intervals" : [
+        {
+          "end" : "2026-12-08T18:59:00Z",
+          "start" : "2026-12-08T18:00:00Z"
+        }
+      ],
+      "modes" : [
+        "CW"
+      ],
+      "name" : "DARC CW-Training Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpqnc0020997",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003h0ehk"
+        }
+      ]
+    },
+    {
+      "id" : "tuesday-s-telegraphy-20261208",
+      "intervals" : [
+        {
+          "end" : "2026-12-08T20:30:00Z",
+          "start" : "2026-12-08T19:30:00Z"
+        }
+      ],
+      "name" : "Tuesday's Telegraphy Contest",
+      "sources" : [
+        {
+          "externalId" : "https://www.contestcalendar.com/?g=00tpqri0021118",
+          "retrievedOn" : "2026-12-02",
+          "source" : "web-seed",
+          "url" : "https://www.contestcalendar.com/weeklycontdetails.php?ref=003hqc50"
+        }
+      ]
+    }
+  ],
+  "generatedAt" : "2026-12-02T08:25:20Z",
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "attribution" : "Contest organisers",
+      "id" : "organiser",
+      "name" : "Organisers' own pages",
+      "terms" : "Public rules pages of the organisers; only the SHA-256 of each rules document is kept, every event links its rules.",
+      "url" : "https://github.com/ok1xoe/MacContestLogger/blob/main/contest-data/calendar/sources.json"
+    },
+    {
+      "attribution" : "UA9QCQ contest calendar",
+      "id" : "ua9qcq",
+      "name" : "UA9QCQ contest calendar",
+      "terms" : "Public contest calendar page, read by the scheduled crawl; entries linked and attributed.",
+      "url" : "https://ua9qcq.com/"
+    },
+    {
+      "attribution" : "Seed calendar",
+      "id" : "web-seed",
+      "name" : "Seed calendar",
+      "terms" : "Calendar export imported once from a file (mcl-calendar seed); entries attributed.",
+      "url" : "https://www.contestcalendar.com/"
+    }
+  ]
+}
