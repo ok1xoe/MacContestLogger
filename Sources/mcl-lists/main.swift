@@ -11,7 +11,10 @@ let output = ContestListCommand.run(
         return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1250)
             ?? String(decoding: data, as: UTF8.self)
     },
-    write: { path, text in try Data(text.utf8).write(to: URL(fileURLWithPath: path)) })
+    write: { path, text in
+        let url = URL(fileURLWithPath: path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url) })
 if !output.text.isEmpty { FileHandle.standardOutput.write(Data(output.text.utf8)) }
 if !output.errors.isEmpty { FileHandle.standardError.write(Data((output.errors + "\n").utf8)) }
 exit(output.code)

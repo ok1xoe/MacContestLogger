@@ -50,10 +50,14 @@ public enum ContestListConverter {
     ///   - select: reads a file with a header row (a roster exported from a spreadsheet): the first row holding
     ///     every `source` is the header, the rows above it and the header itself are skipped, and only the selected
     ///     columns are kept, in the order given. A file without such a row is an error.
+    ///   - clean: for a `MEMBERS` list, cleans the key column of a hand-kept roster (MCL-204): every call found in
+    ///     the cell becomes its own row with the same other columns (`OS2AD (ON2AD, OO2AD)` gives three), and a cell
+    ///     with no call (`RESERVED`, blank, `n/a`) leaves the row out.
     public static func convert(_ text: String, format: InputFormat, type: ContestList.ListType, id: String,
                                metadata: ContestList.Metadata = ContestList.Metadata(),
                                columns: [String]? = nil, delimiter custom: Character? = nil,
-                               skip: Int = 0, select: [Selection]? = nil) throws(ContestList.Failure) -> ContestList {
+                               skip: Int = 0, select: [Selection]? = nil,
+                               clean: Bool = false) throws(ContestList.Failure) -> ContestList {
         let csvDelimiter: Character = custom ?? ","
         var cols: [String] = (columns ?? ContestList.defaultColumns(type)).map { $0.lowercased() }
         var rows: [[String]] = []
@@ -156,15 +160,33 @@ public enum ContestListConverter {
         }
         guard !keep.isEmpty else { throw ContestList.Failure("Seznam \(id): nezůstal žádný sloupec") }
         var seen: Set<[String]> = []
-        let entries: [[String]] = rows.map { row in
+        var built: [[String]] = rows.map { row in
             ContestList.trimmed(keep.map { $0 < row.count ? row[$0] : "" })
-        }.filter { !($0.first ?? "").isEmpty && seen.insert($0).inserted }  // a row repeated word for word: once
+        }
+        if clean && type == .MEMBERS {
+            built = built.flatMap { row in
+                cleanCalls(row.first ?? "").map { [$0] + row.dropFirst() }
+            }
+        }
+        let entries: [[String]] = built.filter { !($0.first ?? "").isEmpty && seen.insert($0).inserted }  // a row repeated word for word: once
         let list = ContestList(id: id, type: type, metadata: metadata, columns: keep.map { cols[$0] }, entries: entries)
         if type == .MEMBERS {
             return ContestList(id: id, type: type, metadata: metadata, columns: list.columns,
                                entries: list.entries.map { row in [row[0].uppercased()] + row.dropFirst() })
         }
         return list
+    }
+
+    /// The calls in a roster cell (`clean`): upper-cased, the words that look like a call (letters and digits with
+    /// `/`, at least one of each), each once, in order. `OS2AD (ON2AD, OO2AD …)` gives three, `RESERVED` none.
+    static func cleanCalls(_ cell: String) -> [String] {
+        let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/")
+        var out: [String] = []
+        for word in cell.uppercased().unicodeScalars.split(whereSeparator: { !allowed.contains($0) }) {
+            let call = String(String.UnicodeScalarView(word)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            if ContestList.looksLikeCall(call) && !out.contains(call) { out.append(call) }
+        }
+        return out
     }
 
     /// A list column for an N1MM column: `Call` → `call`, `Exch1` → `nr`, others lower-cased.

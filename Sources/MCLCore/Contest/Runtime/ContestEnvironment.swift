@@ -63,12 +63,16 @@ public struct ContestEnvironment: Sendable {
     ///
     /// `overrides` = the user's call → country list: when given, it is asked before every other DXCC source.
     ///
+    /// `localMultipliers` = the folder of the user's own multiplier sets (`<data>/local-multipliers`, MCL-192), read
+    /// after the published ones, so a set with the same id replaces the published set. A faulty file there is
+    /// reported and the published sets stay.
+    ///
     /// `userCty` = an imported country file (`UserCountryFile`, N1MM „Import country list"): when given and it holds
     /// countries, it is the DXCC source instead of Club Log and the `dxccDir` data (whose `dxcc.json` still gives the
     /// entity codes).
     public static func load(dataRoot configured: String?, dxccDir: String?, fallbackDataRoot: String,
                             clubLog: ClubLogCtyData? = nil, overrides: DxccOverrideStore? = nil,
-                            userCty: Data? = nil) -> ContestEnvironment {
+                            userCty: Data? = nil, localMultipliers: URL? = nil) -> ContestEnvironment {
         var problems: [ContestMessage] = []
         let imported: (any DxccLookup)? = userCty.flatMap { data in
             loadUserCty(data, codesDir: dxccDir.map { URL(fileURLWithPath: $0) })
@@ -89,6 +93,13 @@ public struct ContestEnvironment: Sendable {
         if let dxcc, isDirectory(multipliers) {
             registry = try? MultiplierSetRegistry(dxcc: dxcc, wae: waeOverlay(userCty: userCty, dxccDir: dxccDir))
                 .loadDir(multipliers)
+            if let registry, let localMultipliers, isDirectory(localMultipliers) {
+                do {
+                    try registry.loadDir(localMultipliers)
+                } catch {
+                    problems.append(.verbatim(error.message))
+                }
+            }
         }
         let contests: URL = root.appendingPathComponent("contests")
         let contestsDir: URL = isDirectory(contests) ? contests : root
