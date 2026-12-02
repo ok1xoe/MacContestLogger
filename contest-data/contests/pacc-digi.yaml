@@ -2,7 +2,8 @@ schemaVersion: 1
 id: pacc-digi
 metadata:
   name: "PACCdigi Contest"
-  description: "RTTY, FT4 and FT8 on 160-10 m. Exchange: RST, exchange, serial number. Multipliers: dutch province. Score: QSO points times multipliers."
+  organizer: "VERON"
+  description: "Dutch digital-modes contest on the third weekend of April (Saturday 12:00 to Sunday 11:59 UTC) on 160-10 m in RTTY and FT4/FT8. Exchange: RST plus the two-letter province from Dutch stations, RST plus a serial number from all others. QSO points: 3 for a Dutch station, 1 otherwise. Multipliers: each Dutch province per band, counted separately for RTTY and FT4/FT8. Only the first QSO with a station on a band counts. Score = QSO points x multipliers."
   officialUrl: "https://veron.nl/vereniging/commissies-en-werkgroepen/traffic-bureau/hf-contesten/paccdigi-rules/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [RTTY, FT4, FT8]
@@ -33,7 +34,7 @@ multipliers:
   # Dutch province multiplier
   - { id: mult1, set: pa_provinces, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { dxccIn: [PA] } }
 
-dupe: { scope: PER_BAND_MODE }
+dupe: { scope: PER_BAND }
 
 cabrillo: { contestName: "PACCDIGI", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
 ui:

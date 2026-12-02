@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: vu-dx
 metadata:
   name: "VU International DX Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: VU state, for non VU stations; DXCC country. Score: QSO points times multipliers."
+  organizer: "Amateur Radio Society of India (ARSI)"
+  description: "DX contest in August (Saturday 12:00 to Sunday 11:59 UTC) on 40, 20, 15 and 10 m, CW and SSB. Exchange: RS(T) plus the state code from VU stations, RS(T) plus a serial number from others. Points: VU to VU 1, VU to DX and DX to VU 3. Multipliers per band and mode: DXCC entities for VU stations, Indian states and territories for non-VU stations. Score = QSO points x multipliers."
   officialUrl: "https://arsi.info/dxcontest/"
-bands: [80m, 40m, 20m, 15m, 10m]
+bands: [40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
 stationClasses:
@@ -26,19 +27,18 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      # Contacts between VU and rest of world are six points
-      - { when: { not: { ownDxccIn: [VU, VU4, VU7] }, dxccIn: [VU, VU4, VU7] }, value: { fixed: 6 } }
-      - { when: { ownDxccIn: [VU, VU4, VU7], not: { dxccIn: [VU, VU4, VU7] } }, value: { fixed: 6 } }
-      # Contacts between AS and non-AS are three points
-      - { when: { ownContinentIs: AS, not: { continentIs: AS } }, value: { fixed: 3 } }
-      - { when: { not: { ownContinentIs: AS }, continentIs: AS }, value: { fixed: 3 } }
+      # VU to VU is 1 point
+      - { when: { ownDxccIn: [VU, VU4, VU7], dxccIn: [VU, VU4, VU7] }, value: { fixed: 1 } }
+      # VU to DX and DX to VU is 3 points
+      - { when: { ownDxccIn: [VU, VU4, VU7] }, value: { fixed: 3 } }
+      - { when: { dxccIn: [VU, VU4, VU7] }, value: { fixed: 3 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
   # VU state multiplier, for non VU stations
-  - { id: mult1, set: vu_dx_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [VU, VU4, VU7], not: { ownDxccIn: [VU, VU4, VU7] } } }
-  # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  - { id: mult1, set: vu_dx_areas, from: exch, scope: PER_BAND_MODE, appliesWhen: { workedClass: mult }, when: { dxccIn: [VU, VU4, VU7], not: { ownDxccIn: [VU, VU4, VU7] } } }
+  # DXCC multiplier, for VU stations only
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { ownDxccIn: [VU, VU4, VU7], workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND_MODE }
 

@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: trc-dx
 metadata:
-  name: "TRC-DX Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, serial number, exchange. Multipliers: DXCC country. Score: QSO points times multipliers."
+  name: "TRC DX Contest"
+  organizer: "TRC (trcdx.org)"
+  description: "CW and SSB contest on 160-10 m, first full weekend of October (Saturday 06:00 to Sunday 18:00 UTC, 24 of 36 hours for single operators). Exchange: RS(T) and a serial number; TRC members add TRC. Points: 1 on the same continent, 2 on another, 10 for a QSO with a TRC member (1 between TRC members). Multipliers: each DXCC entity per band and mode, plus each DXCC entity of TRC stations worked. A station may be worked once per band and mode. Score = QSO points x multipliers."
   officialUrl: "https://trcdx.org/rules-trc-dx"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]

@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: riachuelo
 metadata:
-  name: "Riachuelo Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: brazilian state and island; exchange value. Score: QSO points times multipliers."
+  name: "Batalha Naval do Riachuelo Contest (CBNR)"
+  organizer: "Grêmio de Comunicações da Escola Naval (GCEN, PY1BJN)"
+  description: "Brazilian national contest on the last full weekend of June (Saturday 18:00 to Sunday 18:00 UTC) on 80-10 m, CW and SSB. Exchange: RS(T) plus the state (UF); YL stations send YL, QRP stations QRP, military stations MIL. Points: PY1BJN 10, military 8, YL 6, QRP 3, other stations 2. Multipliers: each Brazilian state, oceanic island and Antarctic region once per band. Score = QSO points x multipliers."
   officialUrl: "https://contestbr.org/cbnr/2026/Regulamento%20CBNR%202026.pdf"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]

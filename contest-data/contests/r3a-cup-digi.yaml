@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: r3a-cup-digi
 metadata:
   name: "R3A Cup Digi (RTTY Cup MSK TIME)"
-  description: "RTTY on 80, 40 m. Exchange: RST, exchange, serial number. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "RDR Club"
+  description: "RTTY45 cup on 80 and 40 m on one Saturday evening in three one-hour tours (17:00-19:59 UTC). Exchange: Moscow stations send RST and the two-letter Moscow area, other Russian stations RST and the RDA code, other countries RST and a serial number. Points: a Moscow station scores 1 for a Moscow QSO and 5 for any other, all others score 5 for a Moscow QSO and 1 otherwise. Multipliers: Moscow areas and RDA areas per band. Score = QSO points x multipliers."
   officialUrl: "https://www.rdrclub.ru/r3a-cup-digi/296-r3a-cup-digi-rules"
 bands: [80m, 40m]
 modes: [RTTY]

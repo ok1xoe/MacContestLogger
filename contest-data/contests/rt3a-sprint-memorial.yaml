@@ -2,7 +2,8 @@ schemaVersion: 1
 id: rt3a-sprint-memorial
 metadata:
   name: "RT3A Sprint Memorial Contest"
-  description: "CW on 80, 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "U-QRQ-C (Russian high-speed CW club)"
+  description: "CW sprint held every 29 January in memory of RT3A: 40 m 19:00-19:29 UTC, then 80 m 19:30-19:59 UTC. Exchange: RST plus the U-QRQ-C member number, or NM for non-members. 1 point per QSO, no multipliers."
   officialUrl: "https://u-qrq-c.ru/rt3a-sprint-memorial-contest-2024-rus/"
 bands: [80m, 40m]
 modes: [CW]

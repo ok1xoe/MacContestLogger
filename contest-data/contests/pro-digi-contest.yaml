@@ -2,42 +2,37 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: pro-digi-contest
 metadata:
-  name: "PRO Digi Contest"
-  description: "RTTY and PSK on 80, 40, 20, 15, 10 m. Exchange: RST, serial number, exchange. Multipliers: prefix. Score: QSO points times multipliers."
-  officialUrl: "https://www.procontestclub.ro/PDC%20Rules.html"
+  name: "PRO Digi Contest (PDC)"
+  organizer: "Pro Radio Contest Club (PRCC)"
+  description: "Digital contest on the third weekend of January (Saturday 12:00 to Sunday 11:59 UTC) on 80, 40, 20, 15 and 10 m in PSK63, FT4 and RTTY45. Exchange: RST and a serial number. QSO points: 1 for a station in your own DXCC entity, 2 for another entity. Multipliers: each WPX prefix once per band, prefixes of your own country do not count. The same station may be worked once per band and mode. Score = QSO points x multipliers."
+  officialUrl: "https://proradiocontestclub.com/PDC%20Regulament.html"
 bands: [80m, 40m, 20m, 15m, 10m]
-modes: [RTTY, PSK]
+modes: [RTTY, PSK, FT4]
 
 exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
     - { id: nr, type: SERIAL, source: AUTO_SERIAL }
-    - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
     - { id: nr, type: SERIAL, required: true }
-    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(M|)$).*" } }
 
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { sentMatches: { field: exch, regex: "^M$" }, fieldMatches: { field: exch, regex: "^M$" }, ownDxcc: false }, value: { fixed: 8 } }
-      - { when: { sentMatches: { field: exch, regex: "^M$" }, fieldMatches: { field: exch, regex: "^M$" }, ownDxcc: true }, value: { fixed: 7 } }
-      - { when: { sentMatches: { field: exch, regex: ".*(?:N).*" }, fieldMatches: { field: exch, regex: "^M$" }, ownDxcc: false }, value: { fixed: 4 } }
-      - { when: { sentMatches: { field: exch, regex: ".*(?:N).*" }, fieldMatches: { field: exch, regex: "^M$" }, ownDxcc: true }, value: { fixed: 3 } }
-      - { when: { ownDxcc: false }, value: { fixed: 2 } }
-      - { when: {}, value: { fixed: 1 } }
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: {}, value: { fixed: 2 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
   # Multiplier is prefix Prefixes from own DXCC are not valid multipliers
-  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { ownDxcc: false } }
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { ownDxcc: false, workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND_MODE }
 
-cabrillo: { contestName: "PDC", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+cabrillo: { contestName: "PDC", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
 ui:
-  entryOrder: [call, nr, exch]
-  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: rencontres-uft
 metadata:
   name: "Rencontres UFT"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: worked station; exchange value. Score: QSO points times multipliers."
+  organizer: "Union Française des Télégraphistes (UFT)"
+  description: "CW meeting of the UFT on 80-10 m, first full weekend of December in three sessions (Saturday 05:00-08:00 and 15:00-18:00, Sunday 07:00-10:00 UTC). Exchange: RST plus the UFT member number, or NM for non-members. Points: F8UFT 20; UFT member 5 on the same continent, 10 DX; non-member 1 on the same continent, 2 DX. Multipliers: each UFT member (including F8UFT) once per band. A station may be worked once per band. Score = QSO points x multipliers."
   officialUrl: "https://www.uft.net/activites-et-concours/rencontres-uft/"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]

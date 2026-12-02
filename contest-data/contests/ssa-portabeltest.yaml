@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ssa-portabeltest
 metadata:
-  name: "SSA Portabeltest"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange, grid locator. Score: QSO points, no multipliers."
+  name: "SSA Portabeltest (SMP)"
+  organizer: "Sveriges Sändareamatörer (SSA)"
+  description: "Portable-station contest twice a year (third full weekend of May and of August, Sunday 07:00-11:00 UTC) on 80 and 40 m, CW and SSB. Exchange: RST, a power multiplier (01 above 20 W, 02 5-20 W, 03 1-5 W, 04 below 1 W) and the locator. Points: one point per 10 km, multiplied by the sender's power multiplier. A station may be worked once per band and mode."
   officialUrl: "https://contestspalten.ssa.se/rules-ssa-portabeltest"
 bands: [80m, 40m]
 modes: [CW, SSB]

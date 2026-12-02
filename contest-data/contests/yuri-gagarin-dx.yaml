@@ -1,8 +1,9 @@
 schemaVersion: 1
 id: yuri-gagarin-dx
 metadata:
-  name: "Yuri Gagarin International DX Contest"
-  description: "CW and SSB on 160-10 m. Exchange: RST, ITU zone. Multipliers: ITU zone; special callsign. Score: QSO points times multipliers."
+  name: "Yuri Gagarin Cup (HF)"
+  organizer: "Yuri Gagarin Cup organisers (gccontest.ru)"
+  description: "Contest on the weekend around 12 April (Saturday 12:00 to Sunday 11:59 UTC) on 160-10 m, CW and SSB. Exchange: RS(T) plus the ITU zone, special stations send two letters. Base points: 2 same country, 3 same continent, 4 other continent; multiplied by 3 on 160 and 80 m, by 2 on 40 m and by 2 for SSB. Multipliers: each ITU zone per band, each special station per band and mode. Score = QSO points x multipliers."
   officialUrl: "https://gccontest.ru/en/rules-gc-2026/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -60,7 +61,7 @@ scoring:
 
 multipliers:
   # ITU zone multiplier
-  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND_MODE }
+  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND }
   # Special callsign multiplier
   - { id: mult2, set: gagarin_areas, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^[A-Z]{2}$" } } }
 

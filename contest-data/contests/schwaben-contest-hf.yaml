@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: schwaben-contest-hf
 metadata:
-  name: "Schwaben Contest HF"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  name: "Schwaben Contest - HF"
+  organizer: "Schwaben Contest (schwaben-contest.de)"
+  description: "HF part of the Schwaben Contest on one Saturday in early January: 80 m CW, 80 m SSB, 40 m CW, 40 m SSB in one-hour blocks from 07:00 UTC. Exchange: RS(T) plus the DOK, or a serial number for stations without a DOK. Points: 1 per QSO, 5 for a Schwaben station (DOK T or Z30), 10 for a Schwaben club or training station. No multipliers. A station may be worked once per band and mode."
   officialUrl: "https://www.schwaben-contest.de/"
 bands: [80m, 40m]
 modes: [CW, SSB]

@@ -1,8 +1,9 @@
 schemaVersion: 1
 id: pga-test
 metadata:
-  name: "PGA Test"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Score: QSO points, no multipliers."
+  name: "PGA-TEST"
+  organizer: "PZK (pga-zawody.pzk.pl)"
+  description: "Monthly 80 m contest, one hour (06:00 or 07:00 UTC), CW and SSB in their segments. Polish stations send RS(T), a serial number and their gmina code, foreign stations RS(T) and a serial number. 1 point per QSO with a Polish station, QSOs outside Poland score nothing. No multipliers. A station may be worked once per mode."
   officialUrl: "https://pga-zawody.pzk.pl/Nowy/zawody.php"
 bands: [80m]
 modes: [CW, SSB]

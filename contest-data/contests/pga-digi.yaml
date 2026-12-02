@@ -1,8 +1,9 @@
 schemaVersion: 1
 id: pga-digi
 metadata:
-  name: "PGA-Digi Contest"
-  description: "RTTY and PSK on 80 m. Exchange: RST, exchange, serial number. Score: QSO points, no multipliers."
+  name: "PGA-DIGI"
+  organizer: "PZK (pga-zawody.pzk.pl)"
+  description: "Monthly 80 m digital contest, one hour (06:00 or 07:00 UTC), PSK63 (3580-3590 kHz) and RTTY (3590-3600 kHz). Polish stations send RSQ, a serial number and their gmina code, foreign stations RSQ and a serial number. 1 point per QSO with a Polish station, QSOs outside Poland score nothing. No multipliers."
   officialUrl: "https://pga-zawody.pzk.pl/Nowy/zawody.php"
 bands: [80m]
 modes: [RTTY, PSK]
@@ -26,7 +27,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { fixed: 1 } }
+      - { when: { dxccIn: [SP] }, value: { fixed: 1 } }
   total: "qsoPoints"
 
 dupe: { scope: PER_BAND }
