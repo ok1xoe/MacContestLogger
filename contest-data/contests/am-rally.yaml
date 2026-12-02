@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: am-rally
+metadata:
+  name: "AM Rally"
+  description: "AM-only rally. Exchange: name, town/city, state/province or country, equipment comment. 1 point per QSO; each state/province (W/VE) and each other country worked counts once as a multiplier and adds 1 point. Score = (QSO points + multipliers) x power factor (QRP 4, low 2, high 1). Each station once per band."
+  officialUrl: "http://www.amrally.com"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [AM]
+
+exchange:
+  sent:
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: qth, type: TEXT, source: FROM_STATION }
+    - { id: spc, type: TEXT, source: FROM_STATION }
+    - { id: equip, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: name, type: TEXT, required: true }
+    - { id: qth, type: TEXT, required: true }
+    - { id: spc, type: TEXT, required: true }
+    - { id: equip, type: TEXT, required: false }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  powerFactor: { QRP: 4, LOW: 2, HIGH: 1 }
+  total: "qsoPoints + multTotal"
+
+multipliers:
+  - { id: states, set: na_areas, from: spc, scope: ONCE, when: { entityIn: [291, 6, 110, 1] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { entityIn: [291, 6, 110, 1] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AMRally", sentOrder: [name, qth, spc, equip], receivedOrder: [name, qth, spc, equip] }
+ui:
+  entryOrder: [call, name, qth, spc, equip]
+  logColumns: [time, call, band, name, qth, spc, equip, points, mult]

@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: nzart-memorial-contest
+metadata:
+  name: "NZART Memorial Contest"
+  description: "Exchange: RS(T) + serial number. Points: 2 per CW QSO, 1 per SSB QSO. Multiplier: each WPX prefix once per mode. Total = points x prefixes. Each station once per band and mode."
+  officialUrl: "http://www.nzart.org.nz/activities/contest-rules/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { mode: CW }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "MEMORIAL-CONTEST", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

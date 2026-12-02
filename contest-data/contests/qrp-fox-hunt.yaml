@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: qrp-fox-hunt
+metadata:
+  name: "QRP Fox Hunt"
+  organizer: "QRP Fox Hunt"
+  description: "Winter season hunts of 90 minutes on 40 m and 80 m, CW, at most 5 W. A QSO is a complete exchange of signal report, QTH (state, province or country), operator name and power. 1 point per QSO, each station once per hunt; the states, provinces and countries worked are listed as multipliers but do not multiply the score (total = QSOs)."
+  officialUrl: "http://www.qrpfoxhunt.org/"
+period: { durationHours: 2, durationMinutes: 90 }
+bands: [80m, 40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,  source: AUTO_RST }
+    - { id: qth,  type: TEXT, source: FROM_STATION }   # state / province / country
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: pwr,  type: TEXT, source: FROM_STATION }   # e.g. 5W
+  received:
+    - { id: rst,  type: RST,  required: true }
+    - { id: qth,  type: TEXT, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: pwr,  type: TEXT, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints"
+
+multipliers:
+  - { id: qth, set: arci_spc, from: qth, scope: ONCE }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "QRP-FOX-HUNT", sentOrder: [rst, qth, name, pwr], receivedOrder: [rst, qth, name, pwr] }
+ui:
+  entryOrder: [call, qth, name, pwr]
+  logColumns: [time, call, band, mode, rst, qth, name, pwr, points, mult]

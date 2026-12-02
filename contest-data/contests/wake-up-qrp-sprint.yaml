@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: wake-up-qrp-sprint
+metadata:
+  name: "Wake-Up! QRP Sprint"
+  organizer: "RU-QRP Club"
+  description: "First Saturday of March, June, September and December, 0600-0800 UTC in four 30-minute periods, CW, 40 m and 20 m, at most 5 W. Exchange: RST, serial number running through all periods and the suffix of the previous correspondent's call (QRP for the first QSO). Points: 1 per kilometre between the stations, from the locators (the other station's locator is estimated from its call, or type it). Multiplier: each new correspondent once per band, regardless of period. Total = distance points x multipliers. The same station may be worked again in another period or on another band. The QSY rule (one QSO per CQ frequency) is not checked."
+  officialUrl: "http://qrp.ru/contest/wakeup/333-wakeup-eng"
+period: { durationHours: 2, sessions: { start: "0600", minutes: 30 } }
+bands: [40m, 20m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,    source: AUTO_RST }
+    - { id: nr,   type: SERIAL, source: AUTO_SERIAL }
+    - { id: prev, type: TEXT,   source: DERIVED, derive: lastCallSuffix }
+  received:
+    - { id: rst,  type: RST,    required: true }
+    - { id: nr,   type: SERIAL, required: true }
+    - { id: prev, type: TEXT,   required: true }
+    - { id: loc,  type: LOCATOR, required: false, validation: { regex: "^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$" }, estimate: grid }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: {}, value: { perKm: { field: loc, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "WAKEUP", sentOrder: [rst, nr, prev], receivedOrder: [rst, nr, prev] }
+ui:
+  entryOrder: [call, nr, prev, loc]
+  logColumns: [time, call, band, rst, nr, prev, loc, points, mult]

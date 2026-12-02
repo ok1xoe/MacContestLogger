@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: mechanical-key-party
+metadata:
+  name: "Mechanical Key Party"
+  organizer: "Latvian Amateur Radio League"
+  description: "One-hour CW activity of the Latvian Amateur Radio League for mechanical keys. Exchange: RST, age and key type (B bug, C cootie or sideswiper, S straight key). Each QSO is worth the age received; the score is the sum of the ages. Each station once per band."
+  officialUrl: "https://yl3jd.fizioikskile.lv/mkey/"
+period: { durationHours: 1, startTime: "1800" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: age, type: INTEGER, source: FROM_STATION }
+    - { id: ktype, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: age, type: INTEGER, required: true, validation: { min: 1, max: 120 } }
+    - { id: ktype, type: TEXT, required: true, validation: { regex: "^[BCSbcs]$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { expr: "age" } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "LATVIAN-OPEN-MECHANICAL-KEY-ACTIVITY", sentOrder: [rst, age, ktype], receivedOrder: [rst, age, ktype] }
+ui:
+  entryOrder: [call, age, ktype]
+  logColumns: [time, call, band, rst, age, ktype, points]

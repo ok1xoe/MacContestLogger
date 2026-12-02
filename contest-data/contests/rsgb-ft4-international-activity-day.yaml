@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: rsgb-ft4-international-activity-day
+metadata:
+  name: "RSGB FT4 International Activity Day"
+  organizer: "RSGB"
+  description: "First Saturday of April, FT4. Exchange: signal report only. Points: same continent 1, other continents 3. Multiplier: each DXCC country once per band. Total = points x countries. Each station once per band."
+  officialUrl: "https://www.rsgbcc.org/hf/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [FT4, DIGITAL]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { sameContinent: true }, value: { fixed: 1 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RSGB-FT4-IAD", sentOrder: [rst], receivedOrder: [rst] }
+ui:
+  entryOrder: [call]
+  logColumns: [time, call, band, mode, rst, points, mult]

@@ -273,6 +273,10 @@ import Testing
         "multipliers/kansas_qso_party_areas.yaml", "multipliers/naranja_cw_areas.yaml",
         "multipliers/nebraska_qso_party_areas_2.yaml", "multipliers/nevada_qso_party_areas.yaml",
         "multipliers/ylrl_dx_na_yl_anniversary_areas.yaml",
+        // definitions made from the N1MM UDC archive (MCL-220) that need a newer app
+        "contests/wake-up-qrp-sprint.yaml",
+        "contests/brazil-independence-day-rtty.yaml",
+        "contests/om-activity.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

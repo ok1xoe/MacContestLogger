@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: skcc-skse
+metadata:
+  name: "SKCC Straight Key Sprint Europe (SKSE)"
+  organizer: "SKCC (Straight Key Century Club)"
+  description: "Monthly, first Thursday, two hours (2000-2200 UTC from November to March, 1900-2100 UTC from April to October), CW with a straight key, sideswiper or bug, 160-6 m without 60, 30, 17 and 12 m. Exchange: RST + state/province (W/VE) or the SKCC 3-letter SPC code (DX) + name + SKCC number with its C/T/S suffix (Centurion, Tribune, Senator), NONE for non-members. 1 point per QSO, each station once per band. Multipliers once per sprint: US states, Canadian provinces and countries (a DX station counts as its DXCC country). Bonus once per sprint for each Centurion (5), Tribune (10) and Senator (15) worked. Total = QSO points x multipliers + bonuses. The C/T/S bonuses are counted as the groups centurions/tribunes/senators, so the multiplier count shown also includes them. Theme bonuses of a single sprint are not counted."
+  officialUrl: "https://www.skccgroup.com/operating_activities/skse/"
+period: { durationHours: 2, startWeekday: THU, startTime: "2000" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,  source: AUTO_RST }
+    - { id: spc,  type: TEXT, source: FROM_STATION }   # state / province, or SKCC SPC code
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: nr,   type: TEXT, source: FROM_STATION }   # SKCC number with C/T/S, or NONE
+  received:
+    - { id: rst,  type: RST,  required: true }
+    - { id: spc,  type: TEXT, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: nr,   type: TEXT, required: true, validation: { regex: "^([0-9]{1,6}[CTScts]?|[Nn][Oo][Nn][Ee])$" } }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints * (mult.states + mult.countries) + 5 * mult.centurions + 10 * mult.tribunes + 15 * mult.senators"
+
+multipliers:
+  # W/VE (USA incl. Alaska and Hawaii, Canada) count the state / province, everyone else the DXCC country
+  - { id: states,    set: na_areas,      from: spc,      scope: ONCE, when: { entityIn: [291, 6, 110, 1] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { entityIn: [291, 6, 110, 1] } } }
+  # bonus points once per sprint for each C / T / S member (counted by member number)
+  - { id: centurions, set: skcc_numbers, from: nr, scope: ONCE, label: "Centurions (bonus 5)", when: { expr: "matches(nr, '^[0-9]+[Cc]$')" } }
+  - { id: tribunes,   set: skcc_numbers, from: nr, scope: ONCE, label: "Tribunes (bonus 10)",  when: { expr: "matches(nr, '^[0-9]+[Tt]$')" } }
+  - { id: senators,   set: skcc_numbers, from: nr, scope: ONCE, label: "Senators (bonus 15)",  when: { expr: "matches(nr, '^[0-9]+[Ss]$')" } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: SKCC-SKSE, sentOrder: [rst, spc, name, nr], receivedOrder: [rst, spc, name, nr] }
+ui:
+  entryOrder: [call, spc, name, nr]
+  logColumns: [time, call, band, rst, spc, name, nr, points, mult]

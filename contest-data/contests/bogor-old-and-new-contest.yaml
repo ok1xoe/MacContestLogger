@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: bogor-old-and-new-contest
+metadata:
+  name: "Bogor Old and New Contest"
+  organizer: "ORARI Bogor"
+  description: "31 December, 0900-2359 UTC, SSB on 80, 40 and 10 m. Exchange: RS + age of the operator (YL 00, multi-operator 01). QSO points: same country 1, same continent 3, other continent 5; a QSO with 7E1A is worth 11. Multiplier: each prefix worked, per band. Total = QSO points x multipliers. Each station once per band."
+  officialUrl: "https://contest.orari-bogor.org/"
+period: { durationHours: 15, startTime: "0900" }
+bands: [80m, 40m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS,      source: AUTO_RST }
+    - { id: age, type: INTEGER, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS,      required: true }
+    - { id: age, type: INTEGER, required: true, validation: { min: 0, max: 99 } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(call, '^7E1A(/.*)?$')" }, value: { fixed: 11 } }
+      - { when: { ownDxcc: true },                          value: { fixed: 1 } }
+      - { when: { sameContinent: true },                    value: { fixed: 3 } }
+      - { when: { otherContinent: true },                   value: { fixed: 5 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "BOGOR-OLD-AND-NEW-CONTEST", sentOrder: [rst, age], receivedOrder: [rst, age] }
+ui:
+  entryOrder: [call, age]
+  logColumns: [time, call, band, rst, age, points, mult]

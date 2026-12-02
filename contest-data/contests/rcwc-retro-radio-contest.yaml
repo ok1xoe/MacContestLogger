@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: rcwc-retro-radio-contest
+metadata:
+  name: "RCWC Retro Radio Contest"
+  description: "CW contest of the Russian CW Club for old equipment. Exchange: RST + name + class (A to I). 1 point per QSO, no multipliers. Each station once per band."
+  officialUrl: "http://rcwc.ru/2498-radio-retro-2019-contest.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: cls, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: cls, type: TEXT, required: true, validation: { regex: "^[A-Ia-i]$" } }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RETRO-RADIO", sentOrder: [rst, name, cls], receivedOrder: [rst, name, cls] }
+ui:
+  entryOrder: [call, name, cls]
+  logColumns: [time, call, band, rst, name, cls, points]

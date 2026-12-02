@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: wtzc_offsets
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata: { name: "Time zone offsets", description: "Open set: the time zone offset as sent in the exchange (for example 0100E)." }
+validation: { keyPattern: "^[A-Z0-9]{3,6}$" }

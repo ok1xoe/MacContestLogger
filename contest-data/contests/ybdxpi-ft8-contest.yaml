@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: ybdxpi-ft8-contest
+metadata:
+  name: "YBDXPI FT8 Contest"
+  description: "FT8 contest of the YBDXPI group. Exchange: 4-character grid locator. Points: own country 1, same continent 2, other continent 3. Multipliers per band: WPX prefixes and DXCC countries. Total = points x multipliers. Each station once per band. The bonus stations of the rules are not scored."
+  officialUrl: "https://contest.ybdxpi.net/rules/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [FT8, FT4, DIGITAL]
+
+exchange:
+  sent:
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: grid, type: LOCATOR, required: true, validation: { regex: "^[A-R]{2}[0-9]{2}$" }, estimate: grid }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "YBDXPIFT8", sentOrder: [grid], receivedOrder: [grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, grid, points, mult]

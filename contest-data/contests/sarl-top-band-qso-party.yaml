@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: sarl-top-band-qso-party
+metadata:
+  name: "SARL Top Band QSO Party"
+  organizer: "SARL"
+  description: "Top band party of the South African Radio League, 160 m, CW and SSB. Exchange: RS(T) + province (ZS stations) or country prefix (other stations). 3 points per QSO. Multipliers per band: ZS provinces and DXCC countries; each multiplier adds 5 points. Total = QSO points + 5 x multipliers. Each station once per band and mode."
+  officialUrl: "http://www.sarl.org.za"
+bands: [160m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: spc, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: spc, type: TEXT, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 3 }
+  total: "qsoPoints + 5 * multTotal"
+
+multipliers:
+  - { id: provinces, set: arci_spc, from: spc, scope: PER_BAND, when: { entityIn: [462] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { entityIn: [462] } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "SARL-160-PARTY", sentOrder: [rst, spc], receivedOrder: [rst, spc] }
+ui:
+  entryOrder: [call, spc]
+  logColumns: [time, call, band, mode, rst, spc, points, mult]

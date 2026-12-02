@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: frapr-10m-contest
+metadata:
+  name: "FRAPR 10 m Contest"
+  description: "Contest of the Puerto Rico Amateur Radio Federation on 10 m, CW and SSB. Exchange: RS(T) + power. Points: a Puerto Rico station (KP4) 5, other stations 3; each of the four KP4FRA stations (KP4FRA/E, /N, /S, /W) adds 10 bonus points once. Multiplier: each country once per mode. Total = (QSO points + bonus) x multipliers. Each station once per band and mode."
+  officialUrl: "https://www.frapr.org/concursos/"
+bands: [10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: pwr, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: pwr, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 3
+    rules:
+      - { when: { expr: "matches(call, '^[KNW]P[34].*')" }, value: { fixed: 5 } }
+  bonuses:
+    - { id: kp4fra_e, when: { expr: "matches(call, '^KP4FRA/E$')" }, value: { fixed: 10 }, scope: ONCE }
+    - { id: kp4fra_n, when: { expr: "matches(call, '^KP4FRA/N$')" }, value: { fixed: 10 }, scope: ONCE }
+    - { id: kp4fra_s, when: { expr: "matches(call, '^KP4FRA/S$')" }, value: { fixed: 10 }, scope: ONCE }
+    - { id: kp4fra_w, when: { expr: "matches(call, '^KP4FRA/W$')" }, value: { fixed: 10 }, scope: ONCE }
+  total: "(qsoPoints + bonusPoints) * multTotal"
+
+multipliers:
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "FRAPR-10M", sentOrder: [rst, pwr], receivedOrder: [rst, pwr] }
+ui:
+  entryOrder: [call, pwr]
+  logColumns: [time, call, band, mode, rst, pwr, points, mult]
