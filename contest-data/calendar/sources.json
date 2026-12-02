@@ -159,6 +159,9 @@
     { "definitionId": "weekly-rtty-test", "names": ["Weekly RTTY Test"] },
     { "definitionId": "ww-pmc", "names": ["WW PMC Contest"] },
     { "definitionId": "wwsac", "names": ["Worldwide Sideband Activity Contest"] },
-    { "definitionId": "yota", "names": ["YOTA Contest"] }
+    { "definitionId": "yota", "names": ["YOTA Contest"] },
+    { "definitionId": "skcc-sks", "names": ["SKCC Sprint"] },
+    { "definitionId": "skcc-skse", "names": ["SKCC Sprint Europe"] },
+    { "definitionId": "vhf-uhf-ft8-activity", "names": ["VHF-UHF FT8 Activity Contest-NA"] }
   ]
 }
