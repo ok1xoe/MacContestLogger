@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: yb-dx-ssb
 metadata:
   name: "YB DX Contest SSB"
-  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, serial number. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  organizer: "YB DX Contest Committee"
+  description: "24-hour SSB contest on the second weekend of January (00:00 to 23:59 UTC) on 80, 40, 20, 15 and 10 m. Exchange: RS and a serial number. QSO points: 1 with the own country, 2 with another country on the same continent, 3 with another continent, 10 with Indonesia (the Indonesian rules, with their own point table, were not compared). Multipliers per band: the Indonesian prefixes (YB, YC, YD, YE, YF, YG, 7A-7I, 8A-8I by call area) and the DXCC countries. A station may be worked once per band. Score = QSO points x multipliers."
   officialUrl: "https://ybdxcontest.com"
+period: { durationHours: 24 }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 

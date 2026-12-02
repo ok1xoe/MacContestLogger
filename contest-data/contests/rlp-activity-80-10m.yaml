@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: rlp-activity-80-10m
 metadata:
   name: "Rheinland-Pfalz Aktivitätsabend 80/10 m"
-  description: "CW and SSB on 80, 10 m. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: QSO points times multipliers."
+  organizer: "DARC district Rheinland-Pfalz (K)"
+  description: "Two-hour activity evenings on 10 m (August) and 80 m (October), 16:00 to 17:59 UTC on a Saturday or Sunday, in CW and SSB (no digital modes). Exchange: RS(T) and the DOK (NM for non-members). QSO points: 2 for phone, 3 for CW, 0 for a QSO with the own DOK (which still counts as multiplier). Multipliers: every listed DOK (K01-K56 without the dissolved ones, the VFDB and district DOKs, the special DOKs of Rheinland-Pfalz) and the nine district special stations. Score = QSO points x multipliers."
   officialUrl: "https://www.darc.de/der-club/distrikte/k/kontestewettbewerbe"
+period: { durationHours: 2 }
 bands: [80m, 10m]
 modes: [CW, SSB]
 

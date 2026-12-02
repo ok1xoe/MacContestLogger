@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: wapc-dx
 metadata:
-  name: "WAPC — Worked All Provinces of China DX Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: province; DXCC country. Score: QSO points times multipliers."
-  officialUrl: "http://www.mulandxc.com/index/match"
+  name: "Worked All Provinces of China DX Contest (WAPC)"
+  organizer: "Mulan DX Club"
+  description: "24-hour contest held twice a year (April and October, 06:00 UTC Saturday to 05:59 UTC Sunday) on 80, 40, 20, 15 and 10 m, CW and SSB. Chinese stations send RS(T) and the province abbreviation, all others RS(T) and a serial number. A station may be worked once per band and mode (the mixed-mode entries work the same station once in CW and once in SSB). Multipliers per band: the Chinese provinces and the DXCC countries. Score = QSO points x multipliers. The point table follows the 2015 rules, the later rules were not retrievable."
+  officialUrl: "https://www.mulandxc.com/index/match"
+period: { durationHours: 24 }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -66,7 +68,7 @@ multipliers:
   # DXCC multiplier
   - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
 
 cabrillo: { contestName: "WAPC-DX", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
 ui:

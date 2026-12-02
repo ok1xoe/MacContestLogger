@@ -2,8 +2,9 @@ schemaVersion: 1
 id: uska-christmas
 metadata:
   name: "USKA Christmas Contest"
-  description: "CW, SSB and RTTY on 80, 40 m. Exchange: RST, exchange. Multipliers: canton. Score: QSO points times multipliers."
-  officialUrl: "https://uska.ch/contest/schweizer-contest-kw/"
+  organizer: "Union Schweizerischer Kurzwellen Amateure (USKA)"
+  description: "Swiss Christmas contest on 80 and 40 m: SSB on the first Saturday of December and CW on the second, 07:00 to 09:59 UTC, digital modes (RTTY, PSK, FT8) 10:00 to 10:59 UTC on both days. Contacts with stations in Switzerland only. Exchange: RS(T) and the canton abbreviation. 1 point per QSO. Multiplier: every canton once per band. Score = QSO points x multipliers."
+  officialUrl: "https://uska.ch/de/funkamateure/wettbewerbe/contests-kw/christmas-contest-cw-digi/"
 bands: [80m, 40m]
 modes: [CW, SSB, RTTY]
 

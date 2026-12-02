@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ural-cup
 metadata:
-  name: "Ural Cup"
-  description: "CW and SSB on 160, 80, 40, 20 m. Exchange: RST, exchange, serial number. Multipliers: grid; worked station. Score: (qsoPoints*mult.mult1)+(mult.calls*10)."
+  name: "Ural Cup (Grechko Memorial)"
+  organizer: "Chelyabinsk regional branch of the Russian Amateur Radio Union (SRR)"
+  description: "Four-hour HF contest in April (16:00 to 19:59 UTC on a Friday; 17 April in 2026) on 160, 80, 40 and 20 m, CW and SSB, in memory of cosmonaut G. M. Grechko. Exchange: the two-letter sector of the QTH locator and a serial number (continuous over the bands); no signal report. QSO points: 1 per QSO, 10 more per station worked on each band (any mode). A station may be worked once per band and mode. Multiplier: every sector once per band. Score = QSO points x multipliers + the points for the stations worked."
   officialUrl: "http://radiochel.ru/Sports.htm"
+period: { durationHours: 4 }
 bands: [160m, 80m, 40m, 20m]
 modes: [CW, SSB]
 
@@ -13,7 +15,6 @@ exchange:
     - { id: exch, type: TEXT, source: FROM_STATION }
     - { id: nr, type: SERIAL, source: AUTO_SERIAL }
   received:
-    - { id: rst, type: RST, required: true }
     - { id: exch, type: TEXT, required: true, validation: { regex: "^[A-R]{2}$" } }
     - { id: nr, type: SERIAL, required: true }
 
@@ -36,4 +37,4 @@ dupe: { scope: PER_BAND_MODE }
 cabrillo: { contestName: "URAL-CUP", sentOrder: [exch, nr], receivedOrder: [exch, nr] }
 ui:
   entryOrder: [call, exch, nr]
-  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]
+  logColumns: [time, call, band, mode, exch, nr, points, mult]

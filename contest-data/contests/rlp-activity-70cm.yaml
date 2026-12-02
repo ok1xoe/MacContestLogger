@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: rlp-activity-70cm
 metadata:
   name: "Rheinland-Pfalz Aktivitätsabend 70 cm"
-  description: "CW, SSB and FM on 70cm. Exchange: RST, exchange, grid locator. Multipliers: exchange value; worked station. Score: QSO points times multipliers."
+  organizer: "DARC district Rheinland-Pfalz (K)"
+  description: "Two-hour activity evening on 70 cm (16:00 to 17:59 UTC on a Saturday in June) in CW, SSB and FM, no repeaters and no digital modes. Exchange: RS(T), the DOK (NM for non-members) and the locator. From the second hour all QSOs count again, the multipliers only once. QSO points: 2 for phone, 3 for CW, 0 for a QSO with the own DOK (which still counts as multiplier). Multipliers: every listed DOK, every large square of the locator, and the nine district special stations. Score = QSO points x multipliers."
   officialUrl: "https://www.darc.de/der-club/distrikte/k/kontestewettbewerbe"
 period: { durationHours: 2, sessions: { start: "1600", minutes: 60 } }
 bands: [70cm]

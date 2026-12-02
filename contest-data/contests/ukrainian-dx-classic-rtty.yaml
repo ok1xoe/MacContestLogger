@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: ukrainian-dx-classic-rtty
 metadata:
   name: "Ukrainian DX Classic RTTY Contest"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC and WAE country; oblast, only for DX. Score: QSO points times multipliers."
+  organizer: "Ukrainian Contest Club (UCC)"
+  description: "24-hour RTTY contest (45.45 baud) on the third full weekend of June (12:00 UTC Saturday to 11:59 UTC Sunday) on 80, 40, 20, 15 and 10 m. Ukrainian stations send RS(T) and the oblast abbreviation, all others RS(T) and a serial number. QSO points: 1 with the own country, 2 with another country of the same continent, 3 with another continent, 10 with Ukraine (for stations outside Ukraine). Multipliers per band: DXCC and WAE countries, and the Ukrainian oblasts (the latter for stations outside Ukraine only; Ukraine itself counts as a country). Score = QSO points x multipliers."
   officialUrl: "http://urdxc.org/rtty/eng.htm"
+period: { durationHours: 24 }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 

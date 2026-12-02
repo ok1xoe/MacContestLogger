@@ -2,8 +2,10 @@ schemaVersion: 1
 id: yu-ukt-aktiviti
 metadata:
   name: "YU UKT Aktiviti"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "http://www.srv.org.rs/pages/ukt_yuuktak.htm"
+  organizer: "Savez radio-amatera Vojvodine (SRV)"
+  description: "Monthly VHF/UHF activity (third Sunday from January to November, 07:00 to 12:00 UTC) on 144, 432 and 1296 MHz in CW, SSB and FM (FM only in the FM category). Exchange: RS(T), a serial number (separate per band) and the locator. 1 point per kilometre. A station may be worked once per band and period regardless of the mode. Score = sum of the points of the band."
+  officialUrl: "http://www.srv.org.rs/pages/takmicenja/ukt/yuuktakt/yuuktak26pr.pdf"
+period: { durationHours: 5 }
 bands: [2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 

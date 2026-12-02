@@ -2,9 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ref-thf
 metadata:
-  name: "REF THF Contest"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://concours.r-e-f.org/reglements/actuels/reg_cdfthf_fr_202103.pdf"
+  name: "REF THF Contest (Championnat de France THF)"
+  organizer: "Réseau des Émetteurs Français (REF)"
+  description: "French VHF/UHF/SHF championship on the first weekend of June (14:00 UTC Saturday to 14:00 UTC Sunday) on 144 MHz and up. Exchange: RS(T), a serial number (separate per band) and the locator. Points per band: 4 per km for a French station (F, TK), 1 per km for a foreign one; foreign stations score only with French stations. The band totals are multiplied by 1 (144 MHz), 3 (432), 5 (1296), 10 (2.3 GHz and up); the sum is the score."
+  officialUrl: "https://concours.r-e-f.org/reglements/actuels/reg_cdfthf_fr_20251222.pdf"
+period: { durationHours: 24 }
 bands: [2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
 modes: [CW, SSB, FM]
 
@@ -22,6 +24,8 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
+      # Foreign stations score only with French stations
+      - { when: { allOf: [{ not: { ownDxccIn: [F, TK] } }, { not: { dxccIn: [F, TK] } }] }, value: { fixed: 0 } }
       - { when: { dxccIn: [F, TK] }, value: { perKm: { field: grid, factor: 1, formula: "4*km" } } }
       - { when: { not: { dxccIn: [F, TK] } }, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
     factors:
