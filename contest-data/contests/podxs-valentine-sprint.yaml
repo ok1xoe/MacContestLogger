@@ -3,15 +3,16 @@ requires: { engine: 2 }
 id: podxs-valentine-sprint
 metadata:
   name: "PODXS Valentine Sprint"
-  description: "PSK on 160, 80, 40 m. Exchange: exchange, second exchange field. Multipliers: state/province; DXCC country. Score: QSO points times multipliers."
-  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/valentine-sprint"
+  organizer: "PODXS 070 Club"
+  description: "PSK31 sprint on 160, 80 and 40 m on 14 February; any chosen 6-hour block counts. Exchange: OM or YL, then state/province/country (no signal report or serial number). An OM QSO scores 1 point, a YL QSO 2 points. Multipliers: each different state/province/country once; the first US, VE, Alaska and Hawaii station worked counts as both country and state. Score = QSO points x multipliers. Counting the own location as a multiplier is not modelled."
+  officialUrl: "https://www.podxs070.com/o7o-club-sponsored-contests/valentine-sprint"
 bands: [160m, 80m, 40m]
 modes: [PSK]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: exch2, type: TEXT, source: FROM_STATION }
   received:
     - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(OM|YL)$).*" } }
     - { id: exch2, type: TEXT, required: true }
@@ -28,13 +29,13 @@ scoring:
 
 multipliers:
   # State/province multiplier
-  - { id: mult1, set: podxs_psk_areas, from: exch2, scope: PER_BAND, when: { dxccIn: [K, KH6, KL, VE] } }
+  - { id: mult1, set: podxs_psk_areas, from: exch2, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE] } }
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "PODXS-VALENTINE-SPRINT", sentOrder: [rst, nr], receivedOrder: [exch, exch2] }
+cabrillo: { contestName: "PODXS-VALENTINE-SPRINT", sentOrder: [exch, exch2], receivedOrder: [exch, exch2] }
 ui:
   entryOrder: [call, exch, exch2]
   logColumns: [time, call, band, mode, exch, exch2, points, mult]

@@ -3,15 +3,15 @@ requires: { engine: 2 }
 id: podxs-pskfest
 metadata:
   name: "PODXS PSKFest"
-  description: "PODXS 070 Club PSKFest, PSK on 80-10 m. Sent: RST and serial number; the received exchange is the state or province (DX for others). 1 point per QSO; multipliers per band: US states and Canadian provinces, DXCC countries."
-  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/pskfest"
+  organizer: "PODXS 070 Club"
+  description: "24-hour PSK31 contest on 80-10 m (no WARC) on the first Saturday after 1 January, 00:00-23:59 UTC. Exchange: state/province/country (no signal report or serial number). 1 point per QSO, once per band. Multipliers: US states, Canadian provinces and DXCC countries; the first US, VE, Alaska and Hawaii station counts as both country and state. Score = QSO points x multipliers. The definition counts multipliers per band; the rules page does not say whether they count per band or overall."
+  officialUrl: "https://www.podxs070.com/o7o-club-sponsored-contests/pskfest"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: exch, type: TEXT, required: true }
 
@@ -31,7 +31,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "PODXS-PSK", sentOrder: [rst, nr], receivedOrder: [exch] }
+cabrillo: { contestName: "PODXS-PSK", sentOrder: [exch], receivedOrder: [exch] }
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, exch, points, mult]

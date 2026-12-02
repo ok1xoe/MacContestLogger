@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: urh-ob-mixed
 metadata:
-  name: "URH-OB — CW and SSB"
+  name: "Hungarian VHF Championship (URH-OB) - CW and SSB"
   description: "CW and SSB on 2 m. Exchange: RST, serial number, grid locator. Multipliers: worked station. Score: QSO points times multipliers."
 period: { durationHours: 1, sessions: { start: "1000", minutes: 10 } }
 bands: [2m]

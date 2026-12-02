@@ -3,15 +3,15 @@ requires: { engine: 2 }
 id: podxs-triple-play
 metadata:
   name: "PODXS Triple Play Low Band Sprint"
-  description: "PODXS 070 Club Triple Play Low Band Sprint, PSK on 160, 80 and 40 m. Sent: RST and serial number; the received exchange is the state or province (DX for others). Points: 160 m 3, 80 m 2, 40 m 1; multipliers per band: US states and Canadian provinces, DXCC countries."
-  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/triple-play-low-band-sprint"
+  organizer: "PODXS 070 Club"
+  description: "PSK31 low-band sprint (Triple Play, and the DOUBLEHEADER a month later) on 160, 80 and 40 m from the second Saturday of November to the following Monday; one 6-hour block per UTC date. Exchange: state/province/country. QSO points: 160 m 3, 80 m 2, 40 m 1; a station may be worked once per band for the whole contest. Multipliers: each different state/province/country once across all bands; the first US, VE, Alaska and Hawaii station counts as both country and state. Score = QSO points x multipliers."
+  officialUrl: "https://www.podxs070.com/o7o-club-sponsored-contests/triple-play-low-band-sprint"
 bands: [160m, 80m, 40m]
 modes: [PSK]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: exch, type: TEXT, required: true }
 
@@ -27,13 +27,13 @@ scoring:
 
 multipliers:
   # State/province multiplier
-  - { id: mult1, set: podxs_triple_areas, from: exch, scope: PER_BAND, when: { dxccIn: [US, CA, K, KH6, KL, VE] } }
+  - { id: mult1, set: podxs_triple_areas, from: exch, scope: ONCE, when: { dxccIn: [US, CA, K, KH6, KL, VE] } }
   # DXCC multiplier
-  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "PODXS-TRIPLE", sentOrder: [rst, nr], receivedOrder: [exch] }
+cabrillo: { contestName: "PODXS-TRIPLE", sentOrder: [exch], receivedOrder: [exch] }
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, exch, points, mult]

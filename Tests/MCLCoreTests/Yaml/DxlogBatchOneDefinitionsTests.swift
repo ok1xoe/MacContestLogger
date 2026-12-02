@@ -50,10 +50,6 @@ import Testing
         return session
     }
 
-    /// The definitions whose points depend on the own station's category (power, overlay), which a sample log does not
-    /// set: the pinned sample scores nothing.
-    static let needsOwnCategory: Set<String> = ["vermont-qso-party"]
-
     @Test func fixtureListsEveryDefinitionOfTheBatch() {
         #expect(Self.samples.count == 213, "the fixture holds one sample per definition of the batch")
         #expect(Set(Self.samples.map(\.id)).count == Self.samples.count, "no id twice")
@@ -98,7 +94,58 @@ import Testing
         }
         let score = try s.score()
         #expect([Int(score.qsoPoints), Int(score.multTotal), Int(score.total)] == sample.score, "\(id): final score")
-        #expect(sample.points.contains { $0 != 0 } || Self.needsOwnCategory.contains(id),
+        #expect(sample.points.contains { $0 != 0 },
                 "\(id): the sample exercises the point rules")
+    }
+
+    /// Vermont QSO Party: points per mode (CW 3, RTTY 2, phone 1) and the power multiplier of the own category
+    /// (high x1, low x1.5, QRP x2) on the product of points and multipliers; an out-of-state station scores
+    /// Vermont stations only.
+    @Test func vermontScoresPointsPerModeAndPowerCategory() throws {
+        func score(_ category: [String: String], sent: String, mode: String, calls: [(String, String)]) throws -> (Int, Int) {
+            let s = try Self.session("vermont-qso-party", own: "W1XYZ")
+            s.setPowerCategory(category["POWER"])
+            var points = 0
+            for (index, entry) in calls.enumerated() {
+                let r = try CalendarContestDefinitionsTests.log(s, entry.0, [("exch", entry.1)], band: "40m", mode: mode,
+                                                                minute: Int64(index), sent: sent)
+                points += Int(r.points)
+            }
+            return (points, Int(try s.score().total))
+        }
+        // In-state station: CW 3 points, multipliers CT (state) + Germany (country) = 2; 3 QSOs x 3 = 9; 9 x 2 / 2.
+        let inState = [("W1AW", "CT"), ("DL1ABC", "CT"), ("W6ABC", "CT")]
+        #expect(try score(["POWER": "HIGH"], sent: "599 CHI", mode: "CW", calls: inState).0 == 9)
+        #expect(try score(["POWER": "HIGH"], sent: "599 CHI", mode: "CW", calls: inState).1 == 18)
+        #expect(try score(["POWER": "LOW"], sent: "599 CHI", mode: "CW", calls: inState).1 == 27)
+        #expect(try score(["POWER": "QRP"], sent: "599 CHI", mode: "CW", calls: inState).1 == 36)
+        #expect(try score(["POWER": "HIGH"], sent: "599 CHI", mode: "RTTY", calls: inState).0 == 6)
+        #expect(try score(["POWER": "HIGH"], sent: "599 CHI", mode: "SSB", calls: inState).0 == 3)
+        // Out-of-state station: a county station scores, another state's station does not.
+        let out = try score(["POWER": "HIGH"], sent: "599 NY", mode: "CW", calls: [("W1AW", "ADD"), ("W6ABC", "CA")])
+        #expect(out.0 == 3)
+    }
+
+    /// The review against the official rules (MCL-222): the PODXS sprints and the RTTYops Weeksprint send no signal
+    /// report, and the Triple Play counts each state, province and country once over all bands.
+    @Test func sentExchangesFollowTheOfficialRules() throws {
+        func sentIds(_ id: String) throws -> [String] {
+            let definition = try ContestDefinitionLoader.loadFile(
+                PublishedContestDataTests.root.appendingPathComponent("contests/\(id).yaml"))
+            return (definition.exchange?.sent ?? []).compactMap { $0?.id }
+        }
+        for id in ["podxs-40m-firecracker-sprint", "podxs-80m-jay-hudak-sprint", "podxs-160m-great-pumpkin-sprint",
+                   "podxs-st-patricks-day", "podxs-three-day-weekend", "podxs-pskfest", "podxs-triple-play"] {
+            #expect(try sentIds(id) == ["exch"], "\(id): the state/province/country (or 070 number) only")
+        }
+        #expect(try sentIds("podxs-valentine-sprint") == ["exch", "exch2"])
+        #expect(try sentIds("rttyops-weeksprint") == ["nr", "name"])
+
+        let s = try Self.session("podxs-triple-play", own: "OK1XOE")
+        let first = try CalendarContestDefinitionsTests.log(s, "W1AW", [("exch", "CT")], band: "80m", mode: "PSK", minute: 0, sent: "DX")
+        let again = try CalendarContestDefinitionsTests.log(s, "W6ABC", [("exch", "CT")], band: "40m", mode: "PSK", minute: 1, sent: "DX")
+        #expect(SessionFixture.newMultipliers(first) > 0)
+        #expect(SessionFixture.newMultipliers(again) == 0, "CT counts once over all bands")
+        #expect(Int(first.points) == 2 && Int(again.points) == 1, "80 m 2 points, 40 m 1 point")
     }
 }

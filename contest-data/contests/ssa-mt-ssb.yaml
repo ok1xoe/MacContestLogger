@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ssa-mt-ssb
 metadata:
-  name: "SSA-MT SSB"
-  description: "SSB on 80, 40 m. Exchange: RS, serial number, grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  name: "SSA Månadstest (MT) - SSB"
+  organizer: "Svenska Sändareamatörer (SSA)"
+  description: "Swedish monthly contest (Månadstest) on 80 and 40 m, held on the Sunday nearest the 15th in two passes (14:00-15:00 and 15:15-16:15 UTC); CW and SSB are scored separately. Exchange: RS, serial number (from 01 in each mode) and locator. 2 points per valid QSO; multipliers: Swedish four-character locator squares, once per band. Score = QSO points x multipliers. This definition counts only QSOs between Swedish stations; the published rules text does not state that restriction."
   officialUrl: "https://hfcontest.ssa.se/ssa-mt/regler.html"
 bands: [80m, 40m]
 modes: [SSB]

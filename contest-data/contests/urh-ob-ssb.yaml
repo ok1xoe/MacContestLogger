@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: urh-ob-ssb
 metadata:
-  name: "URH-OB — SSB"
+  name: "Hungarian VHF Championship (URH-OB) - SSB"
   description: "SSB on 2 m. Exchange: RS, serial number, grid locator. Multipliers: worked station. Score: QSO points times multipliers."
 period: { durationHours: 1, sessions: { start: "0800", minutes: 10 } }
 bands: [2m]

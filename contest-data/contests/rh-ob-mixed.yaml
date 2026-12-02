@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: rh-ob-mixed
 metadata:
-  name: "RH-OB — CW and SSB"
+  name: "Hungarian HF Championship (RH-OB) - CW and SSB"
   description: "CW and SSB on 80 m. Exchange: RST, serial number. Multipliers: worked station. Score: QSO points times multipliers."
 period: { durationHours: 1, sessions: { start: "0900", minutes: 10 } }
 bands: [80m]

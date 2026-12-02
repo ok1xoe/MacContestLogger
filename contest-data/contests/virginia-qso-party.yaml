@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: virginia-qso-party
 metadata:
   name: "Virginia QSO Party (VAQP)"
-  description: "CW, SSB, FM and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: serial number, exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  organizer: "Sterling Park Amateur Radio Club"
+  description: "Contest in March over two periods (Saturday 14:00 UTC to Sunday 04:00 UTC and Sunday 12:00-24:00 UTC), 160 m and up (no WARC bands). Virginia stations work all stations, other stations work Virginia stations only. Exchange: serial number and Virginia county or independent city (Virginia stations) or state, province or DX. QSO points: phone 1, CW and digital 2, 3 for a Virginia mobile, expedition or rover. Multipliers, counted once overall: Virginia counties and independent cities, plus states, provinces and DXCC countries for Virginia stations. Score = QSO points x multipliers; the bonus of 100 points per activated county for mobiles is not scored."
   officialUrl: "https://www.qsl.net/sterling/VA_QSO_Party/QSOParty.htm"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, FM, RTTY]

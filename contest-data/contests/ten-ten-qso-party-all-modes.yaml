@@ -1,8 +1,9 @@
 schemaVersion: 1
 id: ten-ten-qso-party-all-modes
 metadata:
-  name: "10-10 International QSO Party — All Modes"
-  description: "CW, SSB, FM, AM, PSK and RTTY on 10 m. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers."
+  name: "10-10 International QSO Party (all modes)"
+  organizer: "Ten-Ten International Net"
+  description: "Contest on 10 m in the style of the 10-10 QSO parties. Exchange: name, 10-10 number (0 when the station has none) and state, province or country. 2 points per QSO with a station that has a 10-10 number, 1 point without; no multipliers; each station counts once regardless of mode."
   officialUrl: "https://www.ten-ten.org/qso-party-rules/"
 bands: [10m]
 modes: [CW, SSB, FM, AM, PSK, RTTY]
@@ -27,7 +28,7 @@ scoring:
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints"
 
-dupe: { scope: PER_BAND_MODE }
+dupe: { scope: PER_BAND }
 
 cabrillo: { contestName: "TENTEN-CW", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch2] }
 ui:

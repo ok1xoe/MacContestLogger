@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: rttyops-weekend-sprint
 metadata:
   name: "RTTYops Weekend Sprint"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: serial number, exchange, grid locator. Multipliers: large grid is/bonus. Score: qsoPoints+mult.mult1*500."
-  officialUrl: "https://rttyops.com/weekend"
+  organizer: "RTTYops"
+  description: "Six-hour RTTY sprints on Saturday and Sunday on 80, 40, 20, 15 and 10 m. Exchange: serial number, name or nickname and Maidenhead locator. Each QSO scores 1 point per km (distance between the locators), plus a 500-point bonus for each new four-character grid square; once per band."
+  officialUrl: "https://www.rttyops.com/index.php/contests/rttyops-weekend-sprint"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 
