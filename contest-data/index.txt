@@ -208,6 +208,7 @@ contests/pga-digi.yaml
 contests/pga-test.yaml
 contests/polska-ww-bpsk63.yaml
 contests/popov-memorial.yaml
+contests/pro-digi-contest.yaml
 contests/portugal-day.yaml
 contests/qrp-fox-hunt.yaml
 contests/qrp-hf-rtty.yaml
