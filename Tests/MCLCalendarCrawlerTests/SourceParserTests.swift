@@ -1,0 +1,226 @@
+import Foundation
+import Testing
+@testable import MCLCalendarCrawler
+import MCLContestCalendar
+
+/// The source adapters on saved samples (synthetic pages in the sources' layouts).
+@Suite struct UA9QCQCalendarTests {
+    let page = URL(string: "https://calendar.example.org/contests.html")!
+
+    func parse(_ fixture: String) -> ParsedPage {
+        UA9QCQCalendar.parse(CrawlerFixtures.text(fixture), page: page, source: "ua9qcq", retrievedOn: "2026-11-20",
+                             reference: CrawlerFixtures.now)
+    }
+
+    func span(_ event: ContestEvent?) -> [String] {
+        (event?.intervals ?? []).map { UtcStamp.string($0.start) + "/" + UtcStamp.string($0.end) }
+    }
+
+    @Test func readsTheTableWithMonthHeadings() throws {
+        let result = parse("ua9qcq-table.html")
+        let byName = Dictionary(result.events.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        #expect(result.events.count == 5)
+
+        let dx = try #require(byName["Example DX Contest CW"])
+        #expect(dx.id == "example-dx-cw-20261128")
+        #expect(span(dx) == ["2026-11-28T00:00:00Z/2026-11-30T00:00:00Z"])
+        #expect(dx.modes == ["CW"])
+        #expect(dx.bands == ["10m", "15m", "160m", "20m", "40m", "80m"])
+        #expect(dx.rules?.url == "https://example.org/exdx/rules.html")
+        #expect(dx.sources == [SourceRef(source: "ua9qcq", url: page.absoluteString, retrievedOn: "2026-11-20")])
+
+        // A month heading without a year keeps the page's year; a relative rules link is resolved.
+        let top = try #require(byName["Example 160m Contest"])
+        #expect(span(top) == ["2026-12-05T12:00:00Z/2026-12-06T12:00:00Z"])
+        #expect(top.bands == ["160m"])
+        #expect(top.rules?.url == "https://calendar.example.org/rules/160.html")
+
+        // Moscow time is converted to UTC; Russian mode names map to the definitions' names.
+        let cup = try #require(result.events.first { $0.name.hasPrefix("Кубок") })
+        #expect(cup.name == "Кубок Примера «Зима»")
+        #expect(cup.id == "kubok-primera-zima-20261212")
+        #expect(span(cup) == ["2026-12-12T03:00:00Z/2026-12-12T06:59:00Z"])
+        #expect(cup.modes == ["CW", "SSB"])
+        #expect(cup.bands == ["40m", "80m"])
+        #expect(cup.rules == nil)
+
+        // A day without a time runs the whole day; the month name in the date is read.
+        let sprint = try #require(byName["Example Sprint RTTY"])
+        #expect(span(sprint) == ["2026-12-19T00:00:00Z/2026-12-20T00:00:00Z"])
+        #expect(sprint.modes == ["RTTY"])
+        #expect(sprint.bands == ["80m"])
+
+        // The heading of the next year sets the year; 24:00 ends at midnight of the next day; "КВ" is HF.
+        let newYear = try #require(byName["Example New Year Contest"])
+        #expect(span(newYear) == ["2027-01-02T00:00:00Z/2027-01-04T00:00:00Z"])
+        #expect(newYear.bands.count == 6)
+    }
+
+    @Test func rowsWithoutANameOrADateAreSkippedAndReported() {
+        let result = parse("ua9qcq-table.html")
+        #expect(result.skipped.count == 2)
+        #expect(result.skipped.contains { $0.hasPrefix("no name") })
+        #expect(result.skipped.contains { $0.contains("Example TBA Contest") })
+        #expect(!result.events.contains { $0.name == "Example TBA Contest" })
+    }
+
+    @Test func aPageWithoutATableIsReadLineByLine() throws {
+        let result = parse("ua9qcq-lines.html")
+        #expect(result.events.map(\.name).sorted() == ["Example DX Contest CW", "Example Field Day SSB"])
+        let dx = try #require(result.events.first { $0.name == "Example DX Contest CW" })
+        #expect(span(dx) == ["2026-11-28T00:00:00Z/2026-11-30T00:00:00Z"])
+        #expect(dx.rules?.url == "https://example.org/exdx/rules.html")
+        let field = try #require(result.events.first { $0.name == "Example Field Day SSB" })
+        #expect(span(field) == ["2026-12-06T09:00:00Z/2026-12-06T11:00:00Z"])
+        #expect(field.modes == ["SSB"])
+    }
+
+    @Test func emptyOrForeignPagesGiveNothing() {
+        for html in ["", "<html><body><p>Нет данных</p></body></html>", "<table><tr><td>a</td><td>b</td></tr></table>"] {
+            let result = UA9QCQCalendar.parse(html, page: page, source: "ua9qcq", retrievedOn: "2026-11-20",
+                                              reference: CrawlerFixtures.now)
+            #expect(result.events.isEmpty)
+        }
+    }
+
+    @Test func aTableWithoutAHeaderRowFindsTheDateAndNameColumns() throws {
+        let html = """
+        <table><tr><td>1</td><td>26.12.2026</td><td>Example Boxing Day Sprint</td><td>80 м</td></tr></table>
+        """
+        let result = UA9QCQCalendar.parse(html, page: page, source: "ua9qcq", retrievedOn: "2026-11-20",
+                                          reference: CrawlerFixtures.now)
+        let event = try #require(result.events.first)
+        #expect(event.name == "Example Boxing Day Sprint")
+        #expect(span(event) == ["2026-12-26T00:00:00Z/2026-12-27T00:00:00Z"])
+    }
+}
+
+@Suite struct CalendarTextTests {
+    let reference = CrawlerFixtures.now
+
+    func days(_ text: String, month: Int? = nil, year: Int? = nil) -> [String] {
+        DayRanges.parse(text, month: month, year: year, reference: reference)
+            .map { UtcStamp.day($0.0) + ".." + UtcStamp.day($0.1) }
+    }
+
+    @Test func dateForms() {
+        #expect(days("28-29.11.2026") == ["2026-11-28..2026-11-29"])
+        #expect(days("28.11-29.11") == ["2026-11-28..2026-11-29"])
+        #expect(days("с 28 по 29 ноября 2026") == ["2026-11-28..2026-11-29"])
+        #expect(days("28 – 29 Nov") == ["2026-11-28..2026-11-29"])
+        #expect(days("2026-11-28 - 2026-11-29") == ["2026-11-28..2026-11-29"])
+        #expect(days("5, 12, 19", month: 12) == ["2026-12-05..2026-12-05", "2026-12-12..2026-12-12",
+                                                 "2026-12-19..2026-12-19"])
+        #expect(days("30.12-2.01") == ["2026-12-30..2027-01-02"])
+        #expect(days("3.1.27") == ["2027-01-03..2027-01-03"])
+        // A month without a year goes to the year nearest the crawl (a page lists the coming months).
+        #expect(days("10.02") == ["2027-02-10..2027-02-10"])
+        #expect(days("31.04.2026").isEmpty)
+        #expect(days("уточняется").isEmpty)
+        #expect(days("12").isEmpty)
+    }
+
+    @Test func timeForms() {
+        func times(_ text: String) -> String? {
+            DayRanges.times(text).map { t in
+                String(format: "%02d%02d-", t.start.0, t.start.1)
+                    + (t.end.map { String(format: "%02d%02d", $0.0, $0.1) } ?? "") + (t.moscow ? " MSK" : "")
+            }
+        }
+        #expect(times("00:00 - 24:00") == "0000-2400")
+        #expect(times("1200-1559Z") == "1200-1559")
+        #expect(times("12.00 – 13.59 МСК") == "1200-1359 MSK")
+        #expect(times("с 06:00") == "0600-")
+        #expect(times("весь день") == nil)
+    }
+
+    @Test func modesAndBands() {
+        #expect(CalendarText.modes(in: "CW/SSB") == ["CW", "SSB"])
+        #expect(CalendarText.modes(in: "ТЛГ, ТЛФ, Digi") == ["CW", "DIGITAL", "SSB"])
+        #expect(CalendarText.modes(in: "Example Contest") == [])
+        #expect(CalendarText.bands(in: "160-10 м") == ["10m", "15m", "160m", "20m", "40m", "80m"])
+        #expect(CalendarText.bands(in: "1.8, 3.5 МГц") == ["160m", "80m"])
+        #expect(CalendarText.bands(in: "144/432 MHz") == ["2m", "70cm"])
+        #expect(CalendarText.bands(in: "10 GHz") == ["3cm"])
+        #expect(CalendarText.bands(in: "70cm, 23 см") == ["23cm", "70cm"])
+        #expect(CalendarText.bands(in: "УКВ") == [])
+    }
+
+    @Test func htmlText() {
+        #expect(HTMLText.decodeEntities("A &amp; B &#8211; &#x41; &laquo;x&raquo; &bogus;") == "A & B – A «x» &bogus;")
+        #expect(HTMLText.text("<p>One<br>Two</p><script>x()</script><!-- c -->") == "One\nTwo")
+        #expect(HTMLText.absolute("mailto:a@example.org", base: nil) == nil)
+        #expect(HTMLText.absolute("../r.html", base: URL(string: "https://example.org/a/b/c.html"))
+                == "https://example.org/a/r.html")
+        let rows = HTMLText.rows("<TABLE><TR><TD>a<TD>b<tr><td>c</td></table>")
+        #expect(rows.map { $0.map(\.text) } == [["a", "b"], ["c"]])
+    }
+}
+
+@Suite struct SeedImportTests {
+    func span(_ event: ContestEvent?) -> [String] {
+        (event?.intervals ?? []).map { UtcStamp.string($0.start) + "/" + UtcStamp.string($0.end) }
+    }
+
+    func parse(_ fixture: String) -> ParsedPage {
+        SeedImport.parse(CrawlerFixtures.text(fixture), source: "web-seed", retrievedOn: "2026-11-20",
+                         reference: CrawlerFixtures.now)
+    }
+
+    @Test func detectsTheFormat() {
+        #expect(SeedImport.detect(CrawlerFixtures.text("seed-export.ics")) == .ics)
+        #expect(SeedImport.detect(CrawlerFixtures.text("seed-feed.rss")) == .rss)
+        #expect(SeedImport.detect(CrawlerFixtures.text("seed-page.html")) == .html)
+    }
+
+    @Test func readsAnICalendarExport() throws {
+        let result = parse("seed-export.ics")
+        let byName = Dictionary(result.events.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        #expect(result.events.count == 4)
+        #expect(result.skipped == ["no end: Example Without End", "VEVENT without SUMMARY"])
+
+        let dx = try #require(byName["Example DX Contest, CW"])  // escaped comma
+        #expect(span(dx) == ["2026-11-28T00:00:00Z/2026-11-30T00:00:00Z"])
+        #expect(dx.modes == ["CW"])
+        #expect(dx.sources == [SourceRef(source: "web-seed", externalId: "exdx-cw-2026@example.org",
+                                         url: "https://example.org/calendar/exdx", retrievedOn: "2026-11-20")])
+        // A folded SUMMARY line and a DURATION.
+        #expect(span(byName["Example Weekday Sprint"]) == ["2026-12-03T02:00:00Z/2026-12-03T04:00:00Z"])
+        // An all-day date without an end lasts the day.
+        #expect(span(byName["Example QSO Party"]) == ["2026-12-12T00:00:00Z/2026-12-13T00:00:00Z"])
+        // A time zone (Prague, UTC+1 in December) is converted.
+        #expect(span(byName["Example Zoned RTTY Contest"]) == ["2026-12-19T09:00:00Z/2026-12-19T13:00:00Z"])
+    }
+
+    @Test func readsAnRssFeed() throws {
+        let result = parse("seed-feed.rss")
+        let byName = Dictionary(result.events.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        #expect(result.events.count == 4)
+        #expect(result.skipped.count == 1)
+        #expect(span(byName["Example Weekday Sprint"]) == ["2026-12-03T02:00:00Z/2026-12-03T04:00:00Z"])
+        #expect(span(byName["Example DX Contest, CW"]) == ["2026-11-28T00:00:00Z/2026-11-30T00:00:00Z"])
+        #expect(span(byName["Example Weekly Series"]) == ["2026-12-09T19:00:00Z/2026-12-09T20:00:00Z",
+                                                          "2026-12-16T19:00:00Z/2026-12-16T20:00:00Z"])
+        // Across the new year: the end falls in the next year.
+        #expect(span(byName["Example New Year Contest"]) == ["2026-12-31T15:00:00Z/2027-01-01T15:00:00Z"])
+        #expect(byName["Example Weekday Sprint"]?.sources.first?.externalId == "https://example.org/calendar/sprint")
+    }
+
+    @Test func readsAnHtmlTable() {
+        let result = SeedImport.parse(CrawlerFixtures.text("seed-page.html"), source: "web-seed",
+                                      retrievedOn: "2026-11-20", reference: CrawlerFixtures.now,
+                                      page: URL(string: "https://seed.example.org/weekly.html"))
+        #expect(result.events.map(\.name).sorted() == ["Example DX Contest, CW", "Example Weekday Sprint"])
+        #expect(result.events.first { $0.name == "Example Weekday Sprint" }?.sources.first?.url
+                == "https://seed.example.org/contestdetails?ref=1")
+        #expect(result.skipped.count == 1)
+    }
+
+    @Test func icsDurations() {
+        #expect(SeedImport.icsDuration("PT48H") == 172_800)
+        #expect(SeedImport.icsDuration("P1DT12H30M") == 131_400)
+        #expect(SeedImport.icsDuration("P1W") == 604_800)
+        #expect(SeedImport.icsDuration("PT0S") == nil)
+        #expect(SeedImport.icsDuration("junk") == nil)
+    }
+}

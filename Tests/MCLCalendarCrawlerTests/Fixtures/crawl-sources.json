@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "priority": ["maintainer", "organiser", "ua9qcq", "web-seed"],
+  "minimumIntervalSeconds": 5,
+  "sources": [
+    { "id": "organiser", "name": "Organisers' own pages", "url": "https://example.org/organisers",
+      "terms": "Public rules pages of the organisers.", "attribution": "Contest organisers", "adapter": "organiser" },
+    { "id": "ua9qcq", "name": "UA9QCQ contest calendar", "url": "https://calendar.example.org/",
+      "terms": "Public contest calendar page.", "attribution": "UA9QCQ contest calendar", "adapter": "ua9qcq",
+      "pages": ["https://calendar.example.org/contests.html"] },
+    { "id": "web-seed", "name": "Seed calendar", "url": "https://seed.example.org/",
+      "terms": "Calendar export imported once from a file.", "attribution": "Seed calendar",
+      "adapter": "seed" }
+  ],
+  "organisers": [
+    { "name": "Example DX Contest, CW", "aliases": ["Example DX CW"], "definitionId": "example-dx-cw",
+      "organiser": "Example Radio Club", "rules": "https://example.org/exdx/rules.html",
+      "lists": [ { "id": "example_zones", "kind": "CODES", "url": "https://example.org/exdx/zones.csv",
+                   "from": "csv", "name": "Example zones" } ] },
+    { "name": "Example Summer Contest", "rules": "https://example.org/summer/rules.pdf" }
+  ]
+}

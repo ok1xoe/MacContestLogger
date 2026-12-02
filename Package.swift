@@ -11,6 +11,7 @@ let package = Package(
         .executable(name: "MacContestLogger", targets: ["MacContestLogger"]),
         .executable(name: "mcl-manual", targets: ["mcl-manual"]),
         .executable(name: "mcl-lists", targets: ["mcl-lists"]),
+        .executable(name: "mcl-calendar", targets: ["mcl-calendar"]),
     ],
     targets: [
         .target(name: "MCLCore", dependencies: ["ModemKit", "RTTYModem"], resources: [.process("Resources")]),
@@ -56,6 +57,13 @@ let package = Package(
         // only, so the crawler (MCL-181) and the app's client (MCL-182) can both use it.
         .target(name: "MCLContestCalendar"),
         .testTarget(name: "MCLContestCalendarTests", dependencies: ["MCLContestCalendar"]),
+        // The calendar crawler (MCL-181): source adapters, polite fetching, rules hashes, list staging and the crawl
+        // pipeline. All network access goes through an injectable transport; the tests use saved samples only.
+        .target(name: "MCLCalendarCrawler", dependencies: ["MCLContestCalendar", "MCLCore"]),
+        .executableTarget(name: "mcl-calendar", dependencies: ["MCLCalendarCrawler"]),
+        .testTarget(name: "MCLCalendarCrawlerTests",
+                    dependencies: ["MCLCalendarCrawler", "MCLContestCalendar", "MCLCore"],
+                    resources: [.copy("Fixtures")]),
         .testTarget(
             name: "MCLCoreTests",
             dependencies: ["MCLCore", "MCLManual", "RTTYSignalKit"],

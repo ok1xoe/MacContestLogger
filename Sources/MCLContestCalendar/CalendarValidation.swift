@@ -65,7 +65,7 @@ extension ContestCalendar {
             if source.name.trimmed.isEmpty { add(.error, .emptySourceName, source.id, "source has no name") }
             if !Self.isWebUrl(source.url) { add(.error, .badSourceUrl, source.id, "source url is not http(s)") }
             if source.terms.trimmed.isEmpty {
-                add(.error, .emptySourceTerms, source.id, "the basis for using the source is not recorded")
+                add(.error, .emptySourceTerms, source.id, "source has no description (terms)")
             }
             if source.attribution.trimmed.isEmpty {
                 add(.error, .emptyAttribution, source.id, "source has no attribution label")

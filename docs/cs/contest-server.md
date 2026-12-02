@@ -2,8 +2,8 @@
 
 Tato stránka popisuje plánovaný **server závodů**: službu, ze které MacContestLogger bere kalendář závodů, aktualizace
 definic závodů a kontrolní seznamy. Je to návrhový dokument pro přispěvatele; aplikace ho zatím nepoužívá. Datový
-model popsaný níže existuje v balíčku jako knihovna `MCLContestCalendar`; crawler a klient v aplikaci jsou navazující
-práce (viz [Rozdělení práce](#rozdělení-práce)).
+model popsaný níže existuje v balíčku jako knihovna `MCLContestCalendar` a crawler jako nástroj `mcl-calendar` (viz
+[Crawler](#crawler-mcl-calendar)); klient v aplikaci je navazující práce (viz [Rozdělení práce](#rozdělení-práce)).
 
 ## Cíle
 
@@ -38,39 +38,42 @@ definice se mění ručně ve vlastním pull requestu.
 
 ## Zdroje
 
-| Zdroj | Co dává | Na jakém základě | Stav |
+| Zdroj (id) | Co dává | Jak se čte | Uvedení zdroje |
 |---|---|---|---|
-| Vlastní stránky pořadatelů | Podmínky, termíny, seznamy | Veřejné stránky podmínek čtené ohleduplně, s odkazem a uvedením zdroje | Hlavní zdroj |
-| Kalendář UA9QCQ | Ruské a regionální závody | Veřejný kalendář čtený šetrně, s uvedením zdroje | Zdroj |
-| Záznamy správce | Opravy a rozhodnutí | Vlastní práce | Nejvyšší priorita |
+| Vlastní stránky pořadatelů (`organiser`) | Podmínky, jejich verze a hash, seznamy | Při každém procházení stránky podmínek a soubory seznamů uvedené v `sources.json` | Contest organisers |
+| Kalendář UA9QCQ (`ua9qcq`) | Ruské a regionální závody: termíny, pásma, druhy provozu, odkazy na podmínky | Při každém procházení stránka kalendáře | UA9QCQ contest calendar |
+| Počáteční kalendář (`web-seed`) | První sada termínů kalendáře | Jednou, z exportovaného souboru (`mcl-calendar seed`) | Seed calendar |
+| Záznamy správce (`maintainer`) | Opravy a rozhodnutí | Ručně, v pull requestu | — |
 
-### Počáteční naplnění a veřejné kalendáře
+### Počáteční naplnění
 
-První kalendář se jednorázově naplní z veřejného kalendáře závodů ručním spuštěním příkazu `mcl-calendar` (ze souboru
-nebo jedním během); není součástí plánované úlohy. Dál data udržuje crawler ze stránek pořadatelů a z kalendářů,
-které nabízejí data k dalšímu použití. U každého závodu zůstává jako zdroj název kalendáře, ze kterého pochází.
+První kalendář se jednorázově naplní z exportu kalendáře uloženého do souboru (iCalendar, RSS nebo HTML tabulka)
+příkazem `mcl-calendar seed` (viz [Jednorázové naplnění kalendáře](#jednorázové-naplnění-kalendáře)); naplnění není
+součástí plánované úlohy a nic nestahuje. Jeho záznamy nesou zdroj `web-seed` s označením „Seed calendar“
+a zůstávají v kalendáři i při dalším procházení; crawler k nim doplní podmínky pořadatelů a záznamy kalendáře UA9QCQ.
 
-### Ruský kalendář závodů
+### Kalendář UA9QCQ
 
-Ruský kalendář závodů (kalendář UA9QCQ) crawler čte jako jeden ze zdrojů, šetrně: řídí se `robots.txt`, dodržuje
-limit dotazů na server a uvádí zdroj.
+Kalendář závodů UA9QCQ uvádí ruské a regionální závody. Crawler čte jeho stránku jednou týdně se stejně ohleduplným
+stahováním jako každý jiný požadavek a každý záznam zapíše se zdrojem `ua9qcq`.
 
 ### Vlastní stránky pořadatelů
 
 Stránka podmínek závodu je autoritou pro jeho termín i podmínky, proto je hlavním zdrojem. Crawler:
 
-- čte jen stránky podmínek a soubory seznamů uvedené v kalendáři (žádné procházení celých webů);
-- respektuje `robots.txt`, posílá popisný `User-Agent` s kontaktní adresou, mezi požadavky na jeden server čeká
-  alespoň několik sekund a používá podmíněné požadavky (`If-None-Match`, `If-Modified-Since`);
-- ukládá jen **SHA-256 dokumentu podmínek** a údaje, které kalendář potřebuje (termíny, pásma, druhy provozu,
-  krátké shrnutí vlastními slovy), ne kopie podmínek;
+- čte jen stránky podmínek a soubory seznamů uvedené v `contest-data/calendar/sources.json` (žádné procházení
+  celých webů);
+- ukládá jen **SHA-256 dokumentu podmínek**, den, kdy ho poprvé uviděl, a verzi, kterou uvádí pořadatel, ne kopie
+  podmínek; údaje, které kalendář potřebuje (termíny, pásma, druhy provozu, krátké shrnutí vlastními slovy), dávají
+  kalendářové zdroje a správce;
 - každou událost propojí s jejími podmínkami a uvede pořadatele.
 
-### Obecná pravidla pro každý zdroj
+### Každý zdroj
 
-- Každý zdroj je v kalendáři uvedený s krátkým popisem (`terms`) a označením `attribution`. Kontrola odmítne zdroj
-  bez nich.
-- Pokud vlastník zdroje nesouhlasí, jeho adaptér se vypne a jeho záznamy z kalendáře zmizí při dalším procházení.
+- Každý zdroj je v kalendáři uvedený s krátkým popisem (`terms`: co je to za zdroj a jak se čte) a označením
+  `attribution`. Kontrola odmítne zdroj bez nich.
+- Adaptér se vypne odebráním jeho zdroje ze `sources.json`; jeho záznamy pak z kalendáře odejdou, jak vypadnou
+  z okna nebo je nahradí jiné zdroje.
 
 ## Datový model
 
@@ -167,7 +170,8 @@ Model je knihovna `MCLContestCalendar` (jen Foundation, aby ji mohl sdílet craw
   záznam, její id se už nemění.
 - Výsledek nezávisí na pořadí vstupu.
 
-Pořadí priority: záznamy správce, stránky pořadatelů, potom kalendáře třetích stran, které se smějí používat.
+Pořadí priority (`priority` v `sources.json`): záznamy správce, stránky pořadatelů, kalendář UA9QCQ, počáteční
+naplnění.
 
 ### Kontrola
 
@@ -239,6 +243,111 @@ zveřejňovaným týdny až měsíce předem. Závod zrušený na poslední chv�
 Crawler bude v tomto repozitáři (sdílí model i CI) jako spustitelný cíl s vlastním plánovaným workflow. Přístup do
 sítě je omezený na tento workflow; testy používají jen uložené vzorky.
 
+## Crawler (`mcl-calendar`)
+
+Crawler je spustitelný program `mcl-calendar` nad knihovnou `MCLCalendarCrawler` (adaptéry, ohleduplné stahování,
+průběh procházení) a `MCLContestCalendar` (model). Jeho soubory jsou v `contest-data/calendar/`:
+
+| Soubor | Obsah |
+|---|---|
+| `sources.json` | Zdroje, jejich priorita při slučování a stránky podmínek a seznamy pořadatelů (udržuje se ručně) |
+| `calendar.json` | Zveřejněný kalendář (zapisuje ho procházení a naplnění) |
+| `staged-lists/<id>.yml` | Seznamy stažené od pořadatelů, převedené do společného formátu, ke kontrole |
+| `fetch-state.json` | `ETag` a `Last-Modified` každé adresy pro podmíněné požadavky dalšího procházení |
+
+### Příkazy
+
+```bash
+swift run mcl-calendar crawl [--data contest-data/calendar] [--summary summary.md] [--dry-run]
+swift run mcl-calendar seed <export.ics|.rss|.html> [--source web-seed] [--dry-run]
+swift run mcl-calendar check [calendar.json]
+```
+
+- `crawl` přečte všechny zdroje, sloučí je, zkontroluje podmínky a seznamy pořadatelů, ověří výsledek a zapíše
+  soubory výše. Vypíše souhrn změn (Markdown): přidané, odebrané a změněné události, události se změněnými
+  podmínkami (s odkazem na podmínky a definicí ke kontrole), rozpory při slučování, připravené seznamy, varování
+  kontroly a poznámky ke stahování; plánovaný workflow ho použije jako popis pull requestu. Kalendář s chybou se
+  nezapíše (návratový kód 1).
+- `seed` jednou naimportuje export kalendáře z místního souboru (viz níže).
+- `check` zkontroluje soubor kalendáře a řekne, zda je v kanonickém tvaru (při chybě návratový kód 1).
+- `--now <yyyy-MM-dd>` nastaví den běhu (pro zopakování procházení); `MCL_INERT_NETWORK=1` síť vypne.
+
+### `sources.json`
+
+Příklad je v [anglické verzi](../contest-server.md#sourcesjson); pole:
+
+- `sources[].adapter`: `organiser` (položky `organisers`), `ua9qcq` (jeho `pages`, při každém procházení) nebo
+  `seed` (nikdy se nestahuje; plní ho `mcl-calendar seed`). Jejich `name`, `url`, `terms` a `attribution` se zapíšou
+  do kalendáře.
+- `organisers[]`: jeden závod, jehož podmínky se kontrolují. Platí pro každou událost v okně, která uvádí jeho
+  `definitionId` nebo jejíž normalizovaný název se shoduje s `name` nebo některým z `aliases`; taková událost dostane
+  odkaz na podmínky, hash a verzi, definici, pořadatele a seznamy. Položka bez odpovídající události se nestahuje.
+- `lists[]`: zveřejněný seznam. `from` je `yaml` (už ve společném formátu) nebo formát `mcl-lists convert` (`csv`,
+  `n1mm`, `eq`, `tsv`) s jeho volbami (`columns`, `delimiter`, `skip`, `select`). Převedený seznam se uloží do
+  `staged-lists/<id>.yml` (přepíše se jen při změně položek) a položka `lists` události nese jeho SHA-256.
+  Zveřejnění připraveného seznamu v `contest-data/multipliers/` je samostatný, kontrolovaný krok.
+
+### Co procházení dělá
+
+1. Přečte každou stránku `ua9qcq`. Záznamy stránky, kterou se nepodařilo přečíst (chyba, `robots.txt`,
+   `304 Not Modified`) nebo která najednou nedá žádný záznam (změněné rozvržení), se převezmou ze zveřejněného
+   kalendáře, takže nedostupný zdroj kalendář nikdy nevyprázdní. Záznamy zdrojů, které se neprocházejí (naplnění,
+   záznamy správce), zůstávají vždy.
+2. Sloučí záznamy pomocí `CalendarMerge` podle pořadí `priority` a vyřadí události mimo okno (výchozí 31 dní zpět,
+   400 dní dopředu).
+3. Pro každou položku `organisers` s odpovídající událostí stáhne dokument podmínek a zapíše jeho SHA-256, verzi,
+   kterou uvádí (`Version 2.1`, `Rev. 3`, `Last updated 2026-03-01`, `Редакция от …`), a den, kdy se hash objevil
+   poprvé (`checkedOn`). U HTML stránky se hash počítá z viditelného textu se sloučenými mezerami, takže změněný
+   skript, počítadlo nebo vzhled není změnou podmínek; ostatní dokumenty (PDF) se hashují bajt po bajtu. Stáhne
+   a připraví seznamy.
+4. Ověří kalendář a porovná ho se zveřejněným (`CalendarChanges`).
+5. Zapíše soubory. Nezměněná událost si ponechá své dny a `generatedAt` se mění jen s obsahem, takže procházení,
+   které nic nového nenajde, zapíše stejné bajty.
+
+### Ohleduplné stahování
+
+Veškerý přístup k síti jde přes `PoliteFetcher` s jediným transportem pro skutečné požadavky, který používá jen
+spustitelný program (testy používají falešný transport a uložené vzorky, nikdy síť):
+
+- `robots.txt` každého serveru se čte jednou za procházení; vlastní skupina crawleru (`MacContestLogger-calendar`)
+  má přednost před `*`, rozhoduje nejdelší odpovídající pravidlo. Chybějící soubor (4xx) povoluje vše; chyba
+  serveru nebo nedostupný soubor server pro dané procházení zakáže.
+- Mezi dvěma požadavky na jeden server nejméně `minimumIntervalSeconds` (výchozí 5, zveřejněná konfigurace 10),
+  včetně `robots.txt`.
+- Podmíněné požadavky s `If-None-Match` / `If-Modified-Since` z `fetch-state.json`.
+- `User-Agent: MacContestLogger-calendar (+https://github.com/ok1xoe/MacContestLogger)`, časový limit 30 sekund,
+  nejvýš 8 MB na dokument.
+- Žádné opakování: neúspěšný požadavek se uvede v souhrnu a procházení pokračuje; po odpovědi `429` nebo `5xx`
+  se server do konce procházení nechá být.
+- Stahují se jen adresy ze `sources.json`; odkazy se nesledují.
+
+### Plánovaný workflow
+
+`.github/workflows/calendar-crawl.yml` běží každé pondělí (a na vyžádání ze záložky Actions). Sestaví
+`mcl-calendar`, spustí `crawl` na výchozí větvi a když se změnil `calendar.json` nebo připravený seznam, commitne
+změny `contest-data/calendar/` do větve `bot/calendar-update` a otevře pull request (nebo aktualizuje otevřený)
+se souhrnem změn jako popisem. Nikdy nepushuje do `main`; zveřejnění je sloučení toho pull requestu po kontrole.
+Workflow potřebuje v nastavení repozitáře volbu „Allow GitHub Actions to create and approve pull requests“. Pull
+request otevřený tokenem workflow sám nespustí CI; spustí ho zavření a znovuotevření (nebo push opravy).
+
+### Jednorázové naplnění kalendáře
+
+Naplnění se spouští ručně, jednou, ze souboru uloženého předem; nic se nestahuje:
+
+```bash
+swift run mcl-calendar seed ~/Downloads/contests.ics --dry-run   # nejdřív si prohlédnout souhrn
+swift run mcl-calendar seed ~/Downloads/contests.ics             # zapsat contest-data/calendar/calendar.json
+swift run mcl-calendar check
+```
+
+- Formát se pozná z obsahu: iCalendar (`VEVENT` se `SUMMARY`, `DTSTART`, `DTEND` nebo `DURATION`; časy v UTC,
+  plovoucí, s `TZID` i celodenní), RSS, jehož položky uvádějí časy jako `0000Z, Nov 28 to 2400Z, Nov 29` nebo
+  `1900Z-2030Z, Dec 2` (několik spojených `and`), nebo HTML tabulka s odkazem nesoucím název závodu a časy ve stejném
+  tvaru. Data bez roku dostanou rok nejbližší datu kanálu nebo dni běhu.
+- Záznamy se zapíší se zdrojem `web-seed` (označení „Seed calendar“; jiný nakonfigurovaný zdroj přes
+  `--source`) a sloučí se se stávajícím kalendářem; řádky, které nejdou přečíst, uvede souhrn.
+- Výsledek commitnout ve vlastním pull requestu; další procházení doplní podmínky pořadatelů a záznamy UA9QCQ.
+
 ## Licence a uvádění zdrojů
 
 - Soubor kalendáře se zveřejňuje s repozitářem (GPL-3.0), pokud jde o naši práci: strukturu, shrnutí vlastními slovy,
@@ -254,16 +363,16 @@ sítě je omezený na tento workflow; testy používají jen uložené vzorky.
 - knihovna `MCLContestCalendar`: model, kanonický JSON se `schemaVersion`, slučování s rozpory, kontrola, zjišťování
   změn, testy jen na syntetických datech.
 
-**MCL-181 — crawler:**
+**MCL-181 — crawler** (viz [Crawler](#crawler-mcl-calendar)):
 
-- spustitelný cíl `mcl-calendar` nad `MCLContestCalendar`: adaptéry zdrojů (nejdřív stránky pořadatelů, potom veřejné
-  kalendáře), každý testovaný na uložených vzorcích;
-- seznam zdrojů a jejich podmínek a konfigurace procházení jednotlivých událostí (URL podmínek, URL seznamů)
-  v `contest-data/calendar/`;
-- hashování podmínek, stahování seznamů a jejich převod do společného formátu (`mcl-lists`);
+- spustitelný program `mcl-calendar` nad `MCLContestCalendar` (`crawl`, `seed`, `check`): adaptéry pro stránky
+  pořadatelů, kalendář UA9QCQ a export pro počáteční naplnění, každý testovaný na uložených vzorcích;
+- seznam zdrojů a konfigurace procházení jednotlivých závodů (URL podmínek, URL seznamů)
+  v `contest-data/calendar/sources.json`;
+- hashování podmínek, stahování seznamů a jejich převod do společného formátu (`mcl-lists convert`);
 - ohleduplné stahování: `robots.txt`, omezení četnosti na server, podmíněné požadavky, popisný `User-Agent`;
 - plánovaný workflow, který otevře pull request se souhrnem změn, rozpory a změnami podmínek;
-- první `calendar/calendar.json`, zkontrolovaný ručně.
+- první `calendar/calendar.json` vznikne naplněním a prvním procházením, zkontrolovaný v jejich pull requestech.
 
 **MCL-182 — API a klient v MCL:**
 

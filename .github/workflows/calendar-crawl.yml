@@ -1,0 +1,68 @@
+name: Calendar crawl
+# Weekly crawl of the contest calendar (docs/contest-server.md): builds `mcl-calendar`, runs `crawl` and, when the
+# calendar or a staged list changed, opens (or updates) a pull request from `bot/calendar-update` for review.
+# It never pushes to main: publishing is merging that pull request by hand.
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the bot branch
+  pull-requests: write   # open or update its pull request
+
+concurrency:
+  group: calendar-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      BOT_BRANCH: bot/calendar-update
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      # Same build cache as CI (restore only), so the crawler builds incrementally.
+      - name: File times from git
+        run: scripts/restore-mtimes.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build
+          key: build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-${{ github.sha }}
+          restore-keys: |
+            build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-
+            build-${{ runner.os }}-${{ runner.arch }}-xcode16-
+      - name: Build mcl-calendar
+        run: swift build --product mcl-calendar
+      # The only network access of the crawler: robots.txt, a per-host interval and conditional requests are
+      # enforced inside `PoliteFetcher`.
+      - name: Crawl
+        run: .build/debug/mcl-calendar crawl --summary "$RUNNER_TEMP/calendar-summary.md"
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain -- contest-data/calendar/calendar.json contest-data/calendar/staged-lists)"
+          if [ -z "$changed" ]; then
+            echo "The calendar and the staged lists did not change."
+            exit 0
+          fi
+          case "$BOT_BRANCH" in main|master|"") echo "refusing to push to $BOT_BRANCH"; exit 1 ;; esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BOT_BRANCH"
+          git add -A -- contest-data/calendar
+          git commit -m "Contest calendar update $(date -u +%Y-%m-%d)"
+          git push --force origin "HEAD:refs/heads/$BOT_BRANCH"
+          head -c 60000 "$RUNNER_TEMP/calendar-summary.md" > "$RUNNER_TEMP/pr-body.md"
+          if [ "$(gh pr list --head "$BOT_BRANCH" --state open --json number --jq length)" != "0" ]; then
+            gh pr edit "$BOT_BRANCH" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BOT_BRANCH" \
+              --title "Contest calendar update" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
