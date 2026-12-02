@@ -209,14 +209,19 @@ public enum SeedImport {
         var result = ParsedPage()
         for cells in HTMLText.rows(text) {
             let rowText = cells.map(\.text).joined(separator: " | ")
-            guard let link = cells.lazy.flatMap(\.links).first(where: { !$0.text.isEmpty }) else { continue }
+            // The calendar's rows start with a "+" details link; the contest name is the rest of that cell.
+            guard let link = cells.lazy.flatMap(\.links).first(where: { !$0.text.isEmpty && $0.text != "+" })
+                    ?? cells.lazy.flatMap(\.links).first(where: { !$0.text.isEmpty }) else { continue }
+            let cellName = cells.first.map { $0.text.trimmingCharacters(in: CharacterSet(charactersIn: "+ \u{00A0}\t\n")) } ?? ""
+            let name = link.text == "+" ? cellName : link.text
+            guard !name.isEmpty else { continue }
             let intervals = calendarTimes(rowText, reference: reference)
             guard !intervals.isEmpty else {
                 if !cells.allSatisfy(\.isHeader) { result.skipped.append("no times: \(rowText)") }
                 continue
             }
             let url = HTMLText.absolute(link.href, base: page)
-            result.events.append(event(name: link.text, intervals: intervals, url: url, externalId: url,
+            result.events.append(event(name: name, intervals: intervals, url: url, externalId: url,
                                        source: source, retrievedOn: retrievedOn))
         }
         return result
@@ -259,7 +264,7 @@ public enum SeedImport {
             spans.append(UtcInterval(start: start, end: end))
         }
         rest = HTMLText.replace(across, in: rest, with: " ")
-        let sameDay = "(\\d{4})Z?\\s*-\\s*(\\d{4})Z,?\\s*([A-Za-z]{3})[a-z]*\\.?\\s+(\\d{1,2})"
+        let sameDay = "(\\d{4})Z?\\s*-\\s*(\\d{4})Z,?\\s*(?:[A-Za-z]+\\s*\\(\\s*)?([A-Za-z]{3})[a-z]*\\.?\\s+(\\d{1,2})"
         for groups in HTMLText.matches(sameDay, in: rest) {
             guard let start = instant(groups[1], groups[3], groups[4], reference: reference),
                   var end = instant(groups[2], groups[3], groups[4], reference: start) else { continue }
