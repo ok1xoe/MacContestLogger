@@ -83,6 +83,7 @@ public enum CalendarMerge {
         event.multipliers = first(\.multipliers)
         event.rules = first(\.rules)
         event.definitionId = first(\.definitionId)
+        event.templateDefinitionId = first(\.templateDefinitionId)
         event.modes = cluster.flatMap(\.modes)
         event.bands = cluster.flatMap(\.bands)
         event.categories = cluster.flatMap(\.categories)

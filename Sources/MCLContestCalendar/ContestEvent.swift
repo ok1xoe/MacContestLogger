@@ -188,13 +188,18 @@ public struct ContestEvent: Codable, Equatable, Identifiable, Sendable {
     public var rules: RulesRef?
     /// The id of the contest definition in `contest-data/contests/` that logs this contest.
     public var definitionId: String?
+    /// For an event without `definitionId`: the id of a generic published definition (`dx-serial`, `vhf-dx`…) of the
+    /// type the rules correspond to. The window offers to define the contest from it; it never makes the contest
+    /// loggable on its own.
+    public var templateDefinitionId: String?
     public var lists: [ListRef]
     public var sources: [SourceRef]
 
     public init(id: String, name: String, organiser: String? = nil, sponsor: String? = nil,
                 intervals: [UtcInterval], recurrence: Recurrence? = nil, modes: [String] = [], bands: [String] = [],
                 categories: [String] = [], exchange: String? = nil, multipliers: String? = nil,
-                rules: RulesRef? = nil, definitionId: String? = nil, lists: [ListRef] = [], sources: [SourceRef]) {
+                rules: RulesRef? = nil, definitionId: String? = nil, templateDefinitionId: String? = nil,
+                lists: [ListRef] = [], sources: [SourceRef]) {
         self.id = id
         self.name = name
         self.organiser = organiser
@@ -208,6 +213,7 @@ public struct ContestEvent: Codable, Equatable, Identifiable, Sendable {
         self.multipliers = multipliers
         self.rules = rules
         self.definitionId = definitionId
+        self.templateDefinitionId = templateDefinitionId
         self.lists = lists
         self.sources = sources
     }
@@ -245,7 +251,7 @@ public struct ContestEvent: Codable, Equatable, Identifiable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, organiser, sponsor, intervals, recurrence, modes, bands, categories, exchange, multipliers,
-             rules, definitionId, lists, sources
+             rules, definitionId, templateDefinitionId, lists, sources
     }
 
     /// Missing lists read as empty, so a producer may leave them out.
@@ -264,6 +270,7 @@ public struct ContestEvent: Codable, Equatable, Identifiable, Sendable {
                   multipliers: try c.decodeIfPresent(String.self, forKey: .multipliers),
                   rules: try c.decodeIfPresent(RulesRef.self, forKey: .rules),
                   definitionId: try c.decodeIfPresent(String.self, forKey: .definitionId),
+                  templateDefinitionId: try c.decodeIfPresent(String.self, forKey: .templateDefinitionId),
                   lists: try c.decodeIfPresent([ListRef].self, forKey: .lists) ?? [],
                   sources: try c.decodeIfPresent([SourceRef].self, forKey: .sources) ?? [])
     }
@@ -284,6 +291,7 @@ public struct ContestEvent: Codable, Equatable, Identifiable, Sendable {
         try c.encodeIfPresent(multipliers, forKey: .multipliers)
         try c.encodeIfPresent(rules, forKey: .rules)
         try c.encodeIfPresent(definitionId, forKey: .definitionId)
+        try c.encodeIfPresent(templateDefinitionId, forKey: .templateDefinitionId)
         if !lists.isEmpty { try c.encode(lists, forKey: .lists) }
         try c.encode(sources, forKey: .sources)
     }

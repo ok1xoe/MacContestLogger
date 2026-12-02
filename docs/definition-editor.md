@@ -24,6 +24,10 @@ To open it: **"Nástroje → Editor definic…"** (Tools → Definition editor..
 | **"Uložit a přenačíst závody"** (Save and reload contests) | additionally reloads the definitions so the contest can be selected right away in New contest |
 | **"Zahodit změny"** (Discard changes) | returns the text to the saved state |
 
+The contest calendar can also open the editor: for a contest without a definition, **Otevřít definici závodu** starts
+a new definition from the generic one the rules correspond to (see [Contest calendar](contest-calendar.md)). Saving it
+reloads the definitions and tells the calendar, so the contest can be created from it.
+
 A definition with errors can be saved (work in progress), but the application
 skips it when loading — it does not appear in the contest list until you fix the
 errors. You can switch to another file only without unsaved changes.

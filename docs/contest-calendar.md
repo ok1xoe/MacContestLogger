@@ -40,9 +40,28 @@ its tooltip says so. When the calendar names a definition the application does n
 (locally edited definitions are kept).
 
 Many of the weekly and monthly sprints and tests of the calendar have a definition (for example the Weekly RTTY Test,
-K1USN Slow Speed Test, NCCC Sprint, Wednesday Mini-Test and PRO CW Contest), as have many national contests. The
-contests without one, such as the SKCC sprints, the NAQCC and QRP fox hunts, stay greyed out until a definition is
-added.
+K1USN Slow Speed Test, NCCC Sprint, Wednesday Mini-Test and PRO CW Contest), as have many national contests.
+
+### A contest without a definition
+
+For the others, such as the SKCC sprints, the NAQCC sprints and the QRP fox hunts, the detail says that the program
+has no definition of this contest yet. When the calendar knows which generic definition the rules correspond to (for
+example **DXSERIAL**, RST plus serial number, for most small sprints, or **VHFDX** for contests exchanging locators),
+the text names that type. **Vytvořit závod** stays visible and greyed out, and **Otevřít definici závodu** opens the
+definition editor with a new, unsaved definition:
+
+- it is made from the generic definition the rules correspond to (the editor's own template when the calendar names
+  none), so the exchange and the scoring are a starting point, not the contest's real rules: check them against the
+  rules before you use the definition;
+- it carries the contest's name, an id made from the name (a free one: `-2`, `-3`… is added when it is taken) and the
+  bands and modes the calendar lists for the contest.
+
+Save it with **Uložit** or **Uložit a přenačíst závody**; a definition made from the calendar is always reloaded. From
+then on the definition is available in **Nový závod**, and **Vytvořit závod** is active for this contest and for every
+later occurrence of it in the calendar. The link between the contest's name and your definition is kept in the
+program's settings on this computer (`calendarDefinitionLinks`); a definition the project publishes later for the
+same contest takes precedence over it, and a link to a definition you deleted is ignored. The editor refuses to start
+a new definition while another one has unsaved changes.
 
 ## Alerts when a contest changes
 

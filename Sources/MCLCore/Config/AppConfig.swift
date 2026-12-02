@@ -301,6 +301,10 @@ public struct AppConfig: Codable, Equatable, Sendable {
     /// The contest calendar (`ContestCalendarModel`): its daily check at start (on by default; the window also has a
     /// manual check). Swift-only key.
     public var checkContestCalendar = true
+    /// The contest calendar's own links: normalised event name (`ContestNames.normalised`) → id of a definition the
+    /// user saved from the calendar's „Otevřít definici závodu" (events no published definition covers). Swift-only
+    /// key.
+    public var calendarDefinitionLinks: [String: String] = [:]
     /// Connect CAT at start when it was connected at the last quit (MCL-148). Swift-only key.
     public var catAutoConnect = true
     /// CAT (rig 1 or rig 2) was connected when the app last quit; written by the quit (MCL-148). Swift-only key.
@@ -417,7 +421,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case checkTelnetMinSpots, checkReverseEnabled, checkReverseThreshold, checkReverseFromStart
         case showUnmatchedCallMark
         case callHistoryFile, callHistoryLookupEnabled, callHistoryExtraFiles, callHistoryShowUserInfo
-        case checkUpdatesAtStart, checkContestCalendar
+        case checkUpdatesAtStart, checkContestCalendar, calendarDefinitionLinks
         case accessibilityAnnouncements, qtcSetup, rotorSetup, spectrumSetup, so2rSetup
         case catAutoConnect, catConnectedAtQuit, rigGuideShown
         case builtinModemSetup, windowSetup
@@ -569,6 +573,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         callHistoryShowUserInfo = c.value(.callHistoryShowUserInfo, default: d.callHistoryShowUserInfo)
         checkUpdatesAtStart = c.value(.checkUpdatesAtStart, default: d.checkUpdatesAtStart)
         checkContestCalendar = c.value(.checkContestCalendar, default: d.checkContestCalendar)
+        calendarDefinitionLinks = c.value(.calendarDefinitionLinks, default: d.calendarDefinitionLinks)
         catAutoConnect = c.value(.catAutoConnect, default: d.catAutoConnect)
         catConnectedAtQuit = c.value(.catConnectedAtQuit, default: d.catConnectedAtQuit)
         rigGuideShown = c.value(.rigGuideShown, default: d.rigGuideShown)

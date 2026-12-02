@@ -236,10 +236,10 @@ import Testing
         // 2 keys of the call history mismatch warning in the entry window and
         // 3 keys of the contest length in minutes (editor summary and check) and
         // 5 keys of the sent exchange per contest stage (editor summary and check) and
-        // 34 keys of the contest calendar window, its check, alerts and menu item.
-        #expect(map.count == 3_202)
+        // 38 keys of the contest calendar window, its check, alerts and menu item.
+        #expect(map.count == 3_206)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_202)
+        #expect(german.count == 3_206)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

@@ -45,6 +45,18 @@ extension AppModel {
         calendar.onCreateContest = { [weak dialogs = model.dialogs] id, start, end in
             dialogs?.openNewContest(definitionId: id, start: start, end: end)
         }
+        calendar.definitionNames = { [weak contest = model.contest] in
+            Dictionary((contest?.runtime.available ?? []).compactMap { definition in
+                definition.id.map { ($0, definition.metadata?.name ?? $0) }
+            }, uniquingKeysWith: { first, _ in first })
+        }
+        calendar.onOpenDefinitionEditor = { [weak editor = model.definitionEditor, weak windows = model.windows] request in
+            windows?.setOpen("defeditor", true)
+            Task { await editor?.startFromCalendar(request) }
+        }
+        model.definitionEditor.onCalendarDefinitionSaved = { [weak calendar] name, id in
+            calendar?.linkDefinition(eventName: name, id: id)
+        }
         calendar.onUpdateDefinitions = { [weak dataTools = model.dataTools] in
             dataTools?.updateDefinitions()
         }

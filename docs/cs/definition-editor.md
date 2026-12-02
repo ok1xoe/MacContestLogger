@@ -24,6 +24,10 @@ Otevření: **„Nástroje → Editor definic…“**
 | **„Uložit a přenačíst závody“** | navíc znovu načte definice, aby šel závod hned vybrat v okně Nový závod |
 | **„Zahodit změny“** | vrátí text do uloženého stavu |
 
+Editor může otevřít i kalendář závodů: u závodu bez definice **Otevřít definici závodu** založí novou definici z obecné
+definice, které pravidla odpovídají (viz [Kalendář závodů](contest-calendar.md)). Po uložení se definice přenačtou a
+kalendář se to dozví, takže se závod z definice dá vytvořit.
+
 Definici s chybami lze uložit (rozpracovaná práce), ale aplikace
 ji při načítání přeskočí — v seznamu závodů se neobjeví, dokud chyby
 neopravíte. Na jiný soubor lze přepnout jen bez neuložených změn.

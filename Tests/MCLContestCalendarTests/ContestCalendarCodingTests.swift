@@ -145,4 +145,36 @@ import Testing
         #expect(ContestCalendar.isSlug(russian))
         #expect(russian.hasSuffix("-20261128") && russian.count > "-20261128".count)
     }
+
+    /// MCL-217: the template of an event without a definition follows `definitionId` in the file, round-trips, and a
+    /// file without it still reads.
+    @Test func templateDefinitionIdRoundTripsAndIsOptional() throws {
+        var event = ContestEvent(id: "example-sprint-20260105", name: "Example Sprint",
+                                 intervals: [CalendarFixtures.interval("2026-01-05T19:00:00Z", "2026-01-05T20:00:00Z")],
+                                 sources: [SourceRef(source: "organiser")])
+        let plain = try Self.text(ContestCalendar(sources: [CalendarFixtures.organiserSource], events: [event]))
+        #expect(!plain.contains("templateDefinitionId"))
+        let old = try ContestCalendar.decode(Data(plain.utf8))
+        #expect(old.events[0].templateDefinitionId == nil)
+
+        event.templateDefinitionId = "dx-serial"
+        let calendar = ContestCalendar(sources: [CalendarFixtures.organiserSource], events: [event])
+        let text = try Self.text(calendar)
+        #expect(text.contains("\"templateDefinitionId\" : \"dx-serial\""))
+        #expect(try ContestCalendar.decode(Data(text.utf8)).events[0].templateDefinitionId == "dx-serial")
+        // Canonical: the same bytes after another round trip.
+        #expect(try Self.text(try ContestCalendar.decode(Data(text.utf8))) == text)
+    }
+
+    @Test func aChangedTemplateIsAChangeAndABadOneIsAProblem() {
+        var before = ContestEvent(id: "e-20260105", name: "E",
+                                  intervals: [CalendarFixtures.interval("2026-01-05T19:00:00Z", "2026-01-05T20:00:00Z")],
+                                  sources: [SourceRef(source: "organiser")])
+        var after = before
+        after.templateDefinitionId = "dx-serial"
+        #expect(CalendarChanges.fields(before, after).contains("templateDefinitionId"))
+        before.templateDefinitionId = "Not A Slug"
+        let calendar = ContestCalendar(sources: [CalendarFixtures.organiserSource], events: [before])
+        #expect(calendar.problems().contains { $0.code == .badDefinitionId })
+    }
 }

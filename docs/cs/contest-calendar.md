@@ -39,8 +39,26 @@ z internetu**: spustí stejnou aktualizaci jako **Nástroje → Aktualizovat def
 definice zůstanou).
 
 Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
-Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů. Závody bez
-definice, například sprinty SKCC, NAQCC nebo QRP fox hunty, zůstanou šedé, dokud definice nepřibude.
+Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů.
+
+### Závod bez definice
+
+U ostatních, například sprinty SKCC, NAQCC nebo QRP fox hunty, detail uvede, že program zatím definici tohoto
+závodu nemá. Když kalendář ví, kterému obecnému typu pravidla odpovídají (například **DXSERIAL**, RST a pořadové
+číslo, u většiny malých sprintů, nebo **VHFDX** u závodů s výměnou lokátorů), text tento typ jmenuje. **Vytvořit
+závod** zůstane vidět a šedé a **Otevřít definici závodu** otevře editor definic s novou, neuloženou definicí:
+
+- vychází z obecné definice, které pravidla odpovídají (z vlastní šablony editoru, když kalendář žádnou neuvádí);
+  výměna a bodování jsou tedy výchozí bod, ne skutečná pravidla závodu: před použitím je zkontrolujte podle
+  pravidel;
+- nese název závodu, id odvozené z názvu (volné: je-li obsazené, přidá se `-2`, `-3`…) a pásma a druhy provozu,
+  které kalendář u závodu uvádí.
+
+Uložte ji tlačítkem **Uložit** nebo **Uložit a přenačíst závody**; definice založená z kalendáře se přenačte vždy.
+Od té chvíle je definice k dispozici v **Nový závod** a **Vytvořit závod** je aktivní pro tento závod i pro každý
+jeho další termín v kalendáři. Vazba mezi názvem závodu a vaší definicí se uchovává v nastavení programu na tomto
+počítači (`calendarDefinitionLinks`); definice, kterou projekt později zveřejní pro stejný závod, má přednost, a vazba
+na smazanou definici se ignoruje. Editor odmítne začít novou definici, dokud jiná má neuložené změny.
 
 ## Upozornění na změny závodu
 
