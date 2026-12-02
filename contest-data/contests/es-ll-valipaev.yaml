@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: es-ll-valipaev
 metadata:
-  name: "ES-LL Valipaev"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: QSO points times multipliers."
+  name: "Estonian HF Field Day (ES LL-Välipäev)"
+  organizer: "Eesti Raadioamatööride Ühing (ERAU)"
+  description: "Estonian 80 m field-day contest on the first Saturday of June, 13:00-15:00 UTC in four 30-minute periods; CW (3530-3560 kHz) and SSB (3600-3660 kHz), maximum 10 W. Exchange: RS(T), serial number (continuing through the contest) and two-letter county or city code. QSO points: 3 with portable stations (classes A and B), 1 with class D stations. Multipliers: each county or city code once, the own one excluded (maximum 15). Score = QSO points x multipliers."
   officialUrl: "https://erau.ee/images/LL/ES_LL_Valipaev_juhend.pdf"
 period: { durationHours: 2, sessions: { start: "1300", minutes: 30 } }
 bands: [80m]

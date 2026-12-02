@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: vermont-qso-party
 metadata:
   name: "Vermont QSO Party (VTQP)"
-  description: "CW, SSB, FM and RTTY on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all stations; state and province for in-state stations; DXCC country. Score: qsoPoints*(mult.mult1+mult.mult2+mult.countries)/10. Note: Bonus station points are not scored."
+  organizer: "Radio Amateurs of Northern Vermont (RANV)"
+  description: "48-hour contest in early February (00:00 UTC Saturday to 24:00 UTC Sunday): CW, phone and RTTY on 160-2 m. Exchange: RST and county (Vermont stations) or state/province (US and Canada); DX stations send RST only. Vermont stations work everybody, other stations work Vermont stations only. QSO points: CW 3, RTTY 2, phone 1. Multipliers, once per mode: Vermont counties; Vermont stations also count states, provinces and DXCC countries. Score = QSO points x multipliers x power multiplier (high power 1, low power 1.5, QRP 2); set the power category in the contest setup (the 1.5 factor is applied as x3 after halving the product, so the score is exact up to one rounding). Not modelled: FT8/FT4 grid-square multipliers and the club-station multiplier."
   officialUrl: "https://www.ranv.org/vtqso.html"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY]
@@ -21,24 +22,17 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      # Bandmap only rule to avoid making US stations with unknown location invalid
+      # Out-of-state stations work Vermont stations only: other stations are invalid for them (no points)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
-      # Non-US and out-of-state stations are invalid for out-of-state stations
-      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
-      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
-      # CW QSO
-      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, mode: CW }, value: { fixed: 60 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, mode: CW }, value: { fixed: 45 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "HIGH" }, mode: CW }, value: { fixed: 30 } }
-      # Phone QSO
-      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 20 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 15 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "HIGH" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 10 } }
-      # Digital QSO
-      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 40 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 30 } }
-      - { when: { ownCategoryMatches: { field: POWER, regex: "HIGH" } }, value: { fixed: 20 } }
-  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries)/10"
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }
+      - { when: { mode: CW }, value: { fixed: 3 } }
+      - { when: { mode: RTTY }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }   # phone (SSB, FM)
+  # Power multiplier of the rules: high x1, low x1.5, QRP x2. The factors are kept whole (x2, x3, x4), so the
+  # formula halves the product first (rounding down) and the score is exact up to that one rounding.
+  powerFactor: { HIGH: 2, LOW: 3, QRP: 4 }
+  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries)/2"
 
 multipliers:
   # County multiplier for all stations

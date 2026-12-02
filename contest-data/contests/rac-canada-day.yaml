@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: rac-canada-day
 metadata:
   name: "RAC Canada Day Contest"
-  description: "CW, SSB and FM on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange, serial number. Multipliers: province. Score: qsoPoints*max(1,mult.mult1)."
+  organizer: "Radio Amateurs of Canada (RAC)"
+  description: "24-hour contest on 1 July (00:00-23:59 UTC), CW and phone on 160-2 m. Canadian stations send RS(T) and province or territory; VE0 and non-Canadian stations send RS(T) and a serial number. QSO points: 10 per Canadian station, 20 per RAC official station, 2 per station outside Canada. Multipliers: the 13 Canadian provinces and territories, once per band and mode. Score = QSO points x multipliers (at least 1). Each station once per band and mode."
   officialUrl: "https://www.rac.ca/contesting/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM]

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: urh-ob-cw
 metadata:
-  name: "URH-OB — CW"
+  name: "Hungarian VHF Championship (URH-OB) - CW"
   description: "CW on 2 m. Exchange: RST, serial number, grid locator. Multipliers: worked station. Score: QSO points times multipliers."
 period: { durationHours: 1, sessions: { start: "0900", minutes: 10 } }
 bands: [2m]

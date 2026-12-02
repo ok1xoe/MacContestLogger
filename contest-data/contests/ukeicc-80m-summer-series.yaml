@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ukeicc-80m-summer-series
 metadata:
   name: "UKEICC 80m Summer Series"
-  description: "CW and SSB on 80 m. Exchange: grid locator. Score: QSO points, no multipliers."
+  organizer: "UKEICC (UK and Ireland Contest Club)"
+  description: "Distance-scored 80 m CW and SSB contest of the UKEICC style. Exchange: six-character grid locator. Each QSO scores 1 point plus 1 per 101 km, with a fixed 40 points beyond 3939 km. No multipliers. The UKEICC rules page describes only the current 80 m series (see UKEICC 80m Contest), so this variant's scoring table is kept as converted and is not confirmed by it."
   officialUrl: "https://www.ukeicc.com/80m-rules.php"
 bands: [80m]
 modes: [CW, SSB]

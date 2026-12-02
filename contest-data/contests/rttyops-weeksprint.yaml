@@ -2,14 +2,14 @@ schemaVersion: 1
 id: rttyops-weeksprint
 metadata:
   name: "RTTYops Weeksprint"
-  description: "RTTY on 80, 40, 20 m. Exchange: serial number, exchange. Score: QSO points, no multipliers."
-  officialUrl: "https://rttyops.com/weeksprint"
+  organizer: "RTTYops"
+  description: "Two-hour RTTY sprints on Tuesdays and Thursdays, 17:00-19:00 UTC, on 80, 40 and 20 m. Exchange: serial number and name (no signal report). Scoring in this definition: 1 point per QSO, no multipliers, once per band; QSOs between two non-European stations do not count."
+  officialUrl: "https://www.rttyops.com/index.php/contests/rttyops-weeksprint"
 bands: [80m, 40m, 20m]
 modes: [RTTY]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
     - { id: nr, type: SERIAL, source: AUTO_SERIAL }
     - { id: name, type: TEXT, source: FROM_STATION }
   received:
@@ -27,7 +27,7 @@ scoring:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "RTTY-OPS-WEEKDAY", sentOrder: [rst, nr, name], receivedOrder: [nr, exch] }
+cabrillo: { contestName: "RTTY-OPS-WEEKDAY", sentOrder: [nr, name], receivedOrder: [nr, exch] }
 ui:
   entryOrder: [call, nr, exch]
   logColumns: [time, call, band, mode, nr, exch, points, mult]

@@ -3,15 +3,15 @@ requires: { engine: 2 }
 id: podxs-three-day-weekend
 metadata:
   name: "PODXS Three Day Weekend Contest"
-  description: "PSK on 160, 80, 40, 20, 15, 10, 6 m. Exchange: exchange. Multipliers: member number; worked station. Score: qsoPoints*mult.mult1+mult.calls*100."
-  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/three-day-weekend"
+  organizer: "PODXS 070 Club"
+  description: "PSK31 contest on 160-6 m (no WARC), from 00:00 UTC Friday to 23:59 UTC Sunday of the first weekend ending in June. Exchange: 070 Club member number (non-members 0000). 1 point per QSO, once per band. Multipliers: each different 070 number once, regardless of band. Each QSO with a listed bonus station (once per band) adds 100 bonus points. Score = QSO points x multipliers + bonus points."
+  officialUrl: "https://www.podxs070.com/o7o-club-sponsored-contests/three-day-weekend"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [PSK]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: exch, type: TEXT, required: true }
 
@@ -31,7 +31,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "PODXS-TDW", sentOrder: [rst, nr], receivedOrder: [exch] }
+cabrillo: { contestName: "PODXS-TDW", sentOrder: [exch], receivedOrder: [exch] }
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, exch, points, mult]

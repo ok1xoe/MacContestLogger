@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: kt-scwc
 metadata:
-  name: "KT SCWC"
-  description: "CW on 80 m. Exchange: RST, exchange. Multipliers: member number. Score: QSO points times multipliers."
+  name: "SCWC Club Anniversary Contest (KT SCWC)"
+  organizer: "Srpski CW klub (SCWC)"
+  description: "Serbian CW Club contest on the third Friday of March, 17:00-18:59 UTC in four 30-minute periods, CW on 3510-3580 kHz. Exchange: RST and serial number (non-members) or RST and Mxx member number. QSO points: 9 with a club member, 3 with a non-member. Multipliers: club members, counted anew in each period. Score = sum of points x sum of multipliers over the four periods."
   officialUrl: "http://www.srv.org.rs/pages/takmicenja/kt/scwc/scwckt22pr.pdf"
 period: { durationHours: 2, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
 bands: [80m]

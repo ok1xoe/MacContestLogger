@@ -3,15 +3,15 @@ requires: { engine: 2 }
 id: podxs-80m-jay-hudak-sprint
 metadata:
   name: "PODXS 80 Meter Jay Hudak Memorial Sprint"
-  description: "PSK on 80 m. Exchange: exchange. Multipliers: state/province; DXCC country. Score: QSO points times multipliers."
-  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/jay-hudak-memorial-80m-sprint"
+  organizer: "PODXS 070 Club"
+  description: "PSK31 sprint on 80 m (3.580 MHz), starting 20:00 UTC on the first Saturday of September; any chosen 6-hour block counts. Exchange: state/province/country. 1 point per QSO. Multipliers: each different state/province/country once; the first US, VE, Alaska and Hawaii station counts as both country and state. Score = QSO points x multipliers."
+  officialUrl: "https://www.podxs070.com/o7o-club-sponsored-contests/jay-hudak-memorial-80m-sprint"
 bands: [80m]
 modes: [PSK]
 
 exchange:
   sent:
-    - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: exch, type: TEXT, required: true }
 
@@ -31,7 +31,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "PODXS-PSK-80M", sentOrder: [rst, nr], receivedOrder: [exch] }
+cabrillo: { contestName: "PODXS-PSK-80M", sentOrder: [exch], receivedOrder: [exch] }
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, exch, points, mult]

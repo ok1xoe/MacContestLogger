@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ukeicc-80m
 metadata:
   name: "UKEICC 80m Contest"
-  description: "CW and SSB on 80 m. Exchange: grid locator. Score: QSO points, no multipliers."
+  organizer: "UKEICC (UK and Ireland Contest Club)"
+  description: "One-hour CW and SSB contests on 80 m (20:00-21:00 UTC, Wednesday evenings from September to April; CW and SSB on separate dates). Exchange: six-character grid locator (no signal report). Each QSO scores by the distance between the grid centres: 1 point up to 500 km, then 1 more point per started 500 km, maximum 10; the bonus stations EI5G and G*5GEI score 15 points. No multipliers. The low-power and QRP power factors are applied by the organizer when adjudicating logs and are not modelled here."
   officialUrl: "https://www.ukeicc.com/80m-rules.php"
 bands: [80m]
 modes: [CW, SSB]

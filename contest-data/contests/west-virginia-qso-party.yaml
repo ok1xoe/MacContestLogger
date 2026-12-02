@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: west-virginia-qso-party
 metadata:
   name: "West Virginia QSO Party (WVQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: county for all stations; state and province for in-state stations; DXCC country. Score: QSO points times multipliers. Note: Bonus stations are not scored."
+  organizer: "West Virginia State Amateur Radio Council"
+  description: "12-hour contest (16:00-04:00 UTC) on the Saturday nearest 20 June, 80-10 m (no WARC bands). Exchange: RST and county (West Virginia stations) or state, province or DXCC country. QSO points: phone 1, CW and digital 2. Multipliers, once each: West Virginia counties; West Virginia stations also count states, provinces and DXCC countries. Score = QSO points x multipliers; the bonus of 100 points per band and mode for W8WVA and 100 per activated county for mobiles is not scored."
   officialUrl: "https://www.qsl.net/wvqp/"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, FM, RTTY, PSK]

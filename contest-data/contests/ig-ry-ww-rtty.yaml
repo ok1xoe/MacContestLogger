@@ -2,7 +2,8 @@ schemaVersion: 1
 id: ig-ry-ww-rtty
 metadata:
   name: "IG-RY World Wide RTTY Contest"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: license year. Score: QSO points times multipliers. Note: There is no band change rule violation check for single operator categories."
+  organizer: "IG-RY (Interest Group RTTY)"
+  description: "30-hour RTTY contest on the second full weekend of April (Saturday 12:00 UTC to Sunday 18:00 UTC) on 80-10 m (no WARC bands). Exchange: RST and the four-digit year of the operator's first amateur licence (multi-operator: the oldest year). 1 point per QSO, each station once per band; multipliers: each licence year once per band. Score = QSO points x multipliers. Single operators may operate 24 of the 30 hours with off times of at least 60 minutes."
   officialUrl: "https://www.ig-ry.de/ig-ry-ww-contest"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
