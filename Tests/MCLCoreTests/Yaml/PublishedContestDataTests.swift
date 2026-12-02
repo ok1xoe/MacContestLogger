@@ -203,7 +203,7 @@ import Testing
         "contests/podxs-160m-great-pumpkin-sprint.yaml", "contests/podxs-31-flavors.yaml",
         "contests/podxs-40m-firecracker-sprint.yaml", "contests/podxs-80m-jay-hudak-sprint.yaml",
         "contests/podxs-st-patricks-day.yaml", "contests/podxs-three-day-weekend.yaml",
-        "contests/podxs-valentine-sprint.yaml", "contests/polar-radioman.yaml", "contests/pro-digi-contest.yaml",
+        "contests/podxs-valentine-sprint.yaml", "contests/polar-radioman.yaml",
         "contests/puskas-kupa-vhf.yaml", "contests/quebec-qso-party.yaml", "contests/r3a-cup-digi.yaml",
         "contests/r3r-wolf-hunt.yaml", "contests/rac-canada-day.yaml", "contests/rcc-field-day.yaml",
         "contests/real-time-contest.yaml", "contests/ref-160m.yaml", "contests/ref-thf.yaml",
