@@ -279,6 +279,8 @@ import Testing
         "contests/om-activity.yaml",
         // the band 4m (70 MHz, MCL-224), which rc1 does not know; the definitions that had to leave it out now list it
         "contests/9a-activity-contest.yaml", "contests/rsgb-vhf-national-field-day.yaml",
+        // definitions translated by hand from the remaining DXLog.net drafts (MCL-226) that use a level-2 key
+        "contests/agcw-htp.yaml", "contests/cn-sufijos.yaml", "contests/cvadx.yaml", "contests/ha-yl-om.yaml", "contests/labreqrs.yaml", "contests/rcwc-mini.yaml", "contests/sa10mc.yaml", "contests/sacw.yaml", "contests/tisza.yaml", "contests/vgesprint.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

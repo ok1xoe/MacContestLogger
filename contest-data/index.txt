@@ -66,9 +66,9 @@ contests/bartg-hf-rtty.yaml
 contests/bartg-sprint-rtty.yaml
 contests/batavia-ft8-contest.yaml
 contests/bdm-rtty-ww.yaml
-contests/bucuresti-hf.yaml
 contests/bogor-old-and-new-contest.yaml
 contests/bucuresti-contest-ft4.yaml
+contests/bucuresti-hf.yaml
 contests/california-qso-party.yaml
 contests/cav-letni-qrp.yaml
 contests/cav-test.yaml
@@ -128,6 +128,8 @@ contests/ha-dx.yaml
 contests/ha3ns-sprint.yaml
 contests/hamvention-qso-party.yaml
 contests/helvetia.yaml
+contests/hessen-kw.yaml
+contests/hessen-ukw.yaml
 contests/hf-kup-srrs.yaml
 contests/holicky-pohar.yaml
 contests/holyland.yaml
@@ -197,8 +199,8 @@ contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
 contests/ok-qrp.yaml
 contests/ok-vhf-activity.yaml
-contests/old-new-year.yaml
 contests/old-new-year-contest.yaml
+contests/old-new-year.yaml
 contests/original-qrp.yaml
 contests/pa-beker.yaml
 contests/pacc-digi.yaml
@@ -263,9 +265,9 @@ contests/ssa-jultest.yaml
 contests/stew-perry.yaml
 contests/sumadija-kup-psk.yaml
 contests/sumadija-kup.yaml
+contests/ta-ww-dx-contest.yaml
 contests/ta-ww-dx-cw.yaml
 contests/ta-ww-dx-rtty.yaml
-contests/ta-ww-dx-contest.yaml
 contests/telephone-pioneers-qso-party.yaml
 contests/ten-meter-rtty.yaml
 contests/ten-ten-qso-party-all-modes.yaml
