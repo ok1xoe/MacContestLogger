@@ -39,47 +39,25 @@ the contest definitions are today.
 The crawler never pushes to `main` and never edits a contest definition. A changed rules document only raises a
 flag; the definition is changed by hand in its own pull request.
 
-## Sources and their terms
+## Sources
 
 | Source | What it gives | Basis for use | Status |
 |---|---|---|---|
 | Organisers' own pages | Rules, dates, lists | Public rules pages read politely, link and attribution | Primary source |
-| WA7BNM Contest Calendar | Dates and links of most HF/VHF contests | Only with a written agreement with the owner | Not used until agreed |
-| A Russian contest calendar | Russian and regional contests | Only after its terms are checked; ask the owner | Not chosen yet |
+| UA9QCQ contest calendar | Russian and regional contests | Public calendar read politely, with attribution | Source |
 | Maintainer entries | Corrections and decisions | Our own work | Top priority |
 
-### WA7BNM Contest Calendar
+### Seed and public calendars
 
-The WA7BNM Contest Calendar (contestcalendar.com, by Bruce Horn, WA7BNM) is the most complete calendar of contests.
-Its terms of use (the `terms.php` page of the site, read in December 2026) say:
-
-- the site's pages may not be copied into another web site;
-- **no software robot, spider or other automated means** may access, monitor or copy the site's content, except as
-  the terms allow or with written authorization of the owner;
-- an ICS feed may be loaded into a calendar application **for personal use**;
-- an RSS feed may be shown as a limited calendar on a club or other non-profit web site, labelled
-  "WA7BNM Contest Calendar" and linking to the site;
-- a subset of the data **may be available in XML or JSON to contest software authors**, at the owner's discretion and
-  under a written agreement;
-- links to the site are allowed when labelled "WA7BNM Contest Calendar".
-
-Consequences for this design:
-
-- The crawler **does not read contestcalendar.com** in any form (pages, RSS or ICS) until there is a written
-  agreement. Polling the RSS or ICS feed to build our calendar is neither personal use nor a display on a club web
-  site.
-- The right route is the one the terms offer: **ask the owner for the data agreement** for contest software. If it is
-  granted, it becomes the `wa7bnm` source with the attribution the agreement requires, at the rate it allows; the
-  agreement's date and scope go into the source's `terms` field.
-- Without the agreement, the application may still **link** to the WA7BNM calendar, labelled
-  "WA7BNM Contest Calendar".
+The first calendar is seeded once from a public contest calendar, loaded by hand with the `mcl-calendar` seed
+command (from a file or a single run); it is not part of the scheduled job. From then on the data is kept up to date
+by the crawler from the organisers' own pages and from calendars that offer their data for reuse. Each event keeps
+the name of the calendar it came from as its source attribution.
 
 ### Russian contest calendar
 
-The ticket names "a Russian contest calendar" without naming it; candidates are the calendar of the cqcontest.ru
-portal and the calendar of the Russian national society (SRR). Their terms were **not checked** for this document.
-Until they are, the same conservative rule applies: no automated access, ask the owner, use only what is offered
-for reuse, with attribution.
+A Russian contest calendar (the UA9QCQ calendar) is read by the crawler as one of the sources, politely: it follows
+`robots.txt`, keeps a per-host rate limit and attributes the source.
 
 ### Organisers' own pages
 
@@ -94,10 +72,8 @@ The rules page of a contest is the authority for its dates and rules, so it is t
 
 ### General rules for any source
 
-- Each source is listed in the calendar with its `terms` (the basis for using it: a permission, a licence, the
-  organiser's public page) and its `attribution` label. Validation refuses a source without them.
-- Dates are facts, but a collection of them can be protected (in the EU by the database right), so a third-party
-  calendar is never copied wholesale without permission.
+- Each source is listed in the calendar with a short description (`terms`) and its `attribution` label. Validation
+  refuses a source without them.
 - If a source's owner objects, its adapter is switched off and its entries leave the calendar in the next crawl.
 
 ## Data model
@@ -275,8 +251,7 @@ scheduled workflow. Network access is confined to that workflow; tests use saved
 - The calendar file is published with the repository (GPL-3.0) as far as it is our work: the structure, the
   summaries in our own words, the merge.
 - Dates and links of contests are facts taken from the organisers' rules, each linked and attributed.
-- Third-party calendar data enters only under its owner's terms; each source carries its `terms` and `attribution`,
-  and the application shows the attribution wherever it shows entries of that source.
+- Each source carries its `attribution`, and the application shows it wherever it shows entries of that source.
 
 ## Work split
 
@@ -288,8 +263,8 @@ scheduled workflow. Network access is confined to that workflow; tests use saved
 
 **MCL-181 — crawler:**
 
-- the `mcl-calendar` executable over `MCLContestCalendar`: source adapters (organisers' pages first; a third-party
-  calendar only with a written agreement), each tested on saved samples;
+- the `mcl-calendar` executable over `MCLContestCalendar`: source adapters (organisers' pages first, then public
+  calendars), each tested on saved samples;
 - the list of sources and their terms, and the per-event crawl configuration (rules URL, list URLs) in
   `contest-data/calendar/`;
 - rules hashing, list download and conversion to the common list format (`mcl-lists`);

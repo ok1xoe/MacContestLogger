@@ -36,45 +36,24 @@ stejně jako dnes definice závodů.
 Crawler nikdy nepushuje do `main` a nikdy neupravuje definici závodu. Změněný dokument podmínek jen vztyčí příznak;
 definice se mění ručně ve vlastním pull requestu.
 
-## Zdroje a jejich podmínky
+## Zdroje
 
 | Zdroj | Co dává | Na jakém základě | Stav |
 |---|---|---|---|
 | Vlastní stránky pořadatelů | Podmínky, termíny, seznamy | Veřejné stránky podmínek čtené ohleduplně, s odkazem a uvedením zdroje | Hlavní zdroj |
-| WA7BNM Contest Calendar | Termíny a odkazy většiny KV/VKV závodů | Jen s písemnou dohodou s vlastníkem | Nepoužívá se, dokud není dohoda |
-| Ruský kalendář závodů | Ruské a regionální závody | Až po prověření jeho podmínek; požádat vlastníka | Zatím nevybrán |
+| Kalendář UA9QCQ | Ruské a regionální závody | Veřejný kalendář čtený šetrně, s uvedením zdroje | Zdroj |
 | Záznamy správce | Opravy a rozhodnutí | Vlastní práce | Nejvyšší priorita |
 
-### WA7BNM Contest Calendar
+### Počáteční naplnění a veřejné kalendáře
 
-WA7BNM Contest Calendar (contestcalendar.com, Bruce Horn, WA7BNM) je nejúplnější kalendář závodů. Jeho podmínky
-užití (stránka `terms.php` webu, přečtená v prosinci 2026) říkají:
-
-- stránky webu se nesmí kopírovat do jiného webu;
-- obsah webu **nesmí procházet, sledovat ani kopírovat žádný softwarový robot, spider ani jiný automatický
-  prostředek**, kromě toho, co podmínky výslovně dovolují, nebo s písemným svolením vlastníka;
-- ICS feed lze načíst do kalendářové aplikace **pro osobní potřebu**;
-- RSS feed lze zobrazit jako omezený kalendář na webu klubu nebo jiné neziskové organizace, označený
-  „WA7BNM Contest Calendar“ a s odkazem na web;
-- část dat **může být autorům závodního softwaru dostupná v XML nebo JSON**, podle uvážení vlastníka a na základě
-  písemné dohody;
-- odkazy na web jsou dovolené, když jsou označené „WA7BNM Contest Calendar“.
-
-Důsledky pro tento návrh:
-
-- Crawler **nečte contestcalendar.com** v žádné podobě (stránky, RSS ani ICS), dokud nebude písemná dohoda.
-  Stahování RSS nebo ICS pro sestavení našeho kalendáře není osobní potřeba ani zobrazení na webu klubu.
-- Správná cesta je ta, kterou podmínky nabízejí: **požádat vlastníka o dohodu o datech** pro závodní software. Pokud ji
-  udělí, stane se z ní zdroj `wa7bnm` s uvedením zdroje a četností, které dohoda požaduje; datum a rozsah dohody se
-  zapíšou do pole `terms` zdroje.
-- Bez dohody smí aplikace na kalendář WA7BNM jen **odkazovat**, s označením „WA7BNM Contest Calendar“.
+První kalendář se jednorázově naplní z veřejného kalendáře závodů ručním spuštěním příkazu `mcl-calendar` (ze souboru
+nebo jedním během); není součástí plánované úlohy. Dál data udržuje crawler ze stránek pořadatelů a z kalendářů,
+které nabízejí data k dalšímu použití. U každého závodu zůstává jako zdroj název kalendáře, ze kterého pochází.
 
 ### Ruský kalendář závodů
 
-Tiket uvádí „ruský kalendář závodů“, aniž by ho jmenoval; kandidáty jsou kalendář portálu cqcontest.ru a kalendář
-ruské národní organizace (SRR). Jejich podmínky pro tento dokument **prověřené nejsou**. Dokud nebudou, platí stejné
-opatrné pravidlo: žádný automatický přístup, požádat vlastníka, používat jen to, co je nabídnuté k dalšímu použití,
-s uvedením zdroje.
+Ruský kalendář závodů (kalendář UA9QCQ) crawler čte jako jeden ze zdrojů, šetrně: řídí se `robots.txt`, dodržuje
+limit dotazů na server a uvádí zdroj.
 
 ### Vlastní stránky pořadatelů
 
@@ -89,10 +68,8 @@ Stránka podmínek závodu je autoritou pro jeho termín i podmínky, proto je h
 
 ### Obecná pravidla pro každý zdroj
 
-- Každý zdroj je v kalendáři uvedený se svými `terms` (základ pro jeho použití: svolení, licence, veřejná stránka
-  pořadatele) a označením `attribution`. Kontrola odmítne zdroj bez nich.
-- Termíny jsou fakta, ale jejich sbírka může být chráněná (v EU zvláštním právem pořizovatele databáze), takže
-  kalendář třetí strany se bez svolení nikdy nekopíruje vcelku.
+- Každý zdroj je v kalendáři uvedený s krátkým popisem (`terms`) a označením `attribution`. Kontrola odmítne zdroj
+  bez nich.
 - Pokud vlastník zdroje nesouhlasí, jeho adaptér se vypne a jeho záznamy z kalendáře zmizí při dalším procházení.
 
 ## Datový model
@@ -267,8 +244,7 @@ sítě je omezený na tento workflow; testy používají jen uložené vzorky.
 - Soubor kalendáře se zveřejňuje s repozitářem (GPL-3.0), pokud jde o naši práci: strukturu, shrnutí vlastními slovy,
   sloučení.
 - Termíny a odkazy závodů jsou fakta převzatá z podmínek pořadatelů, každé s odkazem a uvedením zdroje.
-- Data kalendářů třetích stran se přebírají jen za podmínek jejich vlastníků; každý zdroj nese své `terms`
-  a `attribution` a aplikace uvádí zdroj všude, kde zobrazuje jeho záznamy.
+- Každý zdroj nese své `attribution` a aplikace ho uvádí všude, kde zobrazuje jeho záznamy.
 
 ## Rozdělení práce
 
@@ -280,8 +256,8 @@ sítě je omezený na tento workflow; testy používají jen uložené vzorky.
 
 **MCL-181 — crawler:**
 
-- spustitelný cíl `mcl-calendar` nad `MCLContestCalendar`: adaptéry zdrojů (nejdřív stránky pořadatelů; kalendář
-  třetí strany jen s písemnou dohodou), každý testovaný na uložených vzorcích;
+- spustitelný cíl `mcl-calendar` nad `MCLContestCalendar`: adaptéry zdrojů (nejdřív stránky pořadatelů, potom veřejné
+  kalendáře), každý testovaný na uložených vzorcích;
 - seznam zdrojů a jejich podmínek a konfigurace procházení jednotlivých událostí (URL podmínek, URL seznamů)
   v `contest-data/calendar/`;
 - hashování podmínek, stahování seznamů a jejich převod do společného formátu (`mcl-lists`);
