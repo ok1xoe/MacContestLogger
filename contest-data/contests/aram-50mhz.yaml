@@ -2,11 +2,13 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: aram-50mhz
 metadata:
-  name: "ARAM 50 MHz Contest"
-  description: "CW, SSB and FM on 6 m. Exchange: RST, serial number, grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  name: "ARAM Six Meters Contest"
+  organizer: "Associação de Radioamadores do Alto Minho (ARAM)"
+  description: "Six-hour contest on 6 m on a Saturday in early July (12:00-23:00 UTC in 2026): CW, AM, FM and SSB. Exchange: RS(T), serial number starting at 001 and a 6-character grid locator. Points: 1 per kilometre between the two grid locators. Multipliers: each grid locator up to the second level (4 characters, e.g. IN51). Score = points x grids. Each station is worked once."
   officialUrl: "https://www.aram.pt/?pagina=eventos&subpg=concurso50MHz&lang=en"
+period: { durationHours: 11, startTime: "1200" }
 bands: [6m]
-modes: [CW, SSB, FM]
+modes: [CW, AM, SSB, FM]
 
 exchange:
   sent:

@@ -2,8 +2,10 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: 9kcc-15m
 metadata:
-  name: "9KCC 15-m Contest"
-  description: "CW and SSB on 15 m. Exchange: RST, serial number. Multipliers: worked station; DXCC country. Score: QSO points times multipliers."
+  name: "9KCC 15 m Contest"
+  organizer: "Kuwaiti Contest Club (9KCC)"
+  description: "Four-hour contest on 15 m in March (12:00-16:00 UTC in the 2005 edition): CW (21000-21110 kHz) and SSB (21150-21440 kHz). Exchange: RS(T) and a serial number starting at 001. 1 point per QSO. Multipliers: each DXCC entity and each Kuwaiti station (9K). Score = QSO points x multipliers. Each station is worked once."
+  officialUrl: "https://www.qsl.net/9kcc/Rule%20in%20german.htm"
 bands: [15m]
 modes: [CW, SSB]
 

@@ -2,8 +2,10 @@ schemaVersion: 1
 id: lz-vhf-field-day
 metadata:
   name: "LZ VHF Field Day"
-  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "http://vhfcontest.bfra.bg/files/VHFcontests2016_eng.pdf"
+  organizer: "Bulgarian Federation of Radio Amateurs (BFRA)"
+  description: "Bulgarian VHF field day held on the first weekend of July. 24-hour contest (14:00 UTC Saturday to 14:00 UTC Sunday) on 50 MHz and up in CW, SSB and FM. Exchange: RS(T), serial number (separate for each band, starting at 001) and a 6-character locator. Points per kilometre: 1 on 50 and 144 MHz, 2 on 432 MHz, 4 on 1.3 GHz, 8 on 2.3 GHz, 10 on 3.4 GHz, 12 on 5.7 GHz, 20 on 10 GHz. No multipliers; the score is the sum of the QSO points of all bands (the rules leave 50 MHz out of the multi-band total, which is not modelled). Each station is worked once per band regardless of mode."
+  officialUrl: "https://vhfcontest.bfra.bg/news/rules-for-conducting-vhf-contests-2026"
+period: { durationHours: 24, startTime: "1400" }
 bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
 modes: [CW, SSB, FM]
 
@@ -21,7 +23,13 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [6m, 2m] }, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [70cm] }, value: { perKm: { field: grid, factor: 2, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [23cm] }, value: { perKm: { field: grid, factor: 4, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [13cm] }, value: { perKm: { field: grid, factor: 8, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [9cm] }, value: { perKm: { field: grid, factor: 10, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [6cm] }, value: { perKm: { field: grid, factor: 12, round: CEIL, min: 1 } } }
+      - { when: { bandIn: [3cm] }, value: { perKm: { field: grid, factor: 20, round: CEIL, min: 1 } } }
   total: "qsoPoints"
 
 dupe: { scope: PER_BAND }

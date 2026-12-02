@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: darc-vus
 metadata:
-  name: "DARC V/U/SHF Contest"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm, 13cm, 9cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  name: "DARC VHF/UHF/SHF Contest"
+  organizer: "Deutscher Amateur-Radio-Club (DARC)"
+  description: "DARC VHF, UHF and microwave contests (March, May and July, plus the IARU Region 1 events): CW, SSB and FM, with single and multi operator classes per band. Exchange: signal report, serial number starting at 001 on each band and a 6-character locator. 1 point per kilometre; the score of a band is the sum of its QSO points and there are no multipliers. Each station is worked once per band regardless of mode."
   officialUrl: "https://www.darc.de/der-club/referate/conteste/ukw-conteste/tnukwcontest0"
 bands: [2m, 70cm, 23cm, 13cm, 9cm]
 modes: [CW, SSB, FM]

@@ -3,9 +3,11 @@ requires: { engine: 2 }
 id: e7-activity
 metadata:
   name: "E7 Activity Contest"
-  description: "CW, SSB and FM on 2m, 70cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  organizer: "Amateur Radio Association in Bosnia and Herzegovina (ARA u BiH)"
+  description: "Seven monthly sessions on the third Sunday from April to October, 07:00-12:00 UTC, on 50, 144 and 432 MHz (CW, SSB and FM; cross-band, EME, MS, satellite and repeater contacts do not count). Exchange: RS(T), serial number (starting at 001 on each band) and a 6-character locator. 1 point per kilometre, no multipliers. Each station is worked once per band regardless of mode."
   officialUrl: "https://arabih.ba/1195-2/"
-bands: [2m, 70cm]
+period: { durationHours: 5, startTime: "0700" }
+bands: [6m, 2m, 70cm]
 modes: [CW, SSB, FM]
 
 exchange:

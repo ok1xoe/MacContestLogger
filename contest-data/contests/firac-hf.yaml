@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: firac-hf
 metadata:
   name: "FIRAC HF Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, serial number, exchange. Multipliers: DXCC country. Score: QSO points times multipliers."
-  officialUrl: "https://firac.de/html/contest.html"
+  organizer: "Federation Internationale des Radioamateurs Cheminots (FIRAC)"
+  description: "Ten-hour HF contest (07:00-17:00 UTC) for railway radio amateurs and everybody else: CW on the second Sunday of March, SSB on the second Sunday of November, on 80, 40, 20, 15 and 10 m. Exchange: RS(T), serial number and, for FIRAC members, the letter F. QSO points: 10 for a FIRAC member, 1 for any other station. Multipliers: the DXCC entities of the FIRAC members worked, once regardless of band. Score = QSO points x multipliers."
+  officialUrl: "https://firac.de/FIRAC_HF_CONTEST_E.pdf"
+period: { durationHours: 10, startTime: "0700" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
