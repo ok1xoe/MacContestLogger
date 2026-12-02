@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: veteran-cw-yu
+metadata:
+  name: "Veteran CW Contest (YU)"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: worked station. Score: QSO points times multipliers."
+period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(V|OTC|)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^OTC$" }, mode: CW }, value: { fixed: 10 } }
+      - { when: { fieldMatches: { field: exch, regex: "^OTC$" }, mode: SSB }, value: { fixed: 5 } }
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^OTC$|^V$).*" } } }
+
+dupe: { scope: ONCE }
+
+cabrillo: { contestName: "VETERAN-CW", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

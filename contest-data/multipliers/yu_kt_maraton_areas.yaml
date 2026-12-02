@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: yu_kt_maraton_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "YU KT Maraton: multiplier values", description: "Multiplier values of YU KT Maraton." }
+valuesFile: yu_kt_maraton_areas.csv

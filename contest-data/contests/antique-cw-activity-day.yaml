@@ -1,0 +1,36 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: antique-cw-activity-day
+metadata:
+  name: "Antique Wireless Association CW Activity Day"
+  description: "CW on 80, 40, 20 m. Exchange: RST, name, grid locator. Score: QSO points, no multipliers. QRP stations (the 5 W class) score 2 points per QSO; set the power category in the contest setup."
+  officialUrl: "https://www.awasa.org.za/coming-events"
+bands: [80m, 40m, 20m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # QRP stations get two points per QSO, all other stations get one point
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ANTIQUE-CW", sentOrder: [rst, name, grid], receivedOrder: [rst, name, grid] }
+ui:
+  entryOrder: [call, name, grid]
+  logColumns: [time, call, band, mode, rst, name, grid, points, mult]

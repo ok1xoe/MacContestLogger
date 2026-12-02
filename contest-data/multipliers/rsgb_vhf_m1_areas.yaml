@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: rsgb_vhf_m1_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "RSGB VHF Contest (M1): multiplier values", description: "Multiplier values of RSGB VHF Contest (M1)." }
+valuesFile: rsgb_vhf_m1_areas.csv

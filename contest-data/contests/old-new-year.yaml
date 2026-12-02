@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: old-new-year
+metadata:
+  name: "Old New Year Contest"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Score: QSO points, no multipliers. A QSO scores the received number (age plus years on the air)."
+  officialUrl: "https://www.contest.ru/old-new-year-sng-contest/"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^[0-9]+$" } }, value: { expr: "exch" } }
+      - { when: {}, value: { fixed: 0 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RADIO-ONY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

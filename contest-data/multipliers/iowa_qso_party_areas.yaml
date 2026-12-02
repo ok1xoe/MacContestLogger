@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: iowa_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Iowa QSO Party (IAQP): multiplier values", description: "Multiplier values of Iowa QSO Party (IAQP). The other spellings in the aliases column count as their code." }
+valuesFile: iowa_qso_party_areas.yml

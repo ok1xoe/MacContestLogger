@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: ta-ww-dx-rtty
+metadata:
+  name: "TA World-Wide DX Contest (RTTY)"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, CQ zone. Multipliers: DXCC and WAE country; CQ zone. Score: QSO points times multipliers."
+  officialUrl: "https://tawwdx.com/rules"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: zone, type: CQ_ZONE, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: zone, type: CQ_ZONE, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Non-TA working TA gives 5 golden points
+      - { when: { not: { ownDxccIn: [TA, TA1] }, dxccIn: [TA, TA1] }, value: { fixed: 5 } }
+      # Same country is 1 point. Assume TA1 and TA to be the same country.
+      - { when: { ownDxccIn: [TA, TA1], dxccIn: [TA, TA1] }, value: { fixed: 1 } }
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # Same continent is 2 points
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      # Different continent is 3 points
+      - { when: {}, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier. Use WAE country definition.
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND }
+  # CQ zone multiplier
+  - { id: zones, set: cq_zones, from: zone, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "TA-WW-DX-RTTY", sentOrder: [rst, zone], receivedOrder: [rst, zone] }
+ui:
+  entryOrder: [call, zone]
+  logColumns: [time, call, band, mode, rst, zone, points, mult]

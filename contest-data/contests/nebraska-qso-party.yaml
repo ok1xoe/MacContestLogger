@@ -1,0 +1,58 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: nebraska-qso-party
+metadata:
+  name: "Nebraska QSO Party (NEQP)"
+  description: "CW, SSB, FM, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country; worked station. Score: qsoPoints*(mult.mult1+mult.countries)+mult.calls*50+mult.calls2*100. Bonus stations score 50 points each (KA0BOJ 100) per band and mode."
+  officialUrl: "https://nebraskaqsoparty.com/qso-party-rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|MB|NB|NL|NT|NS|NU|ON|PE|QC|SK|YT|ADMS|ANTE|ARTH|BANN|BLAI|BOON|BOXB|BOYD|BRWN|BUFF|BURT|BUTL|CASS|CEDA|CHAS|CHER|CHEY|CLAY|COLF|CUMI|CUST|DAKO|DAWE|DAWS|DEUE|DIXO|DODG|DGLS|DUND|FILL|FRNK|FRON|FURN|GAGE|GARD|GARF|GOSP|GRAN|GREE|HALL|HAMI|HRLN|HAYE|HITC|HOLT|HOOK|HOWA|JEFF|JOHN|KEAR|KEIT|KEYA|KIMB|KNOX|LNCS|LINC|LOGA|LOUP|MDSN|MCPH|MERR|MORR|NANC|NEMA|NUCK|OTOE|PAWN|PERK|PHEL|PIER|PLAT|POLK|REDW|RICH|ROCK|SALI|SARP|SAUN|SCOT|SEWA|SHRD|SHRM|SIOU|STAN|THAY|THOM|THUR|VLLY|WASH|WAYN|WEBS|WHEE|YORK)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # SSB QSO are worth 2 points. Double points for <100W. 5x points for QRP.
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 10 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 4 } }
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
+      # CW QSO are worth 3 points. Double points for <100W. 5x points for QRP.
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 15 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 6 } }
+      - { when: {}, value: { fixed: 3 } }
+      # Other QSO are worth 1 points. Double points for <100W. 5x points for QRP.
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 5 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints*(mult.mult1+mult.countries)+mult.calls*50+mult.calls2*100"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: nebraska_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: ".*(?:^(ADMS|ANTE|ARTH|BANN|BLAI|BOON|BOXB|BOYD|BRWN|BUFF|BURT|BUTL|CASS|CEDA|CHAS|CHER|CHEY|CLAY|COLF|CUMI|CUST|DAKO|DAWE|DAWS|DEUE|DIXO|DODG|DGLS|DUND|FILL|FRNK|FRON|FURN|GAGE|GARD|GARF|GOSP|GRAN|GREE|HALL|HAMI|HRLN|HAYE|HITC|HOLT|HOOK|HOWA|JEFF|JOHN|KEAR|KEIT|KEYA|KIMB|KNOX|LNCS|LINC|LOGA|LOUP|MDSN|MCPH|MERR|MORR|NANC|NEMA|NUCK|OTOE|PAWN|PERK|PHEL|PIER|PLAT|POLK|REDW|RICH|ROCK|SALI|SARP|SAUN|SCOT|SEWA|SHRD|SHRM|SIOU|STAN|THAY|THOM|THUR|VLLY|WASH|WAYN|WEBS|WHEE|YORK)$).*" } } } }
+  - { id: mult1_v2, countsAs: mult1, set: nebraska_qso_party_areas_2, from: exch, scope: ONCE, when: { sentMatches: { field: exch, regex: ".*(?:^(ADMS|ANTE|ARTH|BANN|BLAI|BOON|BOXB|BOYD|BRWN|BUFF|BURT|BUTL|CASS|CEDA|CHAS|CHER|CHEY|CLAY|COLF|CUMI|CUST|DAKO|DAWE|DAWS|DEUE|DIXO|DODG|DGLS|DUND|FILL|FRNK|FRON|FURN|GAGE|GARD|GARF|GOSP|GRAN|GREE|HALL|HAMI|HRLN|HAYE|HITC|HOLT|HOOK|HOWA|JEFF|JOHN|KEAR|KEIT|KEYA|KIMB|KNOX|LNCS|LINC|LOGA|LOUP|MDSN|MCPH|MERR|MORR|NANC|NEMA|NUCK|OTOE|PAWN|PERK|PHEL|PIER|PLAT|POLK|REDW|RICH|ROCK|SALI|SARP|SAUN|SCOT|SEWA|SHRD|SHRM|SIOU|STAN|THAY|THOM|THUR|VLLY|WASH|WAYN|WEBS|WHEE|YORK)$).*" } } }
+  # DXCC multiplier for in-state stations If you are not an NE station, this multiplier does not apply Exclude US/VE and /MM stations
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+  # Bonus stations
+  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: "^(K0SMM|K0RPT|K0NEB|NF0N|N0FER|KE0XQ)$" } }
+  - { id: calls2, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: "^KA0BOJ$" } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "NE-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

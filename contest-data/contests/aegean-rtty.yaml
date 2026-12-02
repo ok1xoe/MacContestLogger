@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: aegean-rtty
+metadata:
+  name: "Aegean RTTY Contest"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Score: QSO points, no multipliers. Stations in Greece with the prefix SV5, SV8 or SV9 give double points."
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { allOf: [{ sameContinent: true }, { callMatches: "SV[589].*" }, { callMatches: ".*/Q.*" }, { bandIn: [20m, 15m, 10m] }] }, value: { fixed: 6 } }
+      - { when: { allOf: [{ otherContinent: true }, { callMatches: "SV[589].*" }, { callMatches: ".*/Q.*" }, { bandIn: [20m, 15m, 10m] }] }, value: { fixed: 12 } }
+      - { when: { allOf: [{ sameContinent: true }, { callMatches: "SV[589].*" }, { callMatches: ".*/Q.*" }, { bandIn: [80m, 40m] }] }, value: { fixed: 18 } }
+      - { when: { allOf: [{ otherContinent: true }, { callMatches: "SV[589].*" }, { callMatches: ".*/Q.*" }, { bandIn: [80m, 40m] }] }, value: { fixed: 36 } }
+      - { when: { sameContinent: true, callMatches: "SV[589].*", bandIn: [20m, 15m, 10m] }, value: { fixed: 3 } }
+      - { when: { otherContinent: true, callMatches: "SV[589].*", bandIn: [20m, 15m, 10m] }, value: { fixed: 6 } }
+      - { when: { sameContinent: true, callMatches: "SV[589].*", bandIn: [80m, 40m] }, value: { fixed: 9 } }
+      - { when: { otherContinent: true, callMatches: "SV[589].*", bandIn: [80m, 40m] }, value: { fixed: 18 } }
+      - { when: { sameContinent: true, callMatches: ".*(?:/Q).*", bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+      - { when: { otherContinent: true, callMatches: ".*(?:/Q).*", bandIn: [20m, 15m, 10m] }, value: { fixed: 4 } }
+      - { when: { sameContinent: true, callMatches: ".*(?:/Q).*", bandIn: [80m, 40m] }, value: { fixed: 6 } }
+      - { when: { otherContinent: true, callMatches: ".*(?:/Q).*", bandIn: [80m, 40m] }, value: { fixed: 12 } }
+      - { when: { sameContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 1 } }
+      - { when: { otherContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+      - { when: { sameContinent: true, bandIn: [80m, 40m] }, value: { fixed: 3 } }
+      - { when: { otherContinent: true, bandIn: [80m, 40m] }, value: { fixed: 6 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AEGEAN-RTTY", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: cncw
+metadata:
+  name: "Concurso Nacional CW (CNCW)"
+  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: province/SU; district; exchange value. Score: QSO points times multipliers. URE members outside Spain send SU, which counts as one multiplier. Your own call area is not excluded from the district multipliers."
+  officialUrl: "https://concursos.ure.es/cncw/bases"
+period: { sessions: { start: "0000", minutes: 1440 } }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Dummy rule to surpress error message
+      - { when: { allOf: [{ not: { dxccIn: [EA, EA6, EA8, EA9] } }, { not: { fieldPresent: exch } }] }, value: { fixed: 0 } }
+      # Non-EA stations participating must send SU
+      - { when: { allOf: [{ not: { ownDxccIn: [EA, EA6, EA8, EA9] } }, { not: { sentMatches: { field: exch, regex: "^SU$" } } }] }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Non-EA stations worked must send SU
+      - { when: { allOf: [{ not: { dxccIn: [EA, EA6, EA8, EA9] } }, { not: { fieldMatches: { field: exch, regex: "^SU$" } } }] }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Each valid QSO is one point
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Province/SU multiplier Own province does not count
+  - { id: mult1, set: cncw_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, dxccIn: [EA, EA6, EA8, EA9] } }
+  # District multiplier Own district does not count
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [EA, EA6, EA8, EA9] } }
+  - { id: mult1_su, countsAs: mult1, set: cncw_areas, value: "SU", scope: PER_BAND, when: { fieldMatches: { field: exch, regex: "^SU$" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "CNCW", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

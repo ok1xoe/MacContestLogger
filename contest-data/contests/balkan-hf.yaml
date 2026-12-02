@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: balkan-hf
+metadata:
+  name: "Balkan HF Contest"
+  description: "CW and SSB on 80, 40 m. Exchange: RST, serial number. Multipliers: prefix: the first three characters of the call. Score: QSO points times multipliers. The prefix is the first three characters of the call (a slash counted as 0 in the rules is not replaced)."
+  officialUrl: "https://arabih.ba/wp-content/uploads/2022/01/Balkan-HF-Contest-2022-Rules.pdf"
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { not: { ownDxccIn: [4O, 5B, 9A, E7, ER, LZ, S5, SV, SV5, SV9, TA, TA1, YO, YU, Z3, ZA, ZC4] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { not: { dxccIn: [4O, 5B, 9A, E7, ER, LZ, S5, SV, SV5, SV9, TA, TA1, YO, YU, Z3, ZA, ZC4] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { callMatches: ".*(?:/QRP$).*" }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefix: the first three characters of the call
+  - { id: prefixes, set: open_codes, from: callsign, scope: PER_BAND, key: "left(call, 3)" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "BALKAN-HF", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

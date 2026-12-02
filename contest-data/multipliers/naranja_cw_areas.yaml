@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: naranja_cw_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Naranja CW Contest: multiplier values", description: "Multiplier values of Naranja CW Contest. The other spellings in the aliases column count as their code." }
+valuesFile: naranja_cw_areas.yml

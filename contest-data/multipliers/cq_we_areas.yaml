@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: cq_we_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "CQ-WE (Western Electric) Contest: multiplier values", description: "Multiplier values of CQ-WE (Western Electric) Contest." }
+valuesFile: cq_we_areas.csv

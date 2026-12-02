@@ -1,0 +1,51 @@
+schemaVersion: 1
+id: chile-wpx-dx
+metadata:
+  name: "Chile WPX Contest (DX stations)"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, CQ zone. Multipliers: prefix; region. Score: QSO points times multipliers."
+  officialUrl: "https://www.chilecontest.com"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+stationClasses:
+  - { id: mult, when: { dxccIn: [CE, CE0X, CE0Y, CE0Z, CE9] } }
+  - { id: zone, when: { not: { dxccIn: [CE, CE0X, CE0Y, CE0Z, CE9] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: zone, type: CQ_ZONE, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: mult } }
+    - { id: zone, type: CQ_ZONE, required: true, appliesWhen: { workedClass: zone } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # CE stations give 6 points
+      - { when: { dxccIn: [CE, CE0X, CE0Y, CE0Z, CE9] }, value: { fixed: 6 } }
+      # Same country is 1 point
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # Same continent is 2 and 3 points
+      - { when: { sameContinent: true, bandIn: [80m, 40m] }, value: { fixed: 3 } }
+      - { when: { sameContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+      # Different continent is 4 and 5 points
+      - { when: { bandIn: [80m, 40m] }, value: { fixed: 5 } }
+      - { when: { bandIn: [20m, 15m, 10m] }, value: { fixed: 4 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # CE station WPX multiplier
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { dxccIn: [CE, CE0X, CE0Y, CE0Z, CE9] } }
+  # Region multiplier
+  - { id: mult2, set: chile_wpx_dx_areas, from: exch, scope: PER_BAND, appliesWhen: { workedClass: mult }, when: { dxccIn: [CE, CE0X, CE0Y, CE0Z, CE9] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "CE-WPX", sentOrder: [rst, zone], receivedOrder: [rst, exch, zone] }
+ui:
+  entryOrder: [call, exch, zone]
+  logColumns: [time, call, band, mode, rst, exch, zone, points, mult]

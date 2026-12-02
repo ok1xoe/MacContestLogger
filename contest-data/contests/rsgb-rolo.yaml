@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: rsgb-rolo
+metadata:
+  name: "RSGB RoLo Contest"
+  description: "CW and SSB on 80 m. Exchange: RST, exchange. Score: QSO points, no multipliers. The part of the sent exchange that repeats the previous QSO's received value is not logged or exported."
+  officialUrl: "http://www.rsgbcc.org"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[A-R]{2}[0-9]{2}[A-X]{2}$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 10 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RSGB-ROLO", sentOrder: [rst], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: all_austrian_160m_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "All Austrian 160 m Contest: multiplier values", description: "Multiplier values of All Austrian 160 m Contest and Not- und Kat-Funk Übung." }
+valuesFile: all_austrian_160m_areas.csv

@@ -1,0 +1,46 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: iowa-qso-party
+metadata:
+  name: "Iowa QSO Party (IAQP)"
+  description: "CW, SSB, FM and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: county for all; state/province for in-state stations. Score: QSO points times multipliers."
+  officialUrl: "http://www.w0yl.com/IAQP"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, FM, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Bandmap only rule to avoid making US stations with unknown location invalid
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldPresent: exch }, dxccIn: [K] }, value: { fixed: 0 } }
+      # Non-US and out-of-state stations are invalid for out-of-state stations
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Phone QSO give one point
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
+      # CW/Digital QSO give two points
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # County multiplier for all
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { dxccIn: [K], fieldMatches: { field: exch, regex: ".*(?:^(ADM|ADR|ALL|APP|AUD|BEN|BKH|BNV|BOO|BRE|BTL|BUC|CAL|CAR|CAS|CED|CEG|CHE|CHI|CLA|CLN|CLR|CLT|CRF|DAL|DAV|DEC|DEL|DIC|DSM|DUB|EMM|FAY|FLO|FRA|FRE|GRE|GRU|GUT|HAM|HAN|HDN|HEN|HOW|HRS|HUM|IDA|IOW|JAC|JAS|JEF|JOH|JON|KEO|KOS|LEE|LIN|LOU|LUC|LYN|MAD|MAH|MIL|MIT|MNA|MOE|MRN|MSL|MTG|MUS|OBR|OSC|PAG|PLA|PLY|POC|POL|POT|POW|RIN|SAC|SCO|SHE|SIO|STR|TAM|TAY|UNI|VAN|WAP|WAR|WAS|WAY|WEB|WNB|WNS|WOO|WOR|WRI)(/(ADM|ADR|ALL|APP|AUD|BEN|BKH|BNV|BOO|BRE|BTL|BUC|CAL|CAR|CAS|CED|CEG|CHE|CHI|CLA|CLN|CLR|CLT|CRF|DAL|DAV|DEC|DEL|DIC|DSM|DUB|EMM|FAY|FLO|FRA|FRE|GRE|GRU|GUT|HAM|HAN|HDN|HEN|HOW|HRS|HUM|IDA|IOW|JAC|JAS|JEF|JOH|JON|KEO|KOS|LEE|LIN|LOU|LUC|LYN|MAD|MAH|MIL|MIT|MNA|MOE|MRN|MSL|MTG|MUS|OBR|OSC|PAG|PLA|PLY|POC|POL|POT|POW|RIN|SAC|SCO|SHE|SIO|STR|TAM|TAY|UNI|VAN|WAP|WAR|WAS|WAY|WEB|WNB|WNS|WOO|WOR|WRI))?$).*" } } }
+  # State/province multiplier for in-state stations
+  - { id: mult2, set: iowa_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+
+dupe: { scope: PER_BAND_MODE, byField: exch }
+
+cabrillo: { contestName: "IA-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

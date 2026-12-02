@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sp-otc
+metadata:
+  name: "SP-OTC Contest (Zawody SPOTC)"
+  description: "CW and SSB on 80 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers. A QSO scores the received number of licence years, plus 100 for the station SP0OTC and 25 for an OT station."
+  officialUrl: "https://spotc.pzk.org.pl/zawody-spotc/regulamin-zawodow"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+    - { id: exch2, type: TEXT, required: false, validation: { regex: ".*(?:^(|OT)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Dummy rule to avoid error message when entering QSO
+      - { when: { not: { fieldPresent: exch } }, value: { fixed: 0 } }
+      # Real rules
+      - { when: { callMatches: "SP0OTC" }, value: { expr: "exch + 100" } }
+      - { when: { fieldMatches: { field: exch2, regex: "^OT$" } }, value: { expr: "exch + 25" } }
+      - { when: {}, value: { expr: "exch" } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "SP-OTC", sentOrder: [rst, exch], receivedOrder: [rst, exch, exch2] }
+ui:
+  entryOrder: [call, exch, exch2]
+  logColumns: [time, call, band, mode, rst, exch, exch2, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nevada_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Nevada QSO Party HF (NVQP): multiplier values", description: "Multiplier values of Nevada QSO Party HF (NVQP). The other spellings in the aliases column count as their code." }
+valuesFile: nevada_qso_party_areas.yml

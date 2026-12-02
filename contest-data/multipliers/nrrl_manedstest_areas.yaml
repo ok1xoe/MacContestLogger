@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nrrl_manedstest_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "NRRL Månedstest: multiplier values", description: "Multiplier values of NRRL Månedstest." }
+valuesFile: nrrl_manedstest_areas.csv

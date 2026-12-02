@@ -1,0 +1,36 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: epc-psk63-qso-party
+metadata:
+  name: "EPC PSK63 QSO Party"
+  description: "PSK on 160-10 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, normalize: "pad(value, 3)", validation: { regex: "^([0-9]+|EPC[0-2][0-9]{4})$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^EPC).*" } }, value: { fixed: 5 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: "^EPC[0-2][0-9][0-9][0-9][0-9]$" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "EPC-PSK63", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

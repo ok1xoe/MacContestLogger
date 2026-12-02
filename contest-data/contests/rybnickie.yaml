@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: rybnickie
+metadata:
+  name: "Rybnik Contest (Zawody Rybnickie)"
+  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange, second exchange field. Score: QSO points, no multipliers. A QSO scores the received number of years, plus 5 when the station sends R."
+  officialUrl: "https://ot31.pzk.org.pl/index.php/zawody-rybnickie/"
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+    - { id: exch2, type: TEXT, required: false, validation: { regex: ".*(?:^(|R)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { allOf: [{ fieldMatches: { field: exch, regex: "^[0-9]+$" } }, { not: { fieldMatches: { field: exch2, regex: "^R$" } } }] }, value: { expr: "exch" } }
+      - { when: { allOf: [{ fieldMatches: { field: exch, regex: "^[0-9]+$" } }, { fieldMatches: { field: exch2, regex: "^R$" } }] }, value: { expr: "exch + 5" } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RYBNICKIE", sentOrder: [rst, exch], receivedOrder: [rst, exch, exch2] }
+ui:
+  entryOrder: [call, exch, exch2]
+  logColumns: [time, call, band, mode, rst, exch, exch2, points, mult]

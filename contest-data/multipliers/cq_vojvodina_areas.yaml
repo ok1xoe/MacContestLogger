@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: cq_vojvodina_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "CQ Vojvodina: multiplier values", description: "Multiplier values of CQ Vojvodina." }
+valuesFile: cq_vojvodina_areas.csv

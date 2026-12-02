@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nauryz_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Nauryz DX Contest: multiplier values", description: "Multiplier values of Nauryz DX Contest." }
+valuesFile: nauryz_dx_areas.csv

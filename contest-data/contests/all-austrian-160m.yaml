@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: all-austrian-160m
+metadata:
+  name: "All Austrian 160 m Contest"
+  description: "CW on 160 m. Exchange: RST, serial number, exchange. Multipliers: austrian district code; DXCC and WAE country. Score: QSO points times multipliers."
+  officialUrl: "https://www.oevsv.at/export/shared/.content/.galleries/Downloads_Referate/HF-Referat-Downloads/Rules_AOEC_160m.pdf"
+bands: [160m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Austrian district code multiplier
+  - { id: mult1, set: all_austrian_160m_areas, from: exch, scope: ONCE, when: { dxccIn: [OE] } }
+  # DXCC/WAE entity multiplier. For all.
+  - { id: countries, set: cqww_countries, from: callsign, scope: ONCE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "ALL OE 160M", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: casual-vhf-grid
+metadata:
+  name: "Casual VHF Operation (Grid)"
+  description: "CW, SSB, AM, FM, FT8, FT4, FT2, JT65, DIGITAL and Q65 on 6m, 2m, 70cm, 23cm. Exchange: RST, name, grid locator, exchange. Multipliers: DXCC country. Score: qsoCount. A generic log: only the callsign is mandatory. The score is the number of QSOs. The 70 MHz (4 m) band of the rules is not offered by this definition."
+bands: [6m, 2m, 70cm, 23cm]
+modes: [CW, SSB, AM, FM, FT8, FT4, FT2, JT65, DIGITAL, Q65]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: false }
+    - { id: grid, type: LOCATOR, required: false }
+    - { id: exch, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoCount"
+
+multipliers:
+  # New country counter
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "CASUAL", sentOrder: [rst, nr], receivedOrder: [rst, name, grid, exch] }
+ui:
+  entryOrder: [call, name, grid, exch]
+  logColumns: [time, call, band, mode, rst, name, grid, exch, points, mult]

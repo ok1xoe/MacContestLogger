@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: novi_beograd_areas
+type: CODES
+metadata:
+  name: "Novi Beograd Contest: multiplier values"
+  description: "Multiplier values of Novi Beograd Contest."
+  source: "https://dxlog.net/"
+  updated: 2026-12-02
+columns: [code, name]
+entries:
+  - ["11", Beograd]
+  - ["12", Požarevac]
+  - ["14", Valjevo]
+  - ["15", Šabac]
+  - ["16", Leskovac]
+  - ["17", Vranje]
+  - ["18", Niš]
+  - ["19", Zajecar]
+  - ["21", Novi Sad]
+  - ["22", Sremska Mitrovica]
+  - ["23", Zrenjanin]
+  - ["24", Subotica]
+  - ["25", Sombor]
+  - ["26", Pancevo]
+  - ["31", Užice]
+  - ["32", Cacak]
+  - ["34", Kragujevac]
+  - ["35", Jagodina]
+  - ["36", Kraljevo]
+  - ["37", Kruševac]
+  - ["38", Kosovo i Metohija]
+  - ["90", NON YU]
+

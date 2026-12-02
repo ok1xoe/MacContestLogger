@@ -1,0 +1,42 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: nrrl-manedstest
+metadata:
+  name: "NRRL Månedstest"
+  description: "CW and SSB on 160, 80, 40, 20 m. Exchange: RST, serial number, exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  officialUrl: "https://nrrlcontest.no/index.php/nrrl-contests/nrrl-m%C3%A5nedstest/regler/306-nrrl-m%C3%A5nedstest.html"
+bands: [160m, 80m, 40m, 20m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [JW, JX, LA], dxccIn: [JW, JX, LA] }, value: { fixed: 2 } }
+      - { when: { ownDxccIn: [JW, JX, LA], not: { dxccIn: [JW, JX, LA] } }, value: { fixed: 1 } }
+      - { when: { not: { ownDxccIn: [JW, JX, LA] }, dxccIn: [JW, JX, LA] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier 1 is LA kommune. Valid for all stations.
+  - { id: mult1, set: nrrl_manedstest_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, dxccIn: [JW, JX, LA] } }
+  # Multiplier 2 is DXCC entities. Valid only for LA/JW/JX stations.
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { dxccIn: [JW, JX, LA] } }, { not: { sentMatches: { field: exch, regex: "^DX$" } } }] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "NRRL-MT-CW", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

@@ -1,0 +1,45 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: cq-we
+metadata:
+  name: "CQ-WE (Western Electric) Contest"
+  description: "CW, SSB, AM, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, name, exchange, second exchange field. Multipliers: location code. Score: QSO points times multipliers. A QSO scores the received number (exchange field 2); Bell System stations send their location code, others ZZ."
+  officialUrl: "https://w8zpf.com/cqwe-contest-rules/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+modes: [CW, SSB, AM, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true }
+    - { id: exch2, type: TEXT, required: true, validation: { regex: "^[0-9]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Dummy rule, just to avoid "Invalid QSO" message while entering the QSO
+      # A QSO with RECINFO2 being empty cannot be logged
+      - { when: { not: { fieldPresent: exch2 } }, value: { fixed: 0 } }
+      # Non-Bell cannot work Non-Bell
+      - { when: { sentMatches: { field: exch, regex: "^ZZ$" }, fieldMatches: { field: exch, regex: "^ZZ$" } }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # Non-Bell working Bell stations
+      - { when: {}, value: { expr: "exch2" } }
+      # Bell stations can work anyone
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Location code multiplier
+  - { id: mult1, set: cq_we_areas, from: exch, scope: ONCE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "CQ-WE", sentOrder: [name, exch], receivedOrder: [name, exch, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: washington_state_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Washington State QSO Party (Salmon Run): multiplier values", description: "Multiplier values of Washington State QSO Party (Salmon Run)." }
+valuesFile: washington_state_qso_party_areas.csv

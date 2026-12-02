@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: agcw-ntc-friendship-qso-party
+metadata:
+  name: "AGCW-NTC Friendship QSO Party"
+  description: "CW on 160, 80, 40, 20 m. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. The Cabrillo export does not reproduce the slash-joined sent exchange columns of the rules."
+  officialUrl: "https://www.agcw.de/funkaktivitaeten/agcw-ntc-aktivitaet"
+bands: [160m, 80m, 40m, 20m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(NM|(AGCW|NTC)[1-9][0-9]*)$).*" } }
+    - { id: exch2, type: TEXT, required: false, validation: { regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:^(DF0ACW|DK0AG|DL0AGC|DF0AGC|DL0DA|PF6NTC|PG6NTC|PI4NTC)$).*" }, value: { fixed: 10 } }
+      - { when: { allOf: [{ fieldMatches: { field: exch, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }, { fieldMatches: { field: exch2, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }] }, value: { fixed: 8 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }, value: { fixed: 4 } }
+      - { when: {}, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "AGCW-NTC-QSO-PARTY", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

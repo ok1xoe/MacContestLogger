@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: nebraska_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Nebraska QSO Party (NEQP): multiplier values", description: "Multiplier values of Nebraska QSO Party (NEQP)." }
+valuesFile: nebraska_qso_party_areas.csv

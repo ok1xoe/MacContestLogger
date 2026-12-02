@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: jota-joti
+metadata:
+  name: "Jamboree on the Air / Jamboree on the Internet (JOTA-JOTI)"
+  description: "SSB, CW, AM and FM on 160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m, 70cm. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. The fixed text column of the rules is not written to the Cabrillo export."
+  officialUrl: "https://www.jotajoti.info/jota/radio-handbook"
+bands: [160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m, 70cm]
+modes: [SSB, CW, AM, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: false }
+    - { id: exch, type: TEXT, required: false }
+    - { id: exch2, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+multipliers:
+  # New country tracker
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "JOTA", sentOrder: [rst], receivedOrder: [rst, name, exch, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

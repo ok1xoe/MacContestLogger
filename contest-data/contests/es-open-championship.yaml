@@ -1,0 +1,48 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: es-open-championship
+metadata:
+  name: "ES Open Championship"
+  description: "CW and SSB on 80, 40 m. Exchange: RST, serial number. Multipliers: prefix area. Score: QSO points times multipliers. Your own call area is not excluded from the prefix area multipliers."
+  officialUrl: "https://erau.ee/images/LL/ES-Open_rules.pdf"
+period: { durationHours: 4, sessions: { start: "0500", minutes: 60 } }
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # 2022 exceptional rules: Russia and Belarus are invalid
+      - { when: { callMatches: ".*(?:^D1).*" }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { ownDxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      # ES stations are worth 2 points for non ES stations on CW
+      - { when: { not: { ownDxccIn: [ES] }, dxccIn: [ES], mode: CW }, value: { fixed: 2 } }
+      # ES stations are worth 1 point for non ES stations on phone
+      - { when: { not: { ownDxccIn: [ES] }, dxccIn: [ES] }, value: { fixed: 1 } }
+      # All stations are worth 2 points for ES stations on CW
+      - { when: { ownDxccIn: [ES], mode: CW }, value: { fixed: 2 } }
+      # All stations are worth 1 point for ES stations on phone
+      - { when: { ownDxccIn: [ES] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Prefix area multiplier Own call area is not a multiplier
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND_MODE, key: "prefixArea", when: { dxccIn: [ES] } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ES-OPEN", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

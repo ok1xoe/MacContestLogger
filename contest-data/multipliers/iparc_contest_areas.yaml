@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: iparc_contest_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "IPARC Contest: multiplier values", description: "Multiplier values of IPARC Contest." }
+valuesFile: iparc_contest_areas.csv

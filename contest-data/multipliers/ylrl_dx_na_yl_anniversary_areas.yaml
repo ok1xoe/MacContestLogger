@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ylrl_dx_na_yl_anniversary_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "YLRL DX/NA-YL Anniversary Contest: multiplier values", description: "Multiplier values of YLRL DX/NA-YL Anniversary Contest and YLRL YL-OM Contest. The other spellings in the aliases column count as their code." }
+valuesFile: ylrl_dx_na_yl_anniversary_areas.yml

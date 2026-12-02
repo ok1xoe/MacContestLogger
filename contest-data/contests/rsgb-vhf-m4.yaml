@@ -1,0 +1,40 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rsgb-vhf-m4
+metadata:
+  name: "RSGB VHF Contest (M4)"
+  description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm. Exchange: RST, serial number, grid locator. Multipliers: DXCC country; large square. Score: QSO points times multipliers. The 70 MHz (4 m) band of the rules is not offered by this definition."
+  officialUrl: "https://www.rsgbcc.org/vhf/rules"
+bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
+modes: [CW, SSB, FM]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: grid, type: LOCATOR, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+  # Large squre multiplier
+  - { id: mult2, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+
+dupe: { scope: PER_BAND }
+numbering: { perBand: true }
+
+cabrillo: { contestName: "VHF", sentOrder: [rst, nr], receivedOrder: [rst, nr, grid] }
+ui:
+  entryOrder: [call, nr, grid]
+  logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: prefix_areas
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "Prefix areas"
+  description: "Open set: the prefix area of a worked station, its main DXCC prefix, a dot and the call area digit (K.1, OE.3, OH0.0; no list of valid areas)."
+validation: { keyPattern: "^[A-Z0-9/]{1,8}[.][0-9]$" }

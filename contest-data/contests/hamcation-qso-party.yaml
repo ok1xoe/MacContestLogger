@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: hamcation-qso-party
+metadata:
+  name: "HamCation QSO Party"
+  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, name, exchange, second exchange field. Multipliers: worked station. Score: qsoPoints + 100 * floor(mult.calls / 9). 100 bonus points for working all nine special event stations."
+  officialUrl: "https://www.hamcation.com/special-event-station"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true, validation: { regex: "^[A-Z]+$" } }
+    - { id: exch, type: TEXT, required: true }
+    - { id: exch2, type: TEXT, required: true, validation: { regex: "^[0-9N]+$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints + 100 * floor(mult.calls / 9)"
+
+multipliers:
+  # Event station collection
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(K4H|W4A|K4M|W4C|N4A|K4T|W4I|K4O|W4N)$).*" } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "HAMCATION-QSO-PARTY", sentOrder: [name, exch], receivedOrder: [rst, name, exch, exch2] }
+ui:
+  entryOrder: [call, name, exch, exch2]
+  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]

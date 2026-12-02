@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: new_hampshire_qso_party_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "New Hampshire QSO Party (NHQP): multiplier values", description: "Multiplier values of New Hampshire QSO Party (NHQP)." }
+valuesFile: new_hampshire_qso_party_areas.csv

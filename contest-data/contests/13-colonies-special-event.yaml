@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: 13-colonies-special-event
+metadata:
+  name: "13 Colonies Special Event"
+  description: "CW, SSB, FM, RTTY and PSK on 160, 80, 40, 30, 20, 17, 15, 12, 10, 6, 2 m. Exchange: RST, exchange. Score: QSO points, no multipliers. The score is the number of QSO points; the multiplier shows how many of the special event stations you worked."
+  officialUrl: "http://www.13colonies.us"
+bands: [160m, 80m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m]
+modes: [CW, SSB, FM, RTTY, PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Participants can only work event stations
+      - { when: { not: { ownCallMatches: ".*(?:^(K2A|K2B|K2C|K2D|K2E|K2F|K2G|K2H|K2I|K2J|K2K|K2L|K2M|WM3PEN|GB13COL|TM13COL)$).*" }, callMatches: ".*(?:^(K2A|K2B|K2C|K2D|K2E|K2F|K2G|K2H|K2I|K2J|K2K|K2L|K2M|WM3PEN|GB13COL|TM13COL)$).*" }, value: { fixed: 1 } }
+      # Event station can work anyone
+      - { when: { ownCallMatches: ".*(?:^(K2A|K2B|K2C|K2D|K2E|K2F|K2G|K2H|K2I|K2J|K2K|K2L|K2M|WM3PEN|GB13COL|TM13COL)$).*" }, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+multipliers:
+  # Special event station worked
+  - { id: stations, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: "^(K2A|K2B|K2C|K2D|K2E|K2F|K2G|K2H|K2I|K2J|K2K|K2L|K2M|WM3PEN|GB13COL|TM13COL)$" } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "13-COLONIES", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

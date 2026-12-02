@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: swiss_activity_contest_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Swiss Activity Contest: multiplier values", description: "Multiplier values of Swiss Activity Contest." }
+valuesFile: swiss_activity_contest_areas.csv

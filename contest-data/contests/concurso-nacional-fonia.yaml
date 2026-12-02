@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: concurso-nacional-fonia
+metadata:
+  name: "Concurso Nacional Fonia"
+  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, exchange. Multipliers: province/HQ; exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://radioclubsevilla.com/?page_id=7"
+period: { sessions: { start: "0000", minutes: 1440 } }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxccIn: [EA, EA6, EA8, EA9], dxccIn: [EA, EA6, EA8, EA9] }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Province/HQ multiplier
+  - { id: mult1, set: concurso_nacional_fonia_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "NACIONAL-FONIA", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

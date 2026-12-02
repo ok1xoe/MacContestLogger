@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: novi_beograd_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Novi Beograd Contest: multiplier values", description: "Multiplier values of Novi Beograd Contest." }
+valuesFile: novi_beograd_areas.csv

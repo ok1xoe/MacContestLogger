@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: chile_wpx_dx_areas
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Chile WPX Contest (DX stations): multiplier values", description: "Multiplier values of Chile WPX Contest (DX stations)." }
+valuesFile: chile_wpx_dx_areas.csv

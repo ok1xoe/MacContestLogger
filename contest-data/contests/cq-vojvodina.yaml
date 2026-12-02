@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: cq-vojvodina
+metadata:
+  name: "CQ Vojvodina"
+  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/CQV_rules.pdf"
+period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(AC|AL|AR|BB|BC|BE|BG|BO|BP|BT|BU|CA|CU|DE|DJ|GL|GM|IC|IN|JA|KA|KC|KG|KI|KL|KM|KO|KS|KV|KZ|LB|LE|LO|LU|NG|NI|NP|NS|NV|NY|PA|PB|PE|PG|PI|PK|PN|PO|PP|PR|PT|PZ|RA|RU|SA|SC|SD|SE|SI|SJ|SM|SO|SP|ST|SU|SV|TO|TS|TT|UB|UE|UR|VA|VB|VC|VL|VP|VR|VS|ZA|ZR)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # CW contacts are 2 points, SSB contacts are 1 point
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      - { when: { mode: SSB }, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: cq_vojvodina_areas, from: exch, scope: ONCE }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "CQV-SRB", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

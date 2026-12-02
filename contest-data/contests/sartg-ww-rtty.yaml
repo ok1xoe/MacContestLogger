@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: sartg-ww-rtty
+metadata:
+  name: "SARTG WW RTTY Contest"
+  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: DXCC country; exchange value. Score: QSO points times multipliers."
+  officialUrl: "http://www.sartg.com/contest/wwrules.htm"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { ownDxcc: true }, value: { fixed: 5 } }
+      - { when: { sameContinent: true }, value: { fixed: 10 } }
+      - { when: { otherContinent: true }, value: { fixed: 15 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [JA, K, VE, VK] } } }
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [K, VE, JA, VK] } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SARTG-RTTY", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]
