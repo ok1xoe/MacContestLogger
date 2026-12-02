@@ -4,9 +4,9 @@ id: iac-vhf
 metadata:
   name: "IAC - Italian Activity Contest (VHF and up)"
   organizer: "ARI (Associazione Radioamatori Italiani), IAC Committee"
-  description: "Monthly activity contest on 50 MHz and above, held on weekdays in the evening (1700-2100 UTC from April to October, 1800-2200 UTC from November to March): 50 MHz on the second Thursday, 144 MHz on the first Tuesday, 432 MHz on the second Tuesday, 1296 MHz on the third Tuesday. SSB and CW. Exchange: RST and the six-character locator. Points: 1 per kilometre. Bonus for the first QSO with each Italian four-character square: 250, 500 or 1000 points by the square. Score of the band = QRB points + bonus points. The 70 MHz band and the bands from 2.3 GHz up are not offered by this definition."
+  description: "Monthly activity contest on 50 MHz and above, held on weekdays in the evening (1700-2100 UTC from April to October, 1800-2200 UTC from November to March): 50 MHz on the second Thursday, 144 MHz on the first Tuesday, 432 MHz on the second Tuesday, 1296 MHz on the third Tuesday. SSB and CW. Exchange: RST and the six-character locator. Points: 1 per kilometre. Bonus for the first QSO with each Italian four-character square: 250, 500 or 1000 points by the square. Score of the band = QRB points + bonus points. The 70 MHz band and the bands from 2.3 GHz up are not part of the contest."
   officialUrl: "https://www.ari.it/en/contest-vhf-up/iac/regolamento.html"
-bands: [6m, 4m, 2m, 70cm, 23cm]
+bands: [6m, 2m, 70cm, 23cm]
 modes: [CW, SSB]
 
 exchange:
