@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: atlantic-canada-qso-party
 metadata:
   name: "Atlantic Canada QSO Party (ACQP)"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: state, province, or county depending on station; exchange value; bonus stations. Score: (qsoPoints+mult.mult3*4)*(mult.mult1+mult.mult2)."
+  organizer: "Atlantic Canada QSO Party organizing committee"
+  description: "First Sunday of June, 11 hours (1400-0100 UTC): CW and phone on 80-10 m (no WARC bands, no digital). Exchange: RS(T) and a 5-letter province and county/division code (Atlantic Canada stations), province or state (other W/VE) or DX. Atlantic Canada stations work everybody, other stations work Atlantic Canada stations only. 1 point per QSO. Multipliers, once per band: the 47 counties/divisions for stations outside Atlantic Canada; provinces/territories and US states for Atlantic Canada stations, who also count each Atlantic province once per band and mode. Score = QSO points x multipliers + 5 bonus points per band and mode for each bonus station (VE1RAC, VE9RAC, VY2RAC, VO1RAC, VO2RAC, VE0CNM, VE0MMA, VO1ACQ, VE9ACQ, VA1ACQ)."
   officialUrl: "https://www.acqp.ca/rules"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -28,7 +29,10 @@ scoring:
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       # All valid QSO give one point
       - { when: {}, value: { fixed: 1 } }
-  total: "(qsoPoints+mult.mult3*4)*(mult.mult1+mult.mult2)"
+  bonuses:
+    # bonus stations: 5 points once per band and mode, added after the multiplication
+    - { id: bonus, when: { callMatches: "^(VE1RAC|VE9RAC|VY2RAC|VO1RAC|VO2RAC|VE0CMN|VE0CNM|VE0MMA|VO1ACQ|VE9ACQ|VA1ACQ)$" }, value: { fixed: 5 }, scope: PER_BAND_MODE }
+  total: "qsoPoints*(mult.mult1+mult.mult2)+bonusPoints"
 
 multipliers:
   # State, province, or county multiplier depending on station
@@ -37,7 +41,6 @@ multipliers:
   # Extra province multiplier for in-state stations Own multiplier will always count since it is derived
   - { id: mult2, set: open_codes, from: exch, scope: PER_BAND_MODE, key: "left(value, 2)", when: { dxccIn: [VE], fieldMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)).*" }, sentMatches: { field: exch, regex: ".*(?:^(NL|NB|NS|PE)).*" } } }
   # Bonus stations
-  - { id: mult3, set: open_codes, from: callsign, scope: PER_BAND, when: { callMatches: ".*(?:^(VE1RAC|VE9RAC|VY2RAC|VO1RAC|VO2RAC|VE0CMN|VE0MMA|VO1ACQ|VE9ACQ|VA1ACQ)$).*" } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

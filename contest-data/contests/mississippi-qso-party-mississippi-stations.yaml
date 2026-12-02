@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: mississippi-qso-party-mississippi-stations
 metadata:
   name: "Mississippi QSO Party (MSQP) — Mississippi stations"
-  description: "CW, SSB, RTTY, FT4 and FT8 on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county/state/province; grid; DXCC country. Score: qsoPoints*(mult.mult1+mult.mult2+mult.countries/4)."
+  organizer: "ARRL Mississippi Section (Vicksburg Amateur Radio Club)"
+  description: "Saturday in early April, 12 hours (1400-0200 UTC): CW, SSB, RTTY and FT4/FT8 on 160-2 m. Exchange: RS(T) and county (Mississippi stations), state/province or country (other stations); FT4/FT8 stations send a grid square instead. Mississippi stations work everybody. QSO points: SSB 1, CW, RTTY and FT4/FT8 2. Multipliers, once regardless of band and mode: Mississippi counties (82), the other states, Canadian provinces and DXCC entities, plus the number of different grid squares worked on FT4/FT8 divided by 4 (rounded up). Score = QSO points x multipliers. This definition is for stations in Mississippi."
   officialUrl: "https://arrlmiss.org/mississippi-qso-party/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, RTTY, FT4, FT8]
@@ -23,11 +24,11 @@ scoring:
     rules:
       - { when: { mode: SSB }, value: { fixed: 1 } }
       - { when: {}, value: { fixed: 2 } }
-  total: "qsoPoints*(mult.mult1+mult.mult2+mult.countries/4)"
+  total: "qsoPoints*(mult.mult1+mult.countries+ceil(mult.mult2/4))"
 
 multipliers:
   # County/state/province multiplier
-  - { id: mult1, set: mississippi_qso_party_mississippi_stations_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE] } }
+  - { id: mult1, set: mississippi_qso_party_mississippi_stations_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], not: { fieldMatches: { field: exch, regex: "^[A-Z]{2}[0-9]{2}$" } } } }
   # Grid multiplier
   - { id: mult2, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: "^[A-Z]{2}[0-9]{2}$" } } }
   # DXCC multiplier

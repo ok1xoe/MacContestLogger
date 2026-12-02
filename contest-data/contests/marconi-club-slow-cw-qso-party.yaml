@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: marconi-club-slow-cw-qso-party
 metadata:
   name: "Marconi Club ARI Loano Slow CW QSO Party"
-  description: "CW on 80, 40, 20 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Marconi Club ARI Loano"
+  description: "10-hour slow CW party on a Sunday in early February (1300-2300 UTC): CW at novice speed (15 WPM or less) on 80, 40 and 20 m. Exchange: RST and MC plus the club number (club members) or RST and a progressive number (other stations). QSO points: club member 5, other station 1. Multiplier: each club member once per band. Score = QSO points x multipliers. A station is worked once per band."
   officialUrl: "https://www.marconiclub.it/contest1/slow-cw-qso-party/rules-slow-cw-qso-party"
 bands: [80m, 40m, 20m]
 modes: [CW]

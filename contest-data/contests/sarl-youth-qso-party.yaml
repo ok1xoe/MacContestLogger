@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: sarl-youth-qso-party
 metadata:
   name: "SARL Youth QSO Party"
-  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Bo Karoo Amateur Radio Club (SARL)"
+  description: "One-hour party on 40 m on National Youth Day, 16 June, and on the third Saturday of August (12:00-13:00 UTC): CW and phone, calling CQ Youth Sprint. Exchange: RS(T) and the operator's age. QSO points: both stations aged 26 or younger 5, one station 26 or younger and the other 27 or older 3, both 27 or older 1. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [40m]
 modes: [CW, SSB]

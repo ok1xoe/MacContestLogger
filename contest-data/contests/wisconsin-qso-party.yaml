@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: wisconsin-qso-party
 metadata:
   name: "Wisconsin QSO Party (WIQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm. Exchange: exchange. Multipliers: county for all; state/province for in-state stations; worked station. Score: qsoPoints*(mult.mult1+mult.mult2)+100*mult.calls."
-  officialUrl: "https://www.warac.org/wqp/wqp.htm"
+  organizer: "West Allis Radio Amateur Club (WARAC)"
+  description: "Sunday in March, 7 hours (1800-0100 UTC): CW, phone and digital (RTTY, PSK, Olivia, Feld-Hell; no FT8/FT4) on all bands. Exchange: county (Wisconsin stations) or state/province/country (other stations); no signal report. Wisconsin stations work everybody, other stations work Wisconsin stations only. QSO points: phone 1, CW and digital 2, times the power multiplier (high 1, low 1.5, QRP 2; set the power category in the contest setup, the factor is applied as x2, x3, x4 to the points of each QSO and the product is halved, so the score is exact up to one rounding). Multipliers, once over the whole contest: the 72 Wisconsin counties; Wisconsin stations also count the US states (Wisconsin included) and Canadian provinces (DX counts for points only). Score = QSO points x multipliers + 100 bonus points per band and mode below 50 MHz for a QSO with W9FK. Not modelled: 500 bonus points per county for Wisconsin mobiles and portables with at least 12 QSOs."
+  officialUrl: "http://www.warac.org/wqp/wiqp_rules.htm"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm]
 modes: [CW, SSB, FM, RTTY, PSK]
 
@@ -24,11 +25,18 @@ scoring:
       # Non-US and out-of-state stations are invalid for out-of-state stations
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
-      # Phone QSO give one point
-      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
-      # CW and digital QSO give two points
-      - { when: {}, value: { fixed: 2 } }
-  total: "qsoPoints*(mult.mult1+mult.mult2)+100*mult.calls"
+      # Power multiplier of the rules (high x1, low x1.5, QRP x2) folded into the points of each QSO as x2, x3, x4;
+      # the total halves the product (rounded down), so that the bonus of W9FK is not multiplied
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 4 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 8 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 3 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 6 } }
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 4 } }
+  bonuses:
+    # W9FK on a band below 50 MHz, once per band and mode
+    - { id: w9fk, when: { callMatches: "^W9FK$", bandIn: [160m, 80m, 40m, 20m, 15m, 10m] }, value: { fixed: 100 }, scope: PER_BAND_MODE }
+  total: "qsoPoints*(mult.mult1+mult.mult2)/2+bonusPoints"
 
 multipliers:
   # County multiplier for all
@@ -36,7 +44,6 @@ multipliers:
   # State/province multiplier for in-state stations
   - { id: mult2, set: wisconsin_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
   # Bonus station W9FK
-  - { id: calls, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { callMatches: "^(W9FK)$" } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

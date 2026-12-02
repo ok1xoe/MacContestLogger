@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: new-jersey-qso-party
 metadata:
   name: "New Jersey QSO Party (NJQP)"
-  description: "CW, SSB, RTTY and PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: county for all; state and province for in-state stations. Score: QSO points times multipliers."
-  officialUrl: "http://www.k2td-bcrc.org/njqp/njqp_rules.html"
+  organizer: "Burlington County Radio Club (K2TD)"
+  description: "Saturday in September, 12 hours (1400-0200 UTC): CW, phone and digital on 80-10 m. Exchange: RS(T) and county (New Jersey stations), state/province or DX (other stations). New Jersey stations work everybody, other stations work New Jersey stations only. QSO points: CW and digital 2, phone 1, times the power multiplier (high 1, low 2, QRP 4; set the power category in the contest setup, the factor is applied to the points of each QSO). Multipliers, once over the whole contest: the 21 New Jersey counties for stations outside New Jersey; counties, other states, Canadian provinces and one DX multiplier for New Jersey stations. Score = QSO points x multipliers."
+  officialUrl: "https://sites.google.com/view/k2td-bcrc/nj-qp/rules"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY, PSK]
 
@@ -40,7 +41,7 @@ multipliers:
   # County multiplier for all
   - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ATLA|BERG|BURL|CAPE|CMDN|CUMB|ESSE|GLOU|HUDS|HUNT|MERC|MIDD|MONM|MORR|OCEA|PASS|SALE|SOME|SUSS|UNIO|WRRN)$).*" } } }
   # State and province multiplier for in-state stations
-  - { id: mult2, set: new_jersey_qso_party_areas, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  - { id: mult2, set: new_jersey_qso_party_areas, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, fieldMatches: { field: exch, regex: "^[A-Z]{2}$" } } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

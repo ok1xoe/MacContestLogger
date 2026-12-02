@@ -3,15 +3,18 @@ requires: { engine: 2 }
 id: new-mexico-qso-party
 metadata:
   name: "New Mexico QSO Party (NMQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: exchange. Multipliers: county for all; state and province for in-state stations; DXCC country. Score: QSO points times multipliers."
-  officialUrl: "https://www.newmexicoqsoparty.org/wp/rules/"
-bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+  organizer: "New Mexico QSO Party committee"
+  description: "Second Saturday of April, 12 hours (1400-0200 UTC): CW, phone and digital on 160-10 m (no WARC bands), 6 m and 2 m. Exchange: RS(T) and county (New Mexico stations), state/province or DXCC entity (other stations). New Mexico stations work everybody, other stations work New Mexico stations only. QSO points: phone 1, CW and digital 2, times the power multiplier (QRP 5, low power up to 150 W 2, high power 1; set the power category in the contest setup, the factor is applied to the points of each QSO). Multipliers, once regardless of band and mode: the 33 New Mexico counties for stations outside New Mexico; counties, US states, Canadian provinces and DXCC entities for New Mexico stations. Score = QSO points x multipliers. Not modelled: 5000 bonus points per county with at least 15 QSOs for New Mexico mobile stations."
+  officialUrl: "https://www.newmexicoqsoparty.org/wp/details/rules/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY, PSK]
 
 exchange:
   sent:
+    - { id: rst, type: RST, source: AUTO_RST }
     - { id: exch, type: TEXT, source: FROM_STATION }
   received:
+    - { id: rst, type: RST, required: true }
     - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NV|NH|NJ|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY|AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT|BER|CAT|CHA|CIB|COL|CUR|DEB|DON|EDD|GRA|GUA|HAR|HID|LEA|LIN|LOS|LUN|MCK|MOR|OTE|QUA|RIO|ROO|SJU|SMI|SAN|SFE|SIE|SOC|TAO|TOR|UNI|VAL)$).*" }, normalize: "alias(value, 'NF=NL;LB=NL')" }
 
 scoring:
@@ -48,7 +51,7 @@ multipliers:
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 
-cabrillo: { contestName: "NM-QSO-PARTY", sentOrder: [exch], receivedOrder: [exch] }
+cabrillo: { contestName: "NM-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
 ui:
   entryOrder: [call, exch]
-  logColumns: [time, call, band, mode, exch, points, mult]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

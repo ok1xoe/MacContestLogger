@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: arkansas-qso-party
 metadata:
   name: "Arkansas QSO Party (ARQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: qsoPoints*mult.mult1+200*mult.calls."
+  organizer: "Noise Blankers Radio Group"
+  description: "Third Saturday in May: CW, phone and digital on 160-10 m, 6 m and 2 m. Exchange: RS(T) and county (Arkansas stations), state/province (other W/VE) or DX. Arkansas stations work everybody, other stations work Arkansas stations only. QSO points: 1, or 2 for mobile, portable and rover stations. Multipliers, once over the whole contest: Arkansas counties; Arkansas stations also count the other states, Canadian provinces and one DX multiplier. Score = QSO points x multipliers + 200 bonus points per QSO with the bonus station WR5P (per band and mode). Not modelled: 200 points per county activated by a mobile, portable or rover station and the 500-point live-streaming bonus."
   officialUrl: "https://arkqp.com/arkansas-qso-party-rules"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY, PSK]

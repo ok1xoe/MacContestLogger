@@ -3,10 +3,11 @@ requires: { engine: 2 }
 id: tennessee-qso-party
 metadata:
   name: "Tennessee QSO Party (TNQP)"
-  description: "CW, SSB and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: county, state, and province for all; exchange value; DXCC country; worked station. Score: qsoPoints*(mult.mult1+mult.countries)+mult.calls*100."
-  officialUrl: "https://tnqp.org/rules"
+  organizer: "Tennessee Contest Group (TCG)"
+  description: "Sunday in early September, 10 hours (1700-0300 UTC): CW, phone (SSB, FM) and digital on all bands except the WARC bands and 60 m. Exchange: RS(T) and county (Tennessee stations), state/province or DXCC entity (other stations). Tennessee stations work everybody, other stations work Tennessee stations only. 3 points per QSO whatever the mode. Multipliers, once per band: the 95 Tennessee counties for stations outside Tennessee; counties, other US states, Canadian provinces and DXCC entities for Tennessee stations. Score = QSO points x multipliers + 100 bonus points per band and mode for a QSO with K4TCG. Not modelled: 500 bonus points per county for Tennessee mobiles and rovers with at least 10 QSOs."
+  officialUrl: "https://tnqp.org/rules/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
-modes: [CW, SSB, RTTY]
+modes: [CW, SSB, FM, RTTY]
 
 exchange:
   sent:

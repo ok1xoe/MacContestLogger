@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: idaho-qso-party
 metadata:
   name: "Idaho QSO Party (IDQP)"
-  description: "CW, SSB, FM and RTTY on 160-10 m. Exchange: exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  organizer: "Idaho QSO Party Contest Committee"
+  description: "Two 12-hour periods on a weekend in March (Saturday and Sunday): CW, phone, FM and digital on 160-10 m (no WARC bands). Exchange: county (Idaho stations), state/province (other W/VE) or DXCC prefix (DX); no signal report. Idaho stations work everybody, other stations work Idaho stations only. QSO points: phone 1, CW and digital 2, and 5 for every QSO of a QRP station (set the power category in the contest setup). Multipliers, once per mode and not per band: Idaho counties for stations outside Idaho; US states, Canadian provinces and DXCC countries for Idaho stations. Score = QSO points x multipliers. Not modelled: 500-1500 bonus points for activating a dormant county."
   officialUrl: "https://www.idahoqsoparty.org/rules.htm"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, FM, RTTY]
@@ -25,6 +26,8 @@ scoring:
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       # Phone QSO give 1 point
+      # QRP: 5 points per QSO in every mode
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 5 } }
       - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
       # CW and digital QSO give 2 points
       - { when: {}, value: { fixed: 2 } }
@@ -32,10 +35,12 @@ scoring:
 
 multipliers:
   # Counties for out-of-state stations Counties, states, and provinces for in-state stations
-  - { id: mult1, set: idaho_qso_party_areas, from: exch, scope: ONCE, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
-  - { id: mult1_v2, countsAs: mult1, set: idaho_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
+  - { id: mult1, set: idaho_qso_party_areas, from: exch, scope: PER_MODE, when: { dxccIn: [K, KH6, KL, VE], sentMatches: { field: exch, regex: "^\\w\\w$" } } }
+  - { id: mult1_v2, countsAs: mult1, set: idaho_qso_party_areas_2, from: exch, scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } }, dxccIn: [K, KH6, KL, VE], fieldMatches: { field: exch, regex: "^[A-Z]{2}$" } } }
+  # Idaho stations count Idaho once as a state, not its counties
+  - { id: home, countsAs: mult1, set: open_codes, from: exch, key: "'ID'", scope: PER_MODE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } }, dxccIn: [K], fieldMatches: { field: exch, regex: "^[A-Z]{3}$" } } }
   # DXCC multiplier for in-state stations
-  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_MODE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

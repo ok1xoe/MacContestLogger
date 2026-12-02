@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: south-dakota-qso-party
 metadata:
   name: "South Dakota QSO Party (SDQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: county for all; state and province for in-state stations; DXCC country. Score: QSO points times multipliers. Note: Bonus station points are not scored."
-  officialUrl: "https://sdqsoparty.com"
+  organizer: "Prairie Dog Amateur Radio Club (PDARC)"
+  description: "24 hours on the second full weekend of October (1800 UTC Saturday to 1800 UTC Sunday): CW, phone and digital on 160 m-70 cm (no WARC bands). Exchange: RS(T) and county (South Dakota stations), state/province or DXCC (other stations). South Dakota stations work everybody, other stations work South Dakota stations only. QSO points: CW 2, phone and digital 1. Multipliers, once over the whole contest: the South Dakota counties for stations outside South Dakota; counties, US states, Canadian provinces and DXCC countries for South Dakota stations. Score = QSO points x multipliers + 100 bonus points once for a QSO with W0OJY. Not modelled: grid-square multipliers for digital QSOs."
+  officialUrl: "https://pdarc.org/sd-qso-party"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, FM, RTTY, PSK]
 
@@ -27,10 +28,13 @@ scoring:
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       # Phone QSO give one point
-      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
-      # CW and digital QSO give two points
-      - { when: {}, value: { fixed: 2 } }
-  total: "qsoPoints * multTotal"
+      # CW QSO give two points, phone and digital one point
+      - { when: { mode: CW }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  bonuses:
+    # one-time bonus for the sponsoring club station, added after the multiplication
+    - { id: w0ojy, when: { callMatches: "^W0OJY$" }, value: { fixed: 100 }, scope: ONCE }
+  total: "qsoPoints * multTotal + bonusPoints"
 
 multipliers:
   # County multiplier for all

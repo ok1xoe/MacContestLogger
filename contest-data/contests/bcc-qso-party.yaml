@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: bcc-qso-party
 metadata:
   name: "BCC QSO Party"
-  description: "CW, SSB and RTTY on 80 m. Exchange: RST, exchange. Multipliers: shirt size; worked station. Score: qsoPoints*mult.mult1."
-  officialUrl: "https://www.bavarian-contest-club.de/en/category/bcc-qp-rules/"
+  organizer: "Bavarian Contest Club (BCC)"
+  description: "Two short 80 m parties a year, spring and autumn (about two hours each, on a Thursday evening): CW, SSB and RTTY. Exchange: RS(T) and T-shirt size (XS to 5XL; 000 when none is given). QSO points: BCC member 2, other station 1, the club station DA0BCC 5. Multiplier: each T-shirt size once per mode. Score = QSO points x multipliers. A station is worked once per mode."
+  officialUrl: "https://www.bavarian-contest-club.de/en/2023/01/bcc-qso-parties-2023-rules/"
 bands: [80m]
 modes: [CW, SSB, RTTY]
 

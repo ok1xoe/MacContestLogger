@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: solar-eclipse-qso-party
 metadata:
   name: "Solar Eclipse QSO Party"
-  description: "CW, SSB, RTTY and FT8 on 160, 80, 40, 20, 15, 10, 6 m. Exchange: RST, grid locator. Multipliers: large square. Score: QSO points times multipliers."
+  organizer: "HamSCI"
+  description: "One-off event held on 8 April 2024 (1400-2400 UTC) around the total solar eclipse: CW, SSB and digital on 160-10 m and 6 m (no WARC bands). Exchange: signal report and 4-character grid square. QSO points: SSB 1, CW and digital 2. Multipliers: each 4-character grid square once per band. Score = QSO points x multipliers. Not modelled: the bonus points for operating during the eclipse, outdoors, at a public venue, with photos or ERPD data and for spotted signals."
   officialUrl: "https://hamsci.org/node/677"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW, SSB, RTTY, FT8]

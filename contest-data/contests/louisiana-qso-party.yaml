@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: louisiana-qso-party
 metadata:
   name: "Louisiana QSO Party (LAQP)"
-  description: "CW, SSB, FM and RTTY on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: parish for all stations; state and province for in-state stations; DXCC country. Score: QSO points times multipliers."
+  organizer: "Louisiana Contest Club"
+  description: "Saturday in early April, 12 hours (1400-0200 UTC): CW, phone and digital on 160-2 m (no WARC bands). Exchange: RS(T) and parish (Louisiana stations), state/province/country (other stations). Louisiana stations work everybody, other stations work Louisiana stations only. QSO points: phone 2, CW and digital 4. Multipliers, once per band and mode: Louisiana parishes for stations outside Louisiana; parishes, other states, Canadian provinces and DXCC entities for Louisiana stations. Score = QSO points x multipliers + 100 bonus points once for a QSO with N5LCC. Not modelled: 50 points per parish activated by a rover."
   officialUrl: "https://laqp.louisianacontestclub.org/laqso-rules-htm"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY]
@@ -30,13 +31,16 @@ scoring:
       - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
       # CW/Digital QSO
       - { when: {}, value: { fixed: 4 } }
-  total: "qsoPoints * multTotal"
+  bonuses:
+    # one-time bonus for the Louisiana Contest Club station
+    - { id: n5lcc, when: { callMatches: "^N5LCC$" }, value: { fixed: 100 }, scope: ONCE }
+  total: "qsoPoints * multTotal + bonusPoints"
 
 multipliers:
   # Parish multiplier for all stations
   - { id: mult1, set: open_codes, from: exch, scope: PER_BAND_MODE, when: { fieldMatches: { field: exch, regex: ".*(?:^(ACAD|ALLE|ASCE|ASSU|AVOY|BEAU|BIEN|BOSS|CADD|CALC|CALD|CAME|CATA|CLAI|CONC|DESO|EBR|ECAR|EFEL|EVAN|FRAN|GRAN|IBER|IBVL|JACK|JEFF|JFDV|LAFA|LAFO|LASA|LINC|LIVI|MADI|MORE|NATC|ORLE|OUAC|PCP|PLAQ|RAPI|REDR|RICH|SABI|SBND|SCHL|SHEL|SJAM|SJB|SLAN|SMAR|SMT|STAM|TANG|TENS|TERR|UNIO|VERM|VERN|WASH|WBR|WCAR|WEBS|WFEL|WINN)$).*" } } }
   # State and province multiplier for in-state stations
-  - { id: mult2, set: louisiana_qso_party_areas, from: exch, scope: PER_BAND_MODE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } } }
+  - { id: mult2, set: louisiana_qso_party_areas, from: exch, scope: PER_BAND_MODE, when: { dxccIn: [K, KH6, KL, VE], not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } }, fieldMatches: { field: exch, regex: "^[A-Z]{2}$" } } }
   # DXCC multiplier for in-state stations
   - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
 

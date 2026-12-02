@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: montana-qso-party
 metadata:
   name: "Montana QSO Party (MTQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Flathead Valley Amateur Radio Club (FVARC), sponsor until 2017"
+  description: "Last published rules (2017); the sponsor's site says the party has had no sponsor since then. 24 hours on the fourth full weekend of January (0000 UTC Saturday to 0000 UTC Sunday): CW, phone (SSB, AM, FM) and digital on 160-70 cm (no WARC bands, simplex only). Exchange: RS(T) and county (Montana stations), state/province or DX (other stations). Montana stations work everybody, other stations work Montana stations only. QSO points: SSB 1, CW and digital 2. Multipliers, once per mode and not per band: the 56 Montana counties for stations outside Montana; US states (DC counts as MD) and Canadian provinces for Montana stations (DX counts for points only). Score = QSO points x multipliers x power multiplier (high power over 150 W 1, low power 2, QRP 3); set the power category in the contest setup."
   officialUrl: "http://www.fvarc.org/sites/default/files/library/2017%20MT%20QSO%20Party%20Rules_0.pdf"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, FM, RTTY, PSK]
@@ -30,6 +31,7 @@ scoring:
       - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
       # CW and digital QSO are 2 points
       - { when: {}, value: { fixed: 2 } }
+  powerFactor: { HIGH: 1, LOW: 2, QRP: 3 }
   total: "qsoPoints * multTotal"
 
 multipliers:

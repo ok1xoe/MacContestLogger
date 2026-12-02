@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ontario-qso-party
 metadata:
   name: "Ontario QSO Party (OQP)"
-  description: "CW, SSB and FM on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all; US states and Canadian province for in-state stations; DXCC country. Score: QSO points times multipliers. Note: Slashed exchanges are not supported for logging, only transmission. Log twice when working a county line station."
+  organizer: "Contest Club Ontario (CCO)"
+  description: "Third full weekend of April (two periods: Saturday evening and Sunday daytime): CW, SSB and FM on 160-2 m (no WARC bands). Exchange: RS(T) and county (Ontario stations), province/state or DXCC (other stations). Ontario stations work everybody, other stations work Ontario stations only. 2 points per QSO whatever the mode, 10 points for the bonus stations VA3CCO, VE3CCO, VE3ODX, VA3RAC and VE3RHQ. Multipliers, once per band: the Ontario counties for stations outside Ontario; counties, Canadian provinces, US states and DXCC countries for Ontario stations. Score = QSO points x multipliers. Not modelled: 300 bonus points per Ontario multiplier area activated by a mobile or rover station."
   officialUrl: "http://www.va3cco.com/oqp/rules.htm"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM]

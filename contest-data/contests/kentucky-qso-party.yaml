@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: kentucky-qso-party
 metadata:
   name: "Kentucky QSO Party (KYQP)"
-  description: "CW, SSB and RTTY on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all stations; state and province for in-state stations; worked station. Score: qsoPoints*(mult.mult1+mult.mult2)+mult.calls*100."
+  organizer: "Kentucky QSO Party committee"
+  description: "Saturday in early June, 12 hours (the sponsor's current page is a draft of the 2027 rules): CW and phone (SSB, FM) on 80-2 m. Exchange: RS(T) and county (Kentucky stations), state/province (other W/VE) or DX. Kentucky stations work everybody, other stations work Kentucky stations only. QSO points: CW 2, phone 1, times the power multiplier (high power over 100 W 1, low power 2, QRP 3; set the power category in the contest setup, the factor is applied to the points of each QSO). Multipliers: Kentucky counties; Kentucky stations also count states and provinces. Score = QSO points x multipliers + 100 bonus points per band and mode for a QSO with the bonus station K4KCG."
   officialUrl: "https://kyqsoparty.org/rules"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, RTTY]
@@ -26,9 +27,13 @@ scoring:
       # Non-US and out-of-state stations are invalid for out-of-state stations
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
-      # Phone
-      - { when: { mode: SSB }, value: { fixed: 1 } }
-      # CW and digital modes
+      # Power multiplier of the rules (high x1, low x2, QRP x3) folded into the points of each QSO, so that the
+      # bonus of the bonus station is not multiplied
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 3 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, value: { fixed: 6 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" }, anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, value: { fixed: 4 } }
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
       - { when: {}, value: { fixed: 2 } }
   total: "qsoPoints*(mult.mult1+mult.mult2)+mult.calls*100"
 

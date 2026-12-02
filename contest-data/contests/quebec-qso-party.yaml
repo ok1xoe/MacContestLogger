@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: quebec-qso-party
 metadata:
   name: "Quebec QSO Party (QCQP)"
-  description: "CW, SSB and FM on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Club Radio Amateur de l'Outaouais (CRAO)"
+  description: "Sunday in April, 11 hours (1300-2400 UTC): CW and phone (SSB, FM) on 80-2 m (no WARC bands). Exchange: RS(T) and administrative region code (Quebec stations), province/state or DX (other stations). Quebec stations work everybody, other stations work Quebec stations only. QSO points: phone 1, CW 2. Multipliers, once per band: the Quebec administrative regions; Quebec stations also count Canadian provinces and territories, US states and one DX entity. Score = QSO points x multipliers. Not modelled: 300 bonus points per region activated by a mobile or rover station."
   officialUrl: "https://quebecqsoparty.org/rules-quebec-qso-party/"
-bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
+bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM]
 
 exchange:

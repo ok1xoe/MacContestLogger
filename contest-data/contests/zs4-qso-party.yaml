@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: zs4-qso-party
 metadata:
   name: "ZS4 QSO Party"
-  description: "CW and SSB on 40 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "Sasolburg Amateur Radio Club (ZS4SRK)"
+  description: "One-hour party on 40 m on the second Sunday of April (14:00-15:00 UTC), CW and SSB. Exchange: RS(T) and provincial or country abbreviation. QSO points: every CW contact 5; for SSB a ZS4 station scores 1 for a QSO with another ZS4 station and 2 for a QSO with other ZS call areas or Southern African countries, other stations score 2 for a QSO with ZS4 and 1 for any other; each ZS4 club station (ZS4BFN, ZS4B, ZS4WRC, ZS4SRK) is worth 5 points. A station may be worked once on SSB and once on CW. No multipliers; score = sum of the QSO points."
   officialUrl: "https://mysarl.org.za/contest-resources/"
 bands: [40m]
 modes: [CW, SSB]
@@ -21,6 +22,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
+      - { when: { mode: CW }, value: { fixed: 5 } }
       # QSO with bonus station is 5 points
       - { when: { callMatches: ".*(?:^(ZS4BFN|ZS4B|ZS4WRC|ZS4SRK)).*" }, value: { fixed: 5 } }
       # ZS4 to ZS4 is 1 point
