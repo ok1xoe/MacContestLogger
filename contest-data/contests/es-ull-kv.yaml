@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: es-ull-kv
 metadata:
   name: "ES ULL-KV"
-  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, grid locator. Multipliers: large square grid bonus. Score: qsoPoints+mult.mult1*500."
+  organizer: "Estonian Radio Amateurs Union (ERAU)"
+  description: "Estonian VHF cup, a monthly stage together with the Nordic Activity Contest (start at 2000 local time, 4 hours): 144 MHz first Tuesday, 432 MHz second Tuesday, 50 MHz second Thursday, 1296 MHz third Tuesday. Exchange: RS(T) and the 6-character locator, no serial number. QSO points: 1 per km, between stations in the same locator square 3 points (6 points on 432 MHz, 9 on 1296 MHz); each big locator square worked for the first time (any band) adds 500 points. Russia and Belarus do not score."
   officialUrl: "https://erau.ee/images/Voistlustulemused/ULL_KV/eesti%20ull%20karikavoistlused_juhend.pdf"
 bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
@@ -11,7 +12,6 @@ modes: [CW, SSB, FM]
 exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
   received:
     - { id: rst, type: RST, required: true }
     - { id: grid, type: LOCATOR, required: true }
@@ -21,6 +21,10 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
+      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }
+      - { when: { distanceMatches: { field: grid, expr: "km < 0.01" }, bandIn: [23cm] }, value: { fixed: 9 } }
+      - { when: { distanceMatches: { field: grid, expr: "km < 0.01" }, bandIn: [70cm] }, value: { fixed: 6 } }
+      - { when: { distanceMatches: { field: grid, expr: "km < 0.01" } }, value: { fixed: 3 } }
       - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
   total: "qsoPoints+mult.mult1*500"
 
@@ -30,7 +34,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "ESULLKV", sentOrder: [rst, nr], receivedOrder: [rst, grid] }
+cabrillo: { contestName: "ESULLKV", sentOrder: [rst], receivedOrder: [rst, grid] }
 ui:
   entryOrder: [call, grid]
   logColumns: [time, call, band, mode, rst, grid, points, mult]

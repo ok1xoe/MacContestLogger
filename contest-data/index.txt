@@ -81,7 +81,6 @@ contests/concurso-marechal-rondon.yaml
 contests/cq-160-cw.yaml
 contests/cq-160-ssb.yaml
 contests/cq-m.yaml
-contests/cq-vojvodina.yaml
 contests/cq-wpx-cw.yaml
 contests/cq-wpx-rtty.yaml
 contests/cq-wpx-ssb.yaml

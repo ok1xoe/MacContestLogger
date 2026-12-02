@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: croatian-activity-contest
 metadata:
   name: "Croatian Activity Contest"
-  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Croatian Amateur Radio Association (HRS)"
+  description: "Monthly VHF activity contest, one band per evening (50 MHz second Thursday, 144 MHz first Tuesday, 432 MHz second Tuesday, 1.3 GHz third Tuesday; 1800-2200 UTC in winter, 1700-2100 UTC in summer). CW, SSB and FM. Exchange: RST and the 6-character locator, no serial number. 1 point per QSO; each worked 4-character locator square is a multiplier. Score = QSOs x locators."
   officialUrl: "https://www.hrvhf.net/index.php/cac-hrvatski-aktiviti-contest"
 bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
@@ -11,7 +12,6 @@ modes: [CW, SSB, FM]
 exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
   received:
     - { id: rst, type: RST, required: true }
     - { id: grid, type: LOCATOR, required: true }
@@ -29,9 +29,8 @@ multipliers:
   - { id: mult1, set: open_codes, from: grid, scope: ONCE, key: "left(value, 4)" }
 
 dupe: { scope: PER_BAND }
-numbering: { perBand: true }
 
-cabrillo: { contestName: "CAC", sentOrder: [rst, nr], receivedOrder: [rst, grid] }
+cabrillo: { contestName: "CAC", sentOrder: [rst], receivedOrder: [rst, grid] }
 ui:
   entryOrder: [call, grid]
   logColumns: [time, call, band, mode, rst, grid, points, mult]

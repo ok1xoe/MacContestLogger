@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: darc-yl-contest
 metadata:
   name: "DARC YL Contest"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, name, exchange. Score: QSO points, no multipliers. The fixed separator column of the rules is not written to the Cabrillo export."
-  officialUrl: "https://www.darc.de/der-club/referate/contest0/"
+  organizer: "German Amateur Radio Club (DARC), YL section"
+  description: "YL contest on International Women Day, 8 March, 1800-2100 UTC, CW and SSB on 80 and 40 m. Exchange: RST, name and YL or OM. QSO points: YL-YL 3, YL-OM 1, OM-OM 0. Each station once per band. No multipliers."
+  officialUrl: "https://www.darc.de/der-club/referate/contest01"
+period: { durationHours: 3, startTime: "1800" }
 bands: [80m, 40m]
 modes: [CW, SSB]
 
@@ -29,7 +31,7 @@ scoring:
       - { when: {}, value: { fixed: 0 } }
   total: "qsoPoints"
 
-dupe: { scope: PER_BAND_MODE }
+dupe: { scope: PER_BAND }
 
 cabrillo: { contestName: "DARC-YL", sentOrder: [rst, name], receivedOrder: [rst, name, exch] }
 ui:

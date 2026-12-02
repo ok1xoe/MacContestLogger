@@ -3,9 +3,11 @@ requires: { engine: 2 }
 id: agcw-ntc-friendship-qso-party
 metadata:
   name: "AGCW-NTC Friendship QSO Party"
-  description: "CW on 160, 80, 40, 20 m. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. The Cabrillo export does not reproduce the slash-joined sent exchange columns of the rules."
+  organizer: "AGCW-DL and NTC (Nederlandse Telegrafie Club)"
+  description: "One-hour CW QSO party held twice a year (the third Tuesday of April and October, 1900-2000 UTC) on 80 m (3540-3560 kHz) and 40 m (7020-7040 kHz), at most 25 wpm. Exchange: RST, name and NM (non-member), or AGCW/NTC membership number (both numbers for a member of both clubs). One station once per band. QSO points: non-member 2, member of one club 4, member of both clubs 8, club station of the two clubs (DL0SLW, DF0ACW, DK0AG, DL0AGC, DF0AGC, DL0DA, PF6NTC, PG6NTC, PI4NTC) 10. No multipliers."
   officialUrl: "https://www.agcw.de/funkaktivitaeten/agcw-ntc-aktivitaet"
-bands: [160m, 80m, 40m, 20m]
+period: { durationHours: 1 }
+bands: [80m, 40m]
 modes: [CW]
 
 exchange:
@@ -24,7 +26,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { callMatches: ".*(?:^(DF0ACW|DK0AG|DL0AGC|DF0AGC|DL0DA|PF6NTC|PG6NTC|PI4NTC)$).*" }, value: { fixed: 10 } }
+      - { when: { callMatches: ".*(?:^(DL0SLW|DF0ACW|DK0AG|DL0AGC|DF0AGC|DL0DA|PF6NTC|PG6NTC|PI4NTC)$).*" }, value: { fixed: 10 } }
       - { when: { allOf: [{ fieldMatches: { field: exch, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }, { fieldMatches: { field: exch2, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }] }, value: { fixed: 8 } }
       - { when: { fieldMatches: { field: exch, regex: ".*(?:^(AGCW|NTC)[1-9][0-9]*$).*" } }, value: { fixed: 4 } }
       - { when: {}, value: { fixed: 2 } }

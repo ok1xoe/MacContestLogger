@@ -2,8 +2,10 @@ schemaVersion: 1
 id: concurso-marechal-rondon
 metadata:
   name: "Concurso Marechal Rondon"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, second exchange field. Multipliers: brazilian state; exchange value. Score: qsoPoints * (mult.mult1 + 3 * mult.ro). The state RO is worth 3 multipliers."
+  organizer: "Grupo Escoteiro Marechal Rondon (PY2GMR)"
+  description: "Brazilian contest on the third full weekend of May (2100 UTC Saturday to 2100 UTC Sunday), CW and SSB on 80-10 m. Exchange: RS(T) and the state (class A, B, C), JO or YL (youth, women), CH, CL, CM or GE (class G stations), ON or OR (organisers). QSO points: 1; JO or YL 2; CH, CL, CM 3; GE 5; OR 10; ON 50. Multipliers: the Brazilian states, weight 1, weight 2 for AC, AP, BA, MA, PA, RR and TO, weight 3 for MT, MS, RO and AM. Score = QSO points x the sum of the weighted multipliers."
   officialUrl: "https://hampass.com/marechal-rondon"
+period: { startWeekday: SAT, startTime: "2100", durationHours: 24 }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -35,12 +37,13 @@ scoring:
       - { when: { fieldMatches: { field: exch2, regex: "^ON$" } }, value: { fixed: 50 } }
       # QSO with class A, B or C station is 1 point
       - { when: {}, value: { fixed: 1 } }
-  total: "qsoPoints * (mult.mult1 + 3 * mult.ro)"
+  total: "qsoPoints * (mult.mult1 + 2 * mult.indigenous + 3 * mult.telegraph)"
 
 multipliers:
-  # Brazilian state multiplier
-  - { id: mult1, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^(?!RO$).*" } } }
-  - { id: ro, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^RO$" } } }
+  # Brazilian states: weight 1; the indigenous peoples states (AC, AP, BA, MA, PA, RR, TO) weigh 2, the telegraph line states (MT, MS, RO, AM) 3
+  - { id: mult1, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^(?!(AC|AP|BA|MA|PA|RR|TO|MT|MS|RO|AM)$).*" } } }
+  - { id: indigenous, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^(AC|AP|BA|MA|PA|RR|TO)$" } } }
+  - { id: telegraph, set: brazil_states, from: exch, scope: PER_BAND, when: { dxccIn: [PY], fieldMatches: { field: exch, regex: "^(MT|MS|RO|AM)$" } } }
 
 dupe: { scope: PER_BAND_MODE }
 

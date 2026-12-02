@@ -3,7 +3,8 @@ requires: { engine: 2 }   # band 4m (MCL-224)
 id: 9a-activity-contest
 metadata:
   name: "9A Activity Contest"
-  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
+  organizer: "Croatian Amateur Radio Association (HRS)"
+  description: "Monthly VHF/microwave activity contest, 11 periods on the third Sunday of January to November, 0700-1200 UTC (the sixth period lasts to 1500 UTC). CW, SSB and FM on 6 m and up, one band at a time. Exchange: RST, a serial number that starts at 001 in every period and runs separately on each band, and the 6-character locator. A station counts once per band; 1 point per kilometre."
   officialUrl: "https://www.hrvhf.net/index.php/9a-activity-contest"
 bands: [6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
 modes: [CW, SSB, FM]

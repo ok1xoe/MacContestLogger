@@ -251,7 +251,7 @@ import Testing
         "contests/agcw-yl-cw-party.yaml", "contests/all-austrian-160m.yaml", "contests/antique-cw-activity-day.yaml",
         "contests/balkan-hf.yaml", "contests/casual-vhf-grid.yaml", "contests/casual-vhf.yaml",
         "contests/cis-dx-psk.yaml", "contests/cncw.yaml", "contests/concurso-nacional-fonia.yaml",
-        "contests/cq-we.yaml", "contests/croatian-activity-contest.yaml", "contests/darc-yl-contest.yaml",
+        "contests/cq-vojvodina.yaml", "contests/cq-we.yaml", "contests/croatian-activity-contest.yaml", "contests/darc-yl-contest.yaml",
         "contests/dl-dx-rtty.yaml", "contests/epc-psk63-qso-party.yaml", "contests/es-open-championship.yaml",
         "contests/es-ull-kv.yaml", "contests/eu-vushf-grid.yaml", "contests/eu-vushf.yaml",
         "contests/farroupilha-vhf.yaml", "contests/foc-marathon.yaml", "contests/hamcation-qso-party.yaml",

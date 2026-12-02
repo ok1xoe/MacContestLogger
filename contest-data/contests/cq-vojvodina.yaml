@@ -1,8 +1,10 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: cq-vojvodina
 metadata:
   name: "CQ Vojvodina"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Amateur Radio Union of Vojvodina"
+  description: "One-hour contest on the third Friday of October (1700-1759 UTC): CW 1700-1729 on 3510-3560 kHz, SSB 1730-1759 on 3650-3770 kHz, 80 m. Exchange: RST, a serial number that continues in the second period and the car registration mark of the area (Serbian stations) or NY (stations outside Serbia). QSO points: CW 2, SSB 1. Multipliers: the registration marks of Vojvodina, once in each period, the own mark does not count. Score = QSO points x multipliers, summed over the periods."
   officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/CQV_rules.pdf"
 period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
 bands: [80m]
@@ -16,7 +18,7 @@ exchange:
   received:
     - { id: rst, type: RST, required: true }
     - { id: nr, type: SERIAL, required: true }
-    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(AC|AL|AR|BB|BC|BE|BG|BO|BP|BT|BU|CA|CU|DE|DJ|GL|GM|IC|IN|JA|KA|KC|KG|KI|KL|KM|KO|KS|KV|KZ|LB|LE|LO|LU|NG|NI|NP|NS|NV|NY|PA|PB|PE|PG|PI|PK|PN|PO|PP|PR|PT|PZ|RA|RU|SA|SC|SD|SE|SI|SJ|SM|SO|SP|ST|SU|SV|TO|TS|TT|UB|UE|UR|VA|VB|VC|VL|VP|VR|VS|ZA|ZR)$).*" } }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(AC|AL|AR|BB|BC|BE|BG|BO|BP|BT|BU|CA|CU|DE|DJ|GL|GM|IC|IN|JA|KA|KC|KG|KI|KL|KM|KO|KS|KU|KV|KZ|LB|LE|LO|LU|NG|NI|NP|NS|NV|NY|PA|PB|PE|PG|PI|PK|PN|PO|PP|PR|PT|PZ|RA|RU|SA|SC|SD|SE|SI|SJ|SM|SO|SP|ST|SU|SV|TO|TS|TT|UB|UE|UR|VA|VB|VC|VL|VP|VR|VS|ZA|ZR)$).*" } }
 
 scoring:
   qsoPoints:
@@ -30,7 +32,7 @@ scoring:
 
 multipliers:
   # Multiplier
-  - { id: mult1, set: cq_vojvodina_areas, from: exch, scope: ONCE }
+  - { id: mult1, set: cq_vojvodina_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } } } }
 
 dupe: { scope: PER_MODE }
 

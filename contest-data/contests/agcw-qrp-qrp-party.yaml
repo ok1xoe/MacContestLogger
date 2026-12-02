@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: agcw-qrp-qrp-party
 metadata:
   name: "AGCW QRP/QRP Party"
-  description: "CW on 80, 40, 20, 15, 10 m. Exchange: RST, serial number, exchange. Multipliers: DXCC country. Score: QSO points times multipliers. The Cabrillo export does not reproduce the slash-joined sent exchange columns of the rules."
+  organizer: "AGCW-DL (Arbeitsgemeinschaft Telegrafie)"
+  description: "QRP CW party on 1 May, 1300-1900 UTC, on 80-10 m. Class A is up to 5 W, class B up to 20 W. Exchange: RST, a serial number (001 onward) and the class letter. A station counts once per band; a QSO with a class A station is 2 points, with class B 1 point, QRO stations do not count. Multipliers: each DXCC entity once per band. Score = QSO points x multipliers, summed over the bands."
   officialUrl: "https://www.agcw.de/contest/qrp-qrp/qrp-qrp-party/"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW]

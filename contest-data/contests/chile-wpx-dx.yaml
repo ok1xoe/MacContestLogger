@@ -2,7 +2,8 @@ schemaVersion: 1
 id: chile-wpx-dx
 metadata:
   name: "Chile WPX Contest (DX stations)"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, CQ zone. Multipliers: prefix; region. Score: QSO points times multipliers."
+  organizer: "Chile Contest Group"
+  description: "Chile WPX contest (DX stations). QSO points: 1 same country, 2 same continent on 20-10 m, 3 on 80-40 m, 4 other continents on 20-10 m, 5 on 80-40 m, 6 for a Chilean station. Multipliers: the Chilean prefixes (CA-CE, XQ, XR, 3G) and Chilean regions. Score = QSO points x multipliers. The Chile Contest Group page describes the scoring only; the exchange and the region multiplier are taken from the original conversion."
   officialUrl: "https://www.chilecontest.com"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]

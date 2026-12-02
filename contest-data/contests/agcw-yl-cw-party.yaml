@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: agcw-yl-cw-party
 metadata:
   name: "AGCW YL-CW Party"
-  description: "CW on 80 m. Exchange: RST, serial number, exchange, name. Multipliers: DXCC country. Score: qsoPoints+mult.countries. The Cabrillo export does not reproduce the slash-joined sent exchange columns of the rules."
+  organizer: "AGCW-DL (Arbeitsgemeinschaft Telegrafie)"
+  description: "CW party for YLs on 80 m (3520-3560 kHz), first Tuesday in March, 1900-2100 UTC. Exchange: RST, a serial number (001 onward), YL or OM and the name. QSO points: OM-YL 1, YL-YL 2, OM-OM 0. Each DXCC entity worked adds one extra point. Score = QSO points + extra points. One YL may be logged at most 3 times."
   officialUrl: "https://www.agcw.de/contest/yl-cw-party/yl-cw-party-engl"
 bands: [80m]
 modes: [CW]

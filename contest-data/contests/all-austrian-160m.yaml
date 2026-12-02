@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: all-austrian-160m
 metadata:
   name: "All Austrian 160 m Contest"
-  description: "CW on 160 m. Exchange: RST, serial number, exchange. Multipliers: austrian district code; DXCC and WAE country. Score: QSO points times multipliers."
+  organizer: "Austrian Amateur Radio Society (OeVSV)"
+  description: "CW contest on 160 m (1810-1950 kHz), third full weekend of November, Saturday 1600-2359 UTC. Exchange: RST and a serial number, Austrian stations add their district code. One point per QSO. Multipliers: each Austrian district code and each DXCC/WAE entity, once. Score = QSO points x multipliers."
   officialUrl: "https://www.oevsv.at/export/shared/.content/.galleries/Downloads_Referate/HF-Referat-Downloads/Rules_AOEC_160m.pdf"
 bands: [160m]
 modes: [CW]
