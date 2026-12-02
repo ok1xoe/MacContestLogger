@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: naqcc-cw-sprint
+metadata:
+  name: "NAQCC CW Sprint"
+  organizer: "North American QRP CW Club"
+  description: "NAQCC monthly CW sprint of two hours on 80, 40 and 20 m (160 m in the January sprint), low power. Exchange: RST + state/province/DX + NAQCC member number, a non-member sends the power instead (5W). QSO points: 2 for a member (numeric exchange), 1 for a non-member. Multipliers once per sprint: US states, Canadian provinces and countries other than W/VE. A station may be worked once per band. The key bonus (x2 with a straight key, x1.5 with a bug) is not applied."
+  officialUrl: "http://naqcc.info/sprint_rules.html"
+period: { durationHours: 2 }
+bands: [160m, 80m, 40m, 20m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: spc, type: TEXT, source: FROM_STATION }   # state / province / DX
+    - { id: nr,  type: TEXT, source: FROM_STATION }   # member number, or power (5W)
+  received:
+    - { id: rst, type: RST,  required: true }
+    - { id: spc, type: TEXT, required: true }
+    - { id: nr,  type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(nr, '^[0-9]+$')" }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # W/VE (USA incl. Alaska and Hawaii, Canada) count the state / province, everyone else the DXCC country
+  - { id: states,    set: na_areas,      from: spc,      scope: ONCE, when: { entityIn: [291, 6, 110, 1] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { not: { entityIn: [291, 6, 110, 1] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "NAQCC-SPRINT", sentOrder: [rst, spc, nr], receivedOrder: [rst, spc, nr] }
+ui:
+  entryOrder: [call, spc, nr]
+  logColumns: [time, call, band, rst, spc, nr, points, mult]

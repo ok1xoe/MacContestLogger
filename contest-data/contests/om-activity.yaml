@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: om-activity
+metadata:
+  name: "OM Activity"
+  description: "Activity of the Slovak Radio Club: RS(T) + serial number. 1 point per QSO; multiplier: the last letter of the worked call sign, per band. Total = QSOs x last letters. Each station once per band and mode."
+  officialUrl: "http://www.kv.szr.sk"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: lastchar, set: last_letters, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "OMAC", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

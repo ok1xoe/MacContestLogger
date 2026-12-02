@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: world-time-zone-challenge
+metadata:
+  name: "World Time Zone Challenge"
+  description: "Exchange: RS(T) + the time zone offset of the station (for example 0100E). 5 points per QSO; multiplier: each time zone offset once per band and mode. Total = points x offsets. Each station once per band and mode."
+  officialUrl: "https://wtzc-contest.com/rules"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: tz, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: tz, type: TEXT, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 5 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: offsets, set: wtzc_offsets, from: tz, scope: PER_BAND_MODE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "WTZC", sentOrder: [rst, tz], receivedOrder: [rst, tz] }
+ui:
+  entryOrder: [call, tz]
+  logColumns: [time, call, band, mode, rst, tz, points, mult]

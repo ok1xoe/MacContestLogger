@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: batavia-ft8-contest
+metadata:
+  name: "Batavia FT8 Contest"
+  description: "FT8 contest on HF. Exchange: 4-character grid locator. Points for a station outside Indonesia (YB): own country 0, YB station 2, other stations 1; for a YB station: own country 1, any other country 2. Multipliers per band: WPX prefixes and DXCC countries. Total = points x multipliers. Each station once per band."
+  officialUrl: "https://batavia-ft8.com/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [FT8, FT4, DIGITAL]
+
+exchange:
+  sent:
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: grid, type: LOCATOR, required: true, validation: { regex: "^[A-R]{2}[0-9]{2}$" }, estimate: grid }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { ownEntityIn: [327], ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { ownEntityIn: [327] }, value: { fixed: 2 } }
+      - { when: { entityIn: [327] }, value: { fixed: 2 } }
+      - { when: { ownDxcc: true }, value: { fixed: 0 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "BATAVIA-FT8", sentOrder: [grid], receivedOrder: [grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, grid, points, mult]

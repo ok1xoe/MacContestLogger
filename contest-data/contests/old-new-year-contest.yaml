@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: old-new-year-contest
+metadata:
+  name: "Old New Year Contest"
+  description: "Contest of the Radio magazine for the Old New Year. Exchange: RS(T) + number (age of the operator plus years of experience). Each QSO is worth the number received; the score is the sum of the numbers. Each station once per band and mode."
+  officialUrl: "https://www.qrz.ru/contest/detail/84.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: INTEGER, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: INTEGER, required: true, validation: { min: 1, max: 200 } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { expr: "nr" } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "RADIO-ONY", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points]

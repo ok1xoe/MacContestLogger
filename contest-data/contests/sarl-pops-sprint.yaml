@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: sarl-pops-sprint
+metadata:
+  name: "SARL Poor Old Pensioners Sprint"
+  organizer: "SARL"
+  description: "SSB sprint of the South African Radio League. Exchange: RS + age, a pensioner adds P (59 67P). 2 points for a QSO with a pensioner, 1 point otherwise; no multipliers. Each station once per band."
+  officialUrl: "http://www.sarl.org.za"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: age, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: age, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(age, '.*[Pp]$')" }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "POPS", sentOrder: [rst, age], receivedOrder: [rst, age] }
+ui:
+  entryOrder: [call, age]
+  logColumns: [time, call, band, rst, age, points]

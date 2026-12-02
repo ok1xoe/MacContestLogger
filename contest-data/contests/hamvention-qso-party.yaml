@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: hamvention-qso-party
+metadata:
+  name: "Hamvention QSO Party"
+  description: "Saturday of Hamvention week, 1200-2400 UTC. Exchange: RS(T) and the number of the first year you attended Hamvention. 1 point per QSO, each station once per band and mode, bonus 10 points for working W8BI. No multipliers."
+  officialUrl: "https://hamvention.org/hamvention-qso-party-saturday-may-16/"
+period: { durationHours: 12, startWeekday: SAT, startTime: "1200" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: INTEGER, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: INTEGER, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  bonuses:
+    - { id: w8bi, when: { expr: "matches(call, '^W8BI(/.*)?$')" }, value: { fixed: 10 }, scope: ONCE }
+  total: "qsoPoints + bonusPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "HAMVENTION-QP", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points]

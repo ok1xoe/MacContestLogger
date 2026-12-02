@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: 4sqrp-second-sunday-sprint
+metadata:
+  name: "4 States QRP Group Second Sunday Sprint"
+  organizer: "Four State QRP Group"
+  description: "Second Sunday of each month, 7-9 PM Central time, CW, digital and SSB on 160-10 m, QRP only (5 W, 10 W PEP on SSB). Exchange: RST + state/province/country + 4SQRP member number, a non-member sends the power instead. QSO points: 2 for a member (numeric exchange), 1 for a non-member; no multipliers, total = QSO points. A station may be worked again on another band or mode."
+  officialUrl: "http://www.4sqrp.com/SSS/sss_rules.pdf"
+period: { durationHours: 2 }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, DIGITAL]
+
+exchange:
+  sent:
+    - { id: rst, type: RST,  source: AUTO_RST }
+    - { id: spc, type: TEXT, source: FROM_STATION }   # state / province / country
+    - { id: nr,  type: TEXT, source: FROM_STATION }   # member number, or power (5W)
+  received:
+    - { id: rst, type: RST,  required: true }
+    - { id: spc, type: TEXT, required: true }
+    - { id: nr,  type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(nr, '^[0-9]+$')" }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "4SQRP", sentOrder: [rst, spc, nr], receivedOrder: [rst, spc, nr] }
+ui:
+  entryOrder: [call, spc, nr]
+  logColumns: [time, call, band, mode, rst, spc, nr, points, mult]

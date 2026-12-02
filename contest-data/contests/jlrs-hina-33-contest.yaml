@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: jlrs-hina-33-contest
+metadata:
+  name: "JLRS Hina 33 Contest"
+  description: "Contest of the Japan Last Radio Society for women operators (first Monday of March, 24 hours from 1500 UTC), CW and SSB. Exchange: RS(T); a YL station adds YL. 10 points for a QSO with a YL, 1 point otherwise; no multipliers. Each station once per band."
+  officialUrl: "http://www.jarl.com/jlrs/"
+period: { durationHours: 24, startTime: "1500" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: cls, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: cls, type: TEXT, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { expr: "matches(cls, '^YL$')" }, value: { fixed: 10 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "JLRS-HINA33", sentOrder: [rst, cls], receivedOrder: [rst, cls] }
+ui:
+  entryOrder: [call, cls]
+  logColumns: [time, call, band, mode, rst, cls, points]

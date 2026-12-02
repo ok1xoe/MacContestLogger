@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: anzac-day-contest
+metadata:
+  name: "ANZAC Day Contest"
+  description: "24-25 April, 1200-1200 UTC, HF CW and SSB. Exchange: RS(T) + serial number (the grid locator when using FT8). Points by band: 160 m 20, 80 m 10, 40 m 5, 20 m 1, 15 m 2, 10 m 3. Multiplier: each WPX prefix per band. Total = points x prefixes. Each station once per band and mode."
+  officialUrl: "https://www.cqcontest.info/anzac-day-contest"
+period: { durationHours: 24, startTime: "1200" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { bandIn: [160m] }, value: { fixed: 20 } }
+      - { when: { bandIn: [80m] }, value: { fixed: 10 } }
+      - { when: { bandIn: [40m] }, value: { fixed: 5 } }
+      - { when: { bandIn: [15m] }, value: { fixed: 2 } }
+      - { when: { bandIn: [10m] }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ANZAC-DAY", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]

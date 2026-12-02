@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: jakarta-dx-contest
+metadata:
+  name: "Jakarta DX Contest"
+  description: "SSB contest, everyone works everyone. Exchange: RS + serial number. Points: 50 for an Indonesian (YB) station, 3 for the same continent, 5 for another continent. Multipliers per band: WPX prefixes and DXCC countries. Total = points x multipliers. Each station once per band."
+  officialUrl: "https://jakartadxcontest.com/rules/rules-english/"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 3
+    rules:
+      - { when: { entityIn: [327] }, value: { fixed: 50 } }
+      - { when: { sameContinent: true }, value: { fixed: 3 } }
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "JAKARTA-CONTEST", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, rst, nr, points, mult]

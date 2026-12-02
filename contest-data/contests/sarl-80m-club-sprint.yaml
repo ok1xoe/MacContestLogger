@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: sarl-80m-club-sprint
+metadata:
+  name: "SARL 80 m Club Sprint"
+  organizer: "SARL"
+  description: "Sprint of the South African Radio League on 80 m, CW and SSB. Exchange: RS(T) + 4-character grid locator. 2 points per QSO and 2 more points for each grid square worked for the first time. Total = QSO points + 2 x grid squares. Each station once per band and mode."
+  officialUrl: "http://www.sarl.org.za"
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: grid, type: LOCATOR, required: true, validation: { regex: "^[A-R]{2}[0-9]{2}$" }, estimate: grid }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 2 }
+  total: "qsoPoints + 2 * multTotal"
+
+multipliers:
+  - { id: grids, set: grid_squares, from: grid, scope: ONCE }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "80M-CLUB-SPRINT", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
+ui:
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]
