@@ -3,10 +3,11 @@ requires: { engine: 2 }
 id: new-hampshire-qso-party
 metadata:
   name: "New Hampshire QSO Party (NHQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: county for all; state and province for in-state stations; DXCC country. Score: qsoPoints * (mult.mult1 + mult.mult2 + min(mult.countries, 10)). Only the first 10 DXCC countries count as multipliers."
+  organizer: "New Hampshire QSO Party (W1WQM)"
+  description: "New Hampshire QSO Party, third weekend of September (1600 to 0400 UTC Saturday, 1200 to 2200 UTC Sunday): CW and phone on 80-10 m without the WARC bands. Exchange: RS(T) and county (NH stations), state or province (other US and Canadian stations) or DX. QSO points: phone 1, CW 2. Stations are worked once per band and mode. Multipliers: NH counties, once per band for stations outside NH; NH stations count each NH county, state, Canadian province and up to 10 DXCC entities once. Score = QSO points x multipliers."
   officialUrl: "https://w1wqm.org/nh-qso-party/"
-bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
-modes: [CW, SSB, FM, RTTY, PSK]
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, FM]
 
 exchange:
   sent:

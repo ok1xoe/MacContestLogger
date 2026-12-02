@@ -2,19 +2,19 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: iac-vhf
 metadata:
-  name: "IAC VHF Contest"
-  description: "CW and SSB on 6m, 4m, 2m, 70cm, 23cm. Exchange: RST, name, grid locator. Multipliers: exchange value. Score: qsoPoints + 250 * mult.sq250 + 500 * mult.sq500 + 1000 * mult.sq1000. Bonus points for each new Italian grid square: 250, 500 or 1000 depending on the square."
-  officialUrl: "http://www.ari.it/en/contest-vhf-up/iac/regolamento.html"
+  name: "IAC - Italian Activity Contest (VHF and up)"
+  organizer: "ARI (Associazione Radioamatori Italiani), IAC Committee"
+  description: "Monthly activity contest on 50 MHz and above, held on weekdays in the evening (1700-2100 UTC from April to October, 1800-2200 UTC from November to March): 50 MHz on the second Thursday, 144 MHz on the first Tuesday, 432 MHz on the second Tuesday, 1296 MHz on the third Tuesday. SSB and CW. Exchange: RST and the six-character locator. Points: 1 per kilometre. Bonus for the first QSO with each Italian four-character square: 250, 500 or 1000 points by the square. Score of the band = QRB points + bonus points. The 70 MHz band and the bands from 2.3 GHz up are not offered by this definition."
+  officialUrl: "https://www.ari.it/en/contest-vhf-up/iac/regolamento.html"
 bands: [6m, 4m, 2m, 70cm, 23cm]
 modes: [CW, SSB]
 
 exchange:
   sent:
     - { id: rst, type: RST, source: AUTO_RST }
-    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
-    - { id: name, type: TEXT, required: false }
     - { id: grid, type: LOCATOR, required: true }
 
 scoring:
@@ -33,7 +33,7 @@ multipliers:
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "IAC-VHF", sentOrder: [rst, nr], receivedOrder: [rst, name, grid] }
+cabrillo: { contestName: "IAC-VHF", sentOrder: [rst, grid], receivedOrder: [rst, grid] }
 ui:
-  entryOrder: [call, name, grid]
-  logColumns: [time, call, band, mode, rst, name, grid, points, mult]
+  entryOrder: [call, grid]
+  logColumns: [time, call, band, mode, rst, grid, points, mult]

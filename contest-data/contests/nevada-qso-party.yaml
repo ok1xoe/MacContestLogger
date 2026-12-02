@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: nevada-qso-party
 metadata:
-  name: "Nevada QSO Party HF (NVQP)"
-  description: "CW, SSB, RTTY and PSK on 160-10 m. Exchange: RST, exchange. Multipliers: county for all; ARRL/RAC section for in-state stations; DXCC country. Score: QSO points times multipliers."
+  name: "Nevada QSO Party (NVQP), HF class"
+  organizer: "Sierra Nevada Amateur Radio Society"
+  description: "Nevada QSO Party, second weekend of October (0300 UTC Saturday to 2100 UTC Sunday): HF class on 160-10 m, CW, SSB and digital (the VHF class on 6 m and above is not part of this definition). Exchange: RS(T) and the Nevada county code (Nevada stations) or the ARRL/RAC section, DX for others; Nevada stations work everybody, others work Nevada stations only. QSO points: HF SSB 2, CW and digital 3. Multipliers per band: Nevada counties (17) for everybody; Nevada stations also count ARRL/RAC sections and DXCC entities. Score = QSO points x multipliers. The rules cap the DXCC entities at 20 per band, which is not modelled."
   officialUrl: "http://nvqso.com/contest-rules"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB, RTTY, PSK]
@@ -29,7 +30,7 @@ scoring:
       # Some exchanges are explicitly giving zero points according to rules
       - { when: { fieldMatches: { field: exch, regex: ".*(?:^(CA|WA|TX|FL|NJ|PA|NY|MA|ON)$).*" } }, value: { fixed: 0 } }
       # Phone QSO give one point
-      - { when: { mode: SSB }, value: { fixed: 1 } }
+      - { when: { mode: SSB }, value: { fixed: 2 } }
       # CW and Digital QSO give three points
       - { when: {}, value: { fixed: 3 } }
   total: "qsoPoints * multTotal"

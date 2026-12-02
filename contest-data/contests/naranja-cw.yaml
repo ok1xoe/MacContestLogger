@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: naranja-cw
 metadata:
   name: "Naranja CW Contest"
-  description: "CW on 80 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers. Your own call area is not excluded from the prefix area multipliers."
+  organizer: "URE Valencia"
+  description: "Spanish CW contest of URE Valencia, early June: Saturday 2000-2200 UTC on 80 m and Sunday 0800-1000 UTC on 40 m, for Spanish stations only. Exchange: RST and the old province code. QSO points: 1 per QSO and band, 10 for EA5URV and 5 for EA5RKP. A station is worked once per band. Multipliers: each province per band except the own one, each call area except the own one. Score = QSO points x multipliers. Not modelled: the two separate periods (the definition has no time limits) and the exclusion of the own call area."
   officialUrl: "https://www.urevalencia.es/trofeosYdiplomas.php?idFam=11&idTrofeo=7&idEntrada=35"
-bands: [80m]
+bands: [80m, 40m]
 modes: [CW]
 
 exchange:
@@ -28,11 +29,10 @@ scoring:
 
 multipliers:
   # Multiplier one is EA province Own province does not count
-  - { id: mult1, set: naranja_cw_areas, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, dxccIn: [EA, EA6, EA8, EA9] } }
+  - { id: mult1, set: naranja_cw_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, dxccIn: [EA, EA6, EA8, EA9] } }
   # Multiplier two is callsign district for EA and CT stations Own district does not count
   - { id: areas, set: prefix_areas, from: callsign, scope: ONCE, key: "prefixArea", when: { not: { dxccIn: [C3] } } }
   # Multiplier three is country Own country does not count
-  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { ownDxcc: false, workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND }
 

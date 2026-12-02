@@ -2,6 +2,7 @@ schemaVersion: 1
 id: popov-memorial
 metadata:
   name: "POPOV Memorial Contest"
+  organizer: "Radio magazine and Russian Contest Club (RCC)"
   description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Score: QSO points, no multipliers. A QSO scores the received number of years."
   officialUrl: "http://www.qrz.ru/contest/detail.phtml?id=236"
 bands: [80m, 40m, 20m, 15m, 10m]
