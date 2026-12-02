@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ybdxpi-ssb
 metadata:
   name: "YBDXPI SSB Contest"
-  description: "SSB on 160-10 m. Exchange: RS, serial number. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  organizer: "YBDXPI"
+  description: "SSB contest on 160-10 m without WARC bands. Exchange: RS and a serial number. Points: Indonesian stations score 1 for Indonesia, 2 DX on the same continent, 3 on another; DX stations score 0 for their own country, 2 on the same continent, 3 on another; 5 for a YBDXPI member. Multipliers: each prefix and each DXCC entity per band. A station may be worked once per band. Score = QSO points x multipliers."
   officialUrl: "https://contest.ybdxpi.net/ssb/rules/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
@@ -28,8 +29,8 @@ scoring:
       - { when: { ownDxccIn: [YB], sameContinent: true }, value: { fixed: 2 } }
       # QSO with other continent give 3 points
       - { when: { ownDxccIn: [YB], otherContinent: true }, value: { fixed: 3 } }
-      # QSO with own DXCC give 1 point
-      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # QSO with own DXCC gives 0 points (still counts for the multipliers)
+      - { when: { ownDxcc: true }, value: { fixed: 0 } }
       # QSO with same continent give 2 points
       - { when: { sameContinent: true }, value: { fixed: 2 } }
       # QSO with other continent give 3 point

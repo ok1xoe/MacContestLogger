@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: ref-160m
 metadata:
-  name: "REF 160m Contest"
-  description: "CW on 160 m. Exchange: RST, exchange, serial number. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  name: "REF 160 m Contest"
+  organizer: "Réseau des Émetteurs Français (REF)"
+  description: "CW contest on 160 m (1810-1850 kHz), third full weekend of November, Saturday 17:00 to Sunday 01:00 UTC. Exchange: RST plus the department number from French stations, RST plus a serial number from all others. 3 points per QSO. Multipliers: each French department and each DXCC entity, once. Score = QSO points x multipliers."
   officialUrl: "https://concours.r-e-f.org/contest/a-propos/ref-160m-contest"
 bands: [160m]
 modes: [CW]

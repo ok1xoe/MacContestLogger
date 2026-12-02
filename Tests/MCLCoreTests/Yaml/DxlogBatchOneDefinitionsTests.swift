@@ -238,4 +238,71 @@ import Testing
         let other = try CalendarContestDefinitionsTests.log(far, "PY4ABC", [("exch", "MG")], band: "80m", mode: "CW", minute: 1, sent: "599 SP")
         #expect(Int(frp.points) == 15 && Int(other.points) == 2)
     }
+
+    /// The review of group D against the official rules (MCL-223): the NRRL HF Field Day and the PRO Digi Contest
+    /// exchange a serial number (no member code), PACCdigi dupes are per band over the digital modes, PGA-DIGI scores
+    /// Polish stations only, the VU DX contest counts DXCC for VU stations and states for the others, the YBDXPI
+    /// contest scores the own country 0 and the Yuri Gagarin Cup counts an ITU zone once per band.
+    @Test func groupDFollowsTheOfficialRules() throws {
+        func ids(_ id: String, received: Bool = false) throws -> [String] {
+            let definition = try ContestDefinitionLoader.loadFile(
+                PublishedContestDataTests.root.appendingPathComponent("contests/\(id).yaml"))
+            let list = received ? definition.exchange?.received : definition.exchange?.sent
+            return (list ?? []).compactMap { $0?.id }
+        }
+        #expect(try ids("nrrl-field-day-hf") == ["rst", "nr"])
+        #expect(try ids("nrrl-field-day-hf", received: true) == ["rst", "nr"])
+        #expect(try ids("pro-digi-contest") == ["rst", "nr"])
+
+        // PRO Digi: 1 point for the own DXCC entity, 2 for any other; the own country is no multiplier.
+        let pdc = try Self.session("pro-digi-contest", own: "OK1XOE")
+        let own = try CalendarContestDefinitionsTests.log(pdc, "OK1ABC", [("nr", "1")], band: "80m", mode: "RTTY", minute: 0, sent: "599 1")
+        let other = try CalendarContestDefinitionsTests.log(pdc, "DL1ABC", [("nr", "2")], band: "80m", mode: "RTTY", minute: 1, sent: "599 2")
+        #expect(Int(own.points) == 1 && Int(other.points) == 2)
+        #expect(SessionFixture.newMultipliers(own) == 0 && SessionFixture.newMultipliers(other) > 0)
+
+        // PGA-DIGI: only a Polish station scores.
+        let pga = try Self.session("pga-digi", own: "OK1XOE")
+        let foreign = try CalendarContestDefinitionsTests.log(pga, "DL1ABC", [("nr", "1")], band: "80m", mode: "RTTY", minute: 0, sent: "599 1 QX")
+        let polish = try CalendarContestDefinitionsTests.log(pga, "SP1ABC", [("exch", "001EL09")], band: "80m", mode: "RTTY", minute: 1, sent: "599 2 QX")
+        #expect(Int(foreign.points) == 0 && Int(polish.points) == 1)
+
+        // PACCdigi: the same station on the same band is a dupe in the other digital mode too.
+        let pacc = try Self.session("pacc-digi", own: "OK1XOE")
+        _ = try CalendarContestDefinitionsTests.log(pacc, "DL1ABC", [("nr", "1")], band: "40m", mode: "RTTY", minute: 0, sent: "599 1")
+        let ft8 = try CalendarContestDefinitionsTests.log(pacc, "DL1ABC", [("nr", "2")], band: "40m", mode: "FT8", minute: 1, sent: "599 2")
+        #expect(ft8.dupe && ft8.points == 0)
+
+        // NTC Anniversary Party: the four club calls are worth 15 points.
+        let ntc = try Self.session("ntc-anniversary-party", own: "OK1XOE")
+        let club = try CalendarContestDefinitionsTests.log(ntc, "PA05NTC", [("name", "NTC"), ("exch", "NM")], band: "80m", mode: "CW", minute: 0, sent: "599 TOM 1")
+        #expect(Int(club.points) == 15)
+
+        // VU DX: VU to VU 1 point, VU to DX and DX to VU 3 points. A VU station counts DXCC entities, others count
+        // the Indian states, each per band and mode.
+        let vuOwn = try Self.session("vu-dx", own: "VU2XYZ")
+        let vuVu = try CalendarContestDefinitionsTests.log(vuOwn, "VU3ABC", [("exch", "AP")], band: "40m", mode: "CW", minute: 0, sent: "599 KA")
+        let vuDx = try CalendarContestDefinitionsTests.log(vuOwn, "DL1ABC", [("nr", "7")], band: "40m", mode: "CW", minute: 1, sent: "599 KA")
+        #expect(Int(vuVu.points) == 1 && Int(vuDx.points) == 3)
+        #expect(SessionFixture.newMultipliers(vuDx) > 0, "a VU station counts the DXCC entity")
+        let dx = try Self.session("vu-dx", own: "OK1XOE")
+        let toVu = try CalendarContestDefinitionsTests.log(dx, "VU2ABC", [("exch", "AP")], band: "40m", mode: "CW", minute: 0, sent: "599 1")
+        let toVu2 = try CalendarContestDefinitionsTests.log(dx, "VU3ABC", [("exch", "AP")], band: "40m", mode: "SSB", minute: 1, sent: "59 2")
+        let toDx = try CalendarContestDefinitionsTests.log(dx, "DL1ABC", [("nr", "7")], band: "40m", mode: "CW", minute: 2, sent: "599 3")
+        #expect(Int(toVu.points) == 3 && SessionFixture.newMultipliers(toVu) == 1)
+        #expect(SessionFixture.newMultipliers(toVu2) == 1, "the same state counts again in another mode")
+        #expect(Int(toDx.points) == 0, "a non-VU station scores VU stations only")
+
+        // YBDXPI: a DX station scores 0 points for its own country, 2 for the same continent.
+        let yb = try Self.session("ybdxpi-ssb", own: "OK1XOE")
+        let ownCountry = try CalendarContestDefinitionsTests.log(yb, "OK1ABC", [("nr", "1")], band: "40m", mode: "SSB", minute: 0, sent: "59 1")
+        let sameContinent = try CalendarContestDefinitionsTests.log(yb, "DL1ABC", [("nr", "2")], band: "40m", mode: "SSB", minute: 1, sent: "59 2")
+        #expect(Int(ownCountry.points) == 0 && Int(sameContinent.points) == 2)
+
+        // Yuri Gagarin Cup: an ITU zone counts once per band, not again in the other mode.
+        let gc = try Self.session("yuri-gagarin-dx", own: "OK1XOE")
+        let cw = try CalendarContestDefinitionsTests.log(gc, "W1AW", [("zone", "8")], band: "20m", mode: "CW", minute: 0, sent: "599 28")
+        let ssb = try CalendarContestDefinitionsTests.log(gc, "W6ABC", [("zone", "8")], band: "20m", mode: "SSB", minute: 1, sent: "59 28")
+        #expect(SessionFixture.newMultipliers(cw) > 0 && SessionFixture.newMultipliers(ssb) == 0)
+    }
 }

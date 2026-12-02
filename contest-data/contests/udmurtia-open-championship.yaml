@@ -2,7 +2,8 @@ schemaVersion: 1
 id: udmurtia-open-championship
 metadata:
   name: "Udmurtia Open Championship"
-  description: "CW and SSB on 80, 40 m. Exchange: serial number, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "SRR regional organisation of the Udmurt Republic"
+  description: "Spring contest in 15-minute rounds (SSB 16:00-17:59, CW 18:00-19:59 UTC) on 80 and 40 m. No signal report: serial number plus the RDA code (Russian stations) or locator. 1 point per QSO, 3 for a Udmurtia station. Multipliers: each RDA and each locator once per band. Score = QSO points x multipliers."
   officialUrl: "https://www.qrz.ru/contest/detail/132.html"
 period: { durationHours: 2, sessions: { start: "1600", minutes: 15 } }
 bands: [80m, 40m]

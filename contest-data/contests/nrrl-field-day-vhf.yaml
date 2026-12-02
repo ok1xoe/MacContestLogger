@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: nrrl-field-day-vhf
 metadata:
-  name: "NRRL Field Day VHF"
-  description: "CW, SSB, FM, FT8 and FT4 on 6m, 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Multipliers: bonus for worked grids. Score: qsoPoints+(mult.mult1*500)."
+  name: "NRRL National Field Day - VHF/UHF"
+  organizer: "Norsk Radio Relæ Liga (NRRL)"
+  description: "VHF/UHF part of the Norwegian national Field Day (Saturday 13:00 to Sunday 13:00 UTC, early September) on 6 m, 2 m, 70 cm and 23 cm. Exchange: RST, serial number and locator. Points: 1 per km of distance, plus a bonus of 500 points for each grid square worked per band. Each station counts once per band."
   officialUrl: "https://nrrl.no/tema/field-day/regler-for-nasjonal-fieldday/"
 bands: [6m, 2m, 70cm, 23cm]
 modes: [CW, SSB, FM, FT8, FT4]

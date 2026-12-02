@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: ukrainian-dx-digi
 metadata:
   name: "Ukrainian DX DIGI Contest"
-  description: "PSK and DIGITAL on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC country; oblast. Score: QSO points times multipliers."
+  organizer: "Ukrainian DX Digi Contest committee"
+  description: "RTTY/PSK31 contest on 80-10 m (fourth full weekend of June, Saturday 12:00 to Sunday 12:00 UTC). Exchange: RST plus the oblast code from Ukrainian stations, RST plus a serial number from others. Points: 1 on the same continent, 3 on another, 5 for a Ukrainian station, doubled on 80 m; /MM stations score 5 but are no multiplier. Multipliers: DXCC entities and Ukrainian oblasts per band and mode. Score = QSO points x multipliers. Checked against an archived copy of the rules."
   officialUrl: "http://izmail-dx.irc.net.ua"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [PSK, DIGITAL]

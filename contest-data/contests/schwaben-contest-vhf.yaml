@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: schwaben-contest-vhf
 metadata:
-  name: "Schwaben Contest VHF"
-  description: "CW, SSB and FM on 2m, 70cm. Exchange: RST, exchange, grid locator. Score: QSO points, no multipliers."
+  name: "Schwaben Contest - VHF/UHF"
+  organizer: "Schwaben Contest (schwaben-contest.de)"
+  description: "VHF/UHF part of the Schwaben Contest on one Saturday in early January: 2 m from 12:00 and 70 cm from 14:30 UTC, SSB/CW with an FM meeting hour on 145.250 and 430.250 MHz. Exchange: RS(T), the DOK (or a serial number) and the locator. Points: 1 per QSO, 5 for a Schwaben station (DOK T or Z30), 10 for a Schwaben club or training station. No multipliers."
   officialUrl: "https://www.schwaben-contest.de/"
 bands: [2m, 70cm]
 modes: [CW, SSB, FM]

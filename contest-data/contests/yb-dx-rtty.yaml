@@ -3,7 +3,8 @@ requires: { engine: 2 }
 id: yb-dx-rtty
 metadata:
   name: "YB DX Contest RTTY"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Multipliers: prefix; DXCC country. Score: QSO points times multipliers."
+  organizer: "YB DX Contest (rtty.ybdxcontest.com)"
+  description: "Second weekend of March, 00:00 to 23:59 UTC, on 80-10 m (no WARC bands). Exchange: RST and a serial number. Points: 1 for your own country, 2 on the same continent, 3 on another continent, 10 for a YB station. Multipliers: each YB prefix and each DXCC entity per band. A station may be worked once per band. Score = QSO points x multipliers."
   officialUrl: "https://rtty.ybdxcontest.com"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]

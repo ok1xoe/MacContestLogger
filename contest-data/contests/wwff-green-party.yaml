@@ -3,10 +3,11 @@ requires: { engine: 2 }
 id: wwff-green-party
 metadata:
   name: "WWFF Green Party"
-  description: "CW, SSB and RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Score: QSO points, no multipliers."
+  organizer: "WWFF (World Wide Flora Fauna)"
+  description: "Contest on the Saturday nearest 9 June (06:00 to 05:59 UTC) on 80-10 m in CW, SSB and digital modes. Exchange: RS(T) plus a serial number from indoor stations or the WWFF reference from outdoor stations. Points: 1 for an indoor to indoor QSO, 10 for any QSO with an outdoor station. No multipliers. The same station may be worked once per band and mode."
   officialUrl: "https://wff-yo.blogspot.com/p/blog-page_3.html"
 bands: [80m, 40m, 20m, 15m, 10m]
-modes: [CW, SSB, RTTY]
+modes: [CW, SSB, RTTY, FT8, FT4]
 
 exchange:
   sent:

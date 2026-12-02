@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: ntc-anniversary-party
 metadata:
   name: "NTC Anniversary Party"
-  description: "CW on 80, 40, 20 m. Exchange: RST, name, exchange. Score: QSO points, no multipliers."
-  officialUrl: "https://www.qsl.net/ntc/anniversary.html"
+  organizer: "Nederlandse Telegrafie Club (NTC)"
+  description: "CW party on 31 January, 19:00 to 21:00 UTC, on 80, 40 and 20 m. Exchange: RST and name, plus the NTC member number or NM for non-members. Points: 15 for PF6NTC, PG6NTC, PI4NTC and PA05NTC, 9 for an NTC member outside your own country, 6 for an NTC member in your own country, 1 for any other station. A station may be worked once per band. No multipliers; the score is the sum of QSO points."
+  officialUrl: "https://www.pi4ntc.nl/ntcap/"
 bands: [80m, 40m, 20m]
 modes: [CW]
 
@@ -23,7 +24,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { callMatches: ".*(?:^(PF6NTC|PG6NTC|PI4NTC)$).*" }, value: { fixed: 15 } }
+      - { when: { callMatches: ".*(?:^(PF6NTC|PG6NTC|PI4NTC|PA05NTC)$).*" }, value: { fixed: 15 } }
       - { when: { ownDxcc: false, fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 9 } }
       - { when: { ownDxcc: true, fieldMatches: { field: exch, regex: "^[1-9][0-9]*$" } }, value: { fixed: 6 } }
       - { when: {}, value: { fixed: 1 } }

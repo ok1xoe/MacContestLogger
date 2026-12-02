@@ -2,8 +2,9 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: saratov-region-cup
 metadata:
-  name: "Saratov Region Cup"
-  description: "CW and SSB on 160, 80, 40 m. Exchange: RST, exchange. Multipliers: worked station; worked RDA is also a. Score: QSO points times multipliers."
+  name: "Saratov Oblast Cup (Volzhskie Dali)"
+  organizer: "Ministry of Sport of Saratov Oblast, SRR Saratov branch and Saratov DOSAAF radio club"
+  description: "HF cup in six 30-minute rounds on a Friday evening in May (17:00-19:59 UTC) on 160, 80 and 40 m, CW and SSB. Exchange: RST and a serial number; Saratov stations add their RDA code. 1 point per QSO. Multipliers: each new correspondent per band and each Saratov RDA per band. Score = QSO points x multipliers."
   officialUrl: "https://www.qrz.ru/contest/detail/55.html"
 period: { durationHours: 3, sessions: { start: "1700", minutes: 30 } }
 bands: [160m, 80m, 40m]
