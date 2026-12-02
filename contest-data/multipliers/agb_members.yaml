@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: agb_members
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "AGB member numbers", description: "AGB member numbers for the AGB Party contest." }
+valuesFile: agb_members.csv

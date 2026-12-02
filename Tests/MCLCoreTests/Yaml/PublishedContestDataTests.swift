@@ -160,6 +160,15 @@ import Testing
         "contests/ssb-liga.yaml",
         // the sent exchange changes with the stage: `exchange.stages` (MCL-210)
         "contests/om-snp.yaml",
+        // definitions converted for the calendar contests (MCL-216) that use a level-2 key or the worked_calls set
+        "contests/a1club-awt.yaml", "contests/agb-party.yaml", "contests/agcw-vhf-uhf.yaml",
+        "contests/darc-training.yaml", "contests/eucw-160.yaml", "contests/icwc-mst.yaml", "contests/inorc.yaml",
+        "contests/irts-hf-counties.yaml", "contests/marconi-club-qso-party-day.yaml", "contests/nccc-sprint.yaml",
+        "contests/nrau-nac-10m.yaml", "contests/ntc-qso-party.yaml", "contests/podxs-pskfest.yaml",
+        "contests/podxs-triple-play.yaml", "contests/pro-cw.yaml", "contests/rac-winter.yaml",
+        "contests/sartg-new-year-rtty.yaml", "contests/trc-digi.yaml", "contests/tuesdays-telegraphy.yaml",
+        "contests/wednesday-mini-test.yaml", "contests/weekly-rtty-test.yaml", "contests/ww-pmc.yaml",
+        "contests/yota.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

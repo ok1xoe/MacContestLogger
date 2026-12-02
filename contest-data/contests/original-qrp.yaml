@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: original-qrp
+metadata:
+  name: "Original QRP Contest"
+  description: "Original QRP Contest, CW and SSB on 80, 40 and 20 m. Exchange: RST, serial number and power class (VLP up to 1 W, QRP up to 5 W, MP up to 20 W, none above). 1 point per QSO; multiplier: DXCC countries (ARRL DXCC plus IT9), once."
+  officialUrl: "http://www.qrpcc.de/contestrules/oqrpr.html"
+bands: [80m, 40m, 20m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: exch, type: TEXT, required: false, validation: { regex: ".*(?:^(VLP|MP|QRP|)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Country multiplier. ARRL DXCC plus IT9 count. This means WAE list minus 4U1V, GM/s, IG9, JW/b and TA1.
+  - { id: countries, set: cqww_countries, from: callsign, scope: ONCE, when: { not: { dxccIn: [4U1V, "GM/s", IG9, "JW/b", TA1] } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "OQRP", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+ui:
+  entryOrder: [call, nr, exch]
+  logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

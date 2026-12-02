@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: darc-training
+metadata:
+  name: "DARC Ausbildungscontest"
+  description: "DARC Ausbildungscontest (training contest), CW and SSB on 80 and 40 m. Exchange: RST and the DOK (German stations; NM for non-members) or a serial number (others). Points: 2 for a DN or DO station, otherwise 1. Multipliers per band and mode: DXCC/WAE countries (not for German stations) and the DOK district letter."
+  officialUrl: "https://www.darc.de/der-club/referate/conteste/ausbildungscontest/english-version/"
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+stationClasses:
+  - { id: custom, when: { dxccIn: [DE, DL] } }
+  - { id: serial, when: { not: { dxccIn: [DE, DL] } } }
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, appliesWhen: { workedClass: custom } }
+    - { id: nr, type: SERIAL, required: true, appliesWhen: { workedClass: serial } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: ".*(?:^D[ON]).*" }, value: { fixed: 2 } }
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # DXCC (including WAE) Don't count for DL, /MM, or /AM
+  - { id: countries, set: cqww_countries, from: callsign, scope: PER_BAND_MODE, when: { not: { dxccIn: [DE, DL] } } }
+  # German district multiplier (first letter of DOK)
+  - { id: mult2, set: dok_districts, from: exch, scope: PER_BAND_MODE, key: "left(value, 1)", when: { dxccIn: [DE, DL], not: { fieldMatches: { field: exch, regex: "^NM$" } } } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "AUSBILDUNG", sentOrder: [rst, exch], receivedOrder: [rst, exch, nr] }
+ui:
+  entryOrder: [call, exch, nr]
+  logColumns: [time, call, band, mode, rst, exch, nr, points, mult]

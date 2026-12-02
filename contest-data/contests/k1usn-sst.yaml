@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: k1usn-sst
+metadata:
+  name: "K1USN Slow Speed Test"
+  description: "K1USN Slow Speed Test, CW on 160-10 m. Exchange: name and state/province/territory (DX for others). 1 point per QSO; multipliers per band: US states and Canadian provinces and DXCC countries."
+  officialUrl: "http://www.k1usn.com/sst_rules.html"
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^(DX|AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|ND|NE|NV|NH|NJ|NM|NY|NC|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AB|BC|LB|MB|NB|NF|NS|NT|NU|ON|PE|QC|SK|YT)$).*" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # State/province multiplier
+  - { id: mult1, set: k1usn_sst_areas, from: exch, scope: PER_BAND, when: { dxccIn: [US, CA, K, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { not: { dxccIn: [US, CA, K, VE] } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "K1USNSST", sentOrder: [name, exch], receivedOrder: [name, exch] }
+ui:
+  entryOrder: [call, name, exch]
+  logColumns: [time, call, band, mode, name, exch, points, mult]

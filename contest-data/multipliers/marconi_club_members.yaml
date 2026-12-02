@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: marconi_club_members
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata: { name: "Marconi Club members", description: "Open set: Marconi Club member numbers (MC and digits), e.g. MC900." }
+validation: { keyPattern: "^[A-Z0-9/]{1,12}$" }

@@ -1,6 +1,7 @@
 {
   "events" : [
     {
+      "definitionId" : "k1usn-sst",
       "id" : "k1usn-slow-speed-test-20261130",
       "intervals" : [
         {
@@ -17,6 +18,7 @@
       ]
     },
     {
+      "definitionId" : "icwc-mst",
       "id" : "icwc-medium-speed-test-20261130",
       "intervals" : [
         {
@@ -74,6 +76,7 @@
       ]
     },
     {
+      "definitionId" : "wwsac",
       "id" : "ww-sideband-activity-20261201",
       "intervals" : [
         {
@@ -90,6 +93,7 @@
       ]
     },
     {
+      "definitionId" : "icwc-mst",
       "id" : "icwc-medium-speed-test-20261201",
       "intervals" : [
         {
@@ -122,6 +126,7 @@
       ]
     },
     {
+      "definitionId" : "tuesdays-telegraphy",
       "id" : "tuesday-s-telegraphy-20261201",
       "intervals" : [
         {
@@ -154,6 +159,7 @@
       ]
     },
     {
+      "definitionId" : "weekly-phone-test",
       "id" : "phone-weekly-test-20261202",
       "intervals" : [
         {
@@ -173,6 +179,7 @@
       ]
     },
     {
+      "definitionId" : "a1club-awt",
       "id" : "a1club-awt-20261202",
       "intervals" : [
         {
@@ -210,6 +217,7 @@
       ]
     },
     {
+      "definitionId" : "wednesday-mini-test",
       "id" : "mini-test-40-20261202",
       "intervals" : [
         {
@@ -245,6 +253,7 @@
       ]
     },
     {
+      "definitionId" : "wednesday-mini-test",
       "id" : "mini-test-80-20261202",
       "intervals" : [
         {
@@ -337,6 +346,7 @@
       ]
     },
     {
+      "definitionId" : "nrau-nac-10m",
       "id" : "nrau-10m-activity-20261203",
       "intervals" : [
         {
@@ -400,6 +410,7 @@
       ]
     },
     {
+      "definitionId" : "weekly-rtty-test",
       "id" : "weekly-rtty-test-20261204",
       "intervals" : [
         {
@@ -435,6 +446,7 @@
       ]
     },
     {
+      "definitionId" : "nccc-sprint",
       "id" : "nccc-sprint-20261204",
       "intervals" : [
         {
@@ -451,6 +463,7 @@
       ]
     },
     {
+      "definitionId" : "k1usn-sst",
       "id" : "k1usn-slow-speed-test-20261204",
       "intervals" : [
         {
@@ -528,6 +541,7 @@
       ]
     },
     {
+      "definitionId" : "pro-cw",
       "id" : "pro-cw-20261205",
       "intervals" : [
         {
@@ -547,6 +561,7 @@
       ]
     },
     {
+      "definitionId" : "inorc",
       "id" : "inorc-20261205",
       "intervals" : [
         {
@@ -596,6 +611,7 @@
       ]
     },
     {
+      "definitionId" : "darc-training",
       "id" : "darc-cw-training-20261208",
       "intervals" : [
         {
@@ -689,6 +705,7 @@
       ]
     },
     {
+      "definitionId" : "podxs-triple-play",
       "id" : "podxs-070-club-triple-play-low-band-sprint-20261212",
       "intervals" : [
         {
@@ -705,6 +722,7 @@
       ]
     },
     {
+      "definitionId" : "trc-digi",
       "id" : "trc-digi-20261212",
       "intervals" : [
         {
@@ -741,6 +759,7 @@
       ]
     },
     {
+      "definitionId" : "ari-40-80",
       "id" : "ari-40-80-20261212",
       "intervals" : [
         {
@@ -774,6 +793,7 @@
       ]
     },
     {
+      "definitionId" : "arci-holiday-spirits",
       "id" : "qrp-arci-holiday-homebrew-sprint-20261213",
       "intervals" : [
         {
@@ -883,6 +903,7 @@
       ]
     },
     {
+      "definitionId" : "ntc-qso-party",
       "id" : "ntc-qso-party-20261217",
       "intervals" : [
         {
@@ -899,6 +920,7 @@
       ]
     },
     {
+      "definitionId" : "agb-party",
       "id" : "agb-party-20261218",
       "intervals" : [
         {
@@ -1038,6 +1060,7 @@
       ]
     },
     {
+      "definitionId" : "original-qrp",
       "id" : "original-qrp-20261226",
       "intervals" : [
         {
@@ -1071,6 +1094,7 @@
       ]
     },
     {
+      "definitionId" : "rac-winter",
       "id" : "rac-winter-20261227",
       "intervals" : [
         {
@@ -1087,6 +1111,7 @@
       ]
     },
     {
+      "definitionId" : "raem",
       "id" : "raem-20261227",
       "intervals" : [
         {
@@ -1103,6 +1128,7 @@
       ]
     },
     {
+      "definitionId" : "yota",
       "id" : "yota-20261228",
       "intervals" : [
         {
@@ -1187,6 +1213,7 @@
       ]
     },
     {
+      "definitionId" : "sartg-new-year-rtty",
       "id" : "sartg-new-year-rtty-20270101",
       "intervals" : [
         {
@@ -1223,6 +1250,7 @@
       ]
     },
     {
+      "definitionId" : "agcw-vhf-uhf",
       "id" : "agcw-vhf-uhf-20270101",
       "intervals" : [
         {
@@ -1243,6 +1271,7 @@
       ]
     },
     {
+      "definitionId" : "irts-hf-counties",
       "id" : "irts-80m-counties-20270101",
       "intervals" : [
         {
@@ -1259,6 +1288,7 @@
       ]
     },
     {
+      "definitionId" : "podxs-pskfest",
       "id" : "podxs-070-club-pskfest-20270102",
       "intervals" : [
         {
@@ -1275,6 +1305,7 @@
       ]
     },
     {
+      "definitionId" : "marconi-club-qso-party-day",
       "id" : "marconi-club-ari-loano-qso-party-day-20270102",
       "intervals" : [
         {
@@ -1310,6 +1341,7 @@
       ]
     },
     {
+      "definitionId" : "ww-pmc",
       "id" : "ww-pmc-20270102",
       "intervals" : [
         {
@@ -1382,6 +1414,7 @@
       ]
     },
     {
+      "definitionId" : "eucw-160",
       "id" : "eucw-160m-20270102",
       "intervals" : [
         {

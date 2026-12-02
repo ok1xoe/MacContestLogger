@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: eucw-160
+metadata:
+  name: "EUCW 160m CW party"
+  description: "EUCW 160 m CW party, two days (0000-2400 UTC each) on 160 m; a station may be worked once per day. Exchange: RST, name, CW club abbreviation (NM for non-members) and the club membership number. Points: official club stations 10, own country 1, same continent 2, other continent 5. Multiplier: CW club, once."
+  officialUrl: "https://www.uft.net/activites-et-concours/concours-eucw-uft-on5me/"
+period: { sessions: { start: "0000", minutes: 1440 } }
+bands: [160m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: name, type: TEXT, source: FROM_STATION }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: name, type: TEXT, required: true }
+    - { id: exch, type: TEXT, required: true }
+    - { id: nr, type: SERIAL, required: false }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # Official stations are 10 points
+      - { when: { callMatches: ".*(?:^(DA0HSC|DF0ACW|DF0AGC|DK0AG|DK0HSC|DK0RTC|DL0CWG|DL0CWW|DL0DA|DL0HSC|DL0RTC|DL0XX|DL0YL|EA3HCC|F8UFT|EM0RSE|G4FOC|GX0IPX|HB9HC|MX5IPX|ON5CF)$).*" }, value: { fixed: 10 } }
+      # Same DXCC is 1 point
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      # Same continent is 2 points
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      # Different continent is 5 points
+      - { when: {}, value: { fixed: 5 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier
+  - { id: mult1, set: eucw_clubs, from: exch, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "EUCW-160", sentOrder: [rst, name, exch], receivedOrder: [rst, name, exch, nr] }
+ui:
+  entryOrder: [call, name, exch, nr]
+  logColumns: [time, call, band, mode, rst, name, exch, nr, points, mult]

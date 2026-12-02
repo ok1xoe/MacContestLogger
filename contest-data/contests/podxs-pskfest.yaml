@@ -1,0 +1,37 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: podxs-pskfest
+metadata:
+  name: "PODXS PSKFest"
+  description: "PODXS 070 Club PSKFest, PSK on 80-10 m. Sent: RST and serial number; the received exchange is the state or province (DX for others). 1 point per QSO; multipliers per band: US states and Canadian provinces, DXCC countries."
+  officialUrl: "http://www.podxs070.com/o7o-club-sponsored-contests/pskfest"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [PSK]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: exch, type: TEXT, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: {}, value: { fixed: 1 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # State/province multiplier
+  - { id: mult1, set: podxs_areas, from: exch, scope: PER_BAND, when: { dxccIn: [US, CA, K, KH6, KL, VE] } }
+  # DXCC multiplier
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "PODXS-PSK", sentOrder: [rst, nr], receivedOrder: [exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, exch, points, mult]

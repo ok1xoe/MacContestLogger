@@ -1,0 +1,49 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: yota
+metadata:
+  name: "YOTA Contest"
+  description: "YOTA Contest, CW and SSB on 80-10 m. Exchange: RST and age. Points: age 5-11 13, 12-16 12, 17-21 11, 22-25 10, older: other continent 2, same continent 1. Multiplier: ages per band."
+  officialUrl: "https://www.ham-yota.com/contest"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]+$" }, normalize: "pad(value, 2)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # 5-11 years is 13 points
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^(0?[56789]|1[01])$).*" } }, value: { fixed: 13 } }
+      # 12-16 years is 12 points
+      - { when: { fieldMatches: { field: exch, regex: "^1[23456]$" } }, value: { fixed: 12 } }
+      # 17-21 years is 11 points
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^(1[789]|2[01])$).*" } }, value: { fixed: 11 } }
+      # 22-25 years is 10 points
+      - { when: { fieldMatches: { field: exch, regex: "^2[2345]$" } }, value: { fixed: 10 } }
+      # Above 25 and other continent is 2 points
+      - { when: { otherContinent: true }, value: { fixed: 2 } }
+      # Above 25 and same continent is 1 point
+      - { when: { sameContinent: true }, value: { fixed: 1 } }
+  total: "qsoPoints*mult.mult1"
+
+multipliers:
+  # Age multiplier
+  - { id: mult1, set: yota_ages, from: exch, scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+operating:
+  offTime: { minimumMinutes: 60 }
+
+cabrillo: { contestName: "YOTA", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

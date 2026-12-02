@@ -1,0 +1,38 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: inorc
+metadata:
+  name: "INORC Contest"
+  description: "INORC contest, CW on 80-10 m. Exchange: RST and the naval club acronym plus member number (e.g. IN139), HM for honorary members or a serial number. Points: naval stations 10, others 1, the club station II1ZB 20. Multiplier: naval club members, once."
+  officialUrl: "https://www.inorc.it/wp/contest-i-no-r-c"
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^([0-9]+|[A-Z]+[0-9]+)$?).*" }, normalize: "pad(value, 3)" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: "^II1ZB$" }, value: { fixed: 20 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^[0-9]).*" } }, value: { fixed: 1 } }
+      - { when: {}, value: { fixed: 10 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Naval station multiplier
+  - { id: mult1, set: naval_members, from: exch, scope: ONCE, key: "value", when: { not: { fieldMatches: { field: exch, regex: ".*(?:^[0-9]).*" } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "INORC", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]
