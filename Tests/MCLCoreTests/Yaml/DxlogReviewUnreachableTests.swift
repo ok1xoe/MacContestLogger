@@ -150,7 +150,7 @@ import Testing
                                 "urh-ob-cw", "urh-ob-ssb", "urh-ob-mixed", "kt-kup-srbije", "yu-kt-maraton", "puskas-kupa-vhf",
                                 "rh-ob-cw", "rh-ob-ssb", "rh-ob-mixed", "sumadija-kup", "sl-testen", "yo-international-psk31",
                                 "arktika-cup", "polar-radioman", "spring-polar-sprint", "moscow-cup-cw", "epc-psk63-qso-party",
-                                "hamcation-qso-party", "pota-activation", "wwff-activation", "uk-bota-activation", "jota-joti"])
+                                "hamcation-qso-party", "aegean-rtty", "pota-activation", "wwff-activation", "uk-bota-activation", "jota-joti"])
     func metadataNamesTheOrganizer(id: String) throws {
         let metadata = try #require(try Round.definition(id).metadata)
         #expect(!(metadata.organizer ?? "").isEmpty, "\(id): organizer")

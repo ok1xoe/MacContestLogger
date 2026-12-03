@@ -3,7 +3,9 @@ requires: { engine: 2 }
 id: aegean-rtty
 metadata:
   name: "Aegean RTTY Contest"
-  description: "RTTY on 80, 40, 20, 15, 10 m. Exchange: RST, serial number. Score: QSO points, no multipliers. Stations in Greece with the prefix SV5, SV8 or SV9 give double points."
+  organizer: "Aegean DX Group"
+  description: "RTTY on 80, 40, 20, 15, 10 m, 24 hours from 12:00 UTC on Saturday. Exchange: RST, serial number. Points per QSO: 1 (same continent) or 2 (other continent) on 20, 15 and 10 m, 3 or 6 on 80 and 40 m; doubled when the worked station signs /QRP, tripled for stations in Greece with the prefix SV5, SV8 or SV9 (the two combine). No multipliers. Checked against the 2016 rules (archived copy; the dupe rule could not be read in it)."
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 
