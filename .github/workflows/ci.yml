@@ -12,11 +12,54 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  # Decides how much has to run: the scope of the tests (see scripts/ci-scope.sh) and the shards they are split into.
+  # Cheap Linux job; the macOS jobs below start from its answer.
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+      shards: ${{ steps.scope.outputs.shards }}
+      count: ${{ steps.scope.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # A pull request that only touches contest data, docs or the tests that check them runs just those suites on
+      # one runner; anything else, and every run on main, runs all tests split into SHARDS runners.
+      - name: Test scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Number of test shards (macOS runners) for a full run: wall time against billed macOS minutes (README).
+          SHARDS: "2"
+        run: |
+          scripts/ci-scope.sh --self-test
+          scripts/test-shard.sh --self-test
+          scope=full
+          if [ "$EVENT" = "pull_request" ]; then
+            scope=$(scripts/ci-scope.sh "$BASE_SHA")
+          fi
+          count=$SHARDS
+          if [ "$scope" = "data" ]; then count=1; fi
+          shards=$(python3 -c "import json,sys; print(json.dumps(list(range(int(sys.argv[1])))))" "$count")
+          echo "Test scope: $scope, $count shard(s)"
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: scope
     # Draft pull requests do not start the macOS run; mark the PR ready for review to run it.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    name: tests (shard ${{ matrix.shard }})
     runs-on: macos-15
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.scope.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +70,7 @@ jobs:
       - name: File times from git
         run: scripts/restore-mtimes.sh
       # Restore only: just runs on main save the cache (below), so a pull request does not add a ~400 MB entry per push.
+      # Every shard restores the same cache entry.
       - uses: actions/cache/restore@v4
         with:
           path: .build
@@ -37,26 +81,13 @@ jobs:
             build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-
             build-${{ runner.os }}-${{ runner.arch }}-xcode16-
       - name: Release version rules
+        if: matrix.shard == 0
         run: scripts/release-version.sh --self-test
-      # A pull request that only touches contest data, docs or the tests that check them runs just those suites
-      # (see scripts/ci-scope.sh); anything else, and every run on main, runs all tests. The job is the same either
-      # way, so the required check always ends with a result.
-      - name: Test scope
-        id: scope
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          scripts/ci-scope.sh --self-test
-          scope=full
-          if [ "$EVENT" = "pull_request" ]; then
-            scope=$(scripts/ci-scope.sh "$BASE_SHA")
-          fi
-          echo "Test scope: $scope"
-          echo "scope=$scope" >> "$GITHUB_OUTPUT"
       - name: Tests
         env:
-          SCOPE: ${{ steps.scope.outputs.scope }}
+          SCOPE: ${{ needs.scope.outputs.scope }}
+          COUNT: ${{ needs.scope.outputs.count }}
+          SHARD: ${{ matrix.shard }}
         run: |
           if [ "$SCOPE" = "data" ]; then
             scripts/test.sh \
@@ -64,12 +95,13 @@ jobs:
               --filter Dxlog --filter UdcDefinitions --filter CalendarContestDefinitions \
               --filter I18nMeasuredTests --filter TranslatorTests --filter ManualLanguageTests
           else
-            scripts/test.sh
+            scripts/test-shard.sh "$SHARD" "$COUNT"
           fi
       # The user guide renders from docs/ (English) and docs/cs/ (Czech) as a PDF and as one self-contained HTML file
       # each (a missing page or image fails it); the release attaches all four. A Czech page that is not translated
       # yet falls back to English with a warning (`ManualLanguageTests` turns strict once docs/cs/README.md exists).
       - name: User guide PDF and HTML
+        if: matrix.shard == 0
         run: |
           set -euo pipefail
           swift build --product mcl-manual
@@ -89,13 +121,35 @@ jobs:
       # Static accessibility audit of the views (reads sources only, starts nothing): icon and glyph controls,
       # canvases and AppKit islands carry a label, every window has the font stepper, the spoken texts are translated.
       - name: Accessibility audit
+        if: matrix.shard == 0
         run: |
           scripts/a11y-audit.py --self-test
           scripts/a11y-audit.py
-      # The build cache is written once per commit on main; pull requests restore the newest one.
+      # The build cache is written once per commit on main (by shard 0); pull requests restore the newest one.
       - name: Save build cache
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.shard == 0 && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         with:
           path: .build
           key: build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-${{ github.sha }}
+
+  # The one required check. Its name stays `test` whatever the scope or the number of shards, and it always ends
+  # with a result: green only when every shard passed (or the run is a draft pull request, which skips the macOS
+  # jobs on purpose), red when any shard failed or did not run.
+  test:
+    needs: [scope, tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All shards passed
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        run: |
+          echo "scope: $SCOPE_RESULT, tests: $TESTS_RESULT, draft: $DRAFT"
+          [ "$SCOPE_RESULT" = success ] || exit 1
+          if [ "$TESTS_RESULT" = success ]; then exit 0; fi
+          if [ "$TESTS_RESULT" = skipped ] && [ "$DRAFT" = true ]; then exit 0; fi
+          exit 1
