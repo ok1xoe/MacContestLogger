@@ -38,8 +38,34 @@ jobs:
             build-${{ runner.os }}-${{ runner.arch }}-xcode16-
       - name: Release version rules
         run: scripts/release-version.sh --self-test
+      # A pull request that only touches contest data, docs or the tests that check them runs just those suites
+      # (see scripts/ci-scope.sh); anything else, and every run on main, runs all tests. The job is the same either
+      # way, so the required check always ends with a result.
+      - name: Test scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          scripts/ci-scope.sh --self-test
+          scope=full
+          if [ "$EVENT" = "pull_request" ]; then
+            scope=$(scripts/ci-scope.sh "$BASE_SHA")
+          fi
+          echo "Test scope: $scope"
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
       - name: Tests
-        run: scripts/test.sh
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          if [ "$SCOPE" = "data" ]; then
+            scripts/test.sh \
+              --filter PublishedContestData --filter ContestDataLayout --filter ContestDataCompatibility \
+              --filter Dxlog --filter UdcDefinitions --filter CalendarContestDefinitions \
+              --filter I18nMeasuredTests --filter TranslatorTests --filter ManualLanguageTests
+          else
+            scripts/test.sh
+          fi
       # The user guide renders from docs/ (English) and docs/cs/ (Czech) as a PDF and as one self-contained HTML file
       # each (a missing page or image fails it); the release attaches all four. A Czech page that is not translated
       # yet falls back to English with a warning (`ManualLanguageTests` turns strict once docs/cs/README.md exists).

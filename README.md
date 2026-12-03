@@ -64,7 +64,12 @@ swift-testing macro plugin is not loaded automatically, and the script passes it
 Xcode the extra flag is harmless). The test suite contains parity tests that compare results with
 reference outputs of the Java version 1.1.1 (the `*-java.*` files under `Tests/MCLCoreTests/Fixtures/`).
 `scripts/a11y-audit.py` checks the accessibility rules of the views. CI runs the tests, the accessibility audit
-and the user guide build; it does not build or start the app (`scripts/quit-e2e.py` is run by hand against a bundle).
+and the user guide build. A pull request that only changes `contest-data/`, `docs/`, `README.md` or the test files
+that check that data (`PublishedContestData*`, `ContestDataLayout*`, `ContestDataCompatibility*`, `Dxlog*`,
+`UdcDefinitions*`, `CalendarContestDefinitions*`) runs only the suites that check the data, the translations and the
+guide languages; any other change (`Sources/`, `Package.swift`, `scripts/`, `.github/`, other tests, fixtures) and every
+run on `main` runs all tests (`scripts/ci-scope.sh` decides). The check is the same job either way, so it always
+ends with a result; it does not build or start the app (`scripts/quit-e2e.py` is run by hand against a bundle).
 
 ## User documentation
 
