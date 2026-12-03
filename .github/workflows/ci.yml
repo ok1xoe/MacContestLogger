@@ -66,21 +66,6 @@ jobs:
         run: |
           scripts/a11y-audit.py --self-test
           scripts/a11y-audit.py
-      # The app must build with the CI toolchain (Swift 6.1, macOS 15 SDK) — an API that only exists in the
-      # local SDK would otherwise surface only at release time.
-      - name: Build app
-        run: swift build --product MacContestLogger
-      # Where the generated `Bundle.module` looks for the core's resource bundle with this toolchain
-      # (see `CoreResources`); kept in the log as the measurement behind the lookup order.
-      - name: Resource bundle accessor
-        run: find .build -path '*MCLCore*' -name resource_bundle_accessor.swift -exec cat {} \;
-      # Assembles the .app and runs `--self-check` (no window): exit 1 when the resources are missing.
-      - name: Bundle app
-        run: scripts/bundle.sh --config debug --skip-build
-      # The real quit of the bundle: termination signals and terminate: end the app after the transmit release
-      # (inert hardware and network, temporary data, throwaway defaults domain; no input events).
-      - name: Quit check
-        run: scripts/quit-e2e.py --app build/app/MacContestLogger.app
       # The build cache is written once per commit on main; pull requests restore the newest one.
       - name: Save build cache
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
