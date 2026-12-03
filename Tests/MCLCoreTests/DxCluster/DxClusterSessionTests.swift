@@ -29,7 +29,7 @@ import Testing
         var allSelfSpots: [SelfSpot] { selfSpots.withLock { $0 } }
         var allSpots: [DxSpot] { spots.withLock { $0 } }
 
-        /// Waits for the condition; records an issue instead of hanging when it never holds (`pollLimit`).
+        /// Waits for the condition (no wall-clock bound; the suite's `ioSafetyNet` guards against a hang).
         func wait(_ condition: (Recorder) -> Bool) async throws {
             try await DxClusterSessionTests.poll("the recorded state") { condition(self) }
         }
@@ -111,16 +111,11 @@ import Testing
 
     /// The guard of every polling wait of this suite (s): the conditions hold within milliseconds; after the limit the
     /// wait records an issue and returns, so a broken condition fails the test instead of hanging it.
-    static let pollLimit: Int = 10
-
-    /// Polls `condition` every 5 ms for at most `pollLimit` seconds; `Issue.record` when it never holds.
+    /// Polls `condition` every 5 ms until it holds. There is no wall-clock bound on purpose: on a 3 vCPU runner the
+    /// test's continuations queue behind the CPU-heavy parity tests for minutes, so any bound of seconds fails a test
+    /// that is merely late; a condition that never holds is caught by the suite's `ioSafetyNet`.
     static func poll(_ what: String, _ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(pollLimit)
         while !condition() {
-            if ContinuousClock.now >= deadline {
-                Issue.record("\(what) was not reached within \(pollLimit) s")
-                return
-            }
             try await Task.sleep(nanoseconds: 5_000_000)
         }
     }

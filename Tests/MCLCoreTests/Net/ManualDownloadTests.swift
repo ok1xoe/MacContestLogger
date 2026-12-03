@@ -4,7 +4,7 @@ import Testing
 
 /// The PDF and HTML manual download (Help → „Stáhnout nejnovější PDF / HTML manuál…"): only GitHub's HTTPS hosts,
 /// redirects only to allowed hosts, a size limit and a check of the format. The fetch runs against a fake HTTP server on 127.0.0.1 only.
-@Suite struct ManualDownloadTests {
+@Suite(.ioSafetyNet) struct ManualDownloadTests {
 
     static let pdf = "%PDF-1.7\nfake manual\n%%EOF\n"
     static let html = "<!DOCTYPE html>\n<html lang=\"en\"><body>fake manual</body></html>\n"
@@ -46,10 +46,13 @@ import Testing
         { url in url.host == "127.0.0.1" && ports.contains(url.port ?? -1) }
     }
 
-    /// Generous timeouts: under the load of the whole suite on a CI runner `URLSession` can lag by minutes.
+    /// `URLSession` timeouts that never decide a result (one day): on a 3 vCPU runner the whole process can stand still
+    /// for 10 to 15 minutes behind the CPU-heavy parity tests, and a request timer of 600 s then fires before the
+    /// loopback server's answer is delivered ("The request timed out." although the server is fine). A real hang ends
+    /// at the suite's `ioSafetyNet`.
     static func fetcher(_ allow: @escaping @Sendable (URL) -> Bool, maxBytes: Int = ManualDownload.maxBytes)
         -> ManualDownloader {
-        ManualDownloader(allow: allow, maxBytes: maxBytes, requestTimeout: 600, timeout: 900)
+        ManualDownloader(allow: allow, maxBytes: maxBytes, requestTimeout: 86_400, timeout: 86_400)
     }
 
     @Test func downloadsAPdf() async throws {
