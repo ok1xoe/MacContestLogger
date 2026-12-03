@@ -22,7 +22,7 @@
   {"id": "croatian-activity-contest", "band": "6m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1", "fields": {"grid": "JO62"}, "calls": ["KH6ABC"], "points": [1], "mults": [1], "score": [1, 1, 1]},
   {"id": "darc-yl-contest", "band": "80m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 QX YL", "fields": {"exch": "YL", "name": "AB"}, "calls": ["KH6ABC"], "points": [3], "mults": [0], "score": [3, 0, 3]},
   {"id": "dl-dx-rtty", "band": "80m", "mode": "RTTY", "rs": false, "own": "OK1XOE", "sent": "599 1", "fields": {"nr": "12"}, "calls": ["KH6ABC", "VE3ABC", "OK1ABC", "DL1ABC", "G3ABC"], "points": [15, 15, 5, 13, 10], "mults": [1, 2, 1, 1, 1], "score": [58, 6, 348]},
-  {"id": "epc-psk63-qso-party", "band": "160m", "mode": "PSK", "rs": false, "own": "OK1XOE", "sent": "599 QX", "fields": {"exch": "12"}, "calls": ["KH6ABC"], "points": [1], "mults": [0], "score": [1, 0, 0]},
+  {"id": "epc-psk63-qso-party", "band": "160m", "mode": "PSK", "rs": false, "own": "OK1XOE", "sent": "599 QX", "fields": {"exch": "12"}, "calls": ["KH6ABC"], "points": [8], "mults": [1], "score": [8, 1, 8]},
   {"id": "es-open-championship", "band": "80m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1", "fields": {"nr": "12"}, "calls": ["ES1ABC", "KH6ABC"], "points": [2, 0], "mults": [1, 0], "score": [2, 1, 2]},
   {"id": "es-ull-kv", "band": "6m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1", "fields": {"grid": "JO62"}, "calls": ["KH6ABC"], "points": [262], "mults": [1], "score": [262, 1, 762]},
   {"id": "eu-vushf", "band": "6m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1 JO70", "fields": {"grid": "JO62", "nr": "12"}, "calls": ["KH6ABC"], "points": [262], "mults": [2], "score": [262, 2, 262]},

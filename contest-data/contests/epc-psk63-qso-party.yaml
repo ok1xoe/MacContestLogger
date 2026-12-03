@@ -3,7 +3,10 @@ requires: { engine: 2 }
 id: epc-psk63-qso-party
 metadata:
   name: "EPC PSK63 QSO Party"
-  description: "PSK on 160-10 m. Exchange: RST, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "European PSK Club"
+  description: "BPSK63 on 160 to 10 m, 12:00 UTC Saturday to 12:00 UTC Sunday (third full weekend of November), only between EPC members. Exchange: RST and EPC membership number (no serial numbers). Points per QSO by band and location: 160 m 1/4/8, 80 m 1/2/6, 40 and 20 m 1/2/4, 15 m 1/3/4, 10 m 1/3/5 (same country / same continent / other continent); a /MM station is worth 3 points. Multiplier: every EPC number once per band, five for a station whose call ends in EPC. Score = QSO points x multipliers. Checked against the current rules."
+  officialUrl: "https://epcqso.com/"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 
@@ -13,24 +16,37 @@ exchange:
     - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
-    - { id: exch, type: TEXT, required: true, normalize: "pad(value, 3)", validation: { regex: "^([0-9]+|EPC[0-2][0-9]{4})$" } }
+    - { id: exch, type: TEXT, required: true, normalize: "pad(value, 3)", validation: { regex: "^[0-9]+$" } }
 
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { fieldMatches: { field: exch, regex: ".*(?:^EPC).*" } }, value: { fixed: 5 } }
-      - { when: {}, value: { fixed: 1 } }
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 3 } }
+      - { when: { ownDxcc: true }, value: { fixed: 1 } }
+      - { when: { sameContinent: true, bandIn: [160m] }, value: { fixed: 4 } }
+      - { when: { otherContinent: true, bandIn: [160m] }, value: { fixed: 8 } }
+      - { when: { sameContinent: true, bandIn: [80m, 40m, 20m] }, value: { fixed: 2 } }
+      - { when: { sameContinent: true, bandIn: [15m, 10m] }, value: { fixed: 3 } }
+      - { when: { otherContinent: true, bandIn: [80m] }, value: { fixed: 6 } }
+      - { when: { otherContinent: true, bandIn: [40m, 20m, 15m] }, value: { fixed: 4 } }
+      - { when: { otherContinent: true, bandIn: [10m] }, value: { fixed: 5 } }
   total: "qsoPoints * multTotal"
 
 multipliers:
-  # Multiplier
-  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: "^EPC[0-2][0-9][0-9][0-9][0-9]$" } } }
+  # EPC number, once per band
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { not: { callMatches: ".*EPC" } } }
+  # A station whose call ends in EPC counts five multipliers instead of one
+  - { id: epc1, countsAs: mult1, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(call, '1')", when: { callMatches: ".*EPC" } }
+  - { id: epc2, countsAs: mult1, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(call, '2')", when: { callMatches: ".*EPC" } }
+  - { id: epc3, countsAs: mult1, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(call, '3')", when: { callMatches: ".*EPC" } }
+  - { id: epc4, countsAs: mult1, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(call, '4')", when: { callMatches: ".*EPC" } }
+  - { id: epc5, countsAs: mult1, set: open_codes, from: callsign, scope: PER_BAND, key: "concat(call, '5')", when: { callMatches: ".*EPC" } }
 
 dupe: { scope: PER_BAND }
 
-cabrillo: { contestName: "EPC-PSK63", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+cabrillo: { contestName: "EPC-QSO-PARTY", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
 ui:
   entryOrder: [call, exch]
   logColumns: [time, call, band, mode, rst, exch, points, mult]
