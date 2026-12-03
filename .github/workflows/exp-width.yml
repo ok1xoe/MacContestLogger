@@ -1,0 +1,33 @@
+name: exp-width
+on:
+  push:
+    branches: [ci/test-concurrency]
+jobs:
+  t:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        width: ["default", "1", "2", "3", "6"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/restore-mtimes.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build
+          key: build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-${{ github.sha }}
+          restore-keys: |
+            build-${{ runner.os }}-${{ runner.arch }}-xcode16-${{ hashFiles('Package.swift') }}-
+            build-${{ runner.os }}-${{ runner.arch }}-xcode16-
+      - name: Tests
+        env:
+          W: ${{ matrix.width }}
+        run: |
+          echo "cpus $(sysctl -n hw.ncpu)"
+          if [ "$W" != "default" ]; then export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$W; fi
+          s=$(date +%s)
+          scripts/test.sh 2>&1 | tee test.log | tail -5
+          echo "ELAPSED width=$W $(( $(date +%s) - s )) s"
