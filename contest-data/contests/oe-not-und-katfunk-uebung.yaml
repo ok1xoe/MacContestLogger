@@ -2,10 +2,11 @@ schemaVersion: 1
 requires: { engine: 2 }
 id: oe-not-und-katfunk-uebung
 metadata:
-  name: "Not- und Kat-Funk Übung"
-  description: "CW and SSB on 80, 40 m. Exchange: RST, exchange. Multipliers: Austrian district code; exchange value. Score: QSO points times multipliers."
+  name: "All Austrian Exercise AOEE 80/40 m (Not- und Katastrophenfunk Übung)"
+  organizer: "Österreichischer Versuchssenderverband (ÖVSV)"
+  description: "Austrian emergency communications exercise on 1 May (periods 0500-0800 and 1400-1700 UTC) on 80 and 40 m, CW and SSB, open to stations in Austria. Exchange: RS(T) and the district code. QSO points: 1 per QSO and period, so a station may be worked again in the second period (once per band and mode). Multipliers, per band: 1 point for each district, 1 point for each public interest organisation station, 2 points for each Austrian federal state (OE1-OE9). Score = QSO points x sum of multiplier points. Not modelled: the break between the periods (the definition runs the sessions without a gap) and the emergency power multiplier of 2 points."
   officialUrl: "https://www.oevsv.at/export/shared/.content/.galleries/Downloads_Referate/HF-Referat-Downloads/Regeln_AOEE_8040_2026.pdf"
-period: { durationHours: 12, sessions: { start: "0500", minutes: 360, resetDupes: false } }
+period: { durationHours: 12, sessions: { start: "0500", minutes: 180 } }
 bands: [80m, 40m]
 modes: [CW, SSB]
 
@@ -23,12 +24,12 @@ scoring:
     default: 0
     rules:
       - { when: { ownDxccIn: [OE], dxccIn: [OE] }, value: { fixed: 1 } }
-  total: "qsoPoints * multTotal"
+  total: "qsoPoints * (mult.mult1 + 2 * mult.areas)"
 
 multipliers:
   # Austrian disctrict code multiplier
   - { id: mult1, set: all_austrian_160m_areas, from: exch, scope: PER_BAND }
-  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea" }
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [OE] } }
 
 dupe: { scope: PER_BAND_MODE }
 

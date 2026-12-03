@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: kansas-qso-party
 metadata:
   name: "Kansas QSO Party (KSQP)"
-  description: "CW, SSB, FM and RTTY on 80, 40, 20, 15, 10, 6 m. Exchange: RST, exchange. Multipliers: county for out-of-state stations; state and province for in-state stations; worked station. Score: qsoPoints * (mult.mult1 + mult.mult2) + 100 * min(mult.calls, 1). 100 bonus points for working the bonus station KS0KS."
-  officialUrl: "https://ksqsoparty.org"
+  organizer: "Kansas QSO Party committee"
+  description: "Kansas QSO Party, last weekend of August (Saturday 1400 to Sunday 0200 UTC, Sunday 1400 to 2000 UTC): CW, phone and RTTY on 80-6 m without the WARC bands. Exchange: RS(T) and county (Kansas stations) or state, province or DX (others); stations outside Kansas work Kansas stations only. QSO points: phone 2, CW and RTTY 3. Multipliers, counted once: Kansas counties for stations outside Kansas; US states (Kansas counts with the first county), Canadian provinces and DX for Kansas stations. Score = QSO points x multipliers + 100 bonus points for working KS0KS once."
+  officialUrl: "https://ksqsoparty.org/"
 bands: [80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW, SSB, FM, RTTY]
 

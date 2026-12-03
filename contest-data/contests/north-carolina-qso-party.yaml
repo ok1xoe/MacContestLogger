@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: north-carolina-qso-party
 metadata:
   name: "North Carolina QSO Party (NCQP)"
-  description: "CW, SSB, FM and RTTY on 160-10 m. Exchange: exchange. Multipliers: state and province for in-state stations; county for all; worked station. Score: qsoPoints * (mult.mult1 + mult.mult2) + 50 * mult.calls + 200 * floor(mult.calls / 5). 50 bonus points for each of the five bonus stations and 200 more for working all five."
-  officialUrl: "http://ncqsoparty.org/rules"
-bands: [160m, 80m, 40m, 20m, 15m, 10m]
+  organizer: "North Carolina QSO Party committee"
+  description: "North Carolina QSO Party, last weekend of February (1500 to 0100 UTC): CW, phone and digital on 80-2 m without the WARC bands. Exchange: county (NC stations) or state, province or DX (others); the signal report is optional. NC stations work everybody, others work NC stations only. QSO points: phone 2, CW 3, digital 5. Multipliers, once over all bands and modes: NC counties for everybody, NC stations also US states, Canadian provinces and one for DX. Bonus after the multiplication: 50 points for each of the six special 1x1 stations N4H, N4I, N4K, N4E, N4N and N4C and 200 points more for working all six. Not modelled: the 100 point bonus per activated county of mobile and portable stations."
+  officialUrl: "https://ncqsoparty.org/rules"
+bands: [80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY]
 
 exchange:
@@ -30,7 +31,7 @@ scoring:
       - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 2 } }
       # Digital
       - { when: {}, value: { fixed: 5 } }
-  total: "qsoPoints * (mult.mult1 + mult.mult2) + 50 * mult.calls + 200 * floor(mult.calls / 5)"
+  total: "qsoPoints * (mult.mult1 + mult.mult2) + 50 * mult.calls + 200 * floor(mult.calls / 6)"
 
 multipliers:
   # State and province multiplier for in-state stations
@@ -38,7 +39,7 @@ multipliers:
   # County multiplier for all
   - { id: mult2, set: north_carolina_qso_party_areas, from: exch, scope: ONCE }
   # Bonus stations
-  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(N4D|N4U|N4K|N4E|NC4QP)$).*" } }
+  - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(N4H|N4I|N4K|N4E|N4N|N4C)$).*" } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

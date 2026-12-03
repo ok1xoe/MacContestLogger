@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: orari-dx-dx-stations
 metadata:
   name: "ORARI DX Contest (DX stations)"
-  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, exchange. Multipliers: worked station; prefix; DXCC country. Score: QSO points times multipliers. The fixed text column of the rules is not written to the Cabrillo export."
+  organizer: "ORARI (Organisasi Amatir Radio Indonesia)"
+  description: "ORARI anniversary contest for stations outside Indonesia, second Saturday of June (0000 to 2359 UTC): SSB on 80-10 m without the WARC bands. Exchange: RS and DX (Indonesian stations send ORARI). QSO points: 1 per QSO with another country, 5 for an Indonesian (YB) station. Multipliers: each world prefix per band, each YB station once, each DXCC entity per band. Score = QSO points x multipliers."
   officialUrl: "https://www.oraricontest.id/rules"
+period: { durationHours: 24, startWeekday: SAT, startTime: "0000" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 

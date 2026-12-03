@@ -156,16 +156,16 @@ import Testing
         let bonus = try Self.total(ks)
         let ksScore = try ks.score()
         #expect(bonus == Int(ksScore.qsoPoints) * Int(ksScore.multTotal - 1) + 100, "county multiplier times points, plus 100")
-        // NCQP: 50 for each bonus station, 200 more for all five.
+        // NCQP: 50 for each bonus station, 200 more for all six.
         let nc = try Self.session("north-carolina-qso-party")
-        let five = ["N4D", "N4U", "N4K", "N4E", "NC4QP"]
-        for (index, call) in five.prefix(4).enumerated() {
+        let six = ["N4H", "N4I", "N4K", "N4E", "N4N", "N4C"]
+        for (index, call) in six.prefix(5).enumerated() {
             try Self.log(nc, call, [("exch", "WAK")], minute: Int64(index), sent: "QX")
         }
-        let four = try nc.score()
-        try Self.log(nc, five[4], [("exch", "WAK")], minute: 9, sent: "QX")
+        let five = try nc.score()
+        try Self.log(nc, six[5], [("exch", "WAK")], minute: 9, sent: "QX")
         let all = try nc.score()
-        #expect(all.total - four.total >= 50 + 200, "the fifth station adds its 50 and the all-five bonus of 200")
+        #expect(all.total - five.total >= 50 + 200, "the sixth station adds its 50 and the all-six bonus of 200")
         // HamCation: 100 points for all nine special event stations, nothing for eight.
         let ham = try Self.session("hamcation-qso-party")
         let nine = ["K4H", "W4A", "K4M", "W4C", "N4A", "K4T", "W4I", "K4O", "W4N"]

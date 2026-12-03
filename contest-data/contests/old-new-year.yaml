@@ -2,8 +2,10 @@ schemaVersion: 1
 id: old-new-year
 metadata:
   name: "Old New Year Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Score: QSO points, no multipliers. A QSO scores the received number (age plus years on the air)."
+  organizer: "Radio magazine and Russian Contest Club (RCC)"
+  description: "International HF contest of the Radio magazine and the Russian Contest Club on 10 January (0500 to 0859 UTC): CW and SSB on 80-10 m without the WARC bands. Exchange: RS(T) and the sum of the operator's age and years on the air (multi-operator stations: average age plus years of the station). Each QSO scores the number received from the other station; no multipliers. A station may be worked once per band and mode. Final score = sum of QSO points."
   officialUrl: "https://www.contest.ru/old-new-year-sng-contest/"
+period: { durationHours: 4, startTime: "0500" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 

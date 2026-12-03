@@ -2,7 +2,8 @@ schemaVersion: 1
 id: rcc-cup
 metadata:
   name: "RCC Cup"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, ITU zone. Multipliers: ITU zone; RCC member. Score: QSO points times multipliers."
+  organizer: "Russian Contest Club (RCC)"
+  description: "Russian Contest Club cup, Saturday in early May (0300 to 0859 UTC): CW and SSB on 80-10 m without the WARC bands. Exchange: RS(T) and the ITU zone, RCC members send RCC and their membership number. QSO points: 3 for the own continent, 5 for another continent, 10 for an RCC member. Multipliers, per band and mode: each ITU zone and each RCC member number. Score = sum of QSO points x sum of multipliers."
   officialUrl: "https://www.contest.ru/rcc-cup-rules/"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -27,7 +28,7 @@ scoring:
 
 multipliers:
   # ITU zone multiplier
-  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND, when: { fieldMatches: { field: zone, regex: "^[0-9]{1,2}$" } } }
+  - { id: zones, set: itu_zones, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^[0-9]{1,2}$" } } }
   # RCC member multiplier
   - { id: hq, set: iaru_hq, from: zone, scope: PER_BAND_MODE, when: { fieldMatches: { field: zone, regex: "^RCC[1-9][0-9]{0,3}$" } } }
 

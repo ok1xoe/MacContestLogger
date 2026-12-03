@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: iowa-qso-party
 metadata:
   name: "Iowa QSO Party (IAQP)"
-  description: "CW, SSB, FM and RTTY on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: county for all; state/province for in-state stations. Score: QSO points times multipliers."
-  officialUrl: "http://www.w0yl.com/IAQP"
+  organizer: "Iowa QSO Party committee"
+  description: "Iowa QSO Party, Saturday in the third week of September (1400 to 0200 UTC): CW, phone and digital modes on all bands except 60, 30, 17 and 12 m. Exchange: RS(T) and county (Iowa stations), state or province (other US and Canadian stations) or DX. Iowa stations work everybody, others work Iowa stations only. QSO points: phone 1, CW and digital 2. Stations outside Iowa are worked once per band and mode, Iowa stations once per band, mode and county. Multipliers, counted once (not per band or mode): Iowa counties for everybody; Iowa stations also count each state and province, but no multiplier for DX. Score = QSO points x multipliers."
+  officialUrl: "https://w0yl.com/iaqp/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, FM, RTTY]
 
