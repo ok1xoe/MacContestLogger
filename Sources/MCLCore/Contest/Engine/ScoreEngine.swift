@@ -8,6 +8,13 @@ public protocol MultiplierCounts {
     func weightedForBinding(_ bindingId: String?, _ bandWeights: YamlOrderedMap<Int>) -> Int32
     /// Sum of distinct over **all** bindings of the tracker (even those the definition does not have).
     func totalDistinct() -> Int32
+    /// Number of distinct keys of one binding on one band (band-by-band scoring, `scoring.perBandScore`).
+    func distinctForBinding(_ bindingId: String?, band: String) -> Int32
+}
+
+extension MultiplierCounts {
+    /// A counter that does not know bands counts nothing on any band.
+    public func distinctForBinding(_ bindingId: String?, band: String) -> Int32 { 0 }
 }
 
 /// Final score from aggregates by the declarative formula `scoring.total`. Port of Java
@@ -34,9 +41,21 @@ public enum ScoreEngine {
         }
     }
 
+    /// The points and QSO count of one band (`scoring.perBandScore`), bands in order of the first QSO.
+    public struct BandTally: Equatable, Sendable {
+        public var band: String
+        public var tally: PartTally
+
+        public init(band: String, tally: PartTally = PartTally()) {
+            self.band = band
+            self.tally = tally
+        }
+    }
+
     public static func compute(_ definition: ContestDefinition, qsoPoints: Int64, bonusPoints: Int64,
                                qtcPoints: Int64, qsoCount: Int32, powerCategory: String? = nil,
                                partTallies: [PartTally] = [],
+                               bandTallies: [BandTally] = [],
                                tracker: some MultiplierCounts) throws(ExpressionError) -> ScoreState {
         var byGroup = JavaLinkedMap<Int32>()
         var weighted = false
@@ -72,13 +91,19 @@ public enum ScoreEngine {
             variables.put("mult." + (entry.key ?? "null"), .number(Double(entry.value ?? 0)))
         }
 
-        let parts: [ScoreState.PartScore] = try partScores(definition, variables, byGroup, partTallies, powerCategory)
+        var parts: [ScoreState.PartScore] = try partScores(definition, variables, byGroup, partTallies, powerCategory)
+        var bandBonus: Int64 = 0
+        if definition.scoring?.scoresPerBand == true {
+            parts = try bandScores(definition, variables, bandTallies, tracker)
+            // Bonus and QTC points belong to the whole log: the band formulas see them as 0, they are added once.
+            bandBonus = JavaMath.addLong(bonusPoints, qtcPoints)
+        }
         var total: Int64
         if parts.isEmpty {
             total = JavaMath.d2l(try Expression.eval(definition.scoring?.total, variables))
         } else {
             // A combined contest (scoring.parts): the sum of the parts, `total` is only the older versions' fallback.
-            total = parts.reduce(Int64(0)) { JavaMath.addLong($0, $1.total) }
+            total = parts.reduce(bandBonus) { JavaMath.addLong($0, $1.total) }
         }
         if let scoring = definition.scoring, scoring.powerFactor != nil {
             // N1MM PowerMult: the score times the factor of the chosen power category.
@@ -86,6 +111,36 @@ public enum ScoreEngine {
         }
         return ScoreState(qsoCount: qsoCount, qsoPoints: qsoPoints, multTotal: multTotal, multByGroup: byGroup,
                           bonusPoints: bonusPoints, qtcPoints: qtcPoints, total: total, parts: parts)
+    }
+
+    /// Band-by-band scoring: `total` over each band's own points, QSO count and multipliers (`mult.<id>` as well);
+    /// the result of a band is a `PartScore` labelled with the band.
+    private static func bandScores(_ definition: ContestDefinition, _ shared: JavaLinkedMap<ExpressionValue>,
+                                   _ tallies: [BandTally],
+                                   _ tracker: some MultiplierCounts) throws(ExpressionError) -> [ScoreState.PartScore] {
+        var out: [ScoreState.PartScore] = []
+        for entry in tallies {
+            var variables = shared
+            var mults: Int32 = 0
+            var byGroup = JavaLinkedMap<Int32>()
+            for case let binding? in definition.multipliers ?? [] {
+                let n = tracker.distinctForBinding(binding.id, band: entry.band)
+                byGroup.put(binding.id, JavaMath.addInt(byGroup[binding.id] ?? 0, n))
+                mults = JavaMath.addInt(mults, n)
+            }
+            for group in byGroup.entries {
+                variables.put("mult." + (group.key ?? "null"), .number(Double(group.value ?? 0)))
+            }
+            variables.put("qsoPoints", .number(Double(entry.tally.qsoPoints)))
+            variables.put("qsoCount", .number(Double(entry.tally.qsoCount)))
+            variables.put("multTotal", .number(Double(mults)))
+            variables.put("bonusPoints", .number(0))
+            variables.put("qtcPoints", .number(0))
+            let total = JavaMath.d2l(try Expression.eval(definition.scoring?.total, variables))
+            out.append(ScoreState.PartScore(id: entry.band, label: entry.band, qsoCount: entry.tally.qsoCount,
+                                            qsoPoints: entry.tally.qsoPoints, multTotal: mults, total: total))
+        }
+        return out
     }
 
     /// The scores of `scoring.parts`: each part's formula over its own points, QSO count and multipliers.

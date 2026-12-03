@@ -1,10 +1,10 @@
 schemaVersion: 1
-requires: { engine: 2 }   # includeOwn (MCL-209)
+requires: { engine: 2 }   # includeOwn (MCL-209), perBandScore (MCL-233)
 id: ok-vhf-activity
 metadata:
   name: "VKV Provozní aktiv (OK Activity Contest VHF-UHF-SHF)"
   organizer: "ČRK (evaluated by OK1KPA)"
-  description: "Third Sunday of every month, 0800-1100 UTC. RS(T) + serial + 6-char locator, each station once per band. Points by large-square rings: own square 2, adjacent squares 3, each further ring +1; multipliers = large squares per band; your own square (from the locator you send) always counts on every band you work and is shown in the multiplier count (v0.9.0-rc1 and rc2 do not add it); score per band = points x squares. Simplified: the ring is approximated from the distance (2 + round(km / 140)); points and squares of all bands are summed instead of per-band scores."
+  description: "Third Sunday of every month, 0800-1100 UTC. RS(T) + serial + 6-char locator, each station once per band. Points by large-square rings: own square 2, adjacent squares 3, each further ring +1; multipliers = large squares per band; your own square (from the locator you send) always counts on every band you work and is shown in the multiplier count (v0.9.0-rc1 and rc2 do not add it); score per band = points x squares, the band scores are summed (v0.9.0-rc1 and rc2 sum the points and the squares of all bands first). Simplified: the ring is approximated from the distance (2 + round(km / 140))."
   officialUrl: "https://ceskyradioklub.cz/zavody/vkv-zavody/podminky-vkv-zavodu/vkv-provozni-aktiv"
 period: { durationHours: 3, startWeekday: SUN, startTime: "0800" }
 bands: [2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm]
@@ -29,6 +29,7 @@ scoring:
       - { when: {}, value: { fixed: 2 } }
       - { when: {}, value: { perKm: { field: loc, factor: 0.0071428571, round: ROUND, min: 0 } } }
   total: "qsoPoints * multTotal"
+  perBandScore: true   # each band is scored on its own, the band results are summed (MCL-233)
 
 multipliers:
   - { id: squares, set: grid_squares, from: loc, scope: PER_BAND, includeOwn: loc }   # own square always counts (MCL-209)

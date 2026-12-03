@@ -17,8 +17,8 @@
 #   Also left out: the definitions using the condition key receivedEqualsSent (rc1 would drop every district
 #   multiplier): contests/ok-cw.yaml, contests/ok-ssb.yaml; and the one whose score needs the multiplier key
 #   includeOwn (rc1 would count one multiplier too few): contests/ssb-liga.yaml.
-#   contests/ok-vhf-activity.yaml uses includeOwn too but stays: rc1 ignores the key and scores it as before
-#   (without the own square).
+#   Also left out: contests/ok-vhf-activity.yaml (scoring.perBandScore: rc1 would multiply the sum of the points
+#   of all bands by the sum of the squares of all bands instead of scoring each band on its own).
 #   Also left out: contests/om-snp.yaml (exchange.stages: rc1 would send the stage-1 exchange all contest long).
 #   Also left out: the definitions of the calendar contests converted in MCL-216 that use a newer rule key or the
 #   worked_calls set (see rc1Incompatible in PublishedContestDataTests).
@@ -194,7 +194,6 @@ contests/ohio-qso-party.yaml
 contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
 contests/ok-qrp.yaml
-contests/ok-vhf-activity.yaml
 contests/old-new-year-contest.yaml
 contests/old-new-year.yaml
 contests/original-qrp.yaml

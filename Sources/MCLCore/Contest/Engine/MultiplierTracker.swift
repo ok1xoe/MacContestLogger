@@ -96,6 +96,22 @@ public struct MultiplierTracker: Sendable {
         return total
     }
 
+    /// Number of distinct keys of one binding on one band: the scopes whose band (the part of the scope key before the
+    /// first `|`, so `PER_BAND`, `PER_BAND_MODE` and a multiplier session) is `band`; a scope without a band
+    /// (`ONCE`, `PER_MODE`) never matches.
+    public func distinctForBinding(_ bindingId: String?, band: String) -> Int32 {
+        let wanted = Array(band.utf16)
+        var total: Int32 = 0
+        for (scope, keys) in counts[Key(bindingId)] ?? [:] {
+            let units = scope.units ?? []
+            let scopeBand = units.firstIndex(of: 0x7C).map { Array(units[..<$0]) } ?? units
+            if scopeBand == wanted {
+                total = JavaMath.addInt(total, Int32(truncatingIfNeeded: keys.count))
+            }
+        }
+        return total
+    }
+
     /// All worked keys of a binding across scopes (for the grid of non-enumerated sets),
     /// without repeats by UTF-16, sorted by UTF-16 units (`nil` first).
     public func keysForBinding(_ bindingId: String?) -> [String?] {
