@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: hamcation-qso-party
 metadata:
   name: "HamCation QSO Party"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, name, exchange, second exchange field. Multipliers: worked station. Score: qsoPoints + 100 * floor(mult.calls / 9). 100 bonus points for working all nine special event stations."
+  organizer: "Orlando Amateur Radio Club (Orlando HamCation)"
+  description: "12 hour QSO party on the Saturday of the Orlando HamCation weekend (10:00 to 22:00 EST, 15:00 to 03:00 UTC), CW and SSB on 80, 40, 20, 15, 10 m. Exchange: name, state/province/country, expected high temperature at your QTH (N for minus on CW; no RST). Points: 1 per QSO, plus 100 bonus points for working all nine 1x1 special event stations (K4H, W4A, K4M, W4C, N4A, K4T, W4I, K4O, W4N). A station may be worked once per band and mode. Checked against the 2021 rules (the only edition)."
   officialUrl: "https://www.hamcation.com/special-event-station"
+period: { durationHours: 12, startWeekday: SAT, startTime: "1500" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -12,8 +14,8 @@ exchange:
   sent:
     - { id: name, type: TEXT, source: FROM_STATION }
     - { id: exch, type: TEXT, source: FROM_STATION }
+    - { id: exch2, type: TEXT, source: FROM_STATION }
   received:
-    - { id: rst, type: RST, required: true }
     - { id: name, type: TEXT, required: true, validation: { regex: "^[A-Z]+$" } }
     - { id: exch, type: TEXT, required: true }
     - { id: exch2, type: TEXT, required: true, validation: { regex: "^[0-9N]+$" } }
@@ -32,7 +34,7 @@ multipliers:
 
 dupe: { scope: PER_BAND_MODE }
 
-cabrillo: { contestName: "HAMCATION-QSO-PARTY", sentOrder: [name, exch], receivedOrder: [rst, name, exch, exch2] }
+cabrillo: { contestName: "HAMCATION-QSO-PARTY", sentOrder: [name, exch, exch2], receivedOrder: [name, exch, exch2] }
 ui:
   entryOrder: [call, name, exch, exch2]
-  logColumns: [time, call, band, mode, rst, name, exch, exch2, points, mult]
+  logColumns: [time, call, band, mode, name, exch, exch2, points, mult]
