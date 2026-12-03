@@ -40,7 +40,10 @@ public enum BandRows {
         Row(band: .m12, label: "12", cwKHz: 24890.0, phKHz: 24940.0, rttyKHz: 24920.0, diKHz: 24915.0),
         Row(band: .m10, label: "10", cwKHz: 28000.0, phKHz: 28300.0, rttyKHz: 28080.0, diKHz: 28074.0),
         Row(band: .m6, label: "6", cwKHz: 50090.0, phKHz: 50150.0, rttyKHz: 50300.0, diKHz: 50313.0),
-        // Post-port 4 m row (IARU Region 1 band plan: CW 70.100, SSB calling 70.200, FT8 70.154); no RTTY segment.
+        // Post-port 4 m row; no RTTY segment. The RSGB 70 MHz band plan (IARU Region 1 based) puts beacons at
+        // 70.000-70.100 and narrowband CW/SSB/machine modes at 70.100-70.250, with most CW/SSB activity around
+        // 70.200: CW starts at the bottom of that segment (70.100), phone at 70.200. FT8 is conventionally on
+        // 70.154, inside the machine-mode segment (some national allocations, e.g. Italy, use other frequencies).
         Row(band: .m4, label: "4", cwKHz: 70100.0, phKHz: 70200.0, rttyKHz: nil, diKHz: 70154.0),
         Row(band: .m2, label: "2", cwKHz: 144050.0, phKHz: 144300.0, rttyKHz: 144600.0, diKHz: 144174.0),
         // Post-port Region 2 rows: 222 MHz and 902 MHz (ARRL band plan calling frequencies, FT8 on 222.065).
