@@ -145,6 +145,21 @@ import Testing
         let t = try clubOnly.score(); #expect(Int(t.total) == 2 * 5, "five multipliers: \(t)")
     }
 
+    /// UK DX BPSK63: the DXDA number 0000 of the mobile stations is no multiplier, the QSO itself still scores
+    /// (3 points with a UK station, 1 point otherwise); a real DXDA number counts once, whatever the band.
+    @Test func ukDxBpsk63ZeroDxdaIsNoMultiplier() throws {
+        let s = try Batch.session("uk-dx-bpsk63", own: "OK1XOE")
+        let mobile = try Round.log(s, "G4ABC", [("exch", "0000")], band: "20m", mode: "PSK", 0, sent: "599 1234")
+        #expect(Int(mobile.points) == 3 && SessionFixture.newMultipliers(mobile) == 0)
+        let mobileOther = try Round.log(s, "DL1ABC", [("exch", "000")], band: "40m", mode: "PSK", 1, sent: "599 1234")
+        #expect(Int(mobileOther.points) == 1 && SessionFixture.newMultipliers(mobileOther) == 0)
+        let real = try Round.log(s, "DL2ABC", [("exch", "0102")], band: "20m", mode: "PSK", 2, sent: "599 1234")
+        let otherBand = try Round.log(s, "DL3ABC", [("exch", "0102")], band: "15m", mode: "PSK", 3, sent: "599 1234")
+        #expect(SessionFixture.newMultipliers(real) == 1 && SessionFixture.newMultipliers(otherBand) == 0)
+        let score = try s.score()
+        #expect(Int(score.total) == (3 + 1 + 1 + 1) * 1, "QSO points times one multiplier: \(score)")
+    }
+
     /// The definitions checked against rules found on archived or alternative pages name an organizer.
     @Test(arguments: ["ww-argentina-dx", "urc-dx-rtty", "illinois-qso-party", "missouri-qso-party", "nrrl-mgm-weekend",
                                 "urh-ob-cw", "urh-ob-ssb", "urh-ob-mixed", "kt-kup-srbije", "yu-kt-maraton", "puskas-kupa-vhf",
