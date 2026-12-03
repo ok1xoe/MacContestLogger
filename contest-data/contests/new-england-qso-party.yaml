@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: new-england-qso-party
 metadata:
   name: "New England QSO Party (NEQP)"
@@ -22,9 +23,11 @@ exchange:
 
 # New England stations work anyone, others work New England stations only
 workable:
-  anyOf:
-    - { inState: true }
-    - { fieldMatches: { field: qth, regex: "^(CT|MA|ME|NH|RI|VT)[A-Z]{3}$" } }
+  allOf:
+    - { inPeriods: ["SAT 2000-SUN 0459", "SUN 1300-SUN 2359"] }
+    - anyOf:
+        - { inState: true }
+        - { fieldMatches: { field: qth, regex: "^(CT|MA|ME|NH|RI|VT)[A-Z]{3}$" } }
 
 scoring:
   qsoPoints:

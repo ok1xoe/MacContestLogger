@@ -6,6 +6,8 @@ metadata:
   organizer: "Sterling Park Amateur Radio Club"
   description: "Contest in March over two periods (Saturday 14:00 UTC to Sunday 04:00 UTC and Sunday 12:00-24:00 UTC), 160 m and up (no WARC bands). Virginia stations work all stations, other stations work Virginia stations only. Exchange: serial number and Virginia county or independent city (Virginia stations) or state, province or DX. QSO points: phone 1, CW and digital 2, 3 for a Virginia mobile, expedition or rover. Multipliers, counted once overall: Virginia counties and independent cities, plus states, provinces and DXCC countries for Virginia stations. Score = QSO points x multipliers; the bonus of 100 points per activated county for mobiles is not scored."
   officialUrl: "https://www.qsl.net/sterling/VA_QSO_Party/QSOParty.htm"
+# QSOs made in the break between the periods do not count
+workable: { inPeriods: ["SAT 1400-SUN 0359", "SUN 1200-SUN 2359"] }
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, FM, RTTY]
 

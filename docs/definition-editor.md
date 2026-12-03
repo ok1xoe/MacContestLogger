@@ -73,6 +73,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | a condition on the worked / my own prefix area: the main DXCC prefix, `.` and the call area digit (`SM.0`, `EA.7`, `OH0.0`) | — |
 | `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | a condition on the distance to the worked locator, and points as a formula of the distance (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
+| `when: { inPeriods: ["SAT 1600-SUN 0359", "SUN 1300-SUN 2159"] }` | a condition that holds for QSOs inside one of these UTC operating periods (weekday and `HHMM` at both ends, both minutes included, so a period ending at 04:00 is written `0359`; a period may wrap the end of the week). For a contest with a break between two periods (QSO parties, Makrothen RTTY, RSGB Low Power): put it in `workable` (`workable: { inPeriods: [ … ] }`, or in an `allOf` with the station rule) so a QSO made in the break is logged but gets no points, multipliers or bonuses, like a station that is not workable. The calendar already carries one interval per period; `period` still gives the span from the first start to the last end for the New contest dialog. Needs `requires: { engine: 2 }` | — |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | the final score is multiplied by the factor of the power category chosen in the contest setup (`HP`/`LP` work as keys too); a category not listed = ×1 | `PowerMult` |
 | a multiplier's `when: { not: { ownDxcc: true } }` | the multiplier counts only for QSOs meeting the condition — e.g. not for my own country, only for some countries (`dxccIn`) or continents | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
@@ -205,6 +206,7 @@ The published directory carries two lists of files:
   OK-OM DX CW and SSB) or `receivedEqualsSent` (OK CW, OK SSB): those versions would ignore it and apply the rule to every QSO.
   SSB liga uses a multiplier's `includeOwn`: those versions would ignore it and score one multiplier too few.
   SNP Anniversary Contest uses `exchange.stages`: those versions would send the stage-1 exchange all contest long.
+  The contests with a break between two periods that use `inPeriods` (the QSO parties, Makrothen RTTY, CNCW, URE Municipalities, RSGB Low Power) are listed only in `index-v2.txt`: those versions would score QSOs made in the break.
   VKV Provozní aktiv uses `includeOwn` too, but stays in `index.txt`: ignoring the key, those versions score it
   exactly as before the key (without the own square).
   Most of the definitions converted from DXLog.net contest files (MCL-218, MCL-221) use a newer key (a field's `normalize`,
@@ -214,7 +216,7 @@ The published directory carries two lists of files:
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
-`normalize`, the sessions' `resetDupes`, the exchange's `stages`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+`normalize`, the sessions' `resetDupes`, the exchange's `stages`, the condition `inPeriods`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of

@@ -1,11 +1,14 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: makrothen-rtty
 metadata:
   name: "Makrothen RTTY Contest"
   organizer: "PL259 Contest Group"
-  description: "Second weekend of October, three 8-hour periods: Saturday 0000-0759, Saturday 1600-2359, Sunday 0800-1559 UTC (one combined log). RTTY, 80-10 m. Exchange: 4-character grid square, no RST. Points: distance between grid centres in km rounded down, x2 on 80 m and x1.5 on 40 m; a QSO within the same grid is worth 100 points. No multipliers; each station once per band. Simplified: the off periods between the three sessions are not enforced; QSOs shorter than 100 km (between different grids) also get 100 points; the band factor is applied to the distance before rounding down."
+  description: "Second weekend of October, three 8-hour periods: Saturday 0000-0759, Saturday 1600-2359, Sunday 0800-1559 UTC (one combined log). RTTY, 80-10 m. Exchange: 4-character grid square, no RST. Points: distance between grid centres in km rounded down, x2 on 80 m and x1.5 on 40 m; a QSO within the same grid is worth 100 points. No multipliers; each station once per band. Simplified: QSOs made between the three sessions are not scored (`workable.inPeriods`); QSOs shorter than 100 km (between different grids) also get 100 points; the band factor is applied to the distance before rounding down."
   officialUrl: "https://www.pl259.org/makrothen/makrothen-rules/"
 period: { durationHours: 40, startWeekday: SAT, startTime: "0000" }
+# QSOs made in the break between the periods do not count
+workable: { inPeriods: ["SAT 0000-SAT 0759", "SAT 1600-SAT 2359", "SUN 0800-SUN 1559"] }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 

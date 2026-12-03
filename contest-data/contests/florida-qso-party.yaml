@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: florida-qso-party
 metadata:
   name: "Florida QSO Party (FQP)"
@@ -22,9 +23,11 @@ exchange:
 
 # Florida stations work everyone, others work Florida stations only
 workable:
-  anyOf:
-    - { inState: true }
-    - { fieldMatches: { field: qth, regex: "^(ALC|BAK|BAY|BRA|BRE|BRO|CAH|CHA|CIT|CLA|CLR|CLM|DAD|DES|DIX|DUV|ESC|FLG|FRA|GAD|GIL|GLA|GUL|HAM|HAR|HEN|HER|HIG|HIL|HOL|IDR|JAC|JEF|LAF|LAK|LEE|LEO|LEV|LIB|MAD|MTE|MAO|MRT|MON|NAS|OKA|OKE|ORA|OSC|PAL|PAS|PIN|POL|PUT|STJ|STL|SAN|SAR|SEM|SUM|SUW|TAY|UNI|VOL|WAK|WAL|WAG)$" } }
+  allOf:
+    - { inPeriods: ["SAT 1600-SUN 0159", "SUN 1200-SUN 2159"] }
+    - anyOf:
+        - { inState: true }
+        - { fieldMatches: { field: qth, regex: "^(ALC|BAK|BAY|BRA|BRE|BRO|CAH|CHA|CIT|CLA|CLR|CLM|DAD|DES|DIX|DUV|ESC|FLG|FRA|GAD|GIL|GLA|GUL|HAM|HAR|HEN|HER|HIG|HIL|HOL|IDR|JAC|JEF|LAF|LAK|LEE|LEO|LEV|LIB|MAD|MTE|MAO|MRT|MON|NAS|OKA|OKE|ORA|OSC|PAL|PAS|PIN|POL|PUT|STJ|STL|SAN|SAR|SEM|SUM|SUW|TAY|UNI|VOL|WAK|WAL|WAG)$" } }
 
 scoring:
   qsoPoints:
