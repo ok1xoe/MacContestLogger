@@ -17,6 +17,9 @@ exchange:
     - { id: rst, type: RST, required: true }
     - { id: exch, type: TEXT, required: true, normalize: "alias(value, 'NF=NL;LB=NL')" }
 
+# A QSO made in the break between the two periods is logged but does not count
+workable: { inPeriods: ["SAT 1400-SUN 0359", "SUN 1400-SUN 1959"] }
+
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
