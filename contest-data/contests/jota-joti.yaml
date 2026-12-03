@@ -3,6 +3,7 @@ requires: { engine: 2 }
 id: jota-joti
 metadata:
   name: "Jamboree on the Air / Jamboree on the Internet (JOTA-JOTI)"
+  organizer: "World Organization of the Scout Movement (World Scouting)"
   description: "SSB, CW, AM and FM on 160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m, 70cm. Exchange: RST, name, exchange, second exchange field. Score: QSO points, no multipliers. The fixed text column of the rules is not written to the Cabrillo export."
   officialUrl: "https://www.jotajoti.info/jota/radio-handbook"
 bands: [160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m, 2m, 70cm]
