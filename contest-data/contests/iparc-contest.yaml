@@ -28,6 +28,7 @@ scoring:
       - { when: { fieldMatches: { field: exch, regex: "^IPA$" } }, value: { fixed: 5 } }
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints * multTotal"
+  perBandScore: true   # each band is scored on its own, the band results are summed (MCL-233)
 
 multipliers:
   # DXCC multiplier

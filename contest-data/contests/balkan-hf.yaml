@@ -27,6 +27,7 @@ scoring:
       - { when: { callMatches: ".*(?:/QRP$).*" }, value: { fixed: 2 } }
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints * multTotal"
+  perBandScore: true   # each band is scored on its own, the band results are summed (MCL-233)
 
 multipliers:
   # Prefix: the first three characters of the call

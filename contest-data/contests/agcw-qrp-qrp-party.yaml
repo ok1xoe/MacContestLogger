@@ -30,6 +30,7 @@ scoring:
       # Also kicks in if working a QRO station with RECINFO = ""
       - { when: {}, value: { fixed: 0 } }
   total: "qsoPoints * multTotal"
+  perBandScore: true   # each band is scored on its own, the band results are summed (MCL-233)
 
 multipliers:
   # DXCC multiplier

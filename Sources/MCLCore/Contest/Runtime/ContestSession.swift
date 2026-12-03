@@ -127,6 +127,8 @@ public final class ContestSession: Sendable {
         var category: [String: String] = [:]
         /// Points and QSO counts of `scoring.parts`, in definition order.
         var partTallies: [ScoreEngine.PartTally] = []
+        /// Points and QSO counts per band (`scoring.perBandScore`), bands in order of the first QSO.
+        var bandTallies: [ScoreEngine.BandTally] = []
     }
 
     public let definition: ContestDefinition
@@ -582,6 +584,7 @@ public final class ContestSession: Sendable {
         } catch {
             return .failure(.expression(error))
         }
+        tallyBand(definition, context, points, &state)
         state.dupe.add(context, atEpochSecond: at)
         state.qsoPoints = JavaMath.addLong(state.qsoPoints, Int64(points))
         state.qsoCount = JavaMath.addInt(state.qsoCount, 1)
@@ -599,6 +602,21 @@ public final class ContestSession: Sendable {
             state.partTallies[index].qsoPoints = JavaMath.addLong(state.partTallies[index].qsoPoints, Int64(points))
             state.partTallies[index].qsoCount = JavaMath.addInt(state.partTallies[index].qsoCount, 1)
         }
+    }
+
+    /// Adds the QSO to its band's tally (`scoring.perBandScore`); a QSO without a band is in no band's score.
+    private static func tallyBand(_ definition: ContestDefinition, _ context: QsoContext, _ points: Int32,
+                                  _ state: inout State) {
+        guard definition.scoring?.scoresPerBand == true, let band = context.band else { return }
+        var found = state.bandTallies.firstIndex { JavaText.equals($0.band, band) }
+        if found == nil {
+            state.bandTallies.append(ScoreEngine.BandTally(band: band))
+            found = state.bandTallies.count - 1
+        }
+        guard let index = found else { return }
+        state.bandTallies[index].tally.qsoPoints = JavaMath.addLong(state.bandTallies[index].tally.qsoPoints,
+                                                                    Int64(points))
+        state.bandTallies[index].tally.qsoCount = JavaMath.addInt(state.bandTallies[index].tally.qsoCount, 1)
     }
 
     /// Bonuses from the definition (`scoring.bonuses`): condition met → points once per `id|scopeKey`.
@@ -683,15 +701,15 @@ public final class ContestSession: Sendable {
     public func score() throws(ExpressionError) -> ScoreState {
         let snapshot = state.withLock {
             ($0.qsoPoints, $0.bonusPoints, $0.qtcCount, $0.qsoCount, $0.evaluator.tracker, $0.powerCategory,
-             $0.partTallies)
+             $0.partTallies, $0.bandTallies)
         }
-        let (qsoPoints, bonusPoints, qtcCount, qsoCount, tracker, power, tallies) = snapshot
+        let (qsoPoints, bonusPoints, qtcCount, qsoCount, tracker, power, tallies, bandTallies) = snapshot
         var qtcPoints: Int64 = 0
         if let qtc = definition.scoring?.qtc {
             qtcPoints = JavaMath.multiplyLong(Int64(qtcCount), Int64(qtc.pointsOrDefault))
         }
         return try ScoreEngine.compute(definition, qsoPoints: qsoPoints, bonusPoints: bonusPoints,
                                        qtcPoints: qtcPoints, qsoCount: qsoCount, powerCategory: power,
-                                       partTallies: tallies, tracker: tracker)
+                                       partTallies: tallies, bandTallies: bandTallies, tracker: tracker)
     }
 }

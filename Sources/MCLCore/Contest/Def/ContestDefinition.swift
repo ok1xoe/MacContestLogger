@@ -673,9 +673,14 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// takes the QSOs matching its `when`, its own multiplier bindings and formula, and the score is the sum of
         /// the parts. Older versions ignore the key and use `total`, so `total` stays a valid fallback formula.
         public var parts: [ScorePart?]?
+        /// Band-by-band scoring (Swift-only key, `engine: 2`): `total` is evaluated for every band from that band's
+        /// QSO points, QSO count and multipliers, and the score is the sum over the bands. Ignored with `parts`.
+        public var perBandScore: Bool?
 
         public init(qsoPoints: QsoPoints?, bonuses: [Bonus?]?, total: String?, qtc: Qtc? = nil,
-                    powerFactor: YamlOrderedMap<Int>? = nil, parts: [ScorePart?]? = nil) {
+                    powerFactor: YamlOrderedMap<Int>? = nil, parts: [ScorePart?]? = nil,
+                    perBandScore: Bool? = nil) {
+            self.perBandScore = perBandScore
             self.qsoPoints = qsoPoints
             self.bonuses = bonuses
             self.total = total
@@ -691,6 +696,12 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             qtc = object.decode("qtc", as: Qtc.self)
             powerFactor = Self.intMap(object.map("powerFactor", of: Int32.self))
             parts = object.list("parts", of: ScorePart.self)
+            perBandScore = object.bool("perBandScore")
+        }
+
+        /// Is the score summed band by band (`perBandScore`, and no `parts`, which take precedence)?
+        public var scoresPerBand: Bool {
+            (perBandScore ?? false) && scoredParts.isEmpty
         }
 
         /// The non-`nil` parts; empty = the contest is scored by `total` alone.
@@ -1033,7 +1044,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages",
+        "distanceMatches", "formula", "includeOwn", "stages", "perBandScore",
     ]
 
     /// `requires`: the definition language level the definition needs.

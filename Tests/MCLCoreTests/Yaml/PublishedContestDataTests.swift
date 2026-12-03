@@ -280,6 +280,8 @@ import Testing
         // the band 4m (70 MHz, MCL-224), which rc1 does not know; the definitions that had to leave it out now list it
         "contests/9a-activity-contest.yaml", "contests/rsgb-vhf-national-field-day.yaml",
         // definitions translated by hand from the remaining DXLog.net drafts (MCL-226) that use a level-2 key
+        // band-by-band scoring `perBandScore` (MCL-233): rc1 would multiply the sums of all bands
+        "contests/ok-vhf-activity.yaml",
         "contests/agcw-htp.yaml", "contests/cn-sufijos.yaml", "contests/cvadx.yaml", "contests/ha-yl-om.yaml", "contests/labreqrs.yaml", "contests/rcwc-mini.yaml", "contests/sa10mc.yaml", "contests/sacw.yaml", "contests/tisza.yaml", "contests/vgesprint.yaml",
     ]
 
@@ -293,10 +295,9 @@ import Testing
     static let rc1UnknownBands: Set<String> = ["4m"]
 
     /// Definitions that use a level-2 key and still stay in `index.txt`, because v0.9.0-rc1, ignoring the key, scores
-    /// them exactly as the version published before the key: VKV Provozní aktiv without `includeOwn` (MCL-209) counts
-    /// the squares worked without the own square, as it always did. Removing it from `index.txt` would only stop rc1
-    /// from getting its later fixes (the updater keeps files it no longer lists).
-    static let rc1ScoresAsBefore: Set<String> = ["contests/ok-vhf-activity.yaml"]
+    /// them exactly as the version published before the key. None now: VKV Provozní aktiv, which was one, uses
+    /// `perBandScore` since MCL-233, and rc1 would score it differently.
+    static let rc1ScoresAsBefore: Set<String> = []
 
     /// Algorithms of `kind: ALGORITHM` sets the released v0.9.0-rc1 builds; any other fails its whole `loadDir`.
     static let rc1Algorithms: Set<String> = ["wpx"]

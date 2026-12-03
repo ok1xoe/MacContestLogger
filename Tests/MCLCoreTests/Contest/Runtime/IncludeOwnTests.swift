@@ -142,8 +142,7 @@ import Testing
     }
 
     /// rc1 ignores `includeOwn`: the key is a level-2 key, so SSB liga (which needs it for the right score) is left
-    /// out of `index.txt`, while VKV Provozní aktiv, which rc1 scores as before the key, stays — and only because
-    /// `includeOwn` is the one level-2 key it uses.
+    /// out of `index.txt`; any definition allowed to stay despite a level-2 key may use `includeOwn` only.
     @Test func rc1Guard() throws {
         #expect(ContestDefinition.engineLevel2Keys.contains("includeOwn"))
         #expect(PublishedContestDataTests.rc1Incompatible.contains("contests/ssb-liga.yaml"))
