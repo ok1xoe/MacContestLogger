@@ -85,6 +85,21 @@ import Testing
         #expect(try s.score().qsoPoints == 2)
     }
 
+    @Test func missouriQsoPartyHasBothPeriods() throws {
+        let url = PublishedContestDataTests.root.appendingPathComponent("contests/missouri-qso-party.yaml")
+        let definition = try ContestDefinitionLoader.load(try Data(contentsOf: url))
+        #expect(definition.requires?.engine == 2)
+        #expect(definition.workable?.inPeriods == ["SAT 1400-SUN 0359", "SUN 1400-SUN 1959"])
+        let periods = try #require(definition.workable?.inPeriods)
+        // Saturday 14:00 to Sunday 04:00 UTC and Sunday 14:00 to 20:00 UTC (day offset 0 is a Saturday)
+        #expect(ConditionEvaluator.inPeriods(periods, Self.date(0, 1400)))
+        #expect(ConditionEvaluator.inPeriods(periods, Self.date(1, 359)))
+        #expect(!ConditionEvaluator.inPeriods(periods, Self.date(1, 400)))
+        #expect(!ConditionEvaluator.inPeriods(periods, Self.date(1, 1359)))
+        #expect(ConditionEvaluator.inPeriods(periods, Self.date(1, 1959)))
+        #expect(!ConditionEvaluator.inPeriods(periods, Self.date(1, 2000)))
+    }
+
     @Test func theKeyIsEngineLevel2() {
         #expect(ContestDefinition.engineLevel2Keys.contains("inPeriods"))
     }
