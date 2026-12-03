@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: yu-kt-maraton
 metadata:
   name: "YU KT Maraton"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: last letter. Score: QSO points times multipliers. Your own last letter is not excluded from the multipliers."
-period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
+  organizer: "Savez radio-amatera Srbije"
+  description: "CW and SSB on 80 m, second Friday of every month 17:00 to 17:59 UTC in four 15 minute periods (CW, CW, SSB, SSB); called KT Prvenstvo Srbije since 2020. Exchange: RS(T), serial number (continuing through the periods), registration code of the town. Points: 3 per CW QSO, 2 per SSB QSO. Multiplier: the last letter of the worked call, once in the CW periods and once in the SSB periods, your own last letter does not count. Score = (CW points x CW multipliers) + (SSB points x SSB multipliers). Checked against the 2026 rules."
+  officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/KT%20Prvenstvo%20Srbije%202026%20-%20pravila.pdf"
+period: { durationHours: 1, sessions: { start: "1700", minutes: 15, resetDupes: false } }
 bands: [80m]
 modes: [CW, SSB]
 
@@ -26,10 +28,66 @@ scoring:
       - { when: { ownDxccIn: [YU], dxccIn: [YU], mode: CW }, value: { fixed: 3 } }
       - { when: { ownDxccIn: [YU], dxccIn: [YU], mode: SSB }, value: { fixed: 2 } }
   total: "qsoPoints * multTotal"
+  parts:
+    - { id: cw,  label: "CW",  when: { modeGroup: CW },    multipliers: [multCw] }
+    - { id: ssb, label: "SSB", when: { modeGroup: PHONE }, multipliers: [multSsb] }
 
 multipliers:
-  # Last letter multiplier
-  - { id: mult1, set: yu_kt_maraton_areas, from: callsign, scope: ONCE, key: "lastLetter(value)" }
+  # Last letter multiplier, once in the CW periods and once in the SSB periods
+  - { id: multCw, set: yu_kt_maraton_areas, from: callsign, scope: ONCE, key: "lastLetter(value)", when: { allOf: [{ modeGroup: CW }, { not: { anyOf: [
+      { allOf: [{ ownCallMatches: ".*A" }, { callMatches: ".*A" }] },
+      { allOf: [{ ownCallMatches: ".*B" }, { callMatches: ".*B" }] },
+      { allOf: [{ ownCallMatches: ".*C" }, { callMatches: ".*C" }] },
+      { allOf: [{ ownCallMatches: ".*D" }, { callMatches: ".*D" }] },
+      { allOf: [{ ownCallMatches: ".*E" }, { callMatches: ".*E" }] },
+      { allOf: [{ ownCallMatches: ".*F" }, { callMatches: ".*F" }] },
+      { allOf: [{ ownCallMatches: ".*G" }, { callMatches: ".*G" }] },
+      { allOf: [{ ownCallMatches: ".*H" }, { callMatches: ".*H" }] },
+      { allOf: [{ ownCallMatches: ".*I" }, { callMatches: ".*I" }] },
+      { allOf: [{ ownCallMatches: ".*J" }, { callMatches: ".*J" }] },
+      { allOf: [{ ownCallMatches: ".*K" }, { callMatches: ".*K" }] },
+      { allOf: [{ ownCallMatches: ".*L" }, { callMatches: ".*L" }] },
+      { allOf: [{ ownCallMatches: ".*M" }, { callMatches: ".*M" }] },
+      { allOf: [{ ownCallMatches: ".*N" }, { callMatches: ".*N" }] },
+      { allOf: [{ ownCallMatches: ".*O" }, { callMatches: ".*O" }] },
+      { allOf: [{ ownCallMatches: ".*P" }, { callMatches: ".*P" }] },
+      { allOf: [{ ownCallMatches: ".*Q" }, { callMatches: ".*Q" }] },
+      { allOf: [{ ownCallMatches: ".*R" }, { callMatches: ".*R" }] },
+      { allOf: [{ ownCallMatches: ".*S" }, { callMatches: ".*S" }] },
+      { allOf: [{ ownCallMatches: ".*T" }, { callMatches: ".*T" }] },
+      { allOf: [{ ownCallMatches: ".*U" }, { callMatches: ".*U" }] },
+      { allOf: [{ ownCallMatches: ".*V" }, { callMatches: ".*V" }] },
+      { allOf: [{ ownCallMatches: ".*W" }, { callMatches: ".*W" }] },
+      { allOf: [{ ownCallMatches: ".*X" }, { callMatches: ".*X" }] },
+      { allOf: [{ ownCallMatches: ".*Y" }, { callMatches: ".*Y" }] },
+      { allOf: [{ ownCallMatches: ".*Z" }, { callMatches: ".*Z" }] } ] } }] } }
+  - { id: multSsb, set: yu_kt_maraton_areas, from: callsign, scope: ONCE, key: "lastLetter(value)", when: { allOf: [{ modeGroup: PHONE }, { not: { anyOf: [
+      { allOf: [{ ownCallMatches: ".*A" }, { callMatches: ".*A" }] },
+      { allOf: [{ ownCallMatches: ".*B" }, { callMatches: ".*B" }] },
+      { allOf: [{ ownCallMatches: ".*C" }, { callMatches: ".*C" }] },
+      { allOf: [{ ownCallMatches: ".*D" }, { callMatches: ".*D" }] },
+      { allOf: [{ ownCallMatches: ".*E" }, { callMatches: ".*E" }] },
+      { allOf: [{ ownCallMatches: ".*F" }, { callMatches: ".*F" }] },
+      { allOf: [{ ownCallMatches: ".*G" }, { callMatches: ".*G" }] },
+      { allOf: [{ ownCallMatches: ".*H" }, { callMatches: ".*H" }] },
+      { allOf: [{ ownCallMatches: ".*I" }, { callMatches: ".*I" }] },
+      { allOf: [{ ownCallMatches: ".*J" }, { callMatches: ".*J" }] },
+      { allOf: [{ ownCallMatches: ".*K" }, { callMatches: ".*K" }] },
+      { allOf: [{ ownCallMatches: ".*L" }, { callMatches: ".*L" }] },
+      { allOf: [{ ownCallMatches: ".*M" }, { callMatches: ".*M" }] },
+      { allOf: [{ ownCallMatches: ".*N" }, { callMatches: ".*N" }] },
+      { allOf: [{ ownCallMatches: ".*O" }, { callMatches: ".*O" }] },
+      { allOf: [{ ownCallMatches: ".*P" }, { callMatches: ".*P" }] },
+      { allOf: [{ ownCallMatches: ".*Q" }, { callMatches: ".*Q" }] },
+      { allOf: [{ ownCallMatches: ".*R" }, { callMatches: ".*R" }] },
+      { allOf: [{ ownCallMatches: ".*S" }, { callMatches: ".*S" }] },
+      { allOf: [{ ownCallMatches: ".*T" }, { callMatches: ".*T" }] },
+      { allOf: [{ ownCallMatches: ".*U" }, { callMatches: ".*U" }] },
+      { allOf: [{ ownCallMatches: ".*V" }, { callMatches: ".*V" }] },
+      { allOf: [{ ownCallMatches: ".*W" }, { callMatches: ".*W" }] },
+      { allOf: [{ ownCallMatches: ".*X" }, { callMatches: ".*X" }] },
+      { allOf: [{ ownCallMatches: ".*Y" }, { callMatches: ".*Y" }] },
+      { allOf: [{ ownCallMatches: ".*Z" }, { callMatches: ".*Z" }] } ] } }] } }
 
 dupe: { scope: ONCE }
 

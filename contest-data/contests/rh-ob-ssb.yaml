@@ -2,7 +2,9 @@ schemaVersion: 1
 id: rh-ob-ssb
 metadata:
   name: "Hungarian HF Championship (RH-OB) - SSB"
-  description: "SSB on 80 m. Exchange: RS, serial number. Multipliers: worked station. Score: QSO points times multipliers."
+  organizer: "Magyar Radioamator Szovetseg (MRASZ)"
+  description: "SSB on 80 m, 08:00 to 08:49 UTC on the second Saturday of January (round II of three). Exchange: RS, serial number (restarting at 001 in each round). Points: 1 per QSO. Multiplier: every station worked once per round and mode (in round III the same station counts once in CW and once in SSB). One QSO per station, mode and 10 minute period. Score = QSO points x multipliers. Checked against the 2026 rules."
+  officialUrl: "https://rhob.mrasz.hu/rh-ob-kiiras"
 period: { durationHours: 1, sessions: { start: "0800", minutes: 10 } }
 bands: [80m]
 modes: [SSB]

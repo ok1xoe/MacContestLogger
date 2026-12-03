@@ -2,8 +2,10 @@ schemaVersion: 1
 id: moscow-cup-cw
 metadata:
   name: "Moscow Cup CW"
-  description: "CW on 80, 40 m. Exchange: RST, exchange, ITU zone. Multipliers: exchange value. Score: QSO points times multipliers."
-period: { durationHours: 2, sessions: { start: "0400", minutes: 30 } }
+  organizer: "Moscow City Sports Department with the Moscow branch of the Union of Radio Amateurs of Russia"
+  description: "CW on 80 and 40 m, 05:00 to 06:59 UTC in four 30 minute rounds. Exchange: RST and the RDA of the Moscow district (Moscow stations), the two-letter oblast code (other Russian stations) or the ITU zone (foreign stations). Points: 1 per QSO. Multiplier: every Russian oblast (Moscow excepted) and every Moscow RDA once per band. Score = QSO points x multipliers. Checked against the current rules."
+  officialUrl: "https://www.qrz.ru/contest/detail/140.html"
+period: { durationHours: 2, sessions: { start: "0500", minutes: 30 } }
 bands: [80m, 40m]
 modes: [CW]
 

@@ -2,8 +2,10 @@ schemaVersion: 1
 id: sumadija-kup
 metadata:
   name: "Šumadija Kup"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number. Multipliers: prefix. Score: QSO points times multipliers. Your own prefix is not excluded from the prefix multipliers."
-period: { durationHours: 1, sessions: { start: "1700", minutes: 30, resetMultipliers: true } }
+  organizer: "Radio klub Kragujevac (YU1EFG)"
+  description: "CW and SSB on 80 m, held every second year on the third Friday of December from 19:00 local time (18:00 UTC) in two 30 minute periods (CW, then SSB). Exchange: RS(T), serial number (continuing through the periods). Points: 5 per CW QSO, 3 per SSB QSO. Multiplier: every prefix once per period. One QSO per station and period. Score = QSO points x multipliers, added up over the periods. Checked against the 2011 rules."
+  officialUrl: "https://qsl.net/yu1bbv/contest_log/kt/2011/02_sumadija_kup/propozicije_sumadija_kup_2011.pdf"
+period: { durationHours: 1, sessions: { start: "1800", minutes: 30, resetMultipliers: true } }
 bands: [80m]
 modes: [CW, SSB]
 

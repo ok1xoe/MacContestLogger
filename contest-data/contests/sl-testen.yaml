@@ -3,10 +3,12 @@ requires: { engine: 2 }
 id: sl-testen
 metadata:
   name: "SL-Testen"
-  description: "CW, SSB, RTTY and PSK on 80, 40 m. Exchange: RST, serial number, grid locator. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "Frivilliga Radioorganisationen (FRO)"
+  description: "CW (12:00 to 13:00 UTC) and SSB (13:15 to 14:15 UTC) on 80 and 40 m, the second Saturday of May and of November. Exchange: RS(T), serial number (separate series for CW and SSB), 6-character grid locator. Points: 5 per QSO with an SL station, 1 otherwise. Multiplier: every 4-character grid square once per band. A station may be worked once per band and class. Score = QSO points x multipliers. Checked against the current rules."
   officialUrl: "https://www.fro.se/_project/_media/FRODOK/FRODOK%20Publik/Amat%C3%B6rradio/regler-sl-testen.pdf"
+period: { durationHours: 3, durationMinutes: 135, startWeekday: SAT, startTime: "1200" }
 bands: [80m, 40m]
-modes: [CW, SSB, RTTY, PSK]
+modes: [CW, SSB]
 
 exchange:
   sent:
@@ -29,11 +31,12 @@ scoring:
 
 multipliers:
   # Multiplier
-  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)" }
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND_MODE, key: "left(value, 4)" }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE }
+numbering: { perMode: true }
 
-cabrillo: { contestName: "SL-TESTEN-CW", sentOrder: [rst, nr, grid], receivedOrder: [rst, nr, grid] }
+cabrillo: { contestName: "SL-TESTEN", sentOrder: [rst, nr, grid], receivedOrder: [rst, nr, grid] }
 ui:
   entryOrder: [call, nr, grid]
   logColumns: [time, call, band, mode, rst, nr, grid, points, mult]

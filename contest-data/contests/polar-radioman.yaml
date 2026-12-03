@@ -3,9 +3,12 @@ requires: { engine: 2 }
 id: polar-radioman
 metadata:
   name: "Polar Radioman Contest"
-  description: "CW on 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: membership number. Score: QSO points times multipliers."
-  officialUrl: "https://rcarktika.jimdo.com/"
-bands: [40m, 20m, 15m, 10m]
+  organizer: "International Radio Club Arktika"
+  description: "CW on 160 to 10 m in two rounds: Friday 17:00 to 19:59 UTC (160, 80, 40 m) and Saturday 06:00 to 08:59 UTC (40, 20, 15, 10 m), the third weekend of September. Exchange: RST and, for club members, AC plus the membership number, for others the serial number (separate series in each round). Points: 3 per QSO with a club member, 1 otherwise. Multiplier: every membership number once, whatever the band. Score = QSO points x multipliers. The bands of each round are not enforced. Checked against the current rules."
+  officialUrl: "https://www.qrz.ru/contest/detail/243.html"
+period: { durationHours: 16, startWeekday: FRI, startTime: "1700" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+workable: { inPeriods: ["FRI 1700-FRI 1959", "SAT 0600-SAT 0859"] }
 modes: [CW]
 
 exchange:

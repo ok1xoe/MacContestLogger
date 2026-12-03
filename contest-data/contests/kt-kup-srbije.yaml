@@ -3,8 +3,9 @@ requires: { engine: 2 }
 id: kt-kup-srbije
 metadata:
   name: "KT Kup Srbije"
-  description: "CW and SSB on 80 m. Exchange: RST, serial number, exchange. Multipliers: region. Score: QSO points times multipliers."
-  officialUrl: "https://www.radiosport.yu1srs.org.rs/HF/razno/KT%20Prvenstvo%20Srbije%202026%20-%20pravila.pdf"
+  organizer: "Savez radio-amatera Srbije"
+  description: "CW and SSB on 80 m, third Saturday of September 16:00 to 17:59 UTC in four 30 minute periods (CW, SSB, CW, SSB). Exchange: RST, serial number (continuing through the periods), the two-letter registration code of the station's town (NY from stations outside Serbia). Points: 2 per CW QSO, 1 per SSB QSO. Multiplier: every registration code once per period, your own code does not count. One QSO per station and period. Score = QSO points x multipliers, added up over the periods. Checked against the 2024 rules."
+  officialUrl: "https://radiosport.yu1srs.org.rs/HF/razno/KT%20KUP%20SRS%202024_pravila.pdf"
 period: { durationHours: 2, sessions: { start: "1600", minutes: 30, resetMultipliers: true } }
 bands: [80m]
 modes: [CW, SSB]
@@ -34,7 +35,7 @@ multipliers:
 
 dupe: { scope: PER_MODE }
 
-cabrillo: { contestName: "KT KUP SRBIJE", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
+cabrillo: { contestName: "KT-KUP-SRS", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch] }
 ui:
   entryOrder: [call, nr, exch]
   logColumns: [time, call, band, mode, rst, nr, exch, points, mult]

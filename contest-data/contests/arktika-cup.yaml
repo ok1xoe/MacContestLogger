@@ -3,7 +3,10 @@ requires: { engine: 2 }
 id: arktika-cup
 metadata:
   name: "Arktika Cup"
-  description: "SSB on 80, 40, 20, 15, 10 m. Exchange: RS, exchange. Multipliers: exchange value. Score: QSO points times multipliers."
+  organizer: "International Radio Club Arktika"
+  description: "SSB on 80 to 10 m, 06:00 to 08:59 UTC on the third Sunday of September. Exchange: RS and, for club members, AC plus the membership number, for others the serial number. Points: 3 per QSO with a club member, 1 otherwise. Multiplier: every membership number once, whatever the band. Score = QSO points x multipliers. Checked against the current rules."
+  officialUrl: "https://www.qrz.ru/contest/detail/242.html"
+period: { durationHours: 3, startWeekday: SUN, startTime: "0600" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 
@@ -26,7 +29,7 @@ scoring:
 
 multipliers:
   # Multiplier
-  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } } }
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } } }
 
 dupe: { scope: PER_BAND }
 
