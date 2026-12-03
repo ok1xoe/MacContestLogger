@@ -2,8 +2,10 @@ schemaVersion: 1
 id: polska-ww-bpsk63
 metadata:
   name: "Polska WW BPSK63 Contest"
-  description: "PSK on 80, 40, 20, 15, 10 m. Exchange: RST, exchange, serial number. Multipliers: DXCC country; region. Score: QSO points times multipliers."
+  organizer: "EPC Polska (European PSK Club, Polish section)"
+  description: "BPSK63 on 80, 40, 20, 15, 10 m, the second weekend of October, 24 hours from 14:00 UTC on Saturday. Exchange: Polish stations send RST(Q) and the letter of their voivodeship, all others RST(Q) and a serial number from 001. Points: 1 for a QSO within the same DXCC country, 2 on the same continent, 3 between continents. Multipliers: every DXCC country and every Polish voivodeship, once per band. Score = QSO points x multipliers. Checked against the 2013 rules (archived copy)."
   officialUrl: "https://www.epc-sp.pl/"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1400" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 
