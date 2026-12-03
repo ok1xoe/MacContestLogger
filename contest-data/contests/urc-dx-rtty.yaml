@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: urc-dx-rtty
 metadata:
   name: "URC DX RTTY Contest"
-  description: "RTTY on 160-10 m. Exchange: RST, exchange. Multipliers: territory code. Score: QSO points times multipliers."
+  organizer: "Unicom Radio Club"
+  description: "RTTY (45.45 baud) on 160 to 10 m, 00:00:01 to 23:59:59 UTC on the first Friday of October. Exchange: RST and the three-letter URC territory code. Points: 1 for the same territory; same continent 2 (40, 20, 15 m), 3 (80, 10 m), 5 (160 m); other continent 4 (40, 20, 15 m), 5 (10 m), 6 (80 m), 10 (160 m); maritime mobile 3 and no multiplier. Multiplier: every territory once per band. Score = QSO points x multipliers. Checked against the current rules page."
   officialUrl: "https://unicomradio.com/urc-dx-rtty-contest/"
+period: { durationHours: 24 }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
 
