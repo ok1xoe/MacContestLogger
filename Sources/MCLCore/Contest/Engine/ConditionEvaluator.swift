@@ -106,6 +106,9 @@ public enum ConditionEvaluator {
         if let window = c.timeBetween, !inWindow(window, ctx.date ?? Date()) {
             return false
         }
+        if let periods = c.inPeriods, !inPeriods(periods, ctx.date ?? Date()) {
+            return false
+        }
         if let list = c.ownDxccIn {
             guard let own = ctx.ownEntity, contains(list, own.countryCode) else {
                 return false
@@ -194,6 +197,37 @@ public enum ConditionEvaluator {
     static func isMaritimeMobile(_ call: String?) -> Bool {
         guard let call else { return false }
         return JavaText.trim(call).uppercased().hasSuffix("/MM")
+    }
+
+    /// `inPeriods`: the moment is in one of the weekday windows `"SAT 1600-SUN 0359"` (UTC, both minutes included;
+    /// a window whose end is before its start wraps the end of the week). Unreadable windows never match.
+    static func inPeriods(_ windows: [String?], _ date: Date) -> Bool {
+        let seconds = Int64(date.timeIntervalSince1970.rounded(.down))
+        let day: Int64 = 86_400
+        let epochDay = (seconds - (((seconds % day) + day) % day)) / day
+        let weekday = Int(((epochDay + 3) % 7 + 7) % 7)  // 1970-01-01 was a Thursday; Monday = 0
+        let minute = Int(((seconds % day) + day) % day / 60)
+        let now = weekday * 1_440 + minute
+        for case let window? in windows {
+            guard let (from, to) = parseWeekWindow(window) else { continue }
+            if from <= to ? (from...to).contains(now) : (now >= from || now <= to) { return true }
+        }
+        return false
+    }
+
+    /// `"SAT 1600-SUN 0359"` → minutes of the week (Monday 00:00 = 0); `nil` when the text is not that.
+    public static func parseWeekWindow(_ window: String) -> (Int, Int)? {
+        let parts = window.split(separator: "-").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 2, let from = weekMinute(parts[0]), let to = weekMinute(parts[1]) else { return nil }
+        return (from, to)
+    }
+
+    private static func weekMinute(_ text: String) -> Int? {
+        let words = text.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        let days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+        guard words.count == 2, let day = days.firstIndex(of: words[0].uppercased()),
+              let minute = minuteOfDay(words[1]) else { return nil }
+        return day * 1_440 + minute
     }
 
     static func inWindow(_ window: String, _ date: Date) -> Bool {

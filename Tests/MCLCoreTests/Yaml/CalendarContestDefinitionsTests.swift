@@ -37,7 +37,22 @@ import Testing
             raw.put(id, value)
         }
         return try s.log(call: call, band: band, mode: mode, receivedRaw: raw,
-                         atEpochSecond: start + minute * 60, exchangeSent: sent)
+                         atEpochSecond: startFor(s) + minute * 60, exchangeSent: sent)
+    }
+
+    /// `start`, or five minutes into the first operating period of a definition whose `workable` lists
+    /// `inPeriods` (a QSO made in a break does not count).
+    static func startFor(_ s: ContestSession) -> Int64 {
+        func first(_ c: ContestDefinition.Condition?) -> String? {
+            guard let c else { return nil }
+            if let window = c.inPeriods?.compactMap({ $0 }).first { return window }
+            for case let inner? in c.allOf ?? [] { if let found = first(inner) { return found } }
+            return nil
+        }
+        guard let window = first(s.definition.workable), let (from, _) = ConditionEvaluator.parseWeekWindow(window)
+        else { return start }
+        let monday: Int64 = 1_795_392_000  // 2026-11-23 00:00 UTC
+        return monday + Int64(from) * 60 + 300
     }
 
     static let ids = [

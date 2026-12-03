@@ -1,11 +1,14 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: rsgb-low-power
 metadata:
   name: "RSGB International Low Power Contest"
   organizer: "RSGB HF Contest Committee"
-  description: "Sunday in July (2026: 19 July), two sessions 0900-1200 and 1300-1600 UTC, CW only on 80, 40 and 20 m, maximum 10 W (sections: UK&CD fixed / portable 10 W and 5 W, non-UK&CD 10 W and 5 W). Exchange RST + serial (continuing over all bands and both sessions) + transmitted power ('W' as decimal point, e.g. 1W, 10W, 1W5; over 10 W send QRO). Points: low power (10 W or less) portable or mobile station 15, low power fixed station 10, all other QSOs 5. Each station once per band. No multipliers. Simplified: a portable or mobile station is recognised by /P or /M at the end of its call; the 1200-1300 UTC break is not enforced."
+  description: "Sunday in July (2026: 19 July), two sessions 0900-1200 and 1300-1600 UTC, CW only on 80, 40 and 20 m, maximum 10 W (sections: UK&CD fixed / portable 10 W and 5 W, non-UK&CD 10 W and 5 W). Exchange RST + serial (continuing over all bands and both sessions) + transmitted power ('W' as decimal point, e.g. 1W, 10W, 1W5; over 10 W send QRO). Points: low power (10 W or less) portable or mobile station 15, low power fixed station 10, all other QSOs 5. Each station once per band. No multipliers. Simplified: a portable or mobile station is recognised by /P or /M at the end of its call; QSOs in the 1200-1300 UTC break are not scored (`workable.inPeriods`)."
   officialUrl: "https://www.rsgbcc.org/hf/rules/2026/rqrp.shtml"
 period: { durationHours: 7, startWeekday: SUN, startTime: "0900" }
+# QSOs made in the break between the periods do not count
+workable: { inPeriods: ["SUN 0900-SUN 1159", "SUN 1300-SUN 1559"] }
 bands: [80m, 40m, 20m]
 modes: [CW]
 

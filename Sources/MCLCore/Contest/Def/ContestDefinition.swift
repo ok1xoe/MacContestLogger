@@ -475,6 +475,11 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// The QSO time is in the UTC window `"HHMM-HHMM"` (both minutes included; `"2200-0559"` wraps midnight).
         /// N1MM `PointsMultAtTimeGMT`. Swift-only key.
         public var timeBetween: String?
+        /// The QSO time is inside one of these UTC operating periods, each `"SAT 1600-SUN 0359"` (weekday and `HHMM`
+        /// at both ends, both minutes included, it may wrap the end of the week). For a contest with a break between
+        /// two periods: use it in `workable` so a QSO made in the break does not count. A list that has no readable
+        /// period never matches. Engine level 2.
+        public var inPeriods: [String?]?
         /// My own country is one of these DXCC codes (like `dxccIn` for the worked station). Swift-only key.
         public var ownDxccIn: [String?]?
         /// The worked / my own station's ADIF DXCC entity number is one of these (`291` = USA, `1` = Canada, `6` = Alaska):
@@ -525,9 +530,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
                     otherContinent: Bool? = nil, continentIs: String? = nil, ownContinentIs: String? = nil,
                     workedClass: String? = nil, dxccIn: [String?]? = nil, bandIn: [String?]? = nil,
                     mode: String? = nil, fieldEquals: FieldEquals? = nil, fieldPresent: String? = nil,
-                    expr: String? = nil, bonusStation: Bool? = nil, timeBetween: String? = nil,
+                    expr: String? = nil, bonusStation: Bool? = nil, timeBetween: String? = nil, inPeriods: [String?]? = nil,
                     ownDxccIn: [String?]? = nil, entityIn: [Int?]? = nil, ownEntityIn: [Int?]? = nil) {
             self.timeBetween = timeBetween
+            self.inPeriods = inPeriods
             self.ownDxccIn = ownDxccIn
             self.entityIn = entityIn
             self.ownEntityIn = ownEntityIn
@@ -570,6 +576,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             expr = object.string("expr")
             bonusStation = object.bool("bonusStation")
             timeBetween = object.string("timeBetween")
+            inPeriods = object.list("inPeriods", of: String.self)
             ownDxccIn = object.list("ownDxccIn", of: String.self)
             entityIn = object.list("entityIn", of: Int32.self).map { $0.map { $0.map(Int.init) } }
             ownEntityIn = object.list("ownEntityIn", of: Int32.self).map { $0.map { $0.map(Int.init) } }
@@ -1042,7 +1049,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "perMode",
+        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "perMode", "inPeriods",
     ]
 
     /// `requires`: the definition language level the definition needs.

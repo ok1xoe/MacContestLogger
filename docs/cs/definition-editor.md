@@ -75,6 +75,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | podmínka na prefixovou oblast protistanice / moji: hlavní prefix DXCC, `.` a číslice oblasti (`SM.0`, `EA.7`, `OH0.0`) | — |
 | `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | podmínka na vzdálenost k lokátoru protistanice a body jako vzorec vzdálenosti (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | podmínka, která platí pro QSO v tomto okně UTC (obě minuty včetně, může přecházet přes půlnoc) | `PointsMultAtTimeGMT` |
+| `when: { inPeriods: ["SAT 1600-SUN 0359", "SUN 1300-SUN 2159"] }` | podmínka, která platí pro QSO uvnitř některého z těchto provozních období v UTC (den v týdnu a `HHMM` na obou koncích, obě minuty včetně, období končící v 04:00 se tedy píše `0359`; období může přecházet přes konec týdne). Pro závod s přestávkou mezi dvěma obdobími (QSO party, Makrothen RTTY, RSGB Low Power): dát do `workable` (`workable: { inPeriods: [ … ] }`, nebo do `allOf` spolu s pravidlem stanice), takže QSO z přestávky se zapíše, ale nedostane body, násobiče ani bonusy, stejně jako nepracovatelná stanice. Kalendář už nese jeden interval na období; `period` dál určuje rozpětí od prvního začátku po poslední konec pro dialog Nový závod. Vyžaduje `requires: { engine: 2 }` | — |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | body QSO se násobí faktorem každé položky, jejíž podmínka platí (čas, pásmo, mód, kontinent, země…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
 | `scoring.powerFactor: { HIGH: 1, LOW: 2, QRP: 4 }` | výsledné skóre se násobí faktorem výkonové kategorie zvolené v nastavení závodu (jako klíče fungují i `HP`/`LP`); neuvedená kategorie = ×1 | `PowerMult` |
 | `when: { not: { ownDxcc: true } }` u násobiče | násobič se počítá jen u QSO splňujících podmínku — např. ne pro vlastní zemi, jen pro některé země (`dxccIn`) nebo kontinenty | `DoNotCountMeAsMult`, `CountMultOnlyFor`, `DoNotCountMultOnlyFor` |
@@ -213,6 +214,7 @@ Zveřejněná složka nese dva seznamy souborů:
   ignorovaly a napočítaly o jeden násobič méně. VKV Provozní aktiv používá `includeOwn` také, ale v `index.txt`
   zůstává: bez klíče ho tyto verze počítají přesně jako dřív (bez vlastního čtverce).
   SNP Anniversary Contest používá `exchange.stages`: tyto verze by po celý závod posílaly výměnu první fáze.
+  Závody s přestávkou mezi dvěma obdobími, které používají `inPeriods` (QSO party, Makrothen RTTY, CNCW, URE Municipalities, RSGB Low Power), jsou jen v `index-v2.txt`: tyto verze by bodovaly QSO z přestávky.
   Většina definic převedených ze souborů závodů DXLog.net (MCL-218, MCL-221) používá novější klíč (`normalize` pole, `key` násobiče,
   `sentMatches`, `callMatches`...), sadu worked_calls nebo sadu násobičů, která v souboru hodnot (YAML) uvádí jiné zápisy kódu,
   takže jsou také jen v `index-v2.txt`; ostatní jsou v obou seznamech.
@@ -220,7 +222,7 @@ Zveřejněná složka nese dva seznamy souborů:
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
-`resetDupes`, u výměny `stages`, podmínka `modeGroup`, u dupe `byModeGroup`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+`resetDupes`, u výměny `stages`, podmínka `modeGroup`, u dupe `byModeGroup`, podmínka `inPeriods`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie

@@ -305,6 +305,8 @@ import Testing
         "contests/om-activity.yaml",
         // the band 4m (70 MHz, MCL-224), which rc1 does not know; the definitions that had to leave it out now list it
         "contests/9a-activity-contest.yaml", "contests/rsgb-vhf-national-field-day.yaml",
+        // contests with a break between two periods, scored with `inPeriods` (MCL-231)
+        "contests/pennsylvania-qso-party.yaml", "contests/new-england-qso-party.yaml", "contests/texas-qso-party.yaml", "contests/florida-qso-party.yaml", "contests/ure-municipalities.yaml", "contests/makrothen-rtty.yaml", "contests/rsgb-low-power.yaml",
         // definitions translated by hand from the remaining DXLog.net drafts (MCL-226) that use a level-2 key
         "contests/agcw-htp.yaml", "contests/cn-sufijos.yaml", "contests/cvadx.yaml", "contests/ha-yl-om.yaml", "contests/labreqrs.yaml", "contests/rcwc-mini.yaml", "contests/sa10mc.yaml", "contests/sacw.yaml", "contests/tisza.yaml", "contests/vgesprint.yaml",
     ]
