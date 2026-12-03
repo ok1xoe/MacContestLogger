@@ -63,8 +63,8 @@ Use `scripts/test.sh` instead of a bare `swift test`: with only the Command Line
 swift-testing macro plugin is not loaded automatically, and the script passes it explicitly (with
 Xcode the extra flag is harmless). The test suite contains parity tests that compare results with
 reference outputs of the Java version 1.1.1 (the `*-java.*` files under `Tests/MCLCoreTests/Fixtures/`).
-`scripts/a11y-audit.py` checks the accessibility rules of the views, and CI also runs
-`scripts/quit-e2e.py` against a debug bundle.
+`scripts/a11y-audit.py` checks the accessibility rules of the views. CI runs the tests, the accessibility audit
+and the user guide build; it does not build or start the app (`scripts/quit-e2e.py` is run by hand against a bundle).
 
 ## User documentation
 
