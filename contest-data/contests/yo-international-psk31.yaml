@@ -2,8 +2,10 @@ schemaVersion: 1
 id: yo-international-psk31
 metadata:
   name: "YO International PSK31 Contest"
-  description: "PSK on 80 m. Exchange: RST, serial number, exchange. Multipliers: DXCC country; county. Score: QSO points times multipliers."
+  organizer: "YO5CRQ"
+  description: "BPSK31 on 80 m (3570 to 3590 kHz), 16:00 to 22:00 UTC on the third Friday of November. Exchange: RST, serial number, county abbreviation (YO stations) or DXCC prefix (others). Points: 2 per QSO with a YO station, 1 otherwise. Multiplier: every YO county plus every DXCC entity once. Score = QSO points x multipliers. Checked against the 2020 rules."
   officialUrl: "http://www.yo5crq.ro/Rules2020EN.htm"
+period: { durationHours: 6 }
 bands: [80m]
 modes: [PSK]
 

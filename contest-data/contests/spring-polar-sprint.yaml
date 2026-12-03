@@ -3,7 +3,10 @@ requires: { engine: 2 }
 id: spring-polar-sprint
 metadata:
   name: "Spring Polar Sprint"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, exchange. Multipliers: member. Score: QSO points times multipliers."
+  organizer: "International Radio Club Arktika"
+  description: "CW and SSB on 80 to 10 m, 05:00 to 08:59 UTC on a Saturday in April. Exchange: RS(T) and, for club members, AC plus the membership number, for others the serial number. Points: 3 per QSO with a club member, 1 otherwise. Multiplier: every membership number once per band. A station may be worked once per band and mode. Score = QSO points x multipliers. Checked against the 2027 rules."
+  officialUrl: "https://www.qrz.ru/contest/detail/351.html"
+period: { durationHours: 4, startWeekday: SAT, startTime: "0500" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -13,14 +16,14 @@ exchange:
     - { id: exch, type: TEXT, source: FROM_STATION }
   received:
     - { id: rst, type: RST, required: true }
-    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^[0-9][0-9]?[0-9]?[0-9]?$|^AC[1-9][0-9]?[0-9]?[0-9]?$|^MU[0-2][0-9]$).*" }, normalize: "pad(value, 3)" }
+    - { id: exch, type: TEXT, required: true, validation: { regex: ".*(?:^[0-9][0-9]?[0-9]?[0-9]?$|^AC[1-9][0-9]?[0-9]?[0-9]?$).*" }, normalize: "pad(value, 3)" }
 
 scoring:
   qsoPoints:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { fieldMatches: { field: exch, regex: ".*(?:^AC|^MU).*" } }, value: { fixed: 3 } }
+      - { when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } }, value: { fixed: 3 } }
       - { when: {}, value: { fixed: 1 } }
   total: "qsoPoints * multTotal"
 
@@ -28,7 +31,6 @@ multipliers:
   # Member multiplier
   - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^AC).*" } } }
   # Member multiplier
-  - { id: mult2, set: open_codes, from: exch, scope: PER_BAND, key: "value", when: { fieldMatches: { field: exch, regex: ".*(?:^MU).*" } } }
 
 dupe: { scope: PER_BAND_MODE }
 

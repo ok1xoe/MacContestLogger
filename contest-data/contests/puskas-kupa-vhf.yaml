@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: puskas-kupa-vhf
 metadata:
   name: "Puskás Kupa URH"
-  description: "CW, SSB and FM on 2m, 70cm, 23cm. Exchange: RST, serial number, grid locator. Score: QSO points, no multipliers."
-  officialUrl: "https://cqbp.ha5khc.hu/"
+  organizer: "Puskas Tivadar Radio Club (HA5KHC)"
+  description: "CW, SSB and FM on 2 m, 70 cm and 23 cm, the first Monday of every month 18:00 to 20:00 local time. Exchange: RS(T), serial number (on each band), 6-character grid locator. Points: one per km of distance. No multipliers. One QSO per station, band and mode. Checked against the 2026 rules."
+  officialUrl: "https://urhpk.ha5khc.hu/kiiras_2026.html"
+period: { durationHours: 2 }
 bands: [2m, 70cm, 23cm]
 modes: [CW, SSB, FM]
 

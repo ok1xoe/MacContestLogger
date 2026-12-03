@@ -1,8 +1,11 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: urh-ob-ssb
 metadata:
   name: "Hungarian VHF Championship (URH-OB) - SSB"
-  description: "SSB on 2 m. Exchange: RS, serial number, grid locator. Multipliers: worked station. Score: QSO points times multipliers."
+  organizer: "Magyar Radioamator Szovetseg (MRASZ)"
+  description: "SSB on 2 m, 08:00 to 08:49 UTC on the first Saturday of July (round I of three). Exchange: RS, serial number (restarting at 001 in each round), 6-character grid locator. Points: 100 plus the distance in km per QSO. Multiplier: every station worked once per round and mode (in round III the same station counts once in CW and once in SSB). One QSO per station, mode and 10 minute period. Score = QSO points x multipliers. Checked against the current rules page."
+  officialUrl: "https://urhob.mrasz.hu/urh-ob-kiiras"
 period: { durationHours: 1, sessions: { start: "0800", minutes: 10 } }
 bands: [2m]
 modes: [SSB]
@@ -22,7 +25,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
+      - { when: {}, value: { perKm: { field: grid, factor: 1, formula: "100 + km", round: CEIL } } }
   total: "qsoPoints * multTotal"
 
 multipliers:
