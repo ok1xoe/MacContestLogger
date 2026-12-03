@@ -122,6 +122,27 @@ public struct DefinitionUpdater: Sendable {
         }
     }
 
+    /// One step of an update, reported while it runs (the live log of the update window). Delivered on the thread
+    /// that does the work, in order; a handler must be cheap and must not block.
+    public enum Progress: Equatable, Sendable {
+        /// The index `name` is being downloaded.
+        case fetchingIndex(String)
+        /// `index-v2.txt` could not be downloaded (`reason`), `index.txt` is tried instead.
+        case indexFallback(reason: String)
+        /// The index `name` was read: `count` files are listed.
+        case indexLoaded(name: String, count: Int)
+        /// The file `path` is being downloaded (`number` of `total`).
+        case downloading(path: String, number: Int, total: Int)
+        /// A file of the index could not be downloaded (or its path is unsafe).
+        case downloadFailed(path: String, message: String)
+        /// The downloaded file `number` of `total` was checked and, when it was new or changed, stored.
+        case applied(FileResult, number: Int, total: Int)
+        /// The hash manifest is being saved (the last step).
+        case savingManifest
+    }
+
+    public typealias ProgressHandler = @Sendable (Progress) -> Void
+
     private let fetcher: any DataFetcher
 
     public init(fetcher: any DataFetcher = URLSessionDataFetcher()) {
@@ -132,6 +153,8 @@ public struct DefinitionUpdater: Sendable {
     /// without blanks and `#` comments).
     public struct Index: Equatable, Sendable {
         let root: String
+        /// The file the lines come from (`index-v2.txt` or `index.txt`).
+        public let name: String
         public let paths: [String]
     }
 
@@ -152,26 +175,34 @@ public struct DefinitionUpdater: Sendable {
     /// manifest cannot be read, or when a path in the index does not pass Java `URI.resolve`
     /// (a space, `|`, a lone `%` …). A local file error in the second phase
     /// fails `update` too — what was written until then stays, the manifest does not.
-    public func update(_ base: URL, dataDir: URL) async throws(DefinitionUpdaterError) -> Report {
-        let index = try await fetchIndex(base)
+    public func update(_ base: URL, dataDir: URL,
+                       progress: ProgressHandler? = nil) async throws(DefinitionUpdaterError) -> Report {
+        let index = try await fetchIndex(base, progress: progress)
         let manifest = try Self.loadManifest(dataDir: dataDir)
-        let downloaded = try await download(index)
-        return try Self.apply(downloaded, manifest: manifest, dataDir: dataDir)
+        let downloaded = try await download(index, progress: progress)
+        return try Self.apply(downloaded, manifest: manifest, dataDir: dataDir, progress: progress)
     }
 
     /// Phase 1 (network): downloads and splits `index-v2.txt` of `base`, or `index.txt` when `index-v2.txt` cannot
     /// be downloaded. A failure of `index.txt` (then the only error reported) fails the update.
-    public func fetchIndex(_ base: URL) async throws(DefinitionUpdaterError) -> Index {
+    public func fetchIndex(_ base: URL, progress: ProgressHandler? = nil) async throws(DefinitionUpdaterError) -> Index {
         var root = base.absoluteString
         if root.utf16.last != UInt16(UInt8(ascii: "/")) { root += "/" }
         let indexData: Data
+        var name = Self.indexName
+        progress?(.fetchingIndex(name))
         do throws(DefinitionUpdaterError) {
             indexData = try await get(JavaURIReference.resolve(root: root, Self.indexName))
         } catch {
             if Task.isCancelled { throw error }
+            progress?(.indexFallback(reason: error.message))
+            name = Self.legacyIndexName
+            progress?(.fetchingIndex(name))
             indexData = try await get(JavaURIReference.resolve(root: root, Self.legacyIndexName))
         }
-        return Index(root: root, paths: Self.indexLines(String(decoding: indexData, as: UTF8.self)))
+        let paths = Self.indexLines(String(decoding: indexData, as: UTF8.self))
+        progress?(.indexLoaded(name: name, count: paths.count))
+        return Index(root: root, name: name, paths: paths)
     }
 
     /// Phase 2 (local, blocking): the hash manifest of the data directory (empty when missing).
@@ -181,18 +212,21 @@ public struct DefinitionUpdater: Sendable {
 
     /// Phase 3 (network only): every safe path of the index downloaded. A path Java `URI.resolve` rejects fails
     /// the whole update; a failed download is recorded as `FAILED`.
-    public func download(_ index: Index) async throws(DefinitionUpdaterError) -> Downloaded {
+    public func download(_ index: Index, progress: ProgressHandler? = nil) async throws(DefinitionUpdaterError) -> Downloaded {
         // Download everything first, so the definitions are checked against the new multiplier sets.
         // Java `LinkedHashMap<String, …>`: key by UTF-16, position of the first occurrence.
         var remoteOrder: [String] = []
         var remote: [[UInt16]: Data] = [:]
         var out: [FileResult] = []
-        for path in index.paths {
+        let total = index.paths.count
+        for (offset, path) in index.paths.enumerated() {
             guard Self.isSafe(path) else {
                 out.append(FileResult(path: path, status: .failed, detail: "neplatná cesta"))
+                progress?(.downloadFailed(path: path, message: "neplatná cesta"))
                 continue
             }
             let reference = try JavaURIReference.resolve(root: index.root, path)
+            progress?(.downloading(path: path, number: offset + 1, total: total))
             do throws(DefinitionUpdaterError) {
                 let body = try await get(reference)
                 let key = Array(path.utf16)
@@ -201,6 +235,7 @@ public struct DefinitionUpdater: Sendable {
                 }
             } catch {
                 out.append(FileResult(path: path, status: .failed, detail: error.message))
+                progress?(.downloadFailed(path: path, message: error.message))
             }
         }
         return Downloaded(order: remoteOrder, bodies: remote, failed: out)
@@ -209,19 +244,27 @@ public struct DefinitionUpdater: Sendable {
     /// Phase 4 (local, blocking): the definitions checked against the known multiplier sets, the hashes compared,
     /// the new and updated files written, the manifest saved.
     public static func apply(_ downloaded: Downloaded, manifest initial: JavaProperties,
-                             dataDir: URL) throws(DefinitionUpdaterError) -> Report {
+                             dataDir: URL, progress: ProgressHandler? = nil) throws(DefinitionUpdaterError) -> Report {
         let dataPath = RawFileSystem.javaPath(of: dataDir)
         var manifest = initial
         var out: [FileResult] = downloaded.failed
         let sets = Self.knownSets(dataPath, downloaded: downloaded.order)
 
+        let total = downloaded.order.count
+        var number = 0
+        /// Records the result of a file and reports it.
+        func record(_ result: FileResult) {
+            out.append(result)
+            progress?(.applied(result, number: number, total: total))
+        }
         for path in downloaded.order {
+            number += 1
             let body = downloaded.bodies[Array(path.utf16)]!
             if let id = Self.stem(path, prefix: "contests/") {
                 let check = DefinitionEditing.check(String(decoding: body, as: UTF8.self), fileId: id, knownSets: sets)
                 if check.hasErrors {
-                    out.append(FileResult(path: path, status: .failed,
-                                          detail: "nevalidní definice: " + check.issues[0].message))
+                    record(FileResult(path: path, status: .failed,
+                                      detail: "nevalidní definice: " + check.issues[0].message))
                     continue
                 }
             }
@@ -237,7 +280,7 @@ public struct DefinitionUpdater: Sendable {
                 } else if localHash == manifest[path] {
                     status = .updated
                 } else {
-                    out.append(FileResult(path: path, status: .skippedLocalChanges, detail: "soubor je lokálně upravený"))
+                    record(FileResult(path: path, status: .skippedLocalChanges, detail: "soubor je lokálně upravený"))
                     continue
                 }
             }
@@ -245,8 +288,9 @@ public struct DefinitionUpdater: Sendable {
                 try Self.write(target, body)
             }
             manifest[path] = remoteHash
-            out.append(FileResult(path: path, status: status, detail: ""))
+            record(FileResult(path: path, status: status, detail: ""))
         }
+        progress?(.savingManifest)
         try Self.saveManifest(dataPath, manifest)
         return Report(files: out)
     }

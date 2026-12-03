@@ -56,6 +56,10 @@ public final class DataToolsModel {
     /// The published DX cluster list of Settings → DX Cluster („Vybrat ze seznamu").
     @ObservationIgnored public let clusterDirectory: ClusterDirectoryModel
     @ObservationIgnored private var definitionChain: Task<Void, Never>?
+    /// The run the definition update window shows (the one that started last); `nil` = no window.
+    public internal(set) var definitionUpdate: DefinitionUpdateSession?
+    /// Opens or closes the update window (wired by the app to `DialogsModel`).
+    @ObservationIgnored var onDefinitionUpdateWindow: (@MainActor (Bool) -> Void)?
     @ObservationIgnored private var tasks: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored private var nextTaskId: Int = 0
 
@@ -235,13 +239,28 @@ public final class DataToolsModel {
     private func runDefinitionUpdate() async {
         let root: URL = ContestDataPaths.root(contestDataDir: config.config.contestDataDir,
                                               default: dataDir.appendingPathComponent("contest-data"))
+        let session = DefinitionUpdateSession()
+        definitionUpdate = session
+        onDefinitionUpdateWindow?(true)
+        // The steps are yielded in order from whichever thread does the work and read here on the main actor.
+        let (steps, continuation) = AsyncStream.makeStream(of: DefinitionUpdater.Progress.self)
+        let consumer = Task { @MainActor in
+            for await step in steps {
+                session.handle(step)
+            }
+        }
         let result: Result<DefinitionUpdater.Report, DefinitionUpdaterError> =
-            await Self.downloadAndApply(definitionSource, root: root)
+            await Self.downloadAndApply(definitionSource, root: root, progress: { continuation.yield($0) })
+        continuation.finish()
+        await consumer.value
         switch result {
         case .failure(let error):
+            session.finish(result)
             status.show("Aktualizace definic selhala: %s", .string(error.message))
         case .success(let report):
+            session.note(ContestMessage("Načítám definice závodů…"))
             await contest.reloadContestData()
+            session.finish(result)
             status.show("Definice závodů: %s", .string(report.summary(language.translator)))
             messages.add(Self.messageLines(report, translator: language.translator), at: now())
         }
@@ -250,16 +269,17 @@ public final class DataToolsModel {
     /// `DefinitionUpdater.update` in its phases: the network phases are awaited, the file phases (manifest, checks,
     /// writes) run on `BlockingQueue` — never on the shared pool. Java's error order is kept: index, manifest, paths.
     nonisolated static func downloadAndApply(_ source: DefinitionSource,
-                                             root: URL) async -> Result<DefinitionUpdater.Report, DefinitionUpdaterError> {
+                                             root: URL, progress: DefinitionUpdater.ProgressHandler? = nil)
+        async -> Result<DefinitionUpdater.Report, DefinitionUpdaterError> {
         let updater = DefinitionUpdater(fetcher: source.fetcher)
         do {
-            let index: DefinitionUpdater.Index = try await updater.fetchIndex(source.base)
+            let index: DefinitionUpdater.Index = try await updater.fetchIndex(source.base, progress: progress)
             let manifest: JavaProperties = try await BlockingQueue.run {
                 try DefinitionUpdater.loadManifest(dataDir: root)
             }
-            let downloaded: DefinitionUpdater.Downloaded = try await updater.download(index)
+            let downloaded: DefinitionUpdater.Downloaded = try await updater.download(index, progress: progress)
             return .success(try await BlockingQueue.run {
-                try DefinitionUpdater.apply(downloaded, manifest: manifest, dataDir: root)
+                try DefinitionUpdater.apply(downloaded, manifest: manifest, dataDir: root, progress: progress)
             })
         } catch let error as DefinitionUpdaterError {
             return .failure(error)

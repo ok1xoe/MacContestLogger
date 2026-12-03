@@ -280,6 +280,101 @@ import Testing
         #expect(app.model.messages.lines.isEmpty)
     }
 
+    // MARK: - update window (MCL-228)
+
+    @Test func definitionUpdateShowsTheLiveLogAndTheSummary() async throws {
+        let yaml: String = try Self.definitionYaml("test-x")
+        let server = try LocalHttpServer(routes: [
+            "/data/index.txt": .init(body: "contests/test-x.yaml\ncontests/missing.yaml\n"),
+            "/data/contests/test-x.yaml": .init(body: yaml),
+        ])
+        defer { server.stop() }
+        let source = DataToolsModel.DefinitionSource(fetcher: URLSessionDataFetcher(),
+                                                     base: try #require(URL(string: server.url("/data/"))))
+        let app = try await Self.makeWithDataCopy(definitionSource: source)
+        let model: AppModel = app.model
+        #expect(model.dataTools.definitionUpdate == nil)
+        #expect(!model.dialogs.isOpen(.definitionUpdate))
+
+        _ = MenuActions.perform("contest.updateDefinitions", app: model)
+        await model.dataTools.settle()
+
+        #expect(model.dialogs.isOpen(.definitionUpdate))
+        let session: DefinitionUpdateSession = try #require(model.dataTools.definitionUpdate)
+        #expect(!session.isRunning)
+        #expect(session.fraction == 1)
+        #expect(session.hasProblems)
+        let report: DefinitionUpdater.Report = try #require(session.report)
+        #expect(report.count(.new) == 1)
+        #expect(report.count(.failed) == 1)
+        let texts: [String] = session.lines.map { model.language.text($0.message) }
+        #expect(texts.first == "Stahuji index definic (index-v2.txt)…")
+        #expect(texts.contains("Úplný index není dostupný, zkouším starší index.txt"))
+        #expect(texts.contains("Index načten: 2 souborů"))
+        #expect(texts.contains("Stahuji contests/test-x.yaml (1 z 2)"))
+        #expect(texts.contains("Stažení selhalo: contests/missing.yaml"))
+        #expect(texts.contains("Nová definice: contests/test-x.yaml"))
+        #expect(texts.last == "Načítám definice závodů…")
+        #expect(session.lines.contains { $0.kind == .failed && $0.detail?.hasPrefix("HTTP 404 pro ") == true })
+        // The ids are unique and rising: the window keys its rows by them.
+        #expect(session.lines.map(\.id) == Array(1...session.lines.count))
+
+        model.dialogs.setOpen(.definitionUpdate, false)
+        #expect(!model.dialogs.isOpen(.definitionUpdate))
+    }
+
+    @Test func definitionUpdateWindowShowsAFailureAndStaysClosable() async throws {
+        let server = try LocalHttpServer(routes: [:])
+        defer { server.stop() }
+        let source = DataToolsModel.DefinitionSource(fetcher: URLSessionDataFetcher(),
+                                                     base: try #require(URL(string: server.url("/data"))))
+        let app = try await Self.makeWithDataCopy(definitionSource: source)
+
+        app.model.dataTools.updateDefinitions()
+        await app.model.dataTools.settle()
+
+        let session: DefinitionUpdateSession = try #require(app.model.dataTools.definitionUpdate)
+        #expect(!session.isRunning)
+        #expect(session.report == nil)
+        #expect(session.hasProblems)
+        let message = "HTTP 404 pro " + server.url("/data/index.txt")
+        #expect(session.phase == .failed(message))
+        #expect(app.model.language.text(try #require(session.lines.last).message)
+            == "Aktualizace definic selhala: " + message)
+        #expect(session.lines.last?.kind == .failed)
+    }
+
+    /// With `MCL_INERT_NETWORK` the update reaches nothing and says why in the window.
+    @Test func definitionUpdateWithInertNetworkFailsWithoutTouchingTheNetwork() async throws {
+        let source = DataToolsModel.DefinitionSource(fetcher: InertDataFetcher(),
+                                                     base: try #require(URL(string: "http://x.invalid/")))
+        let app = try await Self.makeWithDataCopy(definitionSource: source)
+
+        app.model.dataTools.updateDefinitions()
+        await app.model.dataTools.settle()
+
+        let session: DefinitionUpdateSession = try #require(app.model.dataTools.definitionUpdate)
+        #expect(session.phase == .failed("Síť je vypnutá (MCL_INERT_NETWORK)"))
+        #expect(app.model.status.message == "Aktualizace definic selhala: Síť je vypnutá (MCL_INERT_NETWORK)")
+    }
+
+    @Test func definitionUpdateSessionRunsUntilFinished() {
+        let session = DefinitionUpdateSession()
+        #expect(session.isRunning)
+        #expect(session.fraction == nil)
+        session.handle(.indexLoaded(name: "index.txt", count: 4))
+        #expect(session.fraction == 0)
+        session.handle(.downloading(path: "a", number: 3, total: 4))
+        #expect(session.fraction == 0.25)
+        session.handle(.applied(.init(path: "a", status: .updated, detail: ""), number: 2, total: 4))
+        #expect(session.fraction == 0.75)
+        #expect(session.isRunning)
+        session.finish(.success(.init(files: [.init(path: "a", status: .updated, detail: "")])))
+        #expect(!session.isRunning)
+        #expect(session.fraction == 1)
+        #expect(!session.hasProblems)
+    }
+
     /// Shutdown waits for a definition update in flight (a fetcher held back) before it finishes.
     @Test func shutdownWaitsForADefinitionUpdateInFlight() async throws {
         let fetcher = GatedFetcher()
