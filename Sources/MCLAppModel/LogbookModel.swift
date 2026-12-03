@@ -168,10 +168,13 @@ public final class LogbookModel {
     public struct Numbering: Equatable, Sendable {
         public var first: Int = 1
         public var perBand: Bool = false
+        /// A sequence of its own for every mode (CW and SSB number separately).
+        public var perMode: Bool = false
 
-        public init(first: Int = 1, perBand: Bool = false) {
+        public init(first: Int = 1, perBand: Bool = false, perMode: Bool = false) {
             self.first = max(1, first)
             self.perBand = perBand
+            self.perMode = perMode
         }
     }
 
@@ -179,10 +182,16 @@ public final class LogbookModel {
 
     /// The next serial on `band`: with per-band numbering the QSOs of that band (and submissions in flight) + 1, the
     /// serial server is not used; otherwise `nextSerial`. Both start at `numbering.first`.
-    public func nextSerial(band: Band?) -> Int {
-        if numbering.perBand, let band {
-            let onBand: Int = rows.reduce(0) { $1.band == band && !$1.deleted ? $0 + 1 : $0 }
-            return numbering.first - 1 + onBand + reservedSerials + 1
+    /// With per-mode numbering the same for the QSOs of `mode`; both together count the QSOs of that band and mode.
+    public func nextSerial(band: Band?, mode: Mode? = nil) -> Int {
+        let byBand: Band? = numbering.perBand ? band : nil
+        let byMode: Mode? = numbering.perMode ? mode : nil
+        if byBand != nil || byMode != nil {
+            let inSeries: Int = rows.reduce(0) { sum, row in
+                !row.deleted && (byBand == nil || row.band == byBand) && (byMode == nil || row.mode == byMode)
+                    ? sum + 1 : sum
+            }
+            return numbering.first - 1 + inSeries + reservedSerials + 1
         }
         return serverSerial ?? localNextSerial
     }
@@ -215,12 +224,12 @@ public final class LogbookModel {
     /// Reserves the serial of a submission synchronously (Kotlin computes it on the UI thread right before the
     /// synchronous insert): returns `nextSerial` and counts `units` QSO copies as pending until `perform` stores
     /// or fails them (or `releaseReservation`).
-    public func reserveSerial(units: Int = 1, band: Band? = nil) -> Int {
+    public func reserveSerial(units: Int = 1, band: Band? = nil, mode: Mode? = nil) -> Int {
         if cluster?.reservedSerial == nil {
             serverSerialInUse = nil
         }
-        if numbering.perBand, band != nil {
-            let serial: Int = nextSerial(band: band)
+        if (numbering.perBand && band != nil) || (numbering.perMode && mode != nil) {
+            let serial: Int = nextSerial(band: band, mode: mode)
             reservedSerials += units
             return serial
         }

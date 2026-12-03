@@ -3,9 +3,10 @@ requires: { engine: 2 }
 id: missouri-qso-party
 metadata:
   name: "Missouri QSO Party (MOQP)"
-  description: "CW, SSB, FM, RTTY and DIGITAL on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, exchange. Multipliers: exchange value; worked station. Score: 100+qsoPoints*mult.mult1+100*mult.calls. The multiplier for mobile and portable stations is not scored."
+  organizer: "Boeing Employees' Amateur Radio Society St. Louis (BEARS-STL)"
+  description: "Two periods in April (14:00 UTC Saturday to 04:00 UTC Sunday and 14:00 to 20:00 UTC Sunday) on 160 to 70 cm, phone (1 point), CW and digital (2 points). Exchange: RS(T) and a three-letter county (Missouri stations) or state, province or DX. Missouri stations multiply by counties, states, provinces plus one for DX; others by the Missouri counties worked. 100 points for a Cabrillo log and 100 for each of the special event stations W0MA and K0GQ. Checked against the 2025 rules."
   officialUrl: "https://www.w0ma.org/index.php/missouri-qso-party"
-bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
+bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm]
 modes: [CW, SSB, FM, RTTY, DIGITAL]
 
 exchange:

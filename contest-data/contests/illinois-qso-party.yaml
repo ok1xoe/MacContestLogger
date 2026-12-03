@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: illinois-qso-party
 metadata:
   name: "Illinois QSO Party (ILQP)"
-  description: "CW, SSB, FM, RTTY and PSK on 160, 80, 40, 20, 15, 10, 6, 2 m. Exchange: RST, exchange. Multipliers: exchange value; DXCC country. Score: qsoPoints * (mult.mult1 + min(mult.countries, 5)). Only the first 5 DXCC countries count as multipliers."
+  organizer: "Western Illinois Amateur Radio Club (WIARC)"
+  description: "Eight-hour contest (17:00 to 01:00 UTC, third full weekend of October) on 160 to 2 m excluding the WARC bands, phone (1 point), CW and digital (2 points); FT4 and FT8 give no credit. Exchange: RS(T) and county (Illinois stations) or state, province or country. Illinois stations multiply the points by the sum of counties, states, provinces and at most 5 DXCC countries; others by the Illinois counties worked. 100 bonus points for each of the club stations W9AWE and W9OAB. Checked against the 2025 rules."
   officialUrl: "https://w9awe.org/ilqp"
+period: { durationHours: 8 }
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m]
 modes: [CW, SSB, FM, RTTY, PSK]
 
@@ -27,10 +29,10 @@ scoring:
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { dxccIn: [K] } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" }, not: { fieldMatches: { field: exch, regex: ".*(?:^[A-Z]{3,4}).*" } } }, value: { fixed: 0 } }   # -1 (QSO does not count)
       # All other QSO give one point
-      - { when: { mode: SSB }, value: { fixed: 1 } }
+      - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
       # CW/Digital QSO give two points
       - { when: {}, value: { fixed: 2 } }
-  total: "qsoPoints * (mult.mult1 + min(mult.countries, 5))"
+  total: "qsoPoints * (mult.mult1 + min(mult.countries, 5)) + 100 * mult.bonus"
 
 multipliers:
   # State/province/county multiplier for in-state stations County multiplier for out-of-state stations
@@ -38,6 +40,8 @@ multipliers:
   - { id: mult1_v2, countsAs: mult1, set: illinois_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
   # DXCC multiplier for in-state stations K, VE, KL, KH6, and /MM do not count. Only first five count, this is taken care of in the score summary below Unfortunately all DXCC will display as valid mults
   - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE, when: { allOf: [{ not: { sentMatches: { field: exch, regex: "^[A-Z]{2}$" } } }, { not: { dxccIn: [K, KH6, KL, VE] } }] } }
+  # Club bonus stations W9AWE and W9OAB, 100 points each
+  - { id: bonus, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(W9AWE|W9OAB)$).*" } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 

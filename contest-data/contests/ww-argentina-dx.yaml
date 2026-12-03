@@ -3,8 +3,10 @@ requires: { engine: 2 }
 id: ww-argentina-dx
 metadata:
   name: "World Wide Argentina DX Contest"
-  description: "CW and SSB on 80, 40, 20, 15, 10 m. Exchange: RST, grid locator. Multipliers: large grid. Score: QSO points times multipliers."
+  organizer: "World Wide Argentina DX Contest Group (WWADXC)"
+  description: "24-hour contest (00:00 to 23:59 UTC, a Sunday in February) on 80, 40, 20, 15 and 10 m, CW and SSB. Exchange: RS(T) and the first four characters of the grid locator. Points: the distance in kilometres between the two grid locators. Multiplier: every grid locator worked, once per band and mode; the own locator does not count. Score = total kilometres x multipliers. Checked against the 2025 rules page."
   officialUrl: "https://worldwideargentina.com.ar/?page_id=1100"
+period: { durationHours: 24 }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
 
@@ -26,7 +28,7 @@ scoring:
 
 multipliers:
   # Large grid multiplier
-  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
+  - { id: mult1, set: open_codes, from: grid, scope: PER_BAND_MODE, when: { not: { receivedEqualsSent: { field: grid, sent: exch } } } }
 
 dupe: { scope: PER_BAND }
 

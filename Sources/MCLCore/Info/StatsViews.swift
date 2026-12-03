@@ -302,15 +302,15 @@ public enum StatsViews {
     ///     highlighted.
     ///   - order: the order of the calls in a column (`.call` = v1.1.1's).
     public static func dupesheet(qsos: [Qso], scope: ContestDefinition.Scope?, band: String?, mode: String?,
-                                 typedCall: String, translate: Translator = .source,
+                                 typedCall: String, modeGroups: Bool = false, translate: Translator = .source,
                                  order: Dupesheet.Order = .call) -> DupesheetView {
-        let sheet: Dupesheet.Sheet = Dupesheet.build(qsos, band: band, mode: mode, scope: scope, order: order)
+        let sheet: Dupesheet.Sheet = Dupesheet.build(qsos, band: band, mode: mode, scope: scope, modeGroups: modeGroups, order: order)
         let partial: String = InfoLines.normalizedCall(typedCall)
         let what: String
         switch scope ?? .PER_BAND {
         case .PER_BAND: what = band ?? "—"
-        case .PER_BAND_MODE: what = (band ?? "—") + " " + (mode ?? "")
-        case .PER_MODE: what = mode ?? "—"
+        case .PER_BAND_MODE: what = (band ?? "—") + " " + (modeGroups ? ModeGroup.name(mode) ?? "" : mode ?? "")
+        case .PER_MODE: what = modeGroups ? ModeGroup.name(mode) ?? "—" : mode ?? "—"
         case .ONCE: what = translate.translate("celý závod")
         }
         let total: Int = sheet.columns.reduce(0) { $0 + $1.calls.count }

@@ -43,7 +43,7 @@ public enum Dupesheet {
     ///   - scope: the contest's dupe scope; `nil` = per band (free logging)
     ///   - order: the order of the calls in a column (`.call` = Java's)
     public static func build(_ qsos: [Qso], band: String?, mode: String?,
-                             scope: ContestDefinition.Scope?, order: Order = .call) -> Sheet {
+                             scope: ContestDefinition.Scope?, modeGroups: Bool = false, order: Order = .call) -> Sheet {
         let sc = scope ?? .PER_BAND
         let byBand = sc == .PER_BAND || sc == .PER_BAND_MODE
         let byMode = sc == .PER_MODE || sc == .PER_BAND_MODE
@@ -51,7 +51,11 @@ public enum Dupesheet {
         for q in qsos {
             if q.deleted || JavaText.isBlank(q.call) { continue }
             if byBand, let band, !(q.band.map { JavaText.equals($0.adif, band) } ?? false) { continue }
-            if byMode, let mode, !(q.mode.map { JavaText.equals($0.rawValue, mode) } ?? false) { continue }
+            if byMode, let mode {
+                let same = modeGroups ? ModeGroup.name(q.mode?.rawValue) == ModeGroup.name(mode)
+                    : (q.mode.map { JavaText.equals($0.rawValue, mode) } ?? false)
+                if !same { continue }
+            }
             let call = JavaText.trim(q.call).uppercased()
             columns[areaDigitUnit(call), default: [:]][Array(call.utf16)] = call
         }
