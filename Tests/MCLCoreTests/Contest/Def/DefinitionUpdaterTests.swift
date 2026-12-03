@@ -102,6 +102,87 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
     static let abcHash = "797484be2df74744ae0ca04e0570a2d8cfe93f657146b441f081bbf32f4a10d3"
     static let dxccHash = "c781536efadb6fd57b8a962bf99d471f9d3c287e3fbb71813600719aee239468"
 
+    /// Collects the progress steps of an update, in order (the handler may run on any thread).
+    final class Steps: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: [DefinitionUpdater.Progress] = []
+        var all: [DefinitionUpdater.Progress] { lock.withLock { stored } }
+        var handler: DefinitionUpdater.ProgressHandler { { [self] step in lock.withLock { stored.append(step) } } }
+    }
+
+    // MARK: - progress (MCL-228)
+
+    /// The steps arrive in the order the work happens: the index, every download, every stored file, the manifest.
+    @Test func progressReportsEveryStepInOrder() async throws {
+        let fetcher = Self.server()
+        fetcher["index.txt"] = "contests/abc.yaml\ncontests/missing.yaml\n../x\nmultipliers/dxcc_entities.yaml\n"
+        let dir = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let steps = Steps()
+        let report = try await DefinitionUpdater(fetcher: fetcher).update(Self.base, dataDir: dir,
+                                                                           progress: steps.handler)
+        #expect(steps.all.first == .fetchingIndex("index-v2.txt"))
+        #expect(steps.all.contains(.indexFallback(reason: "HTTP 404 pro " + Self.host + "/data/index-v2.txt")))
+        #expect(steps.all.contains(.indexLoaded(name: "index.txt", count: 4)))
+        #expect(steps.all.contains(.downloading(path: "contests/abc.yaml", number: 1, total: 4)))
+        #expect(steps.all.contains(.downloadFailed(path: "contests/missing.yaml",
+                                                   message: "HTTP 404 pro " + Self.host + "/data/contests/missing.yaml")))
+        #expect(steps.all.contains(.downloadFailed(path: "../x", message: "neplatná cesta")))
+        let applied: [DefinitionUpdater.FileResult] = steps.all.compactMap {
+            if case .applied(let result, _, _) = $0 { return result }
+            return nil
+        }
+        #expect(applied.map(\.path) == ["contests/abc.yaml", "multipliers/dxcc_entities.yaml"])
+        #expect(applied.allSatisfy { $0.status == .new })
+        #expect(steps.all.last == .savingManifest)
+        #expect(report.count(.failed) == 2)
+        let order: [String] = steps.all.map { step in
+            switch step {
+            case .fetchingIndex: return "index"
+            case .indexFallback: return "fallback"
+            case .indexLoaded: return "loaded"
+            case .downloading, .downloadFailed: return "download"
+            case .applied: return "apply"
+            case .savingManifest: return "manifest"
+            }
+        }
+        #expect(order.first == "index")
+        #expect(order.last == "manifest")
+        let firstApply = try #require(order.firstIndex(of: "apply"))
+        let lastDownload = try #require(order.lastIndex(of: "download"))
+        #expect(lastDownload < firstApply)
+    }
+
+    /// A file the user edited is reported as kept, an unchanged one as unchanged; a failed index reports no file.
+    @Test func progressReportsKeptAndUnchangedFilesAndAFailedIndex() async throws {
+        let fetcher = Self.server()
+        let dir = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        _ = try await DefinitionUpdater(fetcher: fetcher).update(Self.base, dataDir: dir)
+        try "edited by the user\n".write(to: dir.appendingPathComponent("contests/abc.yaml"), atomically: true,
+                                         encoding: .utf8)
+        fetcher["contests/abc.yaml"] = DefinitionEditing.template("abc", "ABC v2")
+        let steps = Steps()
+        _ = try await DefinitionUpdater(fetcher: fetcher).update(Self.base, dataDir: dir, progress: steps.handler)
+        let statuses: [String: DefinitionUpdater.Status] = Dictionary(uniqueKeysWithValues: steps.all.compactMap {
+            if case .applied(let result, _, _) = $0 { return (result.path, result.status) }
+            return nil
+        })
+        #expect(statuses == ["contests/abc.yaml": .skippedLocalChanges,
+                             "multipliers/dxcc_entities.yaml": .unchanged])
+
+        let empty = FakeFetcher()
+        let failed = Steps()
+        do {
+            _ = try await DefinitionUpdater(fetcher: empty).update(Self.base, dataDir: dir, progress: failed.handler)
+            Issue.record("the update must fail")
+        } catch {
+            #expect(error.message.hasPrefix("HTTP 404 pro "))
+        }
+        #expect(failed.all.first == .fetchingIndex("index-v2.txt"))
+        #expect(!failed.all.contains { if case .applied = $0 { return true } else { return false } })
+    }
+
     // MARK: - Java DefinitionUpdaterTest
 
     /// The phases and the composed `update` give the same reports and files.

@@ -238,7 +238,7 @@ import Testing
         #expect(try Self.log(ssb, "G3ABC/P", [("nr", "1")], band: "40m", mode: "SSB", sent: "59 1").points == 4)
         #expect(try Self.log(ssb, "W1AW", [("nr", "1")], band: "40m", mode: "SSB", minute: 1, sent: "59 1").points == 3)
         let nrrl = try Self.session("nrrl-mgm-weekend")
-        #expect(try Self.log(nrrl, "OK1ABC", [("grid", "JO62")], band: "6m", mode: "FT8", sent: "599 JO70").points == 0, "only Norwegian stations score")
+        #expect(try Self.log(nrrl, "OK1ABC", [("grid", "JO62")], band: "6m", mode: "FT8", sent: "599 JO70").points > 0, "stations worldwide score")
         #expect(try Self.log(nrrl, "LA1ABC", [("grid", "JP53")], band: "6m", mode: "FT8", minute: 1, sent: "599 JO70").points > 0)
         let antique = try Self.session("antique-cw-activity-day")
         #expect(try Self.log(antique, "W1AW", [("name", "AB"), ("grid", "FN31")], sent: "599 AB JO70").points == 1)

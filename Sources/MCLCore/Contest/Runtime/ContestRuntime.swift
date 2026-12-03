@@ -396,6 +396,11 @@ public final class ContestRuntime {
         session?.definition.dupe?.scope
     }
 
+    /// `dupe.byModeGroup` of the active contest (MCL-229): the dupe check counts the mode group, not the exact mode.
+    public var dupeByModeGroup: Bool {
+        session?.definition.dupe?.byModeGroup ?? false
+    }
+
     /// Band order of the active contest (row ordering); empty outside a contest.
     public var bandOrder: [String?] {
         session?.definition.bands ?? []

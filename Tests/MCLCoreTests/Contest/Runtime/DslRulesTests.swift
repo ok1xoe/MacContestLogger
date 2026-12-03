@@ -234,6 +234,13 @@ import Testing
         #expect(CabrilloExporter.iotaReference("-") == "-")
     }
 
+    @Test func numberingPerModeIsAnEngineLevel2Key() throws {
+        #expect(ContestDefinition.engineLevel2Keys.contains("perMode"))
+        let numbering = try YamlDecoder.decode(ContestDefinition.Numbering.self, from: "perMode: true")
+        #expect(numbering?.perMode == true)
+        #expect(ContestDefinition.Numbering(perBand: true).perMode == nil)
+    }
+
     @Test func numberingPerBandForMultiOp() {
         let both = ContestDefinition.Numbering(perBand: true)
         #expect(both.perBand(category: [:]))

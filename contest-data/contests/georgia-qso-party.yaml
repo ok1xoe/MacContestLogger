@@ -6,6 +6,8 @@ metadata:
   organizer: "Southeastern Contest Club (SECC) and SEDXC"
   description: "Second full weekend of April in two periods (1800-0359 UTC Saturday and 1400-2359 UTC Sunday): CW and SSB on 160-10 m and 6 m. Exchange: RS(T) and county (Georgia stations), state/province (other W/VE) or DX. Georgia stations work everybody, other stations work Georgia stations only. QSO points: CW 2, SSB 1. Multipliers, once per mode and not per band: the 159 Georgia counties for stations outside Georgia; the US states, DC and the Canadian provinces for Georgia stations (DX counts for points only). Score = QSO points x multipliers."
   officialUrl: "https://gaqsoparty.com/georgia-qso-party-rules/"
+# QSOs made in the break between the periods do not count
+workable: { inPeriods: ["SAT 1800-SUN 0359", "SUN 1400-SUN 2359"] }
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m]
 modes: [CW, SSB]
 

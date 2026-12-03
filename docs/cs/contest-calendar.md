@@ -36,7 +36,7 @@ Pokud okno hlásí, že kalendář zatím není k dispozici, žádný kalendář
 Tlačítko je dostupné jen tehdy, když MacContestLogger pro závod definici má; jinak je šedé a jeho nápověda to
 vysvětlí. Pokud kalendář uvádí definici, kterou program ještě nemá, nabídne detail také **Aktualizovat definice
 z internetu**: spustí stejnou aktualizaci jako **Nástroje → Aktualizovat definice z internetu** (lokálně upravené
-definice zůstanou).
+definice zůstanou). Okno s výpisem průběhu ukazuje, co se právě děje, a na konci souhrn.
 
 Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
 Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů.

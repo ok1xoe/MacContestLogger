@@ -282,7 +282,7 @@ public final class EntryModel {
     /// The sent exchange shown in the panel header (`sentExchangeText`).
     public var sentExchangeText: String {
         SentExchange.text(definition: contest.definition, setup: contest.activeSetup, mode: form.mode,
-                          serial: logbook.nextSerial(band: band), roverQth: config.config.station.roverQth,
+                          serial: logbook.nextSerial(band: band, mode: form.mode), roverQth: config.config.station.roverQth,
                           countyLine: countyLine, lastCall: logbook.rows.last?.call, at: now())
     }
 
@@ -664,7 +664,7 @@ public final class EntryModel {
             let units: Int = QsoAssembly.loggingQths(countyLine: countyLine, usesRoverQth: usesRover,
                                                      roverQth: config.config.station.roverQth).count
                 * ExchangeSplit.forms(logged, fields: fields).count
-            copies = contestCopies(logged, serial: logbook.reserveSerial(units: units, band: band), note: note,
+            copies = contestCopies(logged, serial: logbook.reserveSerial(units: units, band: band, mode: form.mode), note: note,
                                    at: at)
         } else {
             let serial: Int = logbook.reserveSerial()
