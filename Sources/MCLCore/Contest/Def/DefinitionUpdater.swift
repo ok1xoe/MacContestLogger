@@ -87,6 +87,10 @@ public struct DefinitionUpdater: Sendable {
         case unchanged = "UNCHANGED"
         case skippedLocalChanges = "SKIPPED_LOCAL_CHANGES"
         case failed = "FAILED"
+        /// A file that disappeared from the full index and was deleted (the local copy was never edited).
+        case removed = "REMOVED"
+        /// A file that disappeared from the full index but was edited locally, so it stays.
+        case keptStale = "STALE_LOCAL_CHANGES"
 
         /// Java constant name (the UI prints it into messages).
         public var description: String { rawValue }
@@ -116,9 +120,13 @@ public struct DefinitionUpdater: Sendable {
         }
 
         public func summary(_ translator: Translator = .source) -> String {
-            translator.translate("nové %s, aktualizované %s, beze změny %s, ponechané lokální úpravy %s, chyby %s",
-                                 [.int(count(.new)), .int(count(.updated)), .int(count(.unchanged)),
-                                  .int(count(.skippedLocalChanges)), .int(count(.failed))])
+            let base = translator.translate("nové %s, aktualizované %s, beze změny %s, ponechané lokální úpravy %s, chyby %s",
+                                            [.int(count(.new)), .int(count(.updated)), .int(count(.unchanged)),
+                                             .int(count(.skippedLocalChanges)), .int(count(.failed))])
+            // The counts of files that left the index are added only when there were any.
+            guard count(.removed) + count(.keptStale) > 0 else { return base }
+            return base + translator.translate(", odstraněné %s, zastaralé s lokálními úpravami %s",
+                                               [.int(count(.removed)), .int(count(.keptStale))])
         }
     }
 
@@ -137,6 +145,9 @@ public struct DefinitionUpdater: Sendable {
         case downloadFailed(path: String, message: String)
         /// The downloaded file `number` of `total` was checked and, when it was new or changed, stored.
         case applied(FileResult, number: Int, total: Int)
+        /// A file the manifest lists but the full index no longer does was deleted (`REMOVED`) or kept because it
+        /// was edited locally (`STALE_LOCAL_CHANGES`).
+        case removedStale(FileResult)
         /// The hash manifest is being saved (the last step).
         case savingManifest
     }
@@ -164,6 +175,11 @@ public struct DefinitionUpdater: Sendable {
         let order: [String]
         let bodies: [[UInt16]: Data]
         let failed: [FileResult]
+        /// Every path of the index (by UTF-16), also those that failed to download.
+        let listed: Set<[UInt16]>
+        /// The index is the full `index-v2.txt`: only then can a file missing from it be told from a file that
+        /// the older `index.txt` merely does not list.
+        let complete: Bool
     }
 
     /// Java `update(URI base, Path dataDir)`, composed of the phases below in Java's order: the index
@@ -238,7 +254,9 @@ public struct DefinitionUpdater: Sendable {
                 progress?(.downloadFailed(path: path, message: error.message))
             }
         }
-        return Downloaded(order: remoteOrder, bodies: remote, failed: out)
+        return Downloaded(order: remoteOrder, bodies: remote, failed: out,
+                          listed: Set(index.paths.map { Array($0.utf16) }),
+                          complete: index.name == Self.indexName)
     }
 
     /// Phase 4 (local, blocking): the definitions checked against the known multiplier sets, the hashes compared,
@@ -290,9 +308,46 @@ public struct DefinitionUpdater: Sendable {
             manifest[path] = remoteHash
             record(FileResult(path: path, status: status, detail: ""))
         }
+        try removeStale(downloaded, manifest: &manifest, dataPath: dataPath, into: &out, progress: progress)
         progress?(.savingManifest)
         try Self.saveManifest(dataPath, manifest)
         return Report(files: out)
+    }
+
+    /// Files the manifest lists (downloaded earlier) that the full index no longer lists: a copy that still
+    /// matches the manifest hash is deleted, an edited one stays. Either way the manifest entry is dropped, so the
+    /// file is reported once. Nothing happens with the older `index.txt` or an empty index, and a path is touched
+    /// only when it is safe (inside the data directory) and a regular file, never a link or a directory.
+    private static func removeStale(_ downloaded: Downloaded, manifest: inout JavaProperties, dataPath: String,
+                                    into out: inout [FileResult], progress: ProgressHandler?) throws(DefinitionUpdaterError) {
+        guard downloaded.complete, !downloaded.listed.isEmpty else { return }
+        for (path, expected) in manifest.entries where !downloaded.listed.contains(Array(path.utf16)) {
+            guard isSafe(path), !path.isEmpty else { continue }
+            let target = RawFileSystem.resolve(dataPath, path)
+            var info = stat()
+            guard lstat(target, &info) == 0 else {
+                manifest[path] = nil // already gone
+                continue
+            }
+            let result: FileResult
+            if (info.st_mode & S_IFMT) != S_IFREG {
+                result = FileResult(path: path, status: .keptStale, detail: "soubor je lokálně upravený")
+            } else if sha256(try readAll(target)) == expected {
+                if unlink(target) == 0 {
+                    result = FileResult(path: path, status: .removed, detail: "definice už není v indexu")
+                } else {
+                    let failure = FileResult(path: path, status: .failed, detail: ioMessage(target, errno))
+                    out.append(failure)
+                    progress?(.removedStale(failure))
+                    continue // the manifest entry stays, the next update tries again
+                }
+            } else {
+                result = FileResult(path: path, status: .keptStale, detail: "soubor je lokálně upravený")
+            }
+            manifest[path] = nil
+            out.append(result)
+            progress?(.removedStale(result))
+        }
     }
 
     /// Java `get`: only HTTP 200, otherwise „HTTP <code> pro <uri>" (the URI as

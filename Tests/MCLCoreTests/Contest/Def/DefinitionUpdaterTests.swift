@@ -143,6 +143,7 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
             case .indexLoaded: return "loaded"
             case .downloading, .downloadFailed: return "download"
             case .applied: return "apply"
+            case .removedStale: return "removed"
             case .savingManifest: return "manifest"
             }
         }
@@ -744,6 +745,98 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
         #expect(DefinitionUpdater.defaultBase.absoluteString
                 == "https://raw.githubusercontent.com/ok1xoe/MacContestLogger/main/contest-data/")
         #expect(DefinitionUpdater.Status.allCases.map(\.rawValue)
-                == ["NEW", "UPDATED", "UNCHANGED", "SKIPPED_LOCAL_CHANGES", "FAILED"])
+                == ["NEW", "UPDATED", "UNCHANGED", "SKIPPED_LOCAL_CHANGES", "FAILED", "REMOVED",
+                    "STALE_LOCAL_CHANGES"])
+    }
+
+    // MARK: - files that left the index (MCL-241)
+
+    /// A server whose full index lists `abc` only, after an earlier run that also stored `old`.
+    static func serverWithOld() async throws -> (FakeFetcher, URL) {
+        let fetcher = server()
+        fetcher["contests/old.yaml"] = DefinitionEditing.template("old", "Old")
+        fetcher["index-v2.txt"] = "contests/abc.yaml\ncontests/old.yaml\nmultipliers/dxcc_entities.yaml\n"
+        let dir = try tempDir()
+        _ = try await run(fetcher, dir)
+        fetcher["index-v2.txt"] = "contests/abc.yaml\nmultipliers/dxcc_entities.yaml\n"
+        return (fetcher, dir)
+    }
+
+    @Test func fileGoneFromTheFullIndexIsRemovedWhenUnedited() async throws {
+        let (fetcher, dir) = try await Self.serverWithOld()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(Self.exists(dir, "contests/old.yaml"))
+        let steps = Steps()
+        let updater = DefinitionUpdater(fetcher: fetcher)
+        let index = try await updater.fetchIndex(Self.base)
+        let report = try DefinitionUpdater.apply(try await updater.download(index),
+                                                 manifest: try DefinitionUpdater.loadManifest(dataDir: dir),
+                                                 dataDir: dir, progress: steps.handler)
+
+        #expect(!Self.exists(dir, "contests/old.yaml"))
+        #expect(Self.statuses(report)["contests/old.yaml"] == .removed)
+        #expect(report.count(.removed) == 1)
+        #expect(report.summary() == "nové 0, aktualizované 0, beze změny 2, ponechané lokální úpravy 0, chyby 0, "
+            + "odstraněné 1, zastaralé s lokálními úpravami 0")
+        #expect(steps.all.contains(.removedStale(.init(path: "contests/old.yaml", status: .removed,
+                                                       detail: "definice už není v indexu"))))
+        // The manifest forgot it, a following update reports nothing about it.
+        #expect(!(try Self.manifestEntries(dir)).contains { $0.hasPrefix("contests/old.yaml") })
+        #expect(Self.statuses(try await Self.run(fetcher, dir))["contests/old.yaml"] == nil)
+    }
+
+    @Test func locallyEditedFileGoneFromTheFullIndexStays() async throws {
+        let (fetcher, dir) = try await Self.serverWithOld()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try Data(DefinitionEditing.template("old", "Moje úprava").utf8)
+            .write(to: dir.appendingPathComponent("contests/old.yaml"))
+
+        let report = try await Self.run(fetcher, dir)
+
+        #expect(Self.statuses(report)["contests/old.yaml"] == .keptStale)
+        #expect(try Self.read(dir, "contests/old.yaml").contains("Moje úprava"))
+        #expect(report.summary().hasSuffix(", odstraněné 0, zastaralé s lokálními úpravami 1"))
+        // Reported once: the manifest no longer lists it.
+        #expect(Self.statuses(try await Self.run(fetcher, dir))["contests/old.yaml"] == nil)
+        #expect(Self.exists(dir, "contests/old.yaml"))
+    }
+
+    @Test func nothingIsRemovedWithTheLegacyIndexOrAnEmptyIndex() async throws {
+        let (fetcher, dir) = try await Self.serverWithOld()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        // index-v2.txt missing: index.txt (which lists a subset) is no proof that a file is gone.
+        fetcher["index-v2.txt"] = nil
+        #expect(Self.statuses(try await Self.run(fetcher, dir))["contests/old.yaml"] == nil)
+        #expect(Self.exists(dir, "contests/old.yaml"))
+        // An empty full index (a broken publish) deletes nothing.
+        fetcher["index-v2.txt"] = "# empty\n"
+        #expect(try await Self.run(fetcher, dir).files.isEmpty)
+        #expect(Self.exists(dir, "contests/old.yaml"))
+    }
+
+    @Test func staleCleanupStaysInsideTheDefinitionFolder() async throws {
+        let (fetcher, dir) = try await Self.serverWithOld()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let outside = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let victim = outside.appendingPathComponent("victim.txt")
+        try Data("keep".utf8).write(to: victim)
+        let link = dir.appendingPathComponent("contests/link.yaml")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: victim)
+        var manifest = try DefinitionUpdater.loadManifest(dataDir: dir)
+        manifest["contests/link.yaml"] = DefinitionUpdater.sha256(Data("keep".utf8))
+        manifest["../escape.txt"] = DefinitionUpdater.sha256(Data("x".utf8))
+        manifest["/etc/hosts"] = "0"
+        try manifest.store(comments: nil).write(to: dir.appendingPathComponent(".update-manifest.properties"))
+        try Data("x".utf8).write(to: dir.deletingLastPathComponent().appendingPathComponent("escape.txt"))
+        defer { try? FileManager.default.removeItem(at: dir.deletingLastPathComponent().appendingPathComponent("escape.txt")) }
+
+        let report = try await Self.run(fetcher, dir)
+
+        #expect(Self.statuses(report)["contests/link.yaml"] == .keptStale)
+        #expect(FileManager.default.fileExists(atPath: victim.path))
+        #expect(FileManager.default.fileExists(atPath: dir.deletingLastPathComponent().appendingPathComponent("escape.txt").path))
+        #expect(Self.statuses(report)["../escape.txt"] == nil)
+        #expect(Self.statuses(report)["/etc/hosts"] == nil)
     }
 }

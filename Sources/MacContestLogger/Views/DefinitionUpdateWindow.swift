@@ -117,6 +117,7 @@ private struct DefinitionUpdateForm: View {
         case .unchanged: return "checkmark.circle"
         case .kept: return "pencil.circle.fill"
         case .failed: return "exclamationmark.triangle.fill"
+        case .removed: return "minus.circle.fill"
         }
     }
 
@@ -127,6 +128,7 @@ private struct DefinitionUpdateForm: View {
         case .updated: return .blue
         case .kept: return .orange
         case .failed: return .red
+        case .removed: return .purple
         }
     }
 }

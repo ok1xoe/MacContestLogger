@@ -190,13 +190,18 @@ internet):
   modified files** (it recognizes them by the hash from the last download in
   `.update-manifest.properties`),
 - it does not write a definition that fails the editor's check,
+- deletes a file you downloaded earlier when the published **full index** (`index-v2.txt`) no longer lists it (for
+  example a duplicate definition that was removed), but only when your copy still matches the hash from the last
+  download; a file you edited stays, and the log and the summary say so. Nothing is deleted when the app had to
+  fall back to `index.txt` or the index is empty, and files outside the contest data directory are never touched,
 - after downloading it reloads the definitions; the status line shows a summary,
   the messages window the details.
 
 While it runs, a window **"Aktualizace definic závodů"** (Update of contest definitions) shows a live log of what
 the update is doing: the index being downloaded, every file as it is downloaded and checked, and the outcome of
 each one (new, updated, unchanged, local changes kept, error), with a progress bar. When the update ends the window
-shows the counts (new, updated, unchanged, kept, errors) and **Zavřít** (Close) turns on; a failure, such as no
+shows the counts (new, updated, unchanged, kept, errors, and, when there were any, removed and outdated files
+with local edits kept) and **Zavřít** (Close) turns on; a failure, such as no
 network or a missing index, is written to the log as well. The window has the usual font stepper. The same window
 opens from the **Aktualizovat definice z internetu** buttons of the contest calendar.
 

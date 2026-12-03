@@ -3221,5 +3221,9 @@
  "Lokální úpravy ponechány: %s": "Local changes kept: %s",
  "Chyba: %s": "Error: %s",
  "Ukládám seznam stažených souborů…": "Saving the list of downloaded files…",
- "Načítám definice závodů…": "Loading the contest definitions…"
+ "Načítám definice závodů…": "Loading the contest definitions…",
+ ", odstraněné %s, zastaralé s lokálními úpravami %s": ", removed %s, outdated with local edits kept %s",
+ "Odstraněno (už není v indexu): %s": "Removed (no longer in the index): %s",
+ "Zastaralý soubor s lokálními úpravami ponechán: %s": "Outdated file with local edits kept: %s",
+ "definice už není v indexu": "the definition is no longer in the index"
 }

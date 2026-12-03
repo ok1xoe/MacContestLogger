@@ -10,7 +10,7 @@ public final class DefinitionUpdateSession {
 
     /// What a log line is about (the window colours and marks it).
     public enum Kind: Equatable, Sendable {
-        case step, new, updated, unchanged, kept, failed
+        case step, new, updated, unchanged, kept, failed, removed
     }
 
     /// One log line: a translatable message and, for a failed or kept file, the updater's detail text.
@@ -80,8 +80,18 @@ public final class DefinitionUpdateSession {
             case .skippedLocalChanges:
                 add(.kept, ContestMessage("Lokální úpravy ponechány: %s", name), detail: result.detail)
             case .failed: add(.failed, ContestMessage("Chyba: %s", name), detail: result.detail)
+            case .removed, .keptStale: break // reported by `.removedStale`
             }
             fraction = total > 0 ? 0.5 + 0.5 * Double(number) / Double(total) : nil
+        case .removedStale(let result):
+            let name: Translator.Arg = .string(result.path)
+            switch result.status {
+            case .removed: add(.removed, ContestMessage("Odstraněno (už není v indexu): %s", name))
+            case .keptStale:
+                add(.kept, ContestMessage("Zastaralý soubor s lokálními úpravami ponechán: %s", name),
+                    detail: result.detail)
+            default: add(.failed, ContestMessage("Chyba: %s", name), detail: result.detail)
+            }
         case .savingManifest:
             add(.step, ContestMessage("Ukládám seznam stažených souborů…"))
         }
