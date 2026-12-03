@@ -184,6 +184,13 @@ Aktualizovat definice z internetu“**:
 - po stažení znovu načte definice; stavový řádek ukáže souhrn,
   okno zpráv podrobnosti.
 
+Během aktualizace se otevře okno **„Aktualizace definic závodů“** s výpisem toho, co se právě děje: stahování
+indexu, každý soubor při stažení a kontrole a výsledek u každého (nový, aktualizovaný, beze změny, ponechané
+lokální úpravy, chyba), s ukazatelem průběhu. Po skončení okno ukáže souhrn (nové, aktualizované, beze změny,
+ponechané, chyby) a zpřístupní tlačítko **Zavřít**; selhání, třeba bez sítě nebo při chybějícím indexu, se zapíše
+do výpisu také. Okno má obvyklý přepínač velikosti písma. Stejné okno se otevře z tlačítek **Aktualizovat definice
+z internetu** v kalendáři závodů.
+
 Chcete-li upravený soubor vrátit na zveřejněnou verzi, prostě ho smažte a spusťte
 aktualizaci znovu.
 

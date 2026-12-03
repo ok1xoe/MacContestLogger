@@ -3204,5 +3204,22 @@
  "Pro tento závod zatím nemáme definici. Podle pravidel odpovídá typu: %s.": "Für diesen Contest gibt es im Programm noch keine Definition. Laut Regeln entspricht er dem Typ: %s.",
  "Pro tento závod zatím nemáme definici. Můžete ji vytvořit v editoru definic.": "Für diesen Contest gibt es im Programm noch keine Definition. Sie können sie im Definitionseditor anlegen.",
  "Otevřít definici závodu": "Contest-Definition öffnen",
- "Otevře editor definic s novou definicí tohoto závodu; po uložení půjde závod vytvořit.": "Öffnet den Definitionseditor mit einer neuen Definition dieses Contests; nach dem Speichern lässt sich der Contest erstellen."
+ "Otevře editor definic s novou definicí tohoto závodu; po uložení půjde závod vytvořit.": "Öffnet den Definitionseditor mit einer neuen Definition dieses Contests; nach dem Speichern lässt sich der Contest erstellen.",
+ "Aktualizace definic závodů": "Aktualisierung der Contest-Definitionen",
+ "Aktualizace definic probíhá…": "Definitionen werden aktualisiert…",
+ "Aktualizace skončila s chybami": "Die Aktualisierung endete mit Fehlern",
+ "Aktualizace dokončena": "Die Aktualisierung ist abgeschlossen",
+ "Aktualizace definic selhala": "Die Aktualisierung der Definitionen ist fehlgeschlagen",
+ "Stahuji index definic (%s)…": "Definitionsindex wird geladen (%s)…",
+ "Úplný index není dostupný, zkouším starší index.txt": "Der vollständige Index ist nicht verfügbar, der ältere index.txt wird versucht",
+ "Index načten: %s souborů": "Index geladen: %s Dateien",
+ "Stahuji %s (%s z %s)": "Lade %s herunter (%s von %s)",
+ "Stažení selhalo: %s": "Download fehlgeschlagen: %s",
+ "Nová definice: %s": "Neu: %s",
+ "Aktualizováno: %s": "Aktualisiert: %s",
+ "Beze změny: %s": "Unverändert: %s",
+ "Lokální úpravy ponechány: %s": "Lokale Änderungen beibehalten: %s",
+ "Chyba: %s": "Fehler: %s",
+ "Ukládám seznam stažených souborů…": "Liste der geladenen Dateien wird gespeichert…",
+ "Načítám definice závodů…": "Contest-Definitionen werden geladen…"
 }

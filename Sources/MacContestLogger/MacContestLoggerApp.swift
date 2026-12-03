@@ -198,6 +198,7 @@ struct MacContestLoggerApp: App {
         dialog(.score3830) { Score3830WindowView(host: host) }
         dialog(.operatorLogin) { OperatorWindowView(host: host) }
         dialog(.qsoEdit) { QsoEditWindowView(host: host) }
+        dialog(.definitionUpdate) { DefinitionUpdateWindowView(host: host) }
     }
 
     /// The info and tool windows: Info (`rate`), the goal windows, statistics, score, dupesheet, skeds, QTC, the
