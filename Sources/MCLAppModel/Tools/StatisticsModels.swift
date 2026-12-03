@@ -367,11 +367,12 @@ public final class DupesheetModel {
         let band: String? = StatsViews.dupesheetBand(tuned: sources.band(), qsos: rows)
         let mode: String? = StatsViews.dupesheetMode(radio: sources.mode(), qsos: rows)
         let scope: ContestDefinition.Scope? = contest.isActive ? contest.runtime.dupeScope : nil
+        let modeGroups: Bool = contest.isActive && contest.runtime.dupeByModeGroup
         let typed: String = sources.typedCall()
         let order: Dupesheet.Order = sources.sortBySuffix() ? .suffix : .call
         let translator: Translator = language.translator
         return { qsos in
-            StatsViews.dupesheet(qsos: qsos, scope: scope, band: band, mode: mode, typedCall: typed,
+            StatsViews.dupesheet(qsos: qsos, scope: scope, band: band, mode: mode, typedCall: typed, modeGroups: modeGroups,
                                  translate: translator, order: order)
         }
     }

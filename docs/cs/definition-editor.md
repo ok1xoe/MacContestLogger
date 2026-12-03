@@ -58,6 +58,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
   NATIONAL STATE PROVINCE DISTRICT IOTA QTC`.
 - **source** odesílaného pole: `MANUAL AUTO_RST AUTO_SERIAL FROM_STATION DERIVED ROVER_QTH`.
 - **scope** násobičů a dupe: `PER_BAND PER_BAND_MODE PER_MODE ONCE`.
+  `dupe: { scope: PER_BAND_MODE, byModeGroup: true }` počítá skupinu módů místo módu (`CW`, `PHONE` = SSB, AM, FM, `DIGI` = RTTY, PSK, FT8 a ostatní datové módy; RTTY a PSK jsou jedna skupina).
 - **set** násobiče = id sady v `<data>/multipliers/` (seznam je
   dole v pravém panelu).
 
@@ -67,6 +68,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | podmínka, která platí, když značka protistanice končí na `/MM` (např. námořní mobilní stanice nemá násobič země: `when: { not: { workedMaritimeMobile: true } }` u násobiče) | — |
 | `when: { receivedEqualsSent: { field: district, sent: out } }` | podmínka, která platí, když se přijaté pole shoduje s mou odeslanou hodnotou pole `out` (z odeslané výměny spojení). Vlastní okres pak není násobič: `when: { not: { receivedEqualsSent: … } }` u násobiče | — |
+| `when: { modeGroup: CW }` (`PHONE`, `DIGI`) | podmínka, která platí, když je mód spojení ve skupině. S `byModeGroup: true` v `dupe` a jedním násobičem na skupinu (`scope: ONCE`, `when: { modeGroup: … }`) spolu se `scoring.parts` počítá každou skupinu zvlášť (CQ-WE) | — |
 | `when: { callMatches: "RI1AN.*" }`, `when: { ownCallMatches: ".*/P" }` | podmínka, která platí, když značka protistanice / moje značka celá odpovídá regulárnímu výrazu (velkými písmeny) | — |
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | podmínka, která platí, když moje odeslaná hodnota pole celá odpovídá regulárnímu výrazu (např. jiné body pro stanici, která posílá `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | podmínka, která platí, když moje kategorie v nastavení závodu (`POWER`, `OVERLAY`, `STATION`…, klíče Cabrilla `CATEGORY-`) celá odpovídá regulárnímu výrazu | — |
@@ -217,7 +219,7 @@ Zveřejněná složka nese dva seznamy souborů:
 
 Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
-`resetDupes`, u výměny `stages`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
+`resetDupes`, u výměny `stages`, podmínka `modeGroup`, u dupe `byModeGroup`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
 
 Když `index-v2.txt` nejde stáhnout (například starší kopie

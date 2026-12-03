@@ -81,6 +81,9 @@ public enum ConditionEvaluator {
         if let list = c.bandIn, !contains(list, ctx.band) {
             return false
         }
+        if let wanted = c.modeGroup, !JavaChar.equalsIgnoreCase(wanted, ModeGroup.name(ctx.mode)) {
+            return false
+        }
         if let wanted = c.mode, !JavaChar.equalsIgnoreCase(wanted, ctx.mode) {
             return false
         }

@@ -58,6 +58,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
   NATIONAL STATE PROVINCE DISTRICT IOTA QTC`.
 - **source** of a sent field: `MANUAL AUTO_RST AUTO_SERIAL FROM_STATION DERIVED ROVER_QTH`.
 - **scope** of multipliers and dupe: `PER_BAND PER_BAND_MODE PER_MODE ONCE`.
+  `dupe: { scope: PER_BAND_MODE, byModeGroup: true }` counts the mode group instead of the mode (`CW`, `PHONE` = SSB, AM, FM, `DIGI` = RTTY, PSK, FT8 and the other data modes; RTTY and PSK are one group).
 - the multiplier **set** = the id of a set in `<data>/multipliers/` (the list is
   at the bottom of the right panel).
 
@@ -67,6 +68,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 |---|---|---|
 | `when: { workedMaritimeMobile: true }` | a condition that holds when the worked call ends with `/MM` (e.g. no country multiplier for a maritime mobile station: `when: { not: { workedMaritimeMobile: true } }` on the multiplier) | — |
 | `when: { receivedEqualsSent: { field: district, sent: out } }` | a condition that holds when the received field equals my own sent value of the sent field `out` (from my sent exchange of the QSO). My own district is then no multiplier: `when: { not: { receivedEqualsSent: … } }` on the multiplier | — |
+| `when: { modeGroup: CW }` (`PHONE`, `DIGI`) | a condition that holds when the QSO mode is in the group. With the scope `PER_BAND_MODE_GROUP` for the dupe check and one multiplier per group (`scope: ONCE`, `when: { modeGroup: … }`) plus `scoring.parts` it scores each group separately (CQ-WE) | — |
 | `when: { callMatches: "RI1AN.*" }`, `when: { ownCallMatches: ".*/P" }` | a condition that holds when the worked call / my own call matches the regex as a whole (upper case) | — |
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | a condition that holds when my own sent value of the sent field matches the regex as a whole (e.g. different points for a station that sends `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | a condition that holds when my category in the contest setup (`POWER`, `OVERLAY`, `STATION`…, the Cabrillo `CATEGORY-` keys) matches the regex as a whole | — |
@@ -221,7 +223,7 @@ The published directory carries two lists of files:
 
 A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
-`normalize`, the sessions' `resetDupes`, the exchange's `stages`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
+`normalize`, the sessions' `resetDupes`, the exchange's `stages`, the condition `modeGroup`, the dupe's `byModeGroup`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
 
 When `index-v2.txt` cannot be downloaded (for example an older copy of
