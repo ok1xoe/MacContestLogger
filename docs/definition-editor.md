@@ -73,6 +73,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | a condition that holds when my own sent value of the sent field matches the regex as a whole (e.g. different points for a station that sends `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | a condition that holds when my category in the contest setup (`POWER`, `OVERLAY`, `STATION`…, the Cabrillo `CATEGORY-` keys) matches the regex as a whole | — |
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | a condition on the worked / my own prefix area: the main DXCC prefix, `.` and the call area digit (`SM.0`, `EA.7`, `OH0.0`) | — |
+| `when: { sameAsOwnPrefixArea: true }` | a condition that holds when the worked station is in my own prefix area (the same main DXCC prefix and call area digit as my call). My own call district is then no multiplier: `when: { not: { sameAsOwnPrefixArea: true } }` on the multiplier (CNCW) | — |
 | `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | a condition on the distance to the worked locator, and points as a formula of the distance (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
 | `when: { inPeriods: ["SAT 1600-SUN 0359", "SUN 1300-SUN 2159"] }` | a condition that holds for QSOs inside one of these UTC operating periods (weekday and `HHMM` at both ends, both minutes included, so a period ending at 04:00 is written `0359`; a period may wrap the end of the week). For a contest with a break between two periods (QSO parties, Makrothen RTTY, RSGB Low Power): put it in `workable` (`workable: { inPeriods: [ … ] }`, or in an `allOf` with the station rule) so a QSO made in the break is logged but gets no points, multipliers or bonuses, like a station that is not workable. The calendar already carries one interval per period; `period` still gives the span from the first start to the last end for the New contest dialog. Needs `requires: { engine: 2 }` | — |
@@ -224,7 +225,7 @@ The published directory carries two lists of files:
   spellings of a code in a YAML values file, so they are listed only in `index-v2.txt` too; the others are in both lists.
   The definitions that list the band `4m` (the RSGB VHF contests, the EU VHF/UHF/SHF contests and others) are listed only in `index-v2.txt` as well.
 
-A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`, `sameAsOwnPrefixArea`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
 `normalize`, the sessions' `resetDupes`, the exchange's `stages`, the condition `modeGroup`, the dupe's `byModeGroup`, the condition `inPeriods`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.
