@@ -3,7 +3,9 @@ requires: { engine: 2 }
 id: wwff-activation
 metadata:
   name: "Worldwide Flora and Fauna (WWFF) Activation"
+  organizer: "World Wide Flora & Fauna in Amateur Radio (WWFF)"
   description: "CW, SSB and FM on 160, 80, 60, 40, 30, 20, 17, 15, 12, 10, 6 m. Exchange: RST, exchange, name. Score: QSO points, no multipliers. A station is a dupe per band, mode and received reference; the day is not part of the dupe check."
+  officialUrl: "https://wwff.co"
 bands: [160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m]
 modes: [CW, SSB, FM]
 
