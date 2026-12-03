@@ -187,6 +187,13 @@ internet):
 - after downloading it reloads the definitions; the status line shows a summary,
   the messages window the details.
 
+While it runs, a window **"Aktualizace definic závodů"** (Update of contest definitions) shows a live log of what
+the update is doing: the index being downloaded, every file as it is downloaded and checked, and the outcome of
+each one (new, updated, unchanged, local changes kept, error), with a progress bar. When the update ends the window
+shows the counts (new, updated, unchanged, kept, errors) and **Zavřít** (Close) turns on; a failure, such as no
+network or a missing index, is written to the log as well. The window has the usual font stepper. The same window
+opens from the **Aktualizovat definice z internetu** buttons of the contest calendar.
+
 To return a modified file to the published version, simply delete it and run the
 update again.
 

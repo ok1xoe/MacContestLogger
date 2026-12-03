@@ -515,8 +515,12 @@ public final class AppModel {
         let dataTools = DataToolsModel(DataToolsModel.Dependencies(
             contest: contest, logbook: logbook, callData: callData, config: config, status: status,
             language: language, messages: messages, dataDir: dataDir, now: environment.now,
-            definitionSource: environment.definitionSource ?? DataToolsModel.DefinitionSource(),
+            definitionSource: environment.definitionSource ?? (environment.network.isInert
+                ? DataToolsModel.DefinitionSource(fetcher: InertDataFetcher()) : DataToolsModel.DefinitionSource()),
             clubLogFetcher: environment.network.clubLogCty, clusterListFetcher: environment.network.clusterList))
+        dataTools.onDefinitionUpdateWindow = { [weak dialogs] open in
+            dialogs?.setOpen(.definitionUpdate, open)
+        }
         let definitionEditor = DefinitionEditorModel(
             config: config, contest: contest, language: language, dataDir: dataDir,
             clock: environment.definitionCheckClock ?? MainQueueRescoreClock())

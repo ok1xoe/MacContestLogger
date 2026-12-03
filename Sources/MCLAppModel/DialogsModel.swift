@@ -31,6 +31,8 @@ public final class DialogsModel {
         case operatorLogin = "operator"
         /// N1MM's Edit Contact dialog (Ctrl+Y, the Edit button, Edit Current Contact).
         case qsoEdit = "qso-edit"
+        /// The live log of „Aktualizovat definice z internetu".
+        case definitionUpdate = "definition-update"
 
         /// Kotlin default size.
         public var defaultSize: CGSize {
@@ -46,6 +48,7 @@ public final class DialogsModel {
             case .score3830: return CGSize(width: 560, height: 560)
             case .operatorLogin: return CGSize(width: 400, height: 230)
             case .qsoEdit: return CGSize(width: 460, height: 520)
+            case .definitionUpdate: return CGSize(width: 620, height: 460)
             }
         }
 
@@ -70,6 +73,8 @@ public final class DialogsModel {
     public private(set) var showContestBrowser: Bool = false
     public private(set) var showNewDatabase: Bool = false
     public private(set) var showOpenDatabase: Bool = false
+    /// The definition update window is open (its content is `DataToolsModel.definitionUpdate`).
+    public private(set) var showDefinitionUpdate: Bool = false
 
     /// The Continue button's label (Kotlin `lastContestLabel()`); `nil` = no button.
     public private(set) var startupLabel: String?
@@ -156,6 +161,7 @@ public final class DialogsModel {
         case .score3830: return score3830 != nil
         case .operatorLogin: return showOperator
         case .qsoEdit: return qsoEdit != nil
+        case .definitionUpdate: return showDefinitionUpdate
         }
     }
 
@@ -248,6 +254,8 @@ public final class DialogsModel {
             }
         case .operatorLogin:
             showOperator = open
+        case .definitionUpdate:
+            showDefinitionUpdate = open
         case .qsoEdit:
             // Opened only with its model (`openQsoEdit`).
             if !open {
