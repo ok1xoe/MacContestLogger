@@ -127,11 +127,29 @@ import Testing
         #expect(SessionFixture.newMultipliers(band) == 1)
     }
 
+    /// EPC QSO Party: points by band and location, one multiplier per EPC number and band, five for a call ending in EPC.
+    @Test func epcQsoPartyPointsAndMultipliers() throws {
+        let s = try Batch.session("epc-psk63-qso-party", own: "OK1XOE")
+        let home = try Round.log(s, "OK2ABC", [("exch", "123")], band: "20m", mode: "PSK", 0, sent: "599 100")
+        let eu160 = try Round.log(s, "DL1ABC", [("exch", "124")], band: "160m", mode: "PSK", 1, sent: "599 100")
+        let dx10 = try Round.log(s, "W1AW", [("exch", "125")], band: "10m", mode: "PSK", 2, sent: "599 100")
+        #expect(Int(home.points) == 1 && Int(eu160.points) == 4 && Int(dx10.points) == 5)
+        #expect(SessionFixture.newMultipliers(home) == 1)
+        let same = try Round.log(s, "OK3ABC", [("exch", "123")], band: "20m", mode: "PSK", 3, sent: "599 100")
+        let otherBand = try Round.log(s, "OK4ABC", [("exch", "123")], band: "40m", mode: "PSK", 4, sent: "599 100")
+        #expect(SessionFixture.newMultipliers(same) == 0 && SessionFixture.newMultipliers(otherBand) == 1)
+        let club = try Round.log(s, "DL0EPC", [("exch", "1")], band: "20m", mode: "PSK", 5, sent: "599 100")
+        #expect(Int(club.points) == 2)
+        let clubOnly = try Batch.session("epc-psk63-qso-party", own: "OK1XOE")
+        _ = try Round.log(clubOnly, "DL0EPC", [("exch", "1")], band: "20m", mode: "PSK", 0, sent: "599 100")
+        let t = try clubOnly.score(); #expect(Int(t.total) == 2 * 5, "five multipliers: \(t)")
+    }
+
     /// The definitions checked against rules found on archived or alternative pages name an organizer.
     @Test(arguments: ["ww-argentina-dx", "urc-dx-rtty", "illinois-qso-party", "missouri-qso-party", "nrrl-mgm-weekend",
                                 "urh-ob-cw", "urh-ob-ssb", "urh-ob-mixed", "kt-kup-srbije", "yu-kt-maraton", "puskas-kupa-vhf",
                                 "rh-ob-cw", "rh-ob-ssb", "rh-ob-mixed", "sumadija-kup", "sl-testen", "yo-international-psk31",
-                                "arktika-cup", "polar-radioman", "spring-polar-sprint", "moscow-cup-cw"])
+                                "arktika-cup", "polar-radioman", "spring-polar-sprint", "moscow-cup-cw", "epc-psk63-qso-party"])
     func metadataNamesTheOrganizer(id: String) throws {
         let metadata = try #require(try Round.definition(id).metadata)
         #expect(!(metadata.organizer ?? "").isEmpty, "\(id): organizer")
