@@ -55,4 +55,22 @@ import Testing
         #expect(dl.multipliers.map(\.key) == ["DL.1", "EU"])
         #expect(try log("W7ABC").multipliers.map(\.isNew) == [true, false])
     }
+
+    /// `sameAsOwnPrefixArea` (MCL-232): the worked station is in my own prefix area.
+    @Test func sameAsOwnArea() throws {
+        let yaml = Self.yaml.replacingOccurrences(of: "{ when: { prefixAreaMatches: \"K\\\\.[67]\" }, value: { fixed: 5 } }",
+                                                  with: "{ when: { sameAsOwnPrefixArea: true }, value: { fixed: 7 } }")
+        #expect(yaml != Self.yaml)
+        let definition = try SessionFixture.definition(yaml)
+        let s = ContestSession(definition: definition, dxcc: dxcc, registry: try SessionFixture.registry(dxcc),
+                               myCall: "OK1XOE", myGrid: nil)
+        func points(_ call: String) throws -> Int {
+            Int(try s.log(call: call, band: "20m", mode: "CW", receivedRaw: SessionFixture.raw(("rst", "599"))).points)
+        }
+        #expect(try points("OK1ABC") == 7)   // OK.1 is my own area
+        #expect(try points("OK2ABC") == 2)   // another area; my own area gives the second rule
+        #expect(try points("W1ABC") == 2)
+        let ev = ConditionEvaluator.prefixArea(dxcc.resolve("OKABC"), "OKABC")
+        #expect(ev == nil, "an unknown area is never my own")
+    }
 }

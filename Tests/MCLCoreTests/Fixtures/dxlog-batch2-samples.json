@@ -49,7 +49,7 @@
   {"id": "north-carolina-qso-party", "band": "80m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599", "fields": {"exch": "AB"}, "calls": ["KH6ABC"], "points": [3], "mults": [2], "score": [3, 2, 6]},
   {"id": "novi-beograd", "band": "80m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1 QX", "fields": {"exch": "11", "exch2": "AB", "nr": "12"}, "calls": ["KH6ABC"], "points": [2], "mults": [1], "score": [2, 1, 2]},
   {"id": "nrrl-manedstest", "band": "160m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 1 QX", "fields": {"exch": "VK01", "nr": "12"}, "calls": ["LA1ABC", "KH6ABC"], "points": [1, 0], "mults": [1, 1], "score": [1, 2, 2]},
-  {"id": "nrrl-mgm-weekend", "band": "10m", "mode": "PSK", "rs": false, "own": "OK1XOE", "sent": "599 JO70", "fields": {"grid": "JO62"}, "calls": ["LA1ABC", "KH6ABC"], "points": [262, 0], "mults": [1, 0], "score": [262, 1, 262]},
+  {"id": "nrrl-mgm-weekend", "band": "10m", "mode": "PSK", "rs": false, "own": "OK1XOE", "sent": "599 JO70", "fields": {"grid": "JO62"}, "calls": ["LA1ABC", "KH6ABC"], "points": [262, 262], "mults": [1, 0], "score": [524, 1, 524]},
   {"id": "oe-not-und-katfunk-uebung", "band": "80m", "mode": "CW", "rs": false, "own": "OE1XOE", "sent": "599 QX", "fields": {"exch": "AM"}, "calls": ["OE3ABC", "KH6ABC"], "points": [1, 0], "mults": [2, 0], "score": [1, 2, 3]},
   {"id": "old-new-year", "band": "80m", "mode": "CW", "rs": false, "own": "OK1XOE", "sent": "599 QX", "fields": {"exch": "12"}, "calls": ["KH6ABC"], "points": [12], "mults": [0], "score": [12, 0, 12]},
   {"id": "orari-dx-dx-stations", "band": "80m", "mode": "SSB", "rs": true, "own": "OK1XOE", "sent": "59", "fields": {"exch": "DX"}, "calls": ["KH6ABC"], "points": [1], "mults": [2], "score": [1, 2, 2]},

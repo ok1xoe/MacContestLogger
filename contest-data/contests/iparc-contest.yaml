@@ -4,7 +4,7 @@ id: iparc-contest
 metadata:
   name: "IPARC Contest"
   organizer: "International Police Association Radio Club (IPARC)"
-  description: "International Police Association Radio Club contest, first complete weekend of November: CW on Saturday and SSB on Sunday, 0600 to 1800 UTC each, on 80-10 m within the IARU Region 1 contest segments. Exchange: RS(T) and a serial number (each mode starts with 001); IPARC members add IPA, members in the USA also their state. QSO points: 1 per QSO, 5 for an IPARC station. Multipliers, per band: each DXCC entity and each US state with an IPARC station. A station may be worked on each band and mode. The serial number runs through the whole log in this definition, the rules restart it for each mode. Final result is the sum of the bands."
+  description: "International Police Association Radio Club contest, first complete weekend of November: CW on Saturday and SSB on Sunday, 0600 to 1800 UTC each, on 80-10 m within the IARU Region 1 contest segments. Exchange: RS(T) and a serial number (each mode starts with 001); IPARC members add IPA, members in the USA also their state. QSO points: 1 per QSO, 5 for an IPARC station. Multipliers, per band: each DXCC entity and each US state with an IPARC station. A station may be worked on each band and mode. Final result is the sum of the bands."
   officialUrl: "https://dl0ipa.darc.de/IPARC-Contest_engl_allgemein.pdf"
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [CW, SSB]
@@ -37,6 +37,7 @@ multipliers:
   - { id: mult2, set: iparc_contest_areas, from: exch2, scope: PER_BAND, when: { allOf: [{ not: { receivedEqualsSent: { field: exch2, sent: exch } } }, { fieldMatches: { field: exch2, regex: ".*(?:^(AL|AK|AR|AZ|CA|CO|CT|DC|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MO|MS|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WV|WI|WY)$).*" } }, { fieldMatches: { field: exch, regex: "^IPA$" } }] } }
 
 dupe: { scope: PER_BAND_MODE }
+numbering: { perMode: true }
 
 cabrillo: { contestName: "IPARC", sentOrder: [rst, nr, exch], receivedOrder: [rst, nr, exch, exch2] }
 ui:

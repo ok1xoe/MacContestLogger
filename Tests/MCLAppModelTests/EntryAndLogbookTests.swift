@@ -245,6 +245,29 @@ import Testing
         #expect(logbook.nextSerial(band: band == .m40 ? .m80 : .m40) == 1)
     }
 
+    /// Numbering per mode (IPARC): CW and SSB each have a series of their own; combined with per band, every pair.
+    @Test func numberingPerMode() async throws {
+        let app = try await TestApp.make()
+        try await app.startCqWwCw()
+        await app.logContestQso(call: "DL1ABC", zone: "14")
+        await app.logContestQso(call: "W1AW", zone: "5")
+        let logbook: LogbookModel = app.model.logbook
+        let row = try #require(logbook.rows.first)
+        let mode: Mode = try #require(row.mode)
+        let other: Mode = mode == .ssb ? .cw : .ssb
+        logbook.numbering = LogbookModel.Numbering(first: 1, perMode: true)
+        #expect(logbook.nextSerial(band: nil, mode: mode) == 3)
+        #expect(logbook.nextSerial(band: nil, mode: other) == 1)
+        #expect(logbook.reserveSerial(mode: other) == 1)
+        logbook.releaseReservation()
+        logbook.numbering = LogbookModel.Numbering(first: 1, perBand: true, perMode: true)
+        let band: Band = try #require(row.band)
+        #expect(logbook.nextSerial(band: band, mode: mode) == 3)
+        #expect(logbook.nextSerial(band: band, mode: other) == 1)
+        logbook.numbering = LogbookModel.Numbering(first: 1)
+        #expect(logbook.nextSerial(band: band, mode: other) == 3)
+    }
+
     @Test func sentExchangeTextShowsTheStation() async throws {
         let app = try await TestApp.make()
         #expect(app.model.entry.sentExchangeText == "")

@@ -465,6 +465,9 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public var dxccIn: [String?]?
         public var bandIn: [String?]?
         public var mode: String?
+        /// `modeGroup: CW | PHONE | DIGI` (engine level 2, MCL-229): the QSO mode belongs to the group (`CW`; `PHONE` =
+        /// SSB, AM, FM; `DIGI` = RTTY, PSK, FT8 and the other data modes).
+        public var modeGroup: String?
         public var fieldEquals: FieldEquals?
         public var fieldPresent: String?
         public var expr: String?
@@ -472,6 +475,11 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// The QSO time is in the UTC window `"HHMM-HHMM"` (both minutes included; `"2200-0559"` wraps midnight).
         /// N1MM `PointsMultAtTimeGMT`. Swift-only key.
         public var timeBetween: String?
+        /// The QSO time is inside one of these UTC operating periods, each `"SAT 1600-SUN 0359"` (weekday and `HHMM`
+        /// at both ends, both minutes included, it may wrap the end of the week). For a contest with a break between
+        /// two periods: use it in `workable` so a QSO made in the break does not count. A list that has no readable
+        /// period never matches. Engine level 2.
+        public var inPeriods: [String?]?
         /// My own country is one of these DXCC codes (like `dxccIn` for the worked station). Swift-only key.
         public var ownDxccIn: [String?]?
         /// The worked / my own station's ADIF DXCC entity number is one of these (`291` = USA, `1` = Canada, `6` = Alaska):
@@ -507,6 +515,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// Swift-only keys.
         public var prefixAreaMatches: String?
         public var ownPrefixAreaMatches: String?
+        /// The worked station is in my own prefix area (the same main DXCC prefix and call area digit as my call,
+        /// e.g. both `EA.4`): my own call district is no multiplier (CNCW; MCL-232). False when either area is
+        /// unknown. Swift-only key.
+        public var sameAsOwnPrefixArea: Bool?
         /// The distance to the worked locator (`field`) meets the expression of `km`:
         /// `distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" }` (DXLog `QRB>…`; MCL-202). False
         /// without a distance. Swift-only key.
@@ -522,9 +534,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
                     otherContinent: Bool? = nil, continentIs: String? = nil, ownContinentIs: String? = nil,
                     workedClass: String? = nil, dxccIn: [String?]? = nil, bandIn: [String?]? = nil,
                     mode: String? = nil, fieldEquals: FieldEquals? = nil, fieldPresent: String? = nil,
-                    expr: String? = nil, bonusStation: Bool? = nil, timeBetween: String? = nil,
+                    expr: String? = nil, bonusStation: Bool? = nil, timeBetween: String? = nil, inPeriods: [String?]? = nil,
                     ownDxccIn: [String?]? = nil, entityIn: [Int?]? = nil, ownEntityIn: [Int?]? = nil) {
             self.timeBetween = timeBetween
+            self.inPeriods = inPeriods
             self.ownDxccIn = ownDxccIn
             self.entityIn = entityIn
             self.ownEntityIn = ownEntityIn
@@ -561,11 +574,13 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             dxccIn = object.list("dxccIn", of: String.self)
             bandIn = object.list("bandIn", of: String.self)
             mode = object.string("mode")
+            modeGroup = object.string("modeGroup")
             fieldEquals = object.decode("fieldEquals", as: FieldEquals.self)
             fieldPresent = object.string("fieldPresent")
             expr = object.string("expr")
             bonusStation = object.bool("bonusStation")
             timeBetween = object.string("timeBetween")
+            inPeriods = object.list("inPeriods", of: String.self)
             ownDxccIn = object.list("ownDxccIn", of: String.self)
             entityIn = object.list("entityIn", of: Int32.self).map { $0.map { $0.map(Int.init) } }
             ownEntityIn = object.list("ownEntityIn", of: Int32.self).map { $0.map { $0.map(Int.init) } }
@@ -579,6 +594,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
             prefixAreaMatches = object.string("prefixAreaMatches")
             ownPrefixAreaMatches = object.string("ownPrefixAreaMatches")
+            sameAsOwnPrefixArea = object.bool("sameAsOwnPrefixArea")
             distanceMatches = object.decode("distanceMatches", as: DistanceMatches.self)
         }
     }
@@ -1017,9 +1033,13 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// N1MM `DupeSqlString`: a received field that is part of the dupe key (a rover or mobile in another
         /// county / grid may be worked again). Swift-only key.
         public var byField: String?
+        /// `byModeGroup: true` (engine level 2, MCL-229): with `PER_MODE` / `PER_BAND_MODE` the mode is its group
+        /// (`CW`, `PHONE` = SSB, AM, FM, `DIGI` = RTTY, PSK, FT8, ...), so RTTY and PSK are one category.
+        public var byModeGroup: Bool?
 
         public init(scope: Scope?, dupeWorthZero: Bool?, none: Bool? = nil, reworkMinutes: Int? = nil,
-                    byField: String? = nil) {
+                    byField: String? = nil, byModeGroup: Bool? = nil) {
+            self.byModeGroup = byModeGroup
             self.scope = scope
             self.dupeWorthZero = dupeWorthZero
             self.none = none
@@ -1033,18 +1053,19 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             none = object.bool("none")
             reworkMinutes = object.int("reworkMinutes").map(Int.init)
             byField = object.string("byField")
+            byModeGroup = object.bool("byModeGroup")
         }
     }
 
     /// The level of the definition language this app knows. 1: v0.9.0-rc1. 2: the keys of
-    /// `engineLevel2Keys` (MCL-177 – MCL-210); a definition using one declares `requires: { engine: 2 }`.
+    /// `engineLevel2Keys` (MCL-177 – MCL-229); a definition using one declares `requires: { engine: 2 }`.
     public static let engineLevel: Int = 2
 
     /// Keys added after v0.9.0-rc1 that an older app would silently get wrong (it ignores an unknown key).
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages", "perBandScore",
+        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
     ]
 
     /// `requires`: the definition language level the definition needs.
@@ -1164,20 +1185,24 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         }
     }
 
-    /// `numbering`: `perBand` = a sequence of its own on every band; `multiOpOnly` = only in a multi-transmitter
+    /// `numbering`: `perBand` = a sequence of its own on every band; `perMode` = on every mode; `multiOpOnly` = only in a multi-transmitter
     /// category (N1MM `QsoNumbersByBand 2`).
     public struct Numbering: YamlRecord, Equatable, Sendable {
         public var perBand: Bool?
         public var multiOpOnly: Bool?
+        /// A sequence of its own for every mode (the serial number restarts for CW and for SSB).
+        public var perMode: Bool?
 
-        public init(perBand: Bool?, multiOpOnly: Bool? = nil) {
+        public init(perBand: Bool?, multiOpOnly: Bool? = nil, perMode: Bool? = nil) {
             self.perBand = perBand
             self.multiOpOnly = multiOpOnly
+            self.perMode = perMode
         }
 
         public init(yaml object: YamlObject) {
             perBand = object.bool("perBand")
             multiOpOnly = object.bool("multiOpOnly")
+            perMode = object.bool("perMode")
         }
 
         /// Numbering per band for the setup's categories (`TRANSMITTER` other than `ONE` counts as multi).

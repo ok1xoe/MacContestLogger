@@ -238,7 +238,7 @@ import Testing
         #expect(try Self.log(ssb, "G3ABC/P", [("nr", "1")], band: "40m", mode: "SSB", sent: "59 1").points == 4)
         #expect(try Self.log(ssb, "W1AW", [("nr", "1")], band: "40m", mode: "SSB", minute: 1, sent: "59 1").points == 3)
         let nrrl = try Self.session("nrrl-mgm-weekend")
-        #expect(try Self.log(nrrl, "OK1ABC", [("grid", "JO62")], band: "6m", mode: "FT8", sent: "599 JO70").points == 0, "only Norwegian stations score")
+        #expect(try Self.log(nrrl, "OK1ABC", [("grid", "JO62")], band: "6m", mode: "FT8", sent: "599 JO70").points > 0, "stations worldwide score")
         #expect(try Self.log(nrrl, "LA1ABC", [("grid", "JP53")], band: "6m", mode: "FT8", minute: 1, sent: "599 JO70").points > 0)
         let antique = try Self.session("antique-cw-activity-day")
         #expect(try Self.log(antique, "W1AW", [("name", "AB"), ("grid", "FN31")], sent: "599 AB JO70").points == 1)
@@ -294,6 +294,22 @@ import Testing
         let first = try Self.log(cn, "OK1ABC", [("exch", "SU")], sent: "599 B")
         let second = try Self.log(cn, "OK2ABC", [("exch", "SU")], minute: 1, sent: "599 B")
         #expect(SessionFixture.newMultipliers(first) >= 1 && SessionFixture.newMultipliers(second) == 0, "SU counts once")
+    }
+
+    /// CNCW (MCL-232): the own province and the own call district are no multipliers, other ones count once per band.
+    @Test func cncwOwnDistrictIsNoMultiplier() throws {
+        let cn = try Self.session("cncw", own: "EA3XOE")
+        let own = try Self.log(cn, "EA3ABC", [("exch", "B")], sent: "599 B")
+        #expect(!own.multipliers.contains { $0.bindingId == "areas" }, "my own call district EA.3 does not count")
+        #expect(!own.multipliers.contains { $0.bindingId == "mult1" }, "my own province does not count")
+        let other = try Self.log(cn, "EA1ABC", [("exch", "O")], minute: 1, sent: "599 B")
+        #expect(other.multipliers.contains { $0.bindingId == "areas" && $0.isNew && $0.key == "EA.1" })
+        #expect(other.multipliers.contains { $0.bindingId == "mult1" && $0.isNew })
+        let again = try Self.log(cn, "EA1DEF", [("exch", "O")], minute: 2, sent: "599 B")
+        #expect(SessionFixture.newMultipliers(again) == 0, "a district and a province count once per band")
+        let score = try cn.score()
+        #expect(score.total == score.qsoPoints * 2, "three QSOs and the two multipliers of EA1 / O")
+        #expect(score.qsoPoints == 3)
     }
 
     /// `dupe: { byField: exch }`: the same station with another reference is no dupe.

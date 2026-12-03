@@ -681,7 +681,7 @@ extension EntryModel {
         let set: [FunctionKeyMessage] = currentKeySet(opposite: opposite)
         let exchange: String = cwExchange()
         if indices.contains(where: { $0 < set.count && EntryAssist.sendsSerial(set[$0].text, sentExchange: exchange) }) {
-            serialSentInQso = logbook.nextSerial(band: band)
+            serialSentInQso = logbook.nextSerial(band: band, mode: form.mode)
         }
     }
 
@@ -1392,7 +1392,7 @@ extension EntryModel {
                                                 operator: operating.operatorCall)
         let base = CwMessageBuilder.Context(
             myCall: station.call, hisCall: "", lastLogged: logbook.rows.last?.call ?? "",
-            serial: logbook.nextSerial(band: band),
+            serial: logbook.nextSerial(band: band, mode: form.mode),
             rst: "", exchange: cwExchange(), cutNumbers: app.cwKeyer.cutNumbers, leadingZeros: app.cwKeyer.leadingZeros,
             roverQth: station.roverQth, countyLine: countyLine, cutStyle: app.cwKeyer.cutStyle, station: data,
             functionKeys: [], now: now(), leftDigitalFrequency: digitalFrequencyText(vfo: 0),
@@ -1405,7 +1405,7 @@ extension EntryModel {
             cw: FunctionKeySet(run: app.cwKeyer.runMessages, sp: app.cwKeyer.spMessages),
             digital: FunctionKeySet(run: app.digital.runMessages, sp: app.digital.spMessages),
             cwBase: base, exchangeValid: exchangeValid, stackNext: isRunHere ? callStack?.next : nil,
-            serialAfterLog: logbook.nextSerial(band: band) + 1, grabNext: grabList?.highlighted)
+            serialAfterLog: logbook.nextSerial(band: band, mode: form.mode) + 1, grabNext: grabList?.highlighted)
         context.esmKeys = app.esm.keys
         context.callExchangeSeparator = app.esm.callExchangeSeparator
         context.partialCall = partialCallSend

@@ -28,6 +28,8 @@ public struct ContestDupeChecker: Sendable {
     private var lastWorked: [Key: Int64] = [:]
     /// `dupe.byField`: a received field that is part of the key.
     private let byField: String?
+    /// `dupe.byModeGroup`: the mode of the scope is its group.
+    private let byModeGroup: Bool
 
     /// TOUR session (`nil` = the whole contest is one session). Java `setTour`; it does not delete keys already written.
     public var tour: Tour?
@@ -35,11 +37,13 @@ public struct ContestDupeChecker: Sendable {
     /// Java constructor: a missing `dupe` and a missing `dupe.scope` both give `PER_BAND`.
     public init(definition: ContestDefinition) {
         self.init(scope: definition.dupe?.scope, none: definition.dupe?.none ?? false,
-                  reworkMinutes: definition.dupe?.reworkMinutes, byField: definition.dupe?.byField)
+                  reworkMinutes: definition.dupe?.reworkMinutes, byField: definition.dupe?.byField,
+                  byModeGroup: definition.dupe?.byModeGroup ?? false)
     }
 
     public init(scope: ContestDefinition.Scope?, none: Bool = false, reworkMinutes: Int? = nil,
-                byField: String? = nil) {
+                byField: String? = nil, byModeGroup: Bool = false) {
+        self.byModeGroup = byModeGroup
         self.scope = scope ?? .PER_BAND
         self.none = none
         self.reworkSeconds = reworkMinutes.flatMap { $0 > 0 ? Int64($0) * 60 : nil }
@@ -113,7 +117,7 @@ public struct ContestDupeChecker: Sendable {
         }
         var units = Array(call.utf16)
         units.append(0x7C)
-        units.append(contentsOf: ScopeKey.make(scope, context).utf16)
+        units.append(contentsOf: ScopeKey.make(scope, context, modeGroups: byModeGroup).utf16)
         units.append(0x7C)
         units.append(contentsOf: qth.utf16)
         units.append(0x7C)
@@ -131,13 +135,31 @@ public struct ContestDupeChecker: Sendable {
 /// `PER_MODE` → mode, `PER_BAND_MODE` → `band|mode`; a missing band/mode is written as `null`
 /// (`String.valueOf`, or string concatenation). Shared by the dupe check and multiplier evaluation.
 enum ScopeKey {
-    static func make(_ scope: ContestDefinition.Scope?, _ context: QsoContext) -> String {
+    static func make(_ scope: ContestDefinition.Scope?, _ context: QsoContext, modeGroups: Bool = false) -> String {
         guard let scope else { return "*" }
+        if modeGroups { // MCL-229: the mode is its group (`CW`, `PHONE`, `DIGI`); an unknown mode stays `null`
+            let group = ModeGroup.name(context.mode) ?? "null"
+            switch scope {
+            case .PER_MODE: return group
+            case .PER_BAND_MODE: return (context.band ?? "null") + "|" + group
+            default: break
+            }
+        }
         switch scope {
         case .ONCE: return "*"
         case .PER_BAND: return context.band ?? "null"
         case .PER_MODE: return context.mode ?? "null"
         case .PER_BAND_MODE: return (context.band ?? "null") + "|" + (context.mode ?? "null")
         }
+    }
+}
+
+/// The mode group of a QSO mode (engine level 2, MCL-229): `CW`, `PHONE` (SSB, AM, FM) or `DIGI` (RTTY, PSK, FT8 and
+/// the other data modes); `nil` for a missing or unknown mode.
+enum ModeGroup {
+    static func name(_ mode: String?) -> String? {
+        guard let parsed = Mode.from(adif: mode) else { return nil }
+        if parsed == .cw { return "CW" }
+        return parsed.isDigital ? "DIGI" : "PHONE"
     }
 }

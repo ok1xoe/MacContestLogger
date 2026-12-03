@@ -118,7 +118,6 @@ contests/eu-psk-dx.yaml
 contests/eu-sprint-cw.yaml
 contests/eu-sprint-ssb.yaml
 contests/feld-hell-sprint.yaml
-contests/florida-qso-party.yaml
 contests/foc-old-school.yaml
 contests/frapr-10m-contest.yaml
 contests/ft-challenge.yaml
@@ -164,7 +163,6 @@ contests/lz-hf-field-40m.yaml
 contests/lz-hf-field.yaml
 contests/lz-milara.yaml
 contests/lz-vhf-field-day.yaml
-contests/makrothen-rtty.yaml
 contests/maratona-qrs10.yaml
 contests/marconi-memorial.yaml
 contests/mechanical-key-party.yaml
@@ -186,7 +184,6 @@ contests/naqp-ssb.yaml
 contests/nauryz-dx.yaml
 contests/naval-contest.yaml
 contests/nccc-ft4-sprint.yaml
-contests/new-england-qso-party.yaml
 contests/new-york-qso-party.yaml
 contests/nrau-baltic-cw.yaml
 contests/nrau-baltic-ssb.yaml
@@ -204,7 +201,6 @@ contests/pa-beker.yaml
 contests/pacc-digi.yaml
 contests/pacc.yaml
 contests/pears-hf-dx-contest.yaml
-contests/pennsylvania-qso-party.yaml
 contests/pga-digi.yaml
 contests/pga-test.yaml
 contests/polska-ww-bpsk63.yaml
@@ -235,7 +231,6 @@ contests/rsgb-ft4-contest.yaml
 contests/rsgb-ft4-international-activity-day.yaml
 contests/rsgb-hope-qso-party-ft4.yaml
 contests/rsgb-hope-qso-party.yaml
-contests/rsgb-low-power.yaml
 contests/rsgb-rolo.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weeksprint.yaml
@@ -271,7 +266,6 @@ contests/ten-meter-rtty.yaml
 contests/ten-ten-qso-party-all-modes.yaml
 contests/ten-ten-qso-party.yaml
 contests/ten-ten-sprint.yaml
-contests/texas-qso-party.yaml
 contests/trans-tasman-low-band.yaml
 contests/ua2-qso-party.yaml
 contests/uba-dx-cw.yaml
@@ -286,7 +280,6 @@ contests/ukei-dx.yaml
 contests/ukrainian-dx.yaml
 contests/uksmg-50mhz-winter-marathon.yaml
 contests/uksmg-summer.yaml
-contests/ure-municipalities.yaml
 contests/uska-christmas.yaml
 contests/vhf-dx.yaml
 contests/vhf-serial.yaml

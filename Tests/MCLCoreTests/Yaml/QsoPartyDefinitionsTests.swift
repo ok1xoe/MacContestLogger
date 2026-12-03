@@ -24,7 +24,9 @@ import Testing
         for (key, value) in fields {
             raw.put(key, value)
         }
-        return try session.log(call: call, band: band, mode: mode, receivedRaw: raw, at: at)
+        // Inside the first operating period of the definition (a QSO made in the break does not count).
+        let inside = Date(timeIntervalSince1970: TimeInterval(CalendarContestDefinitionsTests.startFor(session)))
+        return try session.log(call: call, band: band, mode: mode, receivedRaw: raw, at: inside)
     }
 
     @Test func cqpOutOfStateCountsCountiesAndWorksCaliforniaOnly() throws {

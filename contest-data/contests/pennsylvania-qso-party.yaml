@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: pennsylvania-qso-party
 metadata:
   name: "Pennsylvania QSO Party (PAQP)"
@@ -22,9 +23,11 @@ exchange:
 
 # Pennsylvania stations work everyone, others work Pennsylvania stations only
 workable:
-  anyOf:
-    - { inState: true }
-    - { fieldMatches: { field: qth, regex: "^(ADA|ALL|ARM|BEA|BED|BER|BLA|BRA|BUX|BUT|CMB|CRN|CAR|CEN|CHE|CLA|CLE|CLI|COL|CRA|CUM|DAU|DCO|ELK|ERI|FAY|FUL|FOR|FRA|GRE|HUN|INN|JEF|JUN|LAC|LAN|LAW|LEB|LEH|LUZ|LYC|MCK|MER|MIF|MOE|MGY|MTR|NHA|NUM|PER|PHI|PIK|POT|SCH|SNY|SOM|SUL|SUS|TIO|UNI|VEN|WAR|WAS|WAY|WES|WYO|YOR)$" } }
+  allOf:
+    - { inPeriods: ["SAT 1600-SUN 0359", "SUN 1300-SUN 2159"] }
+    - anyOf:
+        - { inState: true }
+        - { fieldMatches: { field: qth, regex: "^(ADA|ALL|ARM|BEA|BED|BER|BLA|BRA|BUX|BUT|CMB|CRN|CAR|CEN|CHE|CLA|CLE|CLI|COL|CRA|CUM|DAU|DCO|ELK|ERI|FAY|FUL|FOR|FRA|GRE|HUN|INN|JEF|JUN|LAC|LAN|LAW|LEB|LEH|LUZ|LYC|MCK|MER|MIF|MOE|MGY|MTR|NHA|NUM|PER|PHI|PIK|POT|SCH|SNY|SOM|SUL|SUS|TIO|UNI|VEN|WAR|WAS|WAY|WES|WYO|YOR)$" } }
 
 scoring:
   qsoPoints:

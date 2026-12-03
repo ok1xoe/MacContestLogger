@@ -3,7 +3,7 @@ requires: { engine: 2 }
 id: cq-we
 metadata:
   name: "CQ-WE (Western Electric) Contest"
-  description: "CW, SSB, AM, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, name, exchange, second exchange field. Multipliers: location code. Score: QSO points times multipliers. A QSO scores the received number (exchange field 2); Bell System stations send their location code, others ZZ."
+  description: "CW, SSB, AM, FM, RTTY and PSK on 160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm. Exchange: RST, name, exchange, second exchange field. Multipliers: each location code once per category (CW, phone, digital), not per band. Score: for each category the QSO points times its multipliers, the three category scores are added (the 100-point incentive for an electronic log is not added). A station may be worked once per band and category. A QSO scores the received number (exchange field 2); Bell System stations send their location code, others ZZ."
   officialUrl: "https://w8zpf.com/cqwe-contest-rules/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 70cm]
 modes: [CW, SSB, AM, FM, RTTY, PSK]
@@ -32,12 +32,20 @@ scoring:
       - { when: {}, value: { expr: "exch2" } }
       # Bell stations can work anyone
   total: "qsoPoints * multTotal"
+  # Categories are scored separately: CW, phone (SSB, AM, FM) and digital (RTTY, PSK, ...); the total is their sum.
+  parts:
+    - { id: cw,    label: "CW",      when: { modeGroup: CW },    multipliers: [multCw] }
+    - { id: phone, label: "Phone",   when: { modeGroup: PHONE }, multipliers: [multPhone] }
+    - { id: digi,  label: "Digital", when: { modeGroup: DIGI },  multipliers: [multDigi] }
 
 multipliers:
-  # Location code multiplier
-  - { id: mult1, set: cq_we_areas, from: exch, scope: ONCE }
+  # Location code multiplier, counted separately in each category (mode group)
+  - { id: multCw,    set: cq_we_areas, from: exch, scope: ONCE, when: { modeGroup: CW } }
+  - { id: multPhone, set: cq_we_areas, from: exch, scope: ONCE, when: { modeGroup: PHONE } }
+  - { id: multDigi,  set: cq_we_areas, from: exch, scope: ONCE, when: { modeGroup: DIGI } }
 
-dupe: { scope: PER_BAND_MODE }
+# A station is worked once per band and category (RTTY and PSK are the same category)
+dupe: { scope: PER_BAND_MODE, byModeGroup: true }
 
 cabrillo: { contestName: "CQ-WE", sentOrder: [name, exch], receivedOrder: [name, exch, exch2] }
 ui:

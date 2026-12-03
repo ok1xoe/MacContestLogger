@@ -111,6 +111,32 @@ import Testing
         "{ id: countries, set: cqww_countries, from: callsign, scope: PER_BAND, "
         + "when: { not: { workedMaritimeMobile: true } } }   # DXCC + WAE (MCL-174); /MM: zone only (MCL-177)"
 
+    /// The names of the published definitions in `docs/definition-editor.md` and its Czech version are kept by hand;
+    /// both lists must be the sorted, distinct `metadata.name` values, and the stated count the number of files.
+    @Test func documentedDefinitionNamesMatchPublishedDefinitions() throws {
+        let contests = Self.root.appendingPathComponent("contests")
+        guard FileManager.default.fileExists(atPath: contests.path) else { return }
+        let files = try FileManager.default.contentsOfDirectory(atPath: contests.path).filter { $0.hasSuffix(".yaml") }
+        var names = Set<String>()
+        for file in files {
+            let text = try String(contentsOf: contests.appendingPathComponent(file), encoding: .utf8)
+            let line = try #require(text.split(separator: "\n").first { $0.hasPrefix("  name: \"") }, "\(file): no name")
+            names.insert(String(line.dropFirst("  name: \"".count).dropLast()))
+        }
+        let expected = names.sorted { ($0.lowercased(), $0) < ($1.lowercased(), $1) }.joined(separator: ", ") + "."
+        let docs = Self.root.deletingLastPathComponent().appendingPathComponent("docs")
+        for (path, countMarker) in [("definition-editor.md", "holds "), ("cs/definition-editor.md", "obsahuje ")] {
+            let text = try String(contentsOf: docs.appendingPathComponent(path), encoding: .utf8)
+            let lines = text.components(separatedBy: "\n")
+            let list = try #require(lines.first { $0.contains("VHFSERIAL): ") }, "\(path): no list")
+            #expect(String(list.components(separatedBy: "VHFSERIAL): ")[1]) == expected, "\(path): the names differ")
+            let head = try #require(lines.first { $0.contains(countMarker) && $0.contains("contest-data/") }, "\(path)")
+            let afterMarker = head.components(separatedBy: countMarker)[1]
+            #expect(Int(afterMarker.prefix { $0.isNumber }) == files.count, "\(path): the count differs")
+            #expect(afterMarker.contains("\(names.count) "), "\(path): the distinct-name count differs")
+        }
+    }
+
     static var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -279,6 +305,8 @@ import Testing
         "contests/om-activity.yaml",
         // the band 4m (70 MHz, MCL-224), which rc1 does not know; the definitions that had to leave it out now list it
         "contests/9a-activity-contest.yaml", "contests/rsgb-vhf-national-field-day.yaml",
+        // contests with a break between two periods, scored with `inPeriods` (MCL-231)
+        "contests/pennsylvania-qso-party.yaml", "contests/new-england-qso-party.yaml", "contests/texas-qso-party.yaml", "contests/florida-qso-party.yaml", "contests/ure-municipalities.yaml", "contests/makrothen-rtty.yaml", "contests/rsgb-low-power.yaml",
         // definitions translated by hand from the remaining DXLog.net drafts (MCL-226) that use a level-2 key
         // band-by-band scoring `perBandScore` (MCL-233): rc1 would multiply the sums of all bands
         "contests/ok-vhf-activity.yaml",
