@@ -574,7 +574,10 @@ import Testing
         plugins.setGrants("demo", [])
         fake.releaseAnswer()
         let answer: URL = dir.appendingPathComponent("answer.json")
-        await eventually("answered") { FileManager.default.fileExists(atPath: answer.path) }
+        // The shell creates the file before it writes the line: wait for the complete line, not for the file.
+        await eventually("answered") {
+            (try? String(contentsOf: answer, encoding: .utf8))?.hasSuffix("\n") == true
+        }
         let reply: String = try String(contentsOf: answer, encoding: .utf8)
         #expect(reply.contains("\"permission\""))
         await keying.model.rig.settle()
