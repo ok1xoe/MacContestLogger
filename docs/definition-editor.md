@@ -71,6 +71,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | a condition that holds when my own sent value of the sent field matches the regex as a whole (e.g. different points for a station that sends `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | a condition that holds when my category in the contest setup (`POWER`, `OVERLAY`, `STATION`…, the Cabrillo `CATEGORY-` keys) matches the regex as a whole | — |
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | a condition on the worked / my own prefix area: the main DXCC prefix, `.` and the call area digit (`SM.0`, `EA.7`, `OH0.0`) | — |
+| `when: { sameAsOwnPrefixArea: true }` | a condition that holds when the worked station is in my own prefix area (the same main DXCC prefix and call area digit as my call). My own call district is then no multiplier: `when: { not: { sameAsOwnPrefixArea: true } }` on the multiplier (CNCW) | — |
 | `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | a condition on the distance to the worked locator, and points as a formula of the distance (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | a condition that holds for QSOs in this UTC window (both minutes included, it may wrap midnight) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | the points of a QSO are multiplied by the factor of every entry whose condition holds (time, band, mode, continent, country…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
@@ -212,7 +213,7 @@ The published directory carries two lists of files:
   spellings of a code in a YAML values file, so they are listed only in `index-v2.txt` too; the others are in both lists.
   The definitions that list the band `4m` (the RSGB VHF contests, the EU VHF/UHF/SHF contests and others) are listed only in `index-v2.txt` as well.
 
-A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+A definition that uses one of the keys added after v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`, `sameAsOwnPrefixArea`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, a multiplier's `countsAs`, `key` or `includeOwn`, a field's
 `normalize`, the sessions' `resetDupes`, the exchange's `stages`) or lists the band `4m` (70 MHz, unknown to those versions) declares `requires: { engine: 2 }` at the top. An app that knows a lower level of the definition
 language refuses such a definition (the editor shows why) instead of scoring it wrongly.

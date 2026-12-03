@@ -507,6 +507,10 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// Swift-only keys.
         public var prefixAreaMatches: String?
         public var ownPrefixAreaMatches: String?
+        /// The worked station is in my own prefix area (the same main DXCC prefix and call area digit as my call,
+        /// e.g. both `EA.4`): my own call district is no multiplier (CNCW; MCL-232). False when either area is
+        /// unknown. Swift-only key.
+        public var sameAsOwnPrefixArea: Bool?
         /// The distance to the worked locator (`field`) meets the expression of `km`:
         /// `distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" }` (DXLog `QRB>…`; MCL-202). False
         /// without a distance. Swift-only key.
@@ -579,6 +583,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             ownCategoryMatches = object.decode("ownCategoryMatches", as: FieldMatches.self)
             prefixAreaMatches = object.string("prefixAreaMatches")
             ownPrefixAreaMatches = object.string("ownPrefixAreaMatches")
+            sameAsOwnPrefixArea = object.bool("sameAsOwnPrefixArea")
             distanceMatches = object.decode("distanceMatches", as: DistanceMatches.self)
         }
     }
@@ -1033,7 +1038,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages",
+        "distanceMatches", "formula", "includeOwn", "stages", "sameAsOwnPrefixArea",
     ]
 
     /// `requires`: the definition language level the definition needs.

@@ -36,8 +36,8 @@ scoring:
 multipliers:
   # Province/SU multiplier Own province does not count
   - { id: mult1, set: cncw_areas, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, dxccIn: [EA, EA6, EA8, EA9] } }
-  # District multiplier Own district does not count
-  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [EA, EA6, EA8, EA9] } }
+  # District multiplier, my own call district does not count
+  - { id: areas, set: prefix_areas, from: callsign, scope: PER_BAND, key: "prefixArea", when: { dxccIn: [EA, EA6, EA8, EA9], not: { sameAsOwnPrefixArea: true } } }
   - { id: mult1_su, countsAs: mult1, set: cncw_areas, value: "SU", scope: PER_BAND, when: { fieldMatches: { field: exch, regex: "^SU$" } } }
 
 dupe: { scope: PER_BAND }

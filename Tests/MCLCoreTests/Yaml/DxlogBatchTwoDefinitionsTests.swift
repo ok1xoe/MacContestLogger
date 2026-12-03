@@ -296,6 +296,22 @@ import Testing
         #expect(SessionFixture.newMultipliers(first) >= 1 && SessionFixture.newMultipliers(second) == 0, "SU counts once")
     }
 
+    /// CNCW (MCL-232): the own province and the own call district are no multipliers, other ones count once per band.
+    @Test func cncwOwnDistrictIsNoMultiplier() throws {
+        let cn = try Self.session("cncw", own: "EA3XOE")
+        let own = try Self.log(cn, "EA3ABC", [("exch", "B")], sent: "599 B")
+        #expect(!own.multipliers.contains { $0.bindingId == "areas" }, "my own call district EA.3 does not count")
+        #expect(!own.multipliers.contains { $0.bindingId == "mult1" }, "my own province does not count")
+        let other = try Self.log(cn, "EA1ABC", [("exch", "O")], minute: 1, sent: "599 B")
+        #expect(other.multipliers.contains { $0.bindingId == "areas" && $0.isNew && $0.key == "EA.1" })
+        #expect(other.multipliers.contains { $0.bindingId == "mult1" && $0.isNew })
+        let again = try Self.log(cn, "EA1DEF", [("exch", "O")], minute: 2, sent: "599 B")
+        #expect(SessionFixture.newMultipliers(again) == 0, "a district and a province count once per band")
+        let score = try cn.score()
+        #expect(score.total == score.qsoPoints * 2, "three QSOs and the two multipliers of EA1 / O")
+        #expect(score.qsoPoints == 3)
+    }
+
     /// `dupe: { byField: exch }`: the same station with another reference is no dupe.
     @Test func dupeByReference() throws {
         let wwff = try Self.session("wwff-activation")

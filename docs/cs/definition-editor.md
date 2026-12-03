@@ -71,6 +71,7 @@ ui: { entryOrder: [call, rst, nr], logColumns: [time, call, band, mode, rst, nr]
 | `when: { sentMatches: { field: exch, regex: "DX" } }` | podmínka, která platí, když moje odeslaná hodnota pole celá odpovídá regulárnímu výrazu (např. jiné body pro stanici, která posílá `DX`) | — |
 | `when: { ownCategoryMatches: { field: POWER, regex: "QRP\|LOW" } }` | podmínka, která platí, když moje kategorie v nastavení závodu (`POWER`, `OVERLAY`, `STATION`…, klíče Cabrilla `CATEGORY-`) celá odpovídá regulárnímu výrazu | — |
 | `when: { prefixAreaMatches: "SM\\.0" }`, `ownPrefixAreaMatches` | podmínka na prefixovou oblast protistanice / moji: hlavní prefix DXCC, `.` a číslice oblasti (`SM.0`, `EA.7`, `OH0.0`) | — |
+| `when: { sameAsOwnPrefixArea: true }` | podmínka, která platí, když je protistanice v mé vlastní prefixové oblasti (stejný hlavní prefix DXCC a číslice oblasti jako moje značka). Vlastní volací okres pak není násobič: `when: { not: { sameAsOwnPrefixArea: true } }` u násobiče (CNCW) | — |
 | `when: { distanceMatches: { field: grid, expr: "km > 500 && km <= 2500" } }`; `perKm: { field: grid, factor: 1, formula: "1 + floor(km / 500)" }` | podmínka na vzdálenost k lokátoru protistanice a body jako vzorec vzdálenosti (`km`) | — |
 | `when: { timeBetween: "2200-0559" }` | podmínka, která platí pro QSO v tomto okně UTC (obě minuty včetně, může přecházet přes půlnoc) | `PointsMultAtTimeGMT` |
 | `qsoPoints.factors: [ { when: …, factor: 2 } ]` | body QSO se násobí faktorem každé položky, jejíž podmínka platí (čas, pásmo, mód, kontinent, země…) | `PointsMultAtTime…`, `PointsMultByBand/Mode/Continent/Country` |
@@ -208,7 +209,7 @@ Zveřejněná složka nese dva seznamy souborů:
   takže jsou také jen v `index-v2.txt`; ostatní jsou v obou seznamech.
   Definice, které uvádějí pásmo `4m` (závody RSGB VHF, evropské závody VKV/UKV/SHF a další), jsou také jen v `index-v2.txt`.
 
-Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`,
+Definice, která používá některý z klíčů přidaných po v0.9.0-rc1 (`workedMaritimeMobile`, `receivedEqualsSent`, `sameAsOwnPrefixArea`,
 `callMatches`, `ownCallMatches`, `sentMatches`, `ownCategoryMatches`, u násobiče `countsAs`, `key` či `includeOwn`, u pole `normalize`, u sezení
 `resetDupes`, u výměny `stages`) nebo uvádí pásmo `4m` (70 MHz, které tyto verze neznají), uvádí nahoře `requires: { engine: 2 }`. Aplikace, která zná nižší úroveň jazyka definic, takovou
 definici odmítne (editor ukáže proč), místo aby ji počítala špatně.
