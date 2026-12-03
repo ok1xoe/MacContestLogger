@@ -80,6 +80,7 @@ private struct DefinitionUpdateForm: View {
                             Image(systemName: symbol(line.kind))
                                 .foregroundStyle(color(line.kind))
                                 .frame(width: 16)
+                                .accessibilityHidden(true)
                             Text(verbatim: text(line))
                                 .windowFont(12, design: .monospaced)
                                 .foregroundStyle(line.kind == .step || line.kind == .unchanged ? .secondary : .primary)
