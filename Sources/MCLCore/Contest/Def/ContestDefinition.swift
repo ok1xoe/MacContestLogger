@@ -1042,7 +1042,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup",
+        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "perMode",
     ]
 
     /// `requires`: the definition language level the definition needs.
@@ -1162,20 +1162,24 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         }
     }
 
-    /// `numbering`: `perBand` = a sequence of its own on every band; `multiOpOnly` = only in a multi-transmitter
+    /// `numbering`: `perBand` = a sequence of its own on every band; `perMode` = on every mode; `multiOpOnly` = only in a multi-transmitter
     /// category (N1MM `QsoNumbersByBand 2`).
     public struct Numbering: YamlRecord, Equatable, Sendable {
         public var perBand: Bool?
         public var multiOpOnly: Bool?
+        /// A sequence of its own for every mode (the serial number restarts for CW and for SSB).
+        public var perMode: Bool?
 
-        public init(perBand: Bool?, multiOpOnly: Bool? = nil) {
+        public init(perBand: Bool?, multiOpOnly: Bool? = nil, perMode: Bool? = nil) {
             self.perBand = perBand
             self.multiOpOnly = multiOpOnly
+            self.perMode = perMode
         }
 
         public init(yaml object: YamlObject) {
             perBand = object.bool("perBand")
             multiOpOnly = object.bool("multiOpOnly")
+            perMode = object.bool("perMode")
         }
 
         /// Numbering per band for the setup's categories (`TRANSMITTER` other than `ONE` counts as multi).

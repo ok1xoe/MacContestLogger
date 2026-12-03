@@ -215,7 +215,8 @@ public final class ContestModel {
         let numbering = LogbookModel.Numbering(
             first: runtime.isActive ? activeSetup?.firstSerial ?? 1 : 1,
             perBand: runtime.isActive && (runtime.definition?.numbering?.perBand(category: activeSetup?.category ?? [:])
-                                          ?? false))
+                                          ?? false),
+            perMode: runtime.isActive && (runtime.definition?.numbering?.perMode == true))
         if logbook.numbering != numbering {
             logbook.numbering = numbering
         }

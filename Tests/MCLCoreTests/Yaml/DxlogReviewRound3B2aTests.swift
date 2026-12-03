@@ -122,6 +122,14 @@ import Testing
         #expect(again.dupe)
     }
 
+    /// IPARC: the serial number restarts for each mode (`numbering: { perMode: true }`, engine level 2).
+    @Test func iparcNumbersEachModeSeparately() throws {
+        let definition = try Self.definition("iparc-contest")
+        #expect(definition.numbering?.perMode == true)
+        #expect(definition.numbering?.perBand == nil)
+        #expect(definition.requires?.engine == 2)
+    }
+
     /// AOEE: each Austrian federal state counts 2 multiplier points per band, each district 1; the sessions of three
     /// hours let the second period start with fresh dupes.
     @Test func aoeeFederalStatesCountTwoPoints() throws {
