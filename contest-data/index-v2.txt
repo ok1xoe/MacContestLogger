@@ -328,7 +328,6 @@ contests/ok-ssb.yaml
 contests/ok-vhf-activity.yaml
 contests/ok1wc-memorial.yaml
 contests/oklahoma-qso-party.yaml
-contests/old-new-year-contest.yaml
 contests/old-new-year.yaml
 contests/om-activity.yaml
 contests/om-snp.yaml

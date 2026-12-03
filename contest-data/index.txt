@@ -194,7 +194,6 @@ contests/ohio-qso-party.yaml
 contests/ok-kvpa.yaml
 contests/ok-polni-den.yaml
 contests/ok-qrp.yaml
-contests/old-new-year-contest.yaml
 contests/old-new-year.yaml
 contests/original-qrp.yaml
 contests/pa-beker.yaml
