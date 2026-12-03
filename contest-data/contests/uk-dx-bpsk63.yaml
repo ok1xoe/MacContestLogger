@@ -3,7 +3,9 @@ requires: { engine: 2 }
 id: uk-dx-bpsk63
 metadata:
   name: "UK DX BPSK63 Contest"
-  description: "PSK on 160-10 m. Exchange: RST, exchange. Multipliers: DXDA. Score: QSO points times multipliers."
+  organizer: "European PSK Club (EPC)"
+  description: "BPSK63 on the HF bands, the second weekend of January, 24 hours from 12:00 UTC on Saturday. Exchange: RSQ and your four-digit DXDA number (0000 for maritime and aircraft mobile stations). Points: 1 per QSO; stations outside the UK get 3 points for a QSO with a UK station (the UK includes the British Overseas Territories and Crown Dependencies). Multiplier: every DXDA territory once, whatever the band. The same call may be worked once per band. Score = QSO points x multipliers. Checked against the 2013 rules (archived copy)."
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
 bands: [160m, 80m, 40m, 20m, 15m, 10m]
 modes: [PSK]
 
@@ -26,7 +28,7 @@ scoring:
 
 multipliers:
   # DXDA multiplier
-  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, workedMaritimeMobile: false } }
+  - { id: mult1, set: open_codes, from: exch, scope: ONCE, when: { not: { receivedEqualsSent: { field: exch, sent: exch } }, workedMaritimeMobile: false } }
 
 dupe: { scope: PER_BAND }
 
