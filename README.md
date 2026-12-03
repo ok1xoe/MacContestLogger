@@ -68,8 +68,26 @@ and the user guide build. A pull request that only changes `contest-data/`, `doc
 that check that data (`PublishedContestData*`, `ContestDataLayout*`, `ContestDataCompatibility*`, `Dxlog*`,
 `UdcDefinitions*`, `CalendarContestDefinitions*`) runs only the suites that check the data, the translations and the
 guide languages; any other change (`Sources/`, `Package.swift`, `scripts/`, `.github/`, other tests, fixtures) and every
-run on `main` runs all tests (`scripts/ci-scope.sh` decides). The check is the same job either way, so it always
-ends with a result; it does not build or start the app (`scripts/quit-e2e.py` is run by hand against a bundle).
+run on `main` runs all tests (`scripts/ci-scope.sh` decides). It does not build or start the app
+(`scripts/quit-e2e.py` is run by hand against a bundle).
+
+A full run is split into two shards, each on its own macOS runner (`scripts/test-shard.sh <shard> <count>`; the
+number is `SHARDS` in `.github/workflows/ci.yml`). The shards are made from `swift test list`: a suite is hashed by
+name into a shard, so the shards together cover every test exactly once (`scripts/test-shard.sh --self-test`
+proves it, and a shard fails when it ran another number of tests than its partition holds). Both shards restore the
+same build cache; shard 0 also builds the user guide, runs the accessibility audit and, on `main`, saves the cache.
+The required check is the separate, cheap job `test`: it needs all shards and is green only when every one passed
+(a draft pull request skips the macOS jobs and `test` is green), so its name and result do not depend on the scope
+or the number of shards. Measurements behind the choice (macOS runners have 3 vCPUs, billed about 10x):
+
+- Limiting the concurrency of the tests in one job does not help. Swift Testing starts all ~6 700 tests at once
+  and one could expect the CPU-heavy parity suites to starve the pool, but the same run with
+  `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH` of 1, 2, 3, 6 and unset took 945, 1050, 1148, 724 and 975 s of
+  test time: no trend, the differences are the variance between runners. The work is CPU bound, so one runner
+  needs 12 to 19 minutes whatever the width.
+- Sharding is therefore the only lever. Two shards roughly halve the wall time and cost about the same macOS minutes
+  (the tests are halved, the checkout, cache restore and incremental build are paid twice); more shards would
+  shorten the run only a little more while the fixed part and the billed minutes grow.
 
 ## User documentation
 
