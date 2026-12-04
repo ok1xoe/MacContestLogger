@@ -21,7 +21,10 @@ struct ContestCalendarWindowView: View {
                             Task { await calendar.load() }
                         },
                         leading: { app in CalendarTopBar(model: app.contestCalendar, language: app.language) },
-                        content: { app, _ in CalendarContent(model: app.contestCalendar, language: app.language) })
+                        content: { app, _ in
+                            CalendarContent(model: app.contestCalendar, language: app.language)
+                                .modifier(DefinitionUpdateWindowOpener(dataTools: app.dataTools))
+                        })
     }
 }
 

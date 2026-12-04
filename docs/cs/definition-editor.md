@@ -200,7 +200,14 @@ indexu, každý soubor při stažení a kontrole a výsledek u každého (nový,
 lokální úpravy, chyba), s ukazatelem průběhu. Po skončení okno ukáže souhrn (nové, aktualizované, beze změny,
 ponechané, chyby a případně odstraněné a zastaralé soubory s ponechanými úpravami); selhání, třeba bez sítě nebo při chybějícím indexu, se zapíše do výpisu také.
 Během aktualizace ji tlačítko **Zrušit** zastaví: stahování skončí u dalšího souboru, nic se neuloží (soubory i
-seznam hashů stažených souborů zůstanou, jak byly) a okno napíše, že aktualizace byla zrušena. Tlačítko **Zavřít**
+seznam hashů stažených souborů zůstanou, jak byly) a okno napíše, že aktualizace byla zrušena. Každá aktualizace začíná krokem „Zahazuji data z mezipaměti…“: zahodí se vše, co si stahování pamatuje z dřívějších
+stažení (uložené odpovědi, otevřená spojení), takže se vše stáhne znovu.
+Aktualizace má dvě fáze. Nejdřív se stáhne celá sada souborů; během této fáze se na disk nic nezapisuje, takže
+**Zrušit** (nebo zavření okna) nechá soubory i seznam hashů beze změny. Teprve když dorazí všechny soubory, zkontrolují
+se a uloží a zapíše se seznam hashů, a to najednou v jedné nepřerušitelné místní fázi; zrušení v tom okamžiku už přijde
+pozdě a aktualizace doběhne. (Nejde-li soubor zapsat, aktualizace selže a seznam hashů se neuloží, soubory zapsané
+před chybou ale zůstanou.)
+Tlačítko **Zavřít**
 je dostupné vždy; zavření okna za běhu aktualizaci zruší. Okno má obvyklý přepínač velikosti písma. Stejné okno se
 otevře z tlačítek **Aktualizovat definice z internetu** v kalendáři závodů; tlačítko v detailu závodu stáhne jen
 definici tohoto závodu a soubory, které potřebuje (jeho sady násobičů, jejich seznamy hodnot a seznam členů).

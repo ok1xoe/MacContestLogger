@@ -5,6 +5,15 @@ import Foundation
 /// A transfer error is thrown; a status ≠ 200 is judged only by the updater.
 public protocol DataFetcher: Sendable {
     func fetch(_ url: URL) async throws -> (status: Int, data: Data)
+
+    /// Forgets everything the fetcher keeps between downloads (cached responses, cookies, open connections), so the
+    /// next download starts from scratch. Called at the start of every definition update.
+    func discardCache() async
+}
+
+extension DataFetcher {
+    /// A fetcher that keeps nothing between downloads has nothing to discard.
+    public func discardCache() async {}
 }
 
 /// Default `DataFetcher` over `URLSession` — analogous to Java `HttpClient`
@@ -26,6 +35,13 @@ public struct URLSessionDataFetcher: DataFetcher {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: configuration)
+    }
+
+    /// `URLSession.reset()`: flushes the session's cookies, caches and credentials and closes its connections (the
+    /// next download opens a new one); the process-wide cache is emptied as well.
+    public func discardCache() async {
+        URLCache.shared.removeAllCachedResponses()
+        await session.reset()
     }
 
     public func fetch(_ url: URL) async throws -> (status: Int, data: Data) {
@@ -145,6 +161,8 @@ public struct DefinitionUpdater: Sendable {
     /// One step of an update, reported while it runs (the live log of the update window). Delivered on the thread
     /// that does the work, in order; a handler must be cheap and must not block.
     public enum Progress: Equatable, Sendable {
+        /// The first step of every update: whatever the downloader kept from earlier downloads is discarded.
+        case discardingCache
         /// The index `name` is being downloaded.
         case fetchingIndex(String)
         /// `index-v2.txt` could not be downloaded (`reason`), `index.txt` is tried instead.
@@ -218,6 +236,9 @@ public struct DefinitionUpdater: Sendable {
         if root.utf16.last != UInt16(UInt8(ascii: "/")) { root += "/" }
         let indexData: Data
         var name = Self.indexName
+        progress?(.discardingCache)
+        await fetcher.discardCache()
+        if Task.isCancelled { throw DefinitionUpdaterError.cancelled }
         progress?(.fetchingIndex(name))
         do throws(DefinitionUpdaterError) {
             indexData = try await get(JavaURIReference.resolve(root: root, Self.indexName))
