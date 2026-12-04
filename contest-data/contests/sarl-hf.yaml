@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: sarl-hf
+metadata:
+  name: "SARL HF Contest"
+  organizer: "South African Radio League"
+  description: "Three 3-hour HF contests on 80, 40 and 20 m, one leg per mode: phone (first Sunday of August), digital FT4/FT8 (second Sunday) and CW (fourth Sunday). Exchange: RS(T) report and a serial number. Each QSO scores 1 point, plus 2 points for each call area worked on each band. Call areas: 1-6 = ZS/ZR/ZU 1-6, 7 = Namibia (V5), 8 = other southern African entities (3DA, 7P, 7Q, 9J, C9, A2, D2, Z2, ZD7, ZD9, ZS7, ZS8, FR, 3B8, 5R, FH, D6), 9 = the rest of the world. A station once per band. Not modelled: the 2 bonus points for each station worked on all three bands (add them by hand) and the YL and Youth overlays."
+  officialUrl: "https://mysarl.org.za/contest-resources/"
+period: { durationHours: 3 }
+bands: [80m, 40m, 20m]
+modes: [CW, SSB, FT4, FT8]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 1 }
+  total: "qsoPoints + 2 * multTotal"
+
+# One multiplier per call area and band; the nine conditions do not overlap.
+multipliers:
+  - { id: area1, set: open_codes, from: callsign, value: "1", scope: PER_BAND, label: "Area 1", when: { expr: "matches(call, '^(ZS|ZR|ZU)1')" } }
+  - { id: area2, set: open_codes, from: callsign, value: "2", scope: PER_BAND, label: "Area 2", when: { expr: "matches(call, '^(ZS|ZR|ZU)2')" } }
+  - { id: area3, set: open_codes, from: callsign, value: "3", scope: PER_BAND, label: "Area 3", when: { expr: "matches(call, '^(ZS|ZR|ZU)3')" } }
+  - { id: area4, set: open_codes, from: callsign, value: "4", scope: PER_BAND, label: "Area 4", when: { expr: "matches(call, '^(ZS|ZR|ZU)4')" } }
+  - { id: area5, set: open_codes, from: callsign, value: "5", scope: PER_BAND, label: "Area 5", when: { expr: "matches(call, '^(ZS|ZR|ZU)5')" } }
+  - { id: area6, set: open_codes, from: callsign, value: "6", scope: PER_BAND, label: "Area 6", when: { expr: "matches(call, '^(ZS|ZR|ZU)6')" } }
+  - { id: area7, set: open_codes, from: callsign, value: "7", scope: PER_BAND, label: "Area 7", when: { expr: "matches(call, '^V5')" } }
+  - { id: area8, set: open_codes, from: callsign, value: "8", scope: PER_BAND, label: "Area 8", when: { expr: "matches(call, '^(3DA|7P|7Q|9J|C9|A2|D2|Z2|ZD7|ZD9|ZS7|ZS8|FR|3B8|5R|FH|D6)')" } }
+  - { id: area9, set: open_codes, from: callsign, value: "9", scope: PER_BAND, label: "Area 9", when: { not: { expr: "matches(call, '^((ZS|ZR|ZU)[1-6]|V5|3DA|7P|7Q|9J|C9|A2|D2|Z2|ZD7|ZD9|ZS7|ZS8|FR|3B8|5R|FH|D6)')" } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "SARL-HF", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points, mult]
