@@ -1,0 +1,59 @@
+schemaVersion: 1
+requires: { engine: 2 }   # pointsTable (MCL-265), inPeriods (MCL-231)
+id: ruch
+metadata:
+  name: "Russian Championship SSB"
+  organizer: "Union of Radio Amateurs of Russia (SRR)"
+  description: "Russian Championship, SSB part, two tours (times UTC): Saturday 17:00-20:59 and Sunday 05:00-08:59, SSB on 160, 80, 40, 20, 15 and 10 m. A station may be worked once per band in every tour; mobile stations (/M, /AM, /MM) do not count. Exchange: your conditional zone (1 to 7, the Russian Federation is divided into seven zones) and a serial number from 001 (the control number 3001 is zone 3, QSO 1). Points: a QSO is worth the value of the table of the two zones (11 within a zone up to 25 between the zones 1 and 7); a bonus of 50 points for every new zone on each band and 50 points for every new region (a subject of the Federation) once for the whole contest. Score = QSO points + bonus points. Checked against the current rules of the SSB championship. Simplified: the region is not derived from the call sign, type the two-letter code of the region into the Region field to count its bonus (a QSO without it scores no region bonus); a QSO made between the tours is logged but scores nothing; the scoring time of the single band group categories is not applied."
+  officialUrl: "https://www.qrz.ru/contest/detail/28.html"
+period: { durationHours: 16, startWeekday: SAT, startTime: "1700", sessions: { start: "0500", minutes: 720 } }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: zone, type: TEXT, source: FROM_STATION }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: zone, type: TEXT, required: true, validation: { regex: "^[1-7]$" } }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: region, type: TEXT, required: false, validation: { regex: "^[A-Za-z]{2}$" } }
+
+# A QSO between the two tours, or with a mobile station, is logged but does not count
+workable:
+  allOf:
+    - { inPeriods: ["SAT 1700-SAT 2059", "SUN 0500-SUN 0859"] }
+    - { not: { callMatches: ".*/(M|AM|MM)" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - when: {}
+        value:
+          pointsTable:
+            own: zone
+            field: zone
+            columns: "1 2 3 4 5 6 7"
+            rows:
+              "1": "11 12 13 14 16 20 25"
+              "2": "12 11 12 13 15 19 23"
+              "3": "13 12 11 12 14 18 21"
+              "4": "14 13 12 11 12 15 18"
+              "5": "16 15 14 12 11 12 14"
+              "6": "20 19 18 15 12 11 12"
+              "7": "25 23 21 18 14 12 11"
+  total: "qsoPoints + 50 * multTotal"
+
+multipliers:
+  # 50 points for a new zone on each band and for a new region once for the whole contest
+  - { id: zones, set: open_codes, from: zone, scope: PER_BAND }
+  - { id: regions, set: open_codes, from: region, scope: ONCE }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: RF-CHAMP-SSB, sentOrder: [zone, nr], receivedOrder: [zone, nr, region] }
+ui:
+  entryOrder: [call, zone, nr, region]
+  logColumns: [time, call, band, zone, nr, region, points, mult]

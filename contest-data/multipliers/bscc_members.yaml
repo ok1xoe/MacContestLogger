@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: bscc_members
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "BSCC member numbers"
+  description: "Open set: Black Sea Contest Club members send BS and the membership number (BS17); each member is a multiplier."
+validation: { keyPattern: "^BS[1-9][0-9]*$" }

@@ -59,7 +59,44 @@ public enum ContestValidator {
         validateDurationMinutes(def, &r)
         validateIncludeOwn(def, &r, sentIds)
         validateStages(def, &r)
+        validatePointsTables(def, &r, sentIds, recvIds)
         return r
+    }
+
+    /// A `pointsTable` (Swift only, MCL-265; checked last so the Java findings keep their order): `own` is a sent and
+    /// `field` a received exchange field, there is at least one column, every row has as many whole numbers as there
+    /// are columns, and the columns are distinct.
+    private static func validatePointsTables(_ def: ContestDefinition, _ r: inout ValidationReport,
+                                             _ sentIds: Set<String>, _ recvIds: Set<String>) {
+        var values: [ContestDefinition.PointValue?] = (def.scoring?.qsoPoints?.rules ?? []).map { $0?.value }
+        values += (def.scoring?.bonuses ?? []).map { $0?.value }
+        for case let table? in values.map({ $0?.pointsTable }) {
+            if !sentIds.contains(table.own ?? "") {
+                r.error("pointsTable own='\(table.own ?? "null")' není id odesílaného exchange pole")
+            }
+            if !recvIds.contains(table.field ?? "") {
+                r.error("pointsTable field='\(table.field ?? "null")' není id přijatého exchange pole")
+            }
+            let columns = table.columnKeys
+            if columns.isEmpty {
+                r.error("pointsTable.columns je prázdné")
+            }
+            if Set(columns).count != columns.count {
+                r.error("pointsTable.columns obsahuje stejnou hodnotu dvakrát")
+            }
+            if table.rows?.isEmpty ?? true {
+                r.error("pointsTable.rows je prázdné")
+            }
+            for pair in table.rows?.pairs ?? [] {
+                guard let numbers = ContestDefinition.PointsTable.numbers(pair.value) else {
+                    r.error("pointsTable.rows.\(pair.key): hodnoty musí být celá čísla")
+                    continue
+                }
+                if numbers.count != columns.count {
+                    r.error("pointsTable.rows.\(pair.key): \(numbers.count) hodnot, sloupců je \(columns.count)")
+                }
+            }
+        }
     }
 
     /// `exchange.stages` (Swift only, MCL-210; checked last so the Java findings keep their order): needs

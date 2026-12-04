@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: bscc
+metadata:
+  name: "Black Sea Cup International (BSCC)"
+  organizer: "Black Sea Contest Club"
+  description: "24 hours, CW and SSB, 160-10 m. Exchange RS(T) + ITU zone; BSCC members send BS + membership number (BS17), HQ stations their society abbreviation. QSO points: 10 with a BSCC member or a Black Sea country (OE ZA EU LZ E7 HA DL 4L I Z3 ER SP UA YO OM S5 TA UR 9A 4O OK HB YU), 1 with an HQ station, 5 outside your continent, 3 in another ITU zone of your continent, 1 in your own zone. Multipliers, once per band: ITU zones (not for HQ stations and members), HQ stations, Black Sea countries and BSCC members. One QSO per station, band and mode. Score = points x multipliers. The published 2018 rules do not say whether the multipliers count per band; per band is used. Set your own ITU zone in the station setup (own-zone points)."
+  officialUrl: "https://bscc.ucoz.ru/index/rules_black_sea_cup_international_eng/0-21"
+period: { durationHours: 24 }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,  source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }   # my ITU zone, BS + number (member) or HQ abbreviation
+  received:
+    - { id: rst,  type: RST,  required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(0?[1-9]|[1-8][0-9]|90|BS[1-9][0-9]*|[A-Za-z]+)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "BS[1-9][0-9]*" } }, value: { fixed: 10 } }   # BSCC member
+      - { when: { fieldMatches: { field: exch, regex: "[A-Za-z]+" } }, value: { fixed: 1 } }         # HQ station
+      - { when: { dxccIn: [OE, ZA, EU, LZ, E7, HA, DL, 4L, I, Z3, ER, SP, UA, YO, OM, S5, TA, UR, 9A, 4O, OK, HB, YU] }, value: { fixed: 10 } }   # Black Sea countries
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+      - { when: { expr: "exch != ownItuZone" }, value: { fixed: 3 } }   # another zone of my continent
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: zones,     set: itu_zones,     from: exch,     scope: PER_BAND }   # numbers only: an HQ station or a member is no zone
+  - { id: hq,        set: iaru_hq,       from: exch,     scope: PER_BAND, when: { fieldMatches: { field: exch, regex: "[A-Za-z]+" } } }
+  - { id: members,   set: bscc_members,  from: exch,     scope: PER_BAND }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { dxccIn: [OE, ZA, EU, LZ, E7, HA, DL, 4L, I, Z3, ER, SP, UA, YO, OM, S5, TA, UR, 9A, 4O, OK, HB, YU] } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: BSCI-HF, sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

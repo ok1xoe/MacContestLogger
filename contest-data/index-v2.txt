@@ -60,6 +60,7 @@ contests/arrl-sweepstakes-ssb.yaml
 contests/arrl-vhf-jan.yaml
 contests/arrl-vhf-jun.yaml
 contests/arrl-vhf-sep.yaml
+contests/aschamp.yaml
 contests/asia-pacific-sprint.yaml
 contests/atlantic-canada-qso-party.yaml
 contests/awa-cw-activity-day.yaml
@@ -76,6 +77,7 @@ contests/bogor-old-and-new-contest.yaml
 contests/border-guard-day.yaml
 contests/brazil-independence-day-rtty.yaml
 contests/british-columbia-qso-party.yaml
+contests/bscc.yaml
 contests/bucuresti-contest-ft4.yaml
 contests/bucuresti-hf.yaml
 contests/california-qso-party.yaml
@@ -423,6 +425,8 @@ contests/rsgb-vhf-national-field-day.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weekend-sprint.yaml
 contests/rttyops-weeksprint.yaml
+contests/ruch-cw.yaml
+contests/ruch.yaml
 contests/russian-160.yaml
 contests/russian-cup-cw.yaml
 contests/russian-cup-ssb.yaml
@@ -562,6 +566,10 @@ contests/wia-remembrance-day.yaml
 contests/winter-field-day.yaml
 contests/wisconsin-qso-party.yaml
 contests/world-time-zone-challenge.yaml
+contests/wrtc2014.yaml
+contests/wrtc2018.yaml
+contests/wrtc2022.yaml
+contests/wrtc2026.yaml
 contests/ww-argentina-dx.yaml
 contests/ww-digi.yaml
 contests/ww-pmc.yaml
@@ -622,6 +630,7 @@ multipliers/brazil_states.csv
 multipliers/brazil_states.yaml
 multipliers/british_columbia_qso_party_areas.yaml
 multipliers/british_columbia_qso_party_areas.yml
+multipliers/bscc_members.yaml
 multipliers/bucuresti_hf_areas.csv
 multipliers/bucuresti_hf_areas.yaml
 multipliers/canadian_prairies_qso_party_areas.csv
