@@ -16,6 +16,9 @@ public final class ContestModel {
     /// Contest data (definitions, multiplier sets, DXCC, band plan).
     public private(set) var environment: ContestEnvironment
     @ObservationIgnored public private(set) var runtime: ContestRuntime
+    /// Bumped whenever the contest data was loaded again (a new runtime): views that read the runtime's definition
+    /// list (not observable) read this to be redrawn.
+    public private(set) var dataRevision: Int = 0
 
     public private(set) var activeId: String?
     public private(set) var activeName: String?
@@ -886,6 +889,7 @@ public final class ContestModel {
         }
         runtime = Self.makeRuntime(environment, config: config)
         activeSetup = nil
+        dataRevision += 1
         sync()
         await beforeReopen?()
         if let id {

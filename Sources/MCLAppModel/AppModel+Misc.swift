@@ -37,7 +37,8 @@ extension AppModel {
                                             messages: model.messages, dataDir: model.dataDir,
                                             transport: environment.network.contestCalendar, now: environment.now)
         calendar.knownDefinitions = { [weak contest = model.contest] in
-            Set(contest?.runtime.available.compactMap(\.id) ?? [])
+            _ = contest?.dataRevision
+            return Set(contest?.runtime.available.compactMap(\.id) ?? [])
         }
         calendar.followedDefinitions = { [weak contest = model.contest] in
             await contest?.followedDefinitionIds() ?? []
@@ -46,7 +47,8 @@ extension AppModel {
             dialogs?.openNewContest(definitionId: id, start: start, end: end)
         }
         calendar.definitionNames = { [weak contest = model.contest] in
-            Dictionary((contest?.runtime.available ?? []).compactMap { definition in
+            _ = contest?.dataRevision
+            return Dictionary((contest?.runtime.available ?? []).compactMap { definition in
                 definition.id.map { ($0, definition.metadata?.name ?? $0) }
             }, uniquingKeysWith: { first, _ in first })
         }
