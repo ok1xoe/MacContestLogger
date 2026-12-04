@@ -28,6 +28,7 @@
 #   PublishedContestDataTests).
 #   Also left out: the contests with periods of a length by mode (period.sessions.minutesByMode) or by the clock
 #   (MCL-260; see rc1Incompatible in PublishedContestDataTests).
+#   Also left out: the contests with points by distance from a fixed locator (perKm.workedLocator, MCL-267).
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/4sqrp-second-sunday-sprint.yaml
