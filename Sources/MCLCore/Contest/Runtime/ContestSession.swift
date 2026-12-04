@@ -131,6 +131,10 @@ public final class ContestSession: Sendable {
         var partTallies: [ScoreEngine.PartTally] = []
         /// Points and QSO counts per band (`scoring.perBandScore`), bands in order of the first QSO.
         var bandTallies: [ScoreEngine.BandTally] = []
+        /// Sessions (`period.sessions`) with at least one QSO, by number (`sessionsWorked`).
+        var workedSessions: Set<String> = []
+        /// The sent exchange of the latest QSO (`sent.<id>` in `scoring.total`).
+        var lastSent: JavaLinkedMap<String> = JavaLinkedMap()
     }
 
     public let definition: ContestDefinition
@@ -597,6 +601,10 @@ public final class ContestSession: Sendable {
             return .failure(.expression(error))
         }
         tallyBand(definition, context, points, &state)
+        if let at, let tour = Tour.forMode(context.mode, overrides: state.modeTours, fallback: state.tour) {
+            state.workedSessions.insert("\(tour.session(epochSecond: at))")
+        }
+        state.lastSent = context.sent
         state.dupe.add(context, atEpochSecond: at)
         state.qsoPoints = JavaMath.addLong(state.qsoPoints, Int64(points))
         state.qsoCount = JavaMath.addInt(state.qsoCount, 1)
@@ -713,15 +721,16 @@ public final class ContestSession: Sendable {
     public func score() throws(ExpressionError) -> ScoreState {
         let snapshot = state.withLock {
             ($0.qsoPoints, $0.bonusPoints, $0.qtcCount, $0.qsoCount, $0.evaluator.tracker, $0.powerCategory,
-             $0.partTallies, $0.bandTallies)
+             $0.partTallies, $0.bandTallies, Int32(truncatingIfNeeded: $0.workedSessions.count), $0.lastSent)
         }
-        let (qsoPoints, bonusPoints, qtcCount, qsoCount, tracker, power, tallies, bandTallies) = snapshot
+        let (qsoPoints, bonusPoints, qtcCount, qsoCount, tracker, power, tallies, bandTallies, sessions, lastSent) = snapshot
         var qtcPoints: Int64 = 0
         if let qtc = definition.scoring?.qtc {
             qtcPoints = JavaMath.multiplyLong(Int64(qtcCount), Int64(qtc.pointsOrDefault))
         }
         return try ScoreEngine.compute(definition, qsoPoints: qsoPoints, bonusPoints: bonusPoints,
                                        qtcPoints: qtcPoints, qsoCount: qsoCount, powerCategory: power,
-                                       partTallies: tallies, bandTallies: bandTallies, tracker: tracker)
+                                       partTallies: tallies, bandTallies: bandTallies, sessionsWorked: sessions,
+                                       ownSent: lastSent, tracker: tracker)
     }
 }

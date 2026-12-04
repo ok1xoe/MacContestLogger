@@ -320,6 +320,8 @@ import Testing
         "contests/ua1dz.yaml",
         // points from a table: `pointsTable` (MCL-265)
         "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
+        // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
+        "contests/es-kasivoti.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
         "contests/nrrl-fylkestest.yaml",
     ]
