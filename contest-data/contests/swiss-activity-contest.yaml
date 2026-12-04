@@ -3,11 +3,11 @@ requires: { engine: 2 }
 id: swiss-activity-contest
 metadata:
   name: "Swiss Activity Contest"
-  description: "CW, SSB and FM on 6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, grid locator, exchange. Multipliers: canton bonus; locator square bonus. Score: qsoPoints+mult.mult1*250+mult.mult2*250."
   organizer: "Union of Swiss Shortwave Amateurs (USKA)"
   officialUrl: "https://uska.ch/en/swac/"
-bands: [6m, 4m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
-modes: [CW, SSB, FM]
+  description: "Swiss Activity Contest (SwAC), rules of 2027: a monthly weekday evening contest from 19:00 to 23:00 local time, January to December, on 6 m (second Thursday), 2 m (first Tuesday), 70 cm (second Tuesday) and 23 cm (third Tuesday); CW, phone and digital (RTTY and PSK only); EME, satellite and repeater QSOs do not count. A station may be worked once per band in each of the three mode groups (CW, phone, digital). Exchange: RS(T) and the six-character locator; a Swiss station adds its canton (e.g. 59 JN45LX TI); serial numbers are welcome but not required. Points: 1 point per km between the declared locators; for every first QSO with a Swiss station in the locator JN26, JN35, JN36, JN37, JN45, JN46, JN47 or JN56 a bonus of 250 points (up to 2000); for every first QSO with the canton Valais, Ticino, Uri or Graubunden a further 250 points (up to 1000); for every first QSO with the locator JN56 and JN35 a further 1000 points (up to 2000). Score: qsoPoints+mult.mult1*250+mult.mult2*250+mult.mult3*1000. The log is sent as an EDI file (e.g. 2HB HB9OCR.EDI) to the organizer within 7 days. Simplified: the evening and the weekday of each band are not checked (the definition has no local time); the categories (1HB to 4EC, high and low power) and the validity of a log without a Swiss QSO are not modelled; a Swiss station is recognised by its call, so the rule that Swiss stations abroad score no bonus is not applied; the Cabrillo contest name is a guess, as the organizer asks for EDI; the canton of Valais is entered as VS."
+bands: [6m, 2m, 70cm, 23cm]
+modes: [CW, SSB, FM, RTTY, PSK]
 
 exchange:
   sent:
@@ -15,8 +15,9 @@ exchange:
     - { id: nr, type: SERIAL, source: AUTO_SERIAL }
   received:
     - { id: rst, type: RST, required: true }
-    - { id: grid, type: LOCATOR, required: true }
-    - { id: exch, type: TEXT, required: true }
+    - { id: grid, type: LOCATOR, required: true, validation: { regex: "^[A-R]{2}[0-9]{2}[A-X]{2}$" } }
+    # the canton: sent by Swiss stations only
+    - { id: exch, type: TEXT, required: false }
 
 scoring:
   qsoPoints:
@@ -24,15 +25,17 @@ scoring:
     default: 0
     rules:
       - { when: {}, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 1 } } }
-  total: "qsoPoints+mult.mult1*250+mult.mult2*250"
+  total: "qsoPoints+mult.mult1*250+mult.mult2*250+mult.mult3*1000"
 
 multipliers:
   # Canton bonus
-  - { id: mult1, set: swiss_activity_contest_areas, from: exch, scope: PER_BAND, when: { dxccIn: [HB] } }
+  - { id: mult1, set: swiss_activity_contest_areas, from: exch, scope: PER_BAND, when: { dxccIn: [HB], fieldMatches: { field: exch, regex: "^(VS|TI|UR|GR)$" } } }
   # Locator square bonus
   - { id: mult2, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)", when: { dxccIn: [HB], fieldMatches: { field: grid, regex: ".*(?:^(JN26|JN35|JN36|JN37|JN45|JN46|JN47|JN56)).*" } } }
+  # additional bonus: JN56 and JN35
+  - { id: mult3, set: open_codes, from: grid, scope: PER_BAND, key: "left(value, 4)", when: { dxccIn: [HB], fieldMatches: { field: grid, regex: "^(JN56|JN35).*" } } }
 
-dupe: { scope: PER_BAND }
+dupe: { scope: PER_BAND_MODE, byModeGroup: true }
 
 cabrillo: { contestName: "SWAC", sentOrder: [rst, nr], receivedOrder: [rst, grid, exch] }
 ui:
