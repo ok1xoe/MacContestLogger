@@ -145,6 +145,19 @@ import Testing
         let t = try clubOnly.score(); #expect(Int(t.total) == 2 * 5, "five multipliers: \(t)")
     }
 
+    /// EPC QSO Party: a number that is not on the EPC members list scores the QSO but counts no multiplier; a short
+    /// number is padded to the five digits of the list; the call history fills the number of a member.
+    @Test func epcQsoPartyChecksTheNumberAgainstTheMembersList() throws {
+        let s = try Batch.session("epc-psk63-qso-party", own: "OK1XOE")
+        let member = try Round.log(s, "DL1ABC", [("exch", "1")], band: "20m", mode: "PSK", 0, sent: "599 100")
+        let again = try Round.log(s, "DL2ABC", [("exch", "00001")], band: "20m", mode: "PSK", 1, sent: "599 100")
+        let unknown = try Round.log(s, "DL3ABC", [("exch", "99999")], band: "20m", mode: "PSK", 2, sent: "599 100")
+        #expect(SessionFixture.newMultipliers(member) == 1, "1 is padded to 00001")
+        #expect(SessionFixture.newMultipliers(again) == 0, "00001 is the same number")
+        #expect(SessionFixture.newMultipliers(unknown) == 0 && Int(unknown.points) == 2, "not on the list: scored, no multiplier")
+        #expect(Int(try s.score().total) == (2 + 2 + 2) * 1)
+    }
+
     /// UK DX BPSK63: the DXDA number 0000 of the mobile stations is no multiplier, the QSO itself still scores
     /// (3 points with a UK station, 1 point otherwise); a real DXDA number counts once, whatever the band.
     @Test func ukDxBpsk63ZeroDxdaIsNoMultiplier() throws {

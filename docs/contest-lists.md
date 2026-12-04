@@ -97,6 +97,7 @@ additional call history file (Settings → Contest → Call history).
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | `multipliers/feldhell_member_list.yml` | [see below](#the-skcc-and-feld-hell-lists) |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, straight key contest | no | [see below](#the-vrk-member-list) |
 | OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | `multipliers/okqrp_member_list.yml` | [see below](#the-ok-qrp-club-member-list) |
+| European PSK Club | EPC PSK63 QSO Party (`epc-psk63-qso-party`) | `multipliers/epc_member_list.yml`, `multipliers/epc_numbers.csv` | [see below](#the-epc-member-list) |
 
 The published lists were made on 2 December 2026 from the files named in each list's `metadata.source`.
 
@@ -221,6 +222,23 @@ swift run mcl-lists check okqrp_members.yml
 Choose `okqrp_members.yml` as the contest's own call history file (**Nový závod → Call history závodu**); the number
 then fills the `nr` field. The roster includes inactive members; a call listed twice (two numbers) is reported by
 `mcl-lists check`, so delete the extra row by hand.
+
+### The EPC member list
+
+The EPC PSK63 QSO Party is open to EPC members only, and both stations exchange the five-digit EPC number. The club
+publishes the register on [epcqso.com/epc-members-list](https://epcqso.com/epc-members-list/) (EPC number and call
+sign, silent keys marked). Two files ship with the contest data, both made from it on 4 December 2026:
+
+- `multipliers/epc_member_list.yml`, a call history that fills the number after a call is typed (a slashed zero in a
+  call is written `0`; silent keys and repeated calls are left out);
+- `multipliers/epc_numbers.csv` with `epc_numbers.yaml`, a closed set of every issued number. The definition counts a
+  multiplier only for a number on it; a number that is not on the list is flagged as unknown and the QSO still scores
+  its points. A short number is padded to five digits (`123` is `00123`).
+
+The pairing of a number with a call is not checked, and a member who joined after the snapshot is flagged until the
+list is updated. The classes of the contest are not scored by the definition: the 12 hour classes (the 12 highest-scoring
+UTC clock hours count) are scored as a 24 hour entry, and the youth (YM) multi-operator classes change no points. The
+current rules name no SWL class.
 
 ## `mcl-lists`
 
