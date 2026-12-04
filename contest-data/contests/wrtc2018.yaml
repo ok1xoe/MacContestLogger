@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: wrtc2018
+metadata:
+  name: "WRTC 2018"
+  organizer: "WRTC 2018"
+  description: "WRTC 2018 competition rules, 80-10 m, CW and SSB. Exchange RS(T) + ITU zone (Germany = zone 28). QSO points: 2 within Europe, 5 outside Europe. Multipliers: the DXCC countries plus the IARU member society HQ stations on each band, once per band regardless of the mode (IARU officials: at most four, AC R1 R2 R3); HQ stations and officials are no DXCC multiplier. Each callsign once on CW and once on SSB per band. Score = multipliers x QSO points."
+  officialUrl: "https://wrtc2018.de/competition/rules/wrtc2018_CompetitionRules_20180111.pdf"
+period: { durationHours: 24 }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,  source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }   # my ITU zone
+  received:
+    - { id: rst,  type: RST,  required: true }
+    # ITU zone (1-90) of a competitor, or the abbreviation of an IARU member society HQ station / official (AC, R1, R2, R3)
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(0?[1-9]|[1-8][0-9]|90|[A-Za-z][A-Za-z0-9/]{0,11})$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 5
+    rules:
+      - { when: { continentIs: EU }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+# HQ stations and officials are no DXCC multiplier (their exchange has a letter); AC, R1, R2, R3 count as HQ
+multipliers:
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND, when: { expr: "matches(exch, '^[0-9]+$')" } }
+  - { id: hq,        set: iaru_hq,       from: exch,     scope: PER_BAND }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: IARU-HF, sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]

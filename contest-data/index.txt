@@ -69,6 +69,7 @@ contests/bartg-sprint-rtty.yaml
 contests/batavia-ft8-contest.yaml
 contests/bdm-rtty-ww.yaml
 contests/bogor-old-and-new-contest.yaml
+contests/bscc.yaml
 contests/bucuresti-contest-ft4.yaml
 contests/bucuresti-hf.yaml
 contests/california-qso-party.yaml
@@ -296,6 +297,10 @@ contests/wia-australia-day-contest.yaml
 contests/wia-remembrance-day.yaml
 contests/winter-field-day.yaml
 contests/world-time-zone-challenge.yaml
+contests/wrtc2014.yaml
+contests/wrtc2018.yaml
+contests/wrtc2022.yaml
+contests/wrtc2026.yaml
 contests/ww-digi.yaml
 contests/wwsac.yaml
 contests/ybdxpi-ft8-contest.yaml
@@ -331,6 +336,7 @@ multipliers/bcc_qso_party_areas.yml
 multipliers/brazil_states.csv
 multipliers/brazil_states.yaml
 multipliers/british_columbia_qso_party_areas.yml
+multipliers/bscc_members.yaml
 multipliers/bucuresti_hf_areas.csv
 multipliers/bucuresti_hf_areas.yaml
 multipliers/canadian_prairies_qso_party_areas.csv
