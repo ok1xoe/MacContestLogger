@@ -22,13 +22,14 @@ public enum SentExchange {
     /// non-empty, otherwise the configured rover QTH as is (`config.station.roverQth`, not trimmed).
     public static func text(definition: ContestDefinition?, setup: ContestSetup?, mode: Mode, serial: Int,
                             roverQth: String, countyLine: [String], lastCall: String? = nil,
-                            at: Date? = nil) -> String {
+                            lastExchange: String? = nil, at: Date? = nil) -> String {
         guard let definition = definition?.resolved(at: at) else {
             return ""
         }
         let qth: String = countyLine.isEmpty ? roverQth : countyLine.joined(separator: "/")
         let context = ExchangeContext(mode: mode, nextSerial: Int32(truncatingIfNeeded: serial),
-                                      station: station(setup), roverQth: qth, lastCall: lastCall)
+                                      station: station(setup), roverQth: qth, lastCall: lastCall,
+                                      lastReceived: lastReceived(definition, lastExchange))
         let values = ExchangeEngine().sentDefaults(definition, context)
         var parts: [String] = []
         for entry in values.entries {
@@ -44,12 +45,14 @@ public enum SentExchange {
     /// position). `nil` outside a contest and when the definition has no sent fields — a list of
     /// fields that are all empty gives dashes (`"- -"`), not `nil`.
     public static func flat(definition: ContestDefinition?, setup: ContestSetup?, mode: Mode, serial: Int,
-                            rstSent: String, ownQth: String?, lastCall: String? = nil, at: Date? = nil) -> String? {
+                            rstSent: String, ownQth: String?, lastCall: String? = nil, lastExchange: String? = nil,
+                            at: Date? = nil) -> String? {
         guard let definition = definition?.resolved(at: at) else {
             return nil
         }
         let context = ExchangeContext(mode: mode, nextSerial: Int32(truncatingIfNeeded: serial),
-                                      station: station(setup), roverQth: ownQth ?? "", lastCall: lastCall)
+                                      station: station(setup), roverQth: ownQth ?? "", lastCall: lastCall,
+                                      lastReceived: lastReceived(definition, lastExchange))
         let values = ExchangeEngine().sentDefaults(definition, context)
         var parts: [String] = []
         for field in definition.exchange?.sent ?? [] {
@@ -65,6 +68,22 @@ public enum SentExchange {
         }
         let joined = parts.joined(separator: " ")
         return KotlinText.isBlank(joined) ? nil : joined
+    }
+
+    /// The received exchange of the previous QSO (`Qso.exchangeRcvd`: the values in the order of the received fields,
+    /// separated by spaces) by field id, upper case, for a `DERIVED` sent field with `lastReceived`. Only a QSO whose
+    /// exchange has a value for every received field can be read (a blank value is not stored, so the positions would
+    /// be unknown); otherwise, and for a definition without such a field, the result is empty.
+    static func lastReceived(_ definition: ContestDefinition, _ exchange: String?) -> [String: String] {
+        guard definition.exchange?.sent?.contains(where: { $0?.lastReceived != nil }) == true,
+              let exchange, !KotlinText.isBlank(exchange) else { return [:] }
+        let fields: [String] = (definition.exchange?.received ?? []).compactMap { $0?.id }
+        let tokens: [String] = KotlinText.trim(exchange).uppercased()
+            .split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+        guard tokens.count == fields.count else { return [:] }
+        var out: [String: String] = [:]
+        for (id, token) in zip(fields, tokens) { out[id] = token }
+        return out
     }
 
     /// Kotlin `activeContestSetup()?.sentExchange ?: emptyMap()` as the engine's station map.

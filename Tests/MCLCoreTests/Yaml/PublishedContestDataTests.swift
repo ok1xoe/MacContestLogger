@@ -322,6 +322,8 @@ import Testing
         "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
         "contests/es-kasivoti.yaml",
+        // the code of the previous contact sent again: `lastReceived` (MCL-270)
+        "contests/nrrl-fylkestest.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

@@ -15,10 +15,14 @@ public struct ExchangeContext: Sendable {
     public let roverQth: String?
     /// The call of the previous QSO (a `DERIVED` field with `derive: lastCall2L` / `lastCallSuffix`, Swift-only), `nil` = none.
     public let lastCall: String?
+    /// The received exchange of the previous QSO by field id, upper case (a `DERIVED` field with `lastReceived`,
+    /// Swift-only); empty = none.
+    public let lastReceived: [String: String]
 
     /// Java canonical constructor; without `roverQth` it is the Java three-parameter one (`""`).
     public init(mode: Mode?, nextSerial: Int32, station: JavaLinkedMap<String>, roverQth: String? = "",
-                lastCall: String? = nil) {
+                lastCall: String? = nil, lastReceived: [String: String] = [:]) {
+        self.lastReceived = lastReceived
         self.mode = mode
         self.nextSerial = nextSerial
         self.station = station

@@ -185,6 +185,14 @@ public enum ContestValidator {
         }
         for f in exchange.sent ?? [] {
             checkField(f, &r, stationClassIds, "sent")
+            if let f, let id = f.id, let last = f.lastReceived {
+                if f.source != .DERIVED {
+                    r.error("pole '\(id)' má lastReceived, ale není source: DERIVED")
+                }
+                if !(exchange.received ?? []).contains(where: { $0?.id == last }) {
+                    r.error("pole '\(id)' má lastReceived '\(last)', které není přijaté pole")
+                }
+            }
         }
         for f in exchange.received ?? [] {
             checkField(f, &r, stationClassIds, "received")
