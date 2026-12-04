@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: es-kasivoti
+metadata:
+  name: "Estonian Key Contest (ES Kasivoti)"
+  organizer: "Eesti Raadioamatööride Ühing (ERAU)"
+  description: "Estonian straight-key contest, four stages a year (second Saturday of March, June, September and December), 45 minutes in three 15-minute periods starting at 09:30 Estonian time (07:30 UTC in winter, 06:30 UTC in summer); CW only, 3530-3560 kHz, maximum 100 W, sent with a hand key. Exchange: the years of the operator's activity on the air, the age and a two-digit serial number that runs through the whole contest (for example 15 44 07). Valid contacts are with stations in Estonia and with ES call holders abroad; a station may be worked once in every period. Points: every QSO (repeat QSOs in later periods included) scores the seniority of the other station, plus 20 for a seniority of up to 10 years or 10 for 11-20 years; the station's own seniority points (with the same bonus) are added once for every period in which it made a QSO. The place points and the handwriting ranking of the year are left to the organizers. Set the contest start to the beginning of the first period."
+  officialUrl: "https://erau.ee/et/kaesivoti"
+period: { durationHours: 1, durationMinutes: 45, sessions: { start: "0730", minutes: 15 } }
+bands: [80m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: staz, type: INTEGER, source: FROM_STATION }   # years of activity on the air
+    - { id: age, type: INTEGER, source: FROM_STATION }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: staz, type: INTEGER, required: true }
+    - { id: age, type: INTEGER, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # the seniority of the other station, +20 up to 10 years, +10 for 11-20 years
+      - when: { callMatches: "(ES[0-9]+[A-Z]+|ES[0-9]+[A-Z]+/.*|.*/ES[0-9]+[A-Z]+)" }
+        value: { expr: "staz + 20 * (staz <= 10) + 10 * (staz > 10 && staz <= 20)" }
+  # plus the own seniority (and the same bonus) once for every period with a QSO
+  total: "qsoPoints + sessionsWorked * (sent.staz + 20 * (sent.staz <= 10) + 10 * (sent.staz > 10 && sent.staz <= 20))"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ES-KASIVOTI", sentOrder: [staz, age, nr], receivedOrder: [staz, age, nr] }
+ui:
+  entryOrder: [call, staz, age, nr]
+  logColumns: [time, call, band, mode, staz, age, nr, points]

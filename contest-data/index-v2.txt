@@ -155,6 +155,7 @@ contests/ea-rtty.yaml
 contests/epc-psk63-qso-party.yaml
 contests/epc-ukraine-dx.yaml
 contests/epc-ww-dx.yaml
+contests/es-kasivoti.yaml
 contests/es-ll-kv.yaml
 contests/es-ll-valipaev.yaml
 contests/es-open-championship.yaml
