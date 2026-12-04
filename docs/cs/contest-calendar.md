@@ -40,6 +40,11 @@ seznam členů), ne všechny definice (**Nástroje → Aktualizovat definice z i
 pravidel aktualizují dál vše). Lokálně upravený soubor zůstane. Okno s výpisem průběhu ukazuje, co se právě děje,
 a na konci souhrn; má tlačítko **Zrušit**.
 
+Závod, který definici má (zveřejněnou, právě staženou nebo vámi k němu přiřazenou), má v detailu také tlačítko
+**Zobrazit / upravit definici**. Otevře editor definic s touto existující definicí načtenou ze souboru; žádná nová
+definice se nezakládá. Má-li v editoru jiná definice neuložené změny, editor nepřepne a v patičce uvede, která definice
+je neuložená a že ji můžete uložit (**Uložit**) nebo změny zahodit (**Zahodit změny**).
+
 Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
 Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů.
 

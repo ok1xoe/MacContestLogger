@@ -54,6 +54,8 @@ public final class ContestCalendarModel {
     /// editor calls `linkDefinition` when the user saves it.
     @ObservationIgnored public var onOpenDefinitionEditor: @MainActor (_ request: CalendarDefinitionRequest) -> Void =
         { _ in }
+    /// Opens the definition editor with an existing definition (its id) loaded (wired by the app model).
+    @ObservationIgnored public var onViewDefinition: @MainActor (_ id: String) -> Void = { _ in }
     /// Runs the definition update (wired by the app model to Tools → „Aktualizovat definice z internetu").
     @ObservationIgnored public var onUpdateDefinitions: @MainActor () -> Void = {}
     /// Runs the definition update of one contest (the definition id): only its file and the files it needs.
@@ -338,6 +340,17 @@ public final class ContestCalendarModel {
         onOpenDefinitionEditor(CalendarDefinitionRequest(
             eventName: event.name, templateId: templateId(event), suggestedId: CalendarDefinitionRequest.slug(event.name),
             bands: event.bands, modes: event.modes))
+    }
+
+    /// The contest has a definition the editor can show: the id of its file (`nil` without one).
+    public func viewableDefinitionId(_ event: ContestEvent) -> String? {
+        definitionId(event)
+    }
+
+    /// „Zobrazit / upravit definici": the definition editor with the contest's existing definition open (no new one).
+    public func viewDefinition(_ event: ContestEvent) {
+        guard let id = viewableDefinitionId(event) else { return }
+        onViewDefinition(id)
     }
 
     /// The user saved the definition `id` made for the event called `eventName`: remembered, so that this event and

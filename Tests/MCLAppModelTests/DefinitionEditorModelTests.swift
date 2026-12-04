@@ -85,7 +85,57 @@ import Testing
         await editor.open("cq-wpx-cw")
 
         #expect(editor.currentId == "cq-ww-cw")
-        #expect(editor.footerText == "Neuložené změny — ulož je, nebo zahoď")
+        #expect(editor.footerText == "Nelze přepnout: definice cq-ww-cw má neuložené změny — ulož je (Uložit), nebo je zahoď (Zahodit změny)")
+    }
+
+    @Test func aNewCalendarDefinitionBlocksSwitchingUntilItIsSavedOrDiscarded() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        await editor.startFromCalendar(CalendarDefinitionRequest(eventName: "Wake-Up! QRP Sprint", templateId: "dx",
+                                                                 suggestedId: "wake-up-qrp-sprint"))
+        #expect(editor.currentId == "wake-up-qrp-sprint")
+
+        await editor.open("cq-wpx-cw")
+        #expect(editor.currentId == "wake-up-qrp-sprint", "the unsaved new definition stays")
+        #expect(editor.footerText.contains("wake-up-qrp-sprint"), "the message names the blocking definition")
+        #expect(editor.footerText.contains("Uložit") && editor.footerText.contains("Zahodit změny"))
+
+        editor.discard()
+        await editor.open("cq-wpx-cw")
+        #expect(editor.currentId == "cq-wpx-cw", "after discarding the switch works")
+    }
+
+    @Test func openFromTheCalendarLoadsTheExistingFileWithoutANewDefinition() async throws {
+        let (app, editor, root) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        await editor.openFromCalendar("cq-ww-cw")
+        #expect(editor.currentId == "cq-ww-cw")
+        #expect(!editor.isDirty)
+        #expect(editor.text == (try String(contentsOf: root.appendingPathComponent("contests/cq-ww-cw.yaml"),
+                                           encoding: .utf8)))
+        #expect(!editor.ids.contains("calendar-contest"))
+    }
+
+    @Test func openFromTheCalendarSeesADefinitionAddedAfterTheListWasRead() async throws {
+        let (app, editor, root) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        let source: URL = root.appendingPathComponent("contests/cq-ww-cw.yaml")
+        try FileManager.default.copyItem(at: source, to: root.appendingPathComponent("contests/just-downloaded.yaml"))
+        #expect(!editor.ids.contains("just-downloaded"))
+        await editor.openFromCalendar("just-downloaded")
+        #expect(editor.currentId == "just-downloaded")
+        #expect(editor.ids.contains("just-downloaded"))
+    }
+
+    @Test func openFromTheCalendarIsRefusedWhileAnotherDefinitionIsUnsaved() async throws {
+        let (app, editor, _) = try await Self.make()
+        defer { withExtendedLifetime(app) {} }
+        await editor.open("cq-ww-cw")
+        editor.text += "# edit\n"
+        await editor.openFromCalendar("cq-wpx-cw")
+        #expect(editor.currentId == "cq-ww-cw")
+        #expect(editor.text.hasSuffix("# edit\n"), "the unsaved text is not lost")
+        #expect(editor.footerText.contains("cq-ww-cw"))
     }
 
     @Test func openOfAMissingFileShowsJavasMessage() async throws {
@@ -428,7 +478,7 @@ import Testing
         await editor.startFromCalendar(CalendarDefinitionRequest(eventName: "X Sprint", templateId: "dx",
                                                                  suggestedId: "x-sprint"))
         #expect(editor.currentId == "cq-ww-cw")
-        #expect(editor.footerText == "Neuložené změny — ulož je, nebo zahoď")
+        #expect(editor.footerText == "Nelze přepnout: definice cq-ww-cw má neuložené změny — ulož je (Uložit), nebo je zahoď (Zahodit změny)")
     }
 
     @Test func savingACalendarDefinitionTellsTheCalendarAndReloadsTheContests() async throws {
