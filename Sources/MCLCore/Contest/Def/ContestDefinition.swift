@@ -1036,10 +1036,15 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// `byModeGroup: true` (engine level 2, MCL-229): with `PER_MODE` / `PER_BAND_MODE` the mode is its group
         /// (`CW`, `PHONE` = SSB, AM, FM, `DIGI` = RTTY, PSK, FT8, ...), so RTTY and PSK are one category.
         public var byModeGroup: Bool?
+        /// `noConsecutiveModeGroup: true` (engine level 2, MCL-255): working the same station straight after the
+        /// previous QSO, on the same band but in another mode group, is a dupe (CQ-WE: "working the same station
+        /// consecutively on the same band in different categories is not allowed").
+        public var noConsecutiveModeGroup: Bool?
 
         public init(scope: Scope?, dupeWorthZero: Bool?, none: Bool? = nil, reworkMinutes: Int? = nil,
-                    byField: String? = nil, byModeGroup: Bool? = nil) {
+                    byField: String? = nil, byModeGroup: Bool? = nil, noConsecutiveModeGroup: Bool? = nil) {
             self.byModeGroup = byModeGroup
+            self.noConsecutiveModeGroup = noConsecutiveModeGroup
             self.scope = scope
             self.dupeWorthZero = dupeWorthZero
             self.none = none
@@ -1054,6 +1059,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             reworkMinutes = object.int("reworkMinutes").map(Int.init)
             byField = object.string("byField")
             byModeGroup = object.bool("byModeGroup")
+            noConsecutiveModeGroup = object.bool("noConsecutiveModeGroup")
         }
     }
 
@@ -1065,7 +1071,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
     public static let engineLevel2Keys: [String] = [
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
-        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
+        "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
     ]
 
     /// `requires`: the definition language level the definition needs.

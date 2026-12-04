@@ -53,13 +53,53 @@ import Testing
         let ssb = try Self.qso(s, "W1AAA", "AC", "10", mode: "SSB", minute: 3)
         #expect(!ssb.dupe)
         #expect(SessionFixture.newMultipliers(ssb) == 1)
-        // Digital: RTTY, then PSK with the same station on the same band is a dupe.
-        let rtty = try Self.qso(s, "W1AAA", "AC", "10", mode: "RTTY", minute: 4)
+        // Digital: RTTY (after another station, see the consecutive rule), then PSK with the same station on the same
+        // band is a dupe.
+        _ = try Self.qso(s, "W1BBB", "AD", "5", mode: "SSB", minute: 4)
+        let rtty = try Self.qso(s, "W1AAA", "AC", "10", mode: "RTTY", minute: 5)
         #expect(!rtty.dupe && SessionFixture.newMultipliers(rtty) == 1)
-        let psk = try Self.qso(s, "W1AAA", "AC", "10", mode: "PSK", minute: 5)
+        let psk = try Self.qso(s, "W1AAA", "AC", "10", mode: "PSK", minute: 6)
         #expect(psk.dupe)
         let score = try s.score()
-        // CW: (10 + 5 + 3) x 2 = 36, phone: 10 x 1, digital: 10 x 1.
-        #expect(score.total == 36 + 10 + 10, "total \(String(describing: score.total))")
+        // CW: (10 + 5 + 3) x 2 = 36, phone: (10 + 5) x 2 = 30, digital: 10 x 1; fewer than five QSOs: no incentive.
+        #expect(score.total == 36 + 30 + 10, "total \(String(describing: score.total))")
+    }
+
+    /// The same station straight after the previous QSO on the same band in another category is a dupe (also while
+    /// typing, `preview`); after another station in between, on another band, or in the same category it is not.
+    @Test func cqWeForbidsTheSameStationConsecutivelyInOtherCategories() throws {
+        let s = try DxlogBatchTwoConstructTests.session("cq-we")
+        _ = try Self.qso(s, "W1AAA", "AC", "10", mode: "CW", minute: 0)
+        let preview = try s.preview(call: "W1AAA", band: "20m", mode: "SSB", receivedRaw: JavaLinkedMap([("name", "AB"), ("exch", "AC"), ("exch2", "10")]))
+        #expect(preview.dupe)
+        let ssb = try Self.qso(s, "W1AAA", "AC", "10", mode: "SSB", minute: 1)
+        #expect(ssb.dupe && ssb.points == 0)
+        // The refused QSO is still the previous one: RTTY straight after it is consecutive again.
+        #expect(try Self.qso(s, "W1AAA", "AC", "10", mode: "RTTY", minute: 2).dupe)
+        // Another band, or another station in between, makes it allowed.
+        #expect(try !Self.qso(s, "W1AAA", "AC", "10", band: "40m", mode: "SSB", minute: 3).dupe)
+        _ = try Self.qso(s, "W1BBB", "AD", "5", band: "40m", mode: "SSB", minute: 4)
+        #expect(try !Self.qso(s, "W1AAA", "AC", "10", band: "40m", mode: "RTTY", minute: 5).dupe)
+    }
+
+    /// The 100-point incentive is added to the CW and phone scores with at least five QSOs in the category, never to
+    /// digital.
+    @Test func cqWeAddsTheElectronicLogIncentiveFromFiveQsos() throws {
+        let s = try DxlogBatchTwoConstructTests.session("cq-we")
+        for index in 0..<4 {
+            _ = try Self.qso(s, "W1A\(index)", "AC", "1", mode: "CW", minute: Int64(index))
+        }
+        // Four CW QSOs: 4 x 1 point, one multiplier, no incentive.
+        #expect(try s.score().total == 4)
+        _ = try Self.qso(s, "W1A4", "AC", "1", mode: "CW", minute: 4)
+        #expect(try s.score().total == 5 + 100)
+        for index in 0..<5 {
+            _ = try Self.qso(s, "W2A\(index)", "AC", "1", mode: "SSB", minute: Int64(10 + index))
+        }
+        #expect(try s.score().total == 105 + 5 + 100)
+        for index in 0..<6 {
+            _ = try Self.qso(s, "W3A\(index)", "AC", "1", mode: "RTTY", minute: Int64(20 + index))
+        }
+        #expect(try s.score().total == 105 + 105 + 6, "digital gets no incentive")
     }
 }
