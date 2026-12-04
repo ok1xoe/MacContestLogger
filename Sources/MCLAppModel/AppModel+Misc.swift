@@ -56,6 +56,10 @@ extension AppModel {
             windows?.setOpen("defeditor", true)
             Task { await editor?.startFromCalendar(request) }
         }
+        calendar.onViewDefinition = { [weak editor = model.definitionEditor, weak windows = model.windows] id in
+            windows?.setOpen("defeditor", true)
+            Task { await editor?.openFromCalendar(id) }
+        }
         model.definitionEditor.onCalendarDefinitionSaved = { [weak calendar] name, id in
             calendar?.linkDefinition(eventName: name, id: id)
         }

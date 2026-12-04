@@ -161,7 +161,7 @@ public final class DefinitionEditorModel {
     /// Kotlin `open(id)`: refused while the text is unsaved; the file is read like `Files.readString` (strict UTF-8).
     public func open(_ id: String) async {
         if isDirty {
-            showStatus(ContestMessage("Neuložené změny — ulož je, nebo zahoď"))
+            showBlockedBySavedChanges()
             return
         }
         let file: URL = contestsDir.appendingPathComponent(id + ".yaml")
@@ -180,6 +180,22 @@ public final class DefinitionEditorModel {
             showStatus(ContestMessage("Nelze otevřít %s.yaml: %s", .string(id),
                                       .string(IoTexts.template(error.message))))
         }
+    }
+
+    /// The contest calendar's „Zobrazit / upravit definici": the existing definition `id` opened in the editor (the
+    /// lists are read again first, so a definition just downloaded is there). Refused, with the reason, while another
+    /// definition has unsaved changes.
+    public func openFromCalendar(_ id: String) async {
+        refresh()
+        await settle()
+        await open(id)
+    }
+
+    /// Why the list does not switch: the open definition (a new one made from the calendar included) is unsaved. Names
+    /// it and both ways out.
+    private func showBlockedBySavedChanges() {
+        showStatus(ContestMessage("Nelze přepnout: definice %s má neuložené změny — ulož je (Uložit), nebo je zahoď (Zahodit změny)",
+                                  .string(currentId ?? "")))
     }
 
     nonisolated private static func read(_ file: URL) async -> Result<String, JavaIOError> {
@@ -213,7 +229,7 @@ public final class DefinitionEditorModel {
     /// lists; saving it tells the calendar. Refused while the text is unsaved.
     public func startFromCalendar(_ request: CalendarDefinitionRequest) async {
         if isDirty {
-            showStatus(ContestMessage("Neuložené změny — ulož je, nebo zahoď"))
+            showBlockedBySavedChanges()
             return
         }
         let dir: URL = contestsDir

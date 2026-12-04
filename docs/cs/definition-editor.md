@@ -26,11 +26,14 @@ Otevření: **„Nástroje → Editor definic…“**
 
 Editor může otevřít i kalendář závodů: u závodu bez definice **Otevřít definici závodu** založí novou definici z obecné
 definice, které pravidla odpovídají (viz [Kalendář závodů](contest-calendar.md)). Po uložení se definice přenačtou a
-kalendář se to dozví, takže se závod z definice dá vytvořit.
+kalendář se to dozví, takže se závod z definice dá vytvořit. U závodu, který definici už má, ji editor otevře tlačítko
+**Zobrazit / upravit definici**.
 
 Definici s chybami lze uložit (rozpracovaná práce), ale aplikace
 ji při načítání přeskočí — v seznamu závodů se neobjeví, dokud chyby
-neopravíte. Na jiný soubor lze přepnout jen bez neuložených změn.
+neopravíte. Na jiný soubor lze přepnout jen bez neuložených změn; jinak patička uvede neuloženou definici (počítá se i nová
+definice založená z kalendáře, protože ještě není uložená) a že ji můžete uložit tlačítkem **Uložit** nebo změny zahodit
+tlačítkem **Zahodit změny**.
 
 ## Jazyk definic ve zkratce
 

@@ -461,6 +461,40 @@ enum CalendarSamples {
                                                        modes: ["CW"])])
     }
 
+    @Test func aContestWithADefinitionCanOpenItInTheEditor() async throws {
+        let app = try await TestApp.make(fixedNow: CalendarSamples.now)
+        let model: ContestCalendarModel = app.model.contestCalendar
+        let withDefinition: ContestEvent = CalendarSamples.base().events[0]
+        let id: String = try #require(withDefinition.definitionId)
+        model.knownDefinitions = { [id] }
+        var opened: [String] = []
+        var requests: [CalendarDefinitionRequest] = []
+        model.onViewDefinition = { opened.append($0) }
+        model.onOpenDefinitionEditor = { requests.append($0) }
+
+        #expect(model.viewableDefinitionId(withDefinition) == id)
+        model.viewDefinition(withDefinition)
+        #expect(opened == [id])
+        #expect(requests.isEmpty, "no new definition is made")
+
+        // Without a definition there is nothing to view; the other button defines it.
+        let without = eventWithoutDefinition()
+        #expect(model.viewableDefinitionId(without) == nil)
+        model.viewDefinition(without)
+        #expect(opened == [id])
+
+        // A definition the app does not have (yet, before the update) cannot be opened either.
+        model.knownDefinitions = { [] }
+        #expect(model.viewableDefinitionId(withDefinition) == nil)
+        model.viewDefinition(withDefinition)
+        #expect(opened == [id])
+
+        // A definition the user linked to a contest without one is viewable too.
+        model.knownDefinitions = { ["dx-serial"] }
+        model.linkDefinition(eventName: without.name, id: "dx-serial")
+        #expect(model.viewableDefinitionId(without) == "dx-serial")
+    }
+
     @Test func aSavedDefinitionLinkEnablesCreateContestAndIsPersisted() async throws {
         let app = try await TestApp.make(fixedNow: CalendarSamples.now)
         let model: ContestCalendarModel = app.model.contestCalendar

@@ -26,11 +26,14 @@ To open it: **"Nástroje → Editor definic…"** (Tools → Definition editor..
 
 The contest calendar can also open the editor: for a contest without a definition, **Otevřít definici závodu** starts
 a new definition from the generic one the rules correspond to (see [Contest calendar](contest-calendar.md)). Saving it
-reloads the definitions and tells the calendar, so the contest can be created from it.
+reloads the definitions and tells the calendar, so the contest can be created from it. For a contest that already has a
+definition, **Zobrazit / upravit definici** opens that definition in the editor.
 
 A definition with errors can be saved (work in progress), but the application
 skips it when loading — it does not appear in the contest list until you fix the
-errors. You can switch to another file only without unsaved changes.
+errors. You can switch to another file only without unsaved changes; otherwise the footer names the unsaved
+definition (a new one made from the calendar counts too, as it is not saved yet) and says to save it with **Uložit** or
+discard the changes with **Zahodit změny**.
 
 ## The definition language in brief
 

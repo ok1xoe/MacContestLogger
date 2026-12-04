@@ -397,6 +397,15 @@ private struct CalendarDetail: View {
             .disabled(!canCreate)
             .help(canCreate ? "" : language.tr("Program pro tento závod nemá definici."))
             .accessibilityIdentifier("calendar.create")
+            if model.viewableDefinitionId(event) != nil {
+                Button {
+                    model.viewDefinition(event)
+                } label: {
+                    Text(verbatim: language.tr("Zobrazit / upravit definici")).windowFont(12)
+                }
+                .help(language.tr("Otevře editor definic s definicí tohoto závodu."))
+                .accessibilityIdentifier("calendar.viewDefinition")
+            }
             if model.offersDefinitionUpdate(event) {
                 Button {
                     model.updateDefinition(for: event)
