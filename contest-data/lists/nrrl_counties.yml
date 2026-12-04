@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: nrrl_counties
+type: CODES
+metadata:
+  name: "NRRL counties (fylke)"
+  description: "The 18 county codes (one letter) of the NRRL Fylkestest, as listed in its rules."
+  source: "https://nrrl.no/tema/konkurranser/nrrl-fylkestest/regler-for-nrrl-fylkestest/"
+  updated: "2026-12-04"
+columns: [code, name]
+entries:
+  - [A, Oslo]
+  - [O, Østfold]
+  - [H, Akershus]
+  - [E, Innlandet]
+  - [K, Buskerud]
+  - [Y, Vestfold]
+  - [Z, Telemark]
+  - [I, Agder]
+  - [R, Rogaland]
+  - [D, Vestland]
+  - [M, Møre og Romsdal]
+  - [U, Trøndelag]
+  - [W, Nordland]
+  - [T, Troms]
+  - [X, Finnmark]
+  - [J, Jan Mayen]
+  - [B, Bjørnøya]
+  - [S, Svalbard]

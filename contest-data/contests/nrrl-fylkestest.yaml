@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }   # lastReceived (MCL-270), inPeriods (MCL-231), resetMultipliers on sessions (MCL-201)
+id: nrrl-fylkestest
+metadata:
+  name: "NRRL Fylkestest"
+  organizer: "Norsk Radio Relæ Liga (NRRL)"
+  description: "Norwegian CW contest on the third weekend of January, four periods of two hours (UTC): Saturday 07:00-08:59 and 13:00-14:59, Sunday 07:00-08:59 and 13:00-14:59, on 160, 80 and 40 m. A station may be worked once per band in every period. Exchange: RST, the three-letter county code received in the previous contact and the one-letter code of your own county; in the first contact the three-letter code of your own county is sent instead (the contest setup asks for it as the field prev). The code of the previous contact is taken from the last QSO of the log. A QSO with a Norwegian station (LA, JW, JX) scores 2 points. Multipliers: the first QSO with each county except your own on each band in each period (Svalbard, Bjornoya and Jan Mayen are counties of their own). Score = QSO points x multipliers. Simplified: a QSO with only the report or only the call correct (1 point) is not told from a complete one, a station that sent no log is not credited, and a QSO made between the periods is logged but scores nothing."
+  officialUrl: "https://nrrl.no/tema/konkurranser/nrrl-fylkestest/regler-for-nrrl-fylkestest/"
+period: { durationHours: 32, startWeekday: SAT, startTime: "0700", sessions: { start: "0700", minutes: 360, resetMultipliers: true } }
+bands: [160m, 80m, 40m]
+modes: [CW]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    # the code received in the previous QSO; the first QSO sends the code of my own county from the setup
+    - { id: prev, type: TEXT, source: DERIVED, lastReceived: prev }
+    - { id: cnty, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: prev, type: TEXT, required: true, validation: { regex: "^(AKE|OSL|VED|ROG|TRO|INN|AGD|OST|MOR|BUS|VES|NOR|TEL|TRM|FIN|JAN|BJO|SVA)$" } }
+    - { id: cnty, type: TEXT, required: true, validation: { regex: "^[AOHEKYZIRDMUWTXJBS]$" } }
+
+# A QSO between the four periods is logged but does not count
+workable: { inPeriods: ["SAT 0700-SAT 0859", "SAT 1300-SAT 1459", "SUN 0700-SUN 0859", "SUN 1300-SUN 1459"] }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [JW, JX, LA] }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Counties except your own, once per band and period (the sessions of 6 hours put every period in a session of its own)
+  - { id: counties, set: nrrl_counties, from: cnty, scope: PER_BAND, when: { dxccIn: [JW, JX, LA], not: { receivedEqualsSent: { field: cnty, sent: cnty } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: NRRLFYLKE, sentOrder: [rst, prev, cnty], receivedOrder: [rst, prev, cnty] }
+ui:
+  entryOrder: [call, prev, cnty]
+  logColumns: [time, call, band, rst, prev, cnty, points, mult]

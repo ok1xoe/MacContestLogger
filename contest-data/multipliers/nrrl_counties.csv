@@ -1,0 +1,20 @@
+# NRRL counties (fylke) of the NRRL Fylkestest, by the one-letter code sent in the exchange (key,label)
+# source: https://nrrl.no/tema/konkurranser/nrrl-fylkestest/regler-for-nrrl-fylkestest/
+A,Oslo
+O,Østfold
+H,Akershus
+E,Innlandet
+K,Buskerud
+Y,Vestfold
+Z,Telemark
+I,Agder
+R,Rogaland
+D,Vestland
+M,Møre og Romsdal
+U,Trøndelag
+W,Nordland
+T,Troms
+X,Finnmark
+J,Jan Mayen
+B,Bjørnøya
+S,Svalbard

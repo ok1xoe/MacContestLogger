@@ -350,6 +350,11 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// A `DERIVED` sent field's value (Swift-only key): `lastCall2L` = the last two letters, `lastCallSuffix` =
         /// the suffix of the previous QSO's call (N1MM `Last2L` / `LastCallSuff`).
         public var derive: String?
+        /// A `DERIVED` sent field's value from the previous QSO (Swift-only key, level 2): the id of a received field
+        /// whose value in the previous QSO of the log is sent again (NRRL Fylkestest: the county code received in the
+        /// previous contact). Until there is a previous QSO with that value the setup's value of this sent field's own
+        /// id is sent (the first QSO).
+        public var lastReceived: String?
         /// `split: true` (Swift-only key, N1MM 7QP county line): a received value `A/B/C` logs one QSO per part;
         /// a shorter part takes the leading characters of the first one (`ORDES/JEF` = `ORDES` + `ORJEF`).
         public var split: Bool
@@ -364,7 +369,8 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         public init(id: String?, type: FieldType?, required: Bool, source: FieldSource?,
                     appliesWhen: AppliesWhen?, validation: FieldValidation?, estimate: String? = nil,
                     derive: String? = nil, split: Bool = false, prefill: [PrefillRule?]? = nil,
-                    normalize: String? = nil) {
+                    normalize: String? = nil, lastReceived: String? = nil) {
+            self.lastReceived = lastReceived
             self.normalize = normalize
             self.derive = derive
             self.split = split
@@ -387,6 +393,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             validation = object.decode("validation", as: FieldValidation.self)
             estimate = object.string("estimate")
             derive = object.string("derive")
+            lastReceived = object.string("lastReceived")
             split = object.bool("split") ?? false
             prefill = object.list("prefill", of: PrefillRule.self)
             normalize = object.string("normalize")
@@ -1146,7 +1153,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
         "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
-        "minutesByMode", "workedLocator", "pointsTable",
+        "minutesByMode", "workedLocator", "pointsTable", "lastReceived",
     ]
 
     /// `requires`: the definition language level the definition needs.

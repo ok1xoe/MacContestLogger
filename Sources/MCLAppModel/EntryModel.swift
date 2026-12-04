@@ -283,7 +283,8 @@ public final class EntryModel {
     public var sentExchangeText: String {
         SentExchange.text(definition: contest.definition, setup: contest.activeSetup, mode: form.mode,
                           serial: logbook.nextSerial(band: band, mode: form.mode), roverQth: config.config.station.roverQth,
-                          countyLine: countyLine, lastCall: logbook.rows.last?.call, at: now())
+                          countyLine: countyLine, lastCall: logbook.rows.last?.call,
+                          lastExchange: logbook.rows.last?.exchangeRcvd, at: now())
     }
 
     // MARK: - typing
@@ -775,6 +776,7 @@ public final class EntryModel {
         let mode: Mode = form.mode
         let rstSent: String = form.rstSent
         let lastCall: String? = logbook.rows.last?.call
+        let lastExchange: String? = logbook.rows.last?.exchangeRcvd
         let stageAt: Date = at ?? now()   // the stage of the QSO's moment picks the sent exchange (MCL-210)
         return QsoAssembly.contestQsos(
             form: form, fields: fields, rstFieldIds: EntryForm.rstFieldIds(fields), serial: serial, runMode: runMode,
@@ -782,7 +784,7 @@ public final class EntryModel {
             note: note, at: at
         ) { qth in
             SentExchange.flat(definition: definition, setup: setup, mode: mode, serial: serial, rstSent: rstSent,
-                              ownQth: qth, lastCall: lastCall, at: stageAt)
+                              ownQth: qth, lastCall: lastCall, lastExchange: lastExchange, at: stageAt)
         }
     }
 
