@@ -76,6 +76,7 @@ contests/bogor-old-and-new-contest.yaml
 contests/border-guard-day.yaml
 contests/brazil-independence-day-rtty.yaml
 contests/british-columbia-qso-party.yaml
+contests/bscc.yaml
 contests/bucuresti-contest-ft4.yaml
 contests/bucuresti-hf.yaml
 contests/california-qso-party.yaml
@@ -561,6 +562,10 @@ contests/wia-remembrance-day.yaml
 contests/winter-field-day.yaml
 contests/wisconsin-qso-party.yaml
 contests/world-time-zone-challenge.yaml
+contests/wrtc2014.yaml
+contests/wrtc2018.yaml
+contests/wrtc2022.yaml
+contests/wrtc2026.yaml
 contests/ww-argentina-dx.yaml
 contests/ww-digi.yaml
 contests/ww-pmc.yaml
@@ -621,6 +626,7 @@ multipliers/brazil_states.csv
 multipliers/brazil_states.yaml
 multipliers/british_columbia_qso_party_areas.yaml
 multipliers/british_columbia_qso_party_areas.yml
+multipliers/bscc_members.yaml
 multipliers/bucuresti_hf_areas.csv
 multipliers/bucuresti_hf_areas.yaml
 multipliers/canadian_prairies_qso_party_areas.csv
