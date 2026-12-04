@@ -60,6 +60,7 @@ contests/arrl-sweepstakes-ssb.yaml
 contests/arrl-vhf-jan.yaml
 contests/arrl-vhf-jun.yaml
 contests/arrl-vhf-sep.yaml
+contests/aschamp.yaml
 contests/asia-pacific-sprint.yaml
 contests/atlantic-canada-qso-party.yaml
 contests/awa-cw-activity-day.yaml
@@ -424,6 +425,8 @@ contests/rsgb-vhf-national-field-day.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weekend-sprint.yaml
 contests/rttyops-weeksprint.yaml
+contests/ruch-cw.yaml
+contests/ruch.yaml
 contests/russian-160.yaml
 contests/russian-cup-cw.yaml
 contests/russian-cup-ssb.yaml

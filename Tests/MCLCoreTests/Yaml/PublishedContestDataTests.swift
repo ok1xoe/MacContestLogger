@@ -318,6 +318,8 @@ import Testing
         "contests/russian-cup-cw.yaml", "contests/russian-cup-ssb.yaml", "contests/viitosten-syysottelu.yaml",
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
         "contests/ua1dz.yaml",
+        // points from a table: `pointsTable` (MCL-265)
+        "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
