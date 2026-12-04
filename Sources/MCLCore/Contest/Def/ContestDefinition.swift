@@ -916,8 +916,13 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// Points as an expression of the distance `km` instead of `km × factor`: `formula: "1 + floor(km / 500)"`
         /// (DXLog `POINTS_CALC_F`; MCL-202); `round`, `min` and `max` apply to its result. Swift-only key.
         public var formula: String?
+        /// A fixed locator the distance is measured to instead of the received field's value (UA1DZ: every station
+        /// of St. Petersburg and the Leningrad Oblast counts as `KO59`; MCL-267). Swift-only key.
+        public var workedLocator: String?
 
-        public init(field: String?, factor: Double, round: String?, min: Int?, max: Int?, formula: String? = nil) {
+        public init(field: String?, factor: Double, round: String?, min: Int?, max: Int?, formula: String? = nil,
+                    workedLocator: String? = nil) {
+            self.workedLocator = workedLocator
             self.formula = formula
             self.field = field
             self.factor = factor
@@ -933,6 +938,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             min = object.int("min").map(Int.init)
             max = object.int("max").map(Int.init)
             formula = object.string("formula")
+            workedLocator = object.string("workedLocator")
         }
     }
 
@@ -1081,7 +1087,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
         "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
-        "minutesByMode",
+        "minutesByMode", "workedLocator",
     ]
 
     /// `requires`: the definition language level the definition needs.
