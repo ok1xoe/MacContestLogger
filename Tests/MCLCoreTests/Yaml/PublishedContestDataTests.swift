@@ -311,6 +311,8 @@ import Testing
         // band-by-band scoring `perBandScore` (MCL-233): rc1 would multiply the sums of all bands
         "contests/ok-vhf-activity.yaml",
         "contests/agcw-htp.yaml", "contests/cn-sufijos.yaml", "contests/cvadx.yaml", "contests/ha-yl-om.yaml", "contests/labreqrs.yaml", "contests/rcwc-mini.yaml", "contests/sa10mc.yaml", "contests/sacw.yaml", "contests/tisza.yaml", "contests/vgesprint.yaml",
+        // the remaining DXLog.net drafts, reviewed (MCL-257)
+        "contests/es-ll-kv.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

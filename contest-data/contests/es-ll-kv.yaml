@@ -1,0 +1,35 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: es-ll-kv
+metadata:
+  name: "Estonian HF Cup (ES LL-KV)"
+  organizer: "Eesti Raadioamatööride Ühing (ERAU)"
+  description: "Estonian 80 m cup, nine stages on Saturday mornings, 10:00-10:59 Estonian time (08:00 UTC in winter, 07:00 UTC in summer) in four 15-minute periods; CW (3530-3560 kHz) and SSB (3600-3650 kHz), maximum 100 W (QRP 10 W). Exchange: RS(T) and a serial number from 001 continuing through the stage. Valid contacts are with stations in Estonia and with ES call holders abroad. QSO points: CW 2, SSB 1; a station may be worked once in every period in each mode. Score of the stage = sum of the QSO points. The checking of the logs (a call in at least three logs, a time difference over 5 minutes) is left to the organizers. Set the contest start to the beginning of the first period."
+  officialUrl: "https://erau.ee/et/es-ll-kv"
+period: { durationHours: 1, sessions: { start: "0800", minutes: 15 } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { callMatches: "(ES[0-9]+[A-Z]+|ES[0-9]+[A-Z]+/.*|.*/ES[0-9]+[A-Z]+)", mode: CW }, value: { fixed: 2 } }
+      - { when: { callMatches: "(ES[0-9]+[A-Z]+|ES[0-9]+[A-Z]+/.*|.*/ES[0-9]+[A-Z]+)", mode: SSB }, value: { fixed: 1 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "ES-LL-KV", sentOrder: [rst, nr], receivedOrder: [rst, nr] }
+ui:
+  entryOrder: [call, nr]
+  logColumns: [time, call, band, mode, rst, nr, points]
