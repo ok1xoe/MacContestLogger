@@ -171,6 +171,13 @@ public struct ExchangeEngine: Sendable {
         case .ROVER_QTH:
             return context.roverQth ?? ""
         case .DERIVED:
+            if let id = field.lastReceived {
+                // the value received in the previous QSO; the first QSO (or none to read) sends the setup's value
+                if let value = context.lastReceived[id], !KotlinText.isBlank(value) {
+                    return value
+                }
+                return context.station.containsKey(field.id) ? context.station[field.id] : ""
+            }
             return field.derivesFromLastCall.map { LastCall.value($0, context.lastCall) } ?? ""
         case .MANUAL:
             return ""

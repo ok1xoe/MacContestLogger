@@ -312,6 +312,7 @@ contests/nrau-baltic-ssb.yaml
 contests/nrau-nac-10m.yaml
 contests/nrrl-field-day-hf.yaml
 contests/nrrl-field-day-vhf.yaml
+contests/nrrl-fylkestest.yaml
 contests/nrrl-manedstest.yaml
 contests/nrrl-mgm-weekend.yaml
 contests/nrrl-telefonitest.yaml
@@ -815,6 +816,8 @@ multipliers/novi_beograd_areas.csv
 multipliers/novi_beograd_areas.yaml
 multipliers/nrau_regions.csv
 multipliers/nrau_regions.yaml
+multipliers/nrrl_counties.csv
+multipliers/nrrl_counties.yaml
 multipliers/nrrl_districts.csv
 multipliers/nrrl_districts.yaml
 multipliers/nrrl_manedstest_areas.csv

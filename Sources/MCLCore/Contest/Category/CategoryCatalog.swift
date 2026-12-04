@@ -62,7 +62,9 @@ public enum CategoryCatalog {
     public static func sentFields(_ definition: ContestDefinition) -> [ContestDefinition.ExchangeField] {
         var out: [ContestDefinition.ExchangeField] = []
         for field in definition.allSentFields {
-            if let field, field.source == .FROM_STATION || field.source == .MANUAL {
+            // a DERIVED field that reads the previous QSO has the setup's value for the first QSO
+            if let field, field.source == .FROM_STATION || field.source == .MANUAL
+                || (field.source == .DERIVED && field.lastReceived != nil) {
                 out.append(field)
             }
         }
