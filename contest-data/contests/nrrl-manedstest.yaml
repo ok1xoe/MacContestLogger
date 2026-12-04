@@ -4,6 +4,7 @@ id: nrrl-manedstest
 metadata:
   name: "NRRL Månedstest"
   description: "CW and SSB on 160, 80, 40, 20 m. Exchange: RST, serial number, exchange. Multipliers: exchange value; DXCC country. Score: QSO points times multipliers."
+  organizer: "Norsk Radio Relæ Liga (NRRL)"
   officialUrl: "https://nrrlcontest.no/index.php/nrrl-contests/nrrl-m%C3%A5nedstest/regler/306-nrrl-m%C3%A5nedstest.html"
 bands: [160m, 80m, 40m, 20m]
 modes: [CW, SSB]
