@@ -68,6 +68,11 @@ public enum PointsCalculator {
         if let perKm = pointValue.perKm {
             return perKmPoints(perKm, context)
         }
+        if let table = pointValue.pointsTable {
+            let own = table.own.flatMap { context.sent[$0] }
+            let worked = context.fieldCanonical(table.field).map { $0.trimmingCharacters(in: .whitespaces) }
+            return Int32(truncatingIfNeeded: table.points(ownValue: own, worked: worked))
+        }
         return 0
     }
 

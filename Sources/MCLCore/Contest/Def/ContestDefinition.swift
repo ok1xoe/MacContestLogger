@@ -887,22 +887,81 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         }
     }
 
-    /// Exactly one of the variants is non-zero: fixed points / expression / points per km.
+    /// Exactly one of the variants is non-zero: fixed points / expression / points per km / table.
     public struct PointValue: YamlRecord, Equatable, Sendable {
         public var fixed: Int?
         public var expr: String?
         public var perKm: PerKm?
+        /// Points from a table of my own value against the worked one (engine level 2, MCL-265). Swift-only key.
+        public var pointsTable: PointsTable?
 
-        public init(fixed: Int?, expr: String?, perKm: PerKm?) {
+        public init(fixed: Int?, expr: String?, perKm: PerKm?, pointsTable: PointsTable? = nil) {
             self.fixed = fixed
             self.expr = expr
             self.perKm = perKm
+            self.pointsTable = pointsTable
         }
 
         public init(yaml object: YamlObject) {
             fixed = object.int("fixed").map(Int.init)
             expr = object.string("expr")
             perKm = object.decode("perKm", as: PerKm.self)
+            pointsTable = object.decode("pointsTable", as: PointsTable.self)
+        }
+    }
+
+    /// `pointsTable` (engine level 2, MCL-265): the points of a QSO read from a table, a row for my own value of the
+    /// sent field `own` (Russian Championship: my zone) and a column for the worked station's value of the received
+    /// field `field`: `{ own: zone, field: zone, columns: "1 2 3", rows: { "1": "11 12 13", "2": "12 11 12" } }`.
+    /// `columns` lists the worked values, every row has one number per column; a value that is not in the table
+    /// (also an empty one) gives 0 points.
+    public struct PointsTable: YamlRecord, Equatable, Sendable {
+        public var own: String?
+        public var field: String?
+        public var columns: String?
+        public var rows: YamlOrderedMap<String>?
+
+        public init(own: String?, field: String?, columns: String?, rows: YamlOrderedMap<String>?) {
+            self.own = own
+            self.field = field
+            self.columns = columns
+            self.rows = rows
+        }
+
+        public init(yaml object: YamlObject) {
+            own = object.string("own")
+            field = object.string("field")
+            columns = object.string("columns")
+            rows = object.map("rows", of: String.self)
+        }
+
+        private static func words(_ text: String?) -> [String] {
+            (text ?? "").split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "," }).map(String.init)
+        }
+
+        /// The columns: the worked values, upper-cased (the worked value is compared upper-cased).
+        public var columnKeys: [String] {
+            Self.words(columns).map { $0.uppercased() }
+        }
+
+        /// The numbers of one row, `nil` when a word is not a whole number.
+        public static func numbers(_ row: String?) -> [Int]? {
+            var out: [Int] = []
+            for word in words(row) {
+                guard let number = Int(word) else { return nil }
+                out.append(number)
+            }
+            return out
+        }
+
+        /// The points of my value `ownValue` against the worked `worked` (both compared upper-cased); 0 when either
+        /// is not in the table.
+        public func points(ownValue: String?, worked: String?) -> Int {
+            guard let ownValue, let worked,
+                  let row = rows?[ownValue.uppercased()] ?? rows?[ownValue],
+                  let column = columnKeys.firstIndex(of: worked.uppercased()),
+                  let numbers = Self.numbers(row), numbers.indices.contains(column) else { return 0 }
+            return numbers[column]
         }
     }
 
@@ -1081,7 +1140,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
         "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
-        "minutesByMode",
+        "minutesByMode", "pointsTable",
     ]
 
     /// `requires`: the definition language level the definition needs.
