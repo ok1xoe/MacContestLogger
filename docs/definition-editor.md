@@ -205,6 +205,13 @@ shows the counts (new, updated, unchanged, kept, errors, and, when there were an
 with local edits kept); a failure, such as no network or a missing index, is written to the log as well.
 While the update runs, **Zrušit** (Cancel) stops it: the downloading ends at the next file, nothing is stored (the
 files and the manifest of downloaded hashes stay as they were) and the window says that the update was cancelled.
+Every update begins with the step "Zahazuji data z mezipaměti…" (discarding cached data): whatever the downloader
+kept from earlier downloads (cached responses, open connections) is dropped, so everything is fetched again.
+The update works in two phases. First the whole set of files is downloaded; nothing is written to disk during
+that phase, so **Zrušit** (or closing the window) there leaves the files and the manifest untouched. Only when
+every file has arrived are they checked and stored, and the manifest of hashes is saved, in one uninterruptible local
+phase; a cancel pressed at that point comes too late and the update finishes. (If a file cannot be written the update
+fails and the manifest is not saved, though files written before the error stay.)
 **Zavřít** (Close) is always available; closing the window while the update runs cancels it. The window has the
 usual font stepper. The same window opens from the **Aktualizovat definice z internetu** buttons of the contest
 calendar; the one in a contest's detail downloads only that contest's definition and the files it needs (its

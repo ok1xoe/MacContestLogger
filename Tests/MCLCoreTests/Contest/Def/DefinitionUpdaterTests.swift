@@ -121,7 +121,8 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
         let steps = Steps()
         let report = try await DefinitionUpdater(fetcher: fetcher).update(Self.base, dataDir: dir,
                                                                            progress: steps.handler)
-        #expect(steps.all.first == .fetchingIndex("index-v2.txt"))
+        #expect(steps.all.first == .discardingCache)
+        #expect(steps.all.dropFirst().first == .fetchingIndex("index-v2.txt"))
         #expect(steps.all.contains(.indexFallback(reason: "HTTP 404 pro " + Self.host + "/data/index-v2.txt")))
         #expect(steps.all.contains(.indexLoaded(name: "index.txt", count: 4)))
         #expect(steps.all.contains(.downloading(path: "contests/abc.yaml", number: 1, total: 4)))
@@ -138,6 +139,7 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
         #expect(report.count(.failed) == 2)
         let order: [String] = steps.all.map { step in
             switch step {
+            case .discardingCache: return "discard"
             case .fetchingIndex: return "index"
             case .indexFallback: return "fallback"
             case .indexLoaded: return "loaded"
@@ -147,7 +149,7 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
             case .savingManifest: return "manifest"
             }
         }
-        #expect(order.first == "index")
+        #expect(order.prefix(2) == ["discard", "index"])
         #expect(order.last == "manifest")
         let firstApply = try #require(order.firstIndex(of: "apply"))
         let lastDownload = try #require(order.lastIndex(of: "download"))
@@ -180,7 +182,7 @@ final class FakeFetcher: DataFetcher, @unchecked Sendable {
         } catch {
             #expect(error.message.hasPrefix("HTTP 404 pro "))
         }
-        #expect(failed.all.first == .fetchingIndex("index-v2.txt"))
+        #expect(failed.all.dropFirst().first == .fetchingIndex("index-v2.txt"))
         #expect(!failed.all.contains { if case .applied = $0 { return true } else { return false } })
     }
 

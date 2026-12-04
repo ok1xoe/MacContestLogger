@@ -3228,5 +3228,6 @@
  "definice už není v indexu": "die Definition ist nicht mehr im Index",
  "Aktualizace definic zrušena": "Die Aktualisierung der Definitionen wurde abgebrochen",
  "Rušení aktualizace…": "Aktualisierung wird abgebrochen…",
- "Aktualizace byla zrušena, nic se neuložilo.": "Die Aktualisierung wurde abgebrochen, nichts wurde gespeichert."
+ "Aktualizace byla zrušena, nic se neuložilo.": "Die Aktualisierung wurde abgebrochen, nichts wurde gespeichert.",
+ "Zahazuji data z mezipaměti…": "Zwischengespeicherte Daten werden verworfen…"
 }

@@ -16,6 +16,23 @@ struct DefinitionUpdateWindowView: View {
     }
 }
 
+/// Opens (or brings to the front) the update window whenever an update starts, from the window it was started in.
+/// The calendar's „Aktualizovat definice z internetu" buttons start the update there, so the window must not depend
+/// on another window's presenter to appear: `openWindow` of a window that is already open only raises it.
+struct DefinitionUpdateWindowOpener: ViewModifier {
+    let dataTools: DataToolsModel
+
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onChange(of: dataTools.definitionUpdate.map(ObjectIdentifier.init)) { _, started in
+            if started != nil {
+                openWindow(id: DialogsModel.Window.definitionUpdate.rawValue)
+            }
+        }
+    }
+}
+
 private struct DefinitionUpdateContent: View {
     let app: AppModel
 

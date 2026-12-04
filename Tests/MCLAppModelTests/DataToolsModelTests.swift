@@ -309,7 +309,7 @@ import Testing
         #expect(report.count(.new) == 1)
         #expect(report.count(.failed) == 1)
         let texts: [String] = session.lines.map { model.language.text($0.message) }
-        #expect(texts.first == "Stahuji index definic (index-v2.txt)…")
+        #expect(texts.prefix(2) == ["Zahazuji data z mezipaměti…", "Stahuji index definic (index-v2.txt)…"])
         #expect(texts.contains("Úplný index není dostupný, zkouším starší index.txt"))
         #expect(texts.contains("Index načten: 2 souborů"))
         #expect(texts.contains("Stahuji contests/test-x.yaml (1 z 2)"))

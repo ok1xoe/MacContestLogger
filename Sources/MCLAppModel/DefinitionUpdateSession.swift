@@ -73,6 +73,8 @@ public final class DefinitionUpdateSession {
 
     func handle(_ progress: DefinitionUpdater.Progress) {
         switch progress {
+        case .discardingCache:
+            add(.step, ContestMessage("Zahazuji data z mezipaměti…"))
         case .fetchingIndex(let name):
             add(.step, ContestMessage("Stahuji index definic (%s)…", .string(name)))
         case .indexFallback(let reason):

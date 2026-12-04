@@ -239,10 +239,11 @@ import Testing
         // 38 keys of the contest calendar window, its check, alerts and menu item and
         // 17 keys of the definition update window (live log, progress, summary) and
         // 4 keys of the removal of definitions that left the index and
-        // 3 keys of cancelling the definition update.
-        #expect(map.count == 3_230)
+        // 3 keys of cancelling the definition update and
+        // 1 key of the discard-cache step of the definition update.
+        #expect(map.count == 3_231)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_230)
+        #expect(german.count == 3_231)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
