@@ -4,8 +4,8 @@ id: missouri-qso-party
 metadata:
   name: "Missouri QSO Party (MOQP)"
   organizer: "Boeing Employees' Amateur Radio Society St. Louis (BEARS-STL)"
-  description: "Two periods in April (14:00 UTC Saturday to 04:00 UTC Sunday and 14:00 to 20:00 UTC Sunday) on 160 to 70 cm, phone (1 point), CW and digital (2 points). Exchange: RS(T) and a three-letter county (Missouri stations) or state, province or DX. Missouri stations multiply by counties, states, provinces plus one for DX; others by the Missouri counties worked. 100 points for a Cabrillo log and 100 for each of the special event stations W0MA and K0GQ. Checked against the 2025 rules."
-  officialUrl: "https://www.w0ma.org/index.php/missouri-qso-party"
+  description: "Two periods in April (14:00 UTC Saturday to 04:00 UTC Sunday and 14:00 to 20:00 UTC Sunday) on 160 to 70 cm, phone (1 point), CW and digital (2 points). Exchange: RS(T) and a three-letter county (Missouri stations) or state, province or DX. Missouri stations multiply by counties, states, provinces plus one for DX; others by the Missouri counties worked. 100 points for a Cabrillo log and 100 for each of the special event stations W0MA and K0GQ, plus one bonus point for each valid QSO on 80 and 40 m from 14:00 to 20:00 UTC on both days (at most 250 bonus points, added after the multiplication). Checked against the 2026 rules (11-12 April because of Easter; the dates are not part of the definition)."
+  officialUrl: "https://moqp.org/"
 bands: [160m, 80m, 40m, 20m, 15m, 10m, 6m, 2m, 1.25m, 70cm]
 modes: [CW, SSB, FM, RTTY, DIGITAL]
 
@@ -34,7 +34,7 @@ scoring:
       - { when: { anyOf: [{ mode: SSB }, { mode: FM }] }, value: { fixed: 1 } }
       # CW and digital QSO give 2 points
       - { when: {}, value: { fixed: 2 } }
-  total: "100+qsoPoints*mult.mult1+100*mult.calls"
+  total: "100+qsoPoints*mult.mult1+100*mult.calls+min(mult.lowband,250)"
 
 multipliers:
   # Multiplier Counties for out-of-state stations Counties, US states, and Canadian provinces, and DX for in-state stations
@@ -42,6 +42,9 @@ multipliers:
   - { id: mult1_v2, countsAs: mult1, set: missouri_qso_party_areas_2, from: exch, scope: ONCE, when: { not: { sentMatches: { field: exch, regex: "^\\w\\w$" } } } }
   # Bonus station W0MA AND K0GQ
   - { id: calls, set: worked_calls, from: callsign, scope: ONCE, when: { callMatches: ".*(?:^(W0MA|K0GQ)$).*" } }
+  # One bonus point per valid QSO on 80 and 40 m between 14:00 and 20:00 UTC on Saturday and Sunday: a station counted
+  # once per band and mode (the bonus is not multiplied, the total adds at most 250 of them)
+  - { id: lowband, set: worked_calls, from: callsign, scope: PER_BAND_MODE, when: { bandIn: [80m, 40m], inPeriods: ["SAT 1400-SAT 1959", "SUN 1400-SUN 1959"] } }
 
 dupe: { scope: PER_BAND_MODE, byField: exch }
 
