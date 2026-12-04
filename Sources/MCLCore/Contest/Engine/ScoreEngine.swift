@@ -56,6 +56,8 @@ public enum ScoreEngine {
                                qtcPoints: Int64, qsoCount: Int32, powerCategory: String? = nil,
                                partTallies: [PartTally] = [],
                                bandTallies: [BandTally] = [],
+                               sessionsWorked: Int32 = 0,
+                               ownSent: JavaLinkedMap<String> = JavaLinkedMap(),
                                tracker: some MultiplierCounts) throws(ExpressionError) -> ScoreState {
         var byGroup = JavaLinkedMap<Int32>()
         var weighted = false
@@ -86,6 +88,12 @@ public enum ScoreEngine {
         variables.put("qtcPoints", .number(Double(qtcPoints)))
         variables.put("qsoCount", .number(Double(qsoCount)))
         variables.put("multTotal", .number(Double(multTotal)))
+        // The sessions (`period.sessions`) with at least one QSO, and the station's own sent exchange (the last
+        // logged QSO's), by field id: `sent.<id>` (MCL-269).
+        variables.put("sessionsWorked", .number(Double(sessionsWorked)))
+        for (id, value) in ownSent.entries {
+            variables.put("sent." + (id ?? "null"), .text(value ?? ""))
+        }
         for entry in byGroup.entries {
             // Java "mult." + id: id null → the text "null".
             variables.put("mult." + (entry.key ?? "null"), .number(Double(entry.value ?? 0)))
