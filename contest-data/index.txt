@@ -245,6 +245,7 @@ contests/samuel-morse-memorial-contest.yaml
 contests/sarl-40m-club-sprint.yaml
 contests/sarl-80m-club-sprint.yaml
 contests/sarl-80m-qso-party.yaml
+contests/sarl-hf.yaml
 contests/sarl-pops-sprint.yaml
 contests/sarl-top-band-qso-party.yaml
 contests/scc-rtty.yaml
