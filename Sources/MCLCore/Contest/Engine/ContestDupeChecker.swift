@@ -30,6 +30,10 @@ public struct ContestDupeChecker: Sendable {
     private let byField: String?
     /// `dupe.byModeGroup`: the mode of the scope is its group.
     private let byModeGroup: Bool
+    /// `dupe.noConsecutiveModeGroup`: the same station straight after, on the same band but in another mode group, is a dupe.
+    private let noConsecutiveModeGroup: Bool
+    /// The call (trimmed, upper case), band and mode group of the last QSO added (`noConsecutiveModeGroup`).
+    private var previous: (call: String, band: String?, group: String?)?
 
     /// TOUR session (`nil` = the whole contest is one session). Java `setTour`; it does not delete keys already written.
     public var tour: Tour?
@@ -38,12 +42,14 @@ public struct ContestDupeChecker: Sendable {
     public init(definition: ContestDefinition) {
         self.init(scope: definition.dupe?.scope, none: definition.dupe?.none ?? false,
                   reworkMinutes: definition.dupe?.reworkMinutes, byField: definition.dupe?.byField,
-                  byModeGroup: definition.dupe?.byModeGroup ?? false)
+                  byModeGroup: definition.dupe?.byModeGroup ?? false,
+                  noConsecutiveModeGroup: definition.dupe?.noConsecutiveModeGroup ?? false)
     }
 
     public init(scope: ContestDefinition.Scope?, none: Bool = false, reworkMinutes: Int? = nil,
-                byField: String? = nil, byModeGroup: Bool = false) {
+                byField: String? = nil, byModeGroup: Bool = false, noConsecutiveModeGroup: Bool = false) {
         self.byModeGroup = byModeGroup
+        self.noConsecutiveModeGroup = noConsecutiveModeGroup
         self.scope = scope ?? .PER_BAND
         self.none = none
         self.reworkSeconds = reworkMinutes.flatMap { $0 > 0 ? Int64($0) * 60 : nil }
@@ -54,6 +60,7 @@ public struct ContestDupeChecker: Sendable {
     /// and the key has an empty session part even when TOUR is on).
     public func isDupe(_ context: QsoContext, atEpochSecond: Int64?) -> Bool {
         if none { return false }
+        if isConsecutiveInOtherModeGroup(context) { return true }
         let key = key(context, atEpochSecond)
         if let reworkSeconds {
             guard let last = lastWorked[key] else { return false }
@@ -81,6 +88,9 @@ public struct ContestDupeChecker: Sendable {
     }
 
     public mutating func add(_ context: QsoContext, atEpochSecond: Int64?) {
+        if noConsecutiveModeGroup {
+            previous = (Self.call(context), context.band, ModeGroup.name(context.mode))
+        }
         let key = key(context, atEpochSecond)
         // dupe.reworkMinutes counts from the last QSO that counted (a dupe logged anyway does not restart it).
         if reworkSeconds != nil, let atEpochSecond, !isDupe(context, atEpochSecond: atEpochSecond) {
@@ -100,6 +110,19 @@ public struct ContestDupeChecker: Sendable {
     public mutating func reset() {
         worked.removeAll()
         lastWorked.removeAll()
+        previous = nil
+    }
+
+    private static func call(_ context: QsoContext) -> String {
+        context.call.map { JavaText.trim($0).uppercased() } ?? ""
+    }
+
+    /// `dupe.noConsecutiveModeGroup` (CQ-WE): the last QSO added was with the same station on the same band in a
+    /// different mode group. A QSO with an unknown mode has no group and is never consecutive.
+    private func isConsecutiveInOtherModeGroup(_ context: QsoContext) -> Bool {
+        guard noConsecutiveModeGroup, let previous, let group = ModeGroup.name(context.mode),
+              let previousGroup = previous.group else { return false }
+        return previous.call == Self.call(context) && previous.band == context.band && previousGroup != group
     }
 
     private static func epochSecond(_ date: Date) -> Int64 {
