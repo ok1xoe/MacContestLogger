@@ -4,6 +4,7 @@ id: nac-weekend-vushf
 metadata:
   name: "Nordic Activity Contest Weekend V/U/SHF"
   description: "CW, SSB and FM on 6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm. Exchange: RST, serial number, grid locator. Multipliers: large square bonus. Score: qsoPoints+mult.mult1*500."
+  organizer: "Nordic Radio Amateur Union (NRAU)"
   officialUrl: "https://www.qsl.net/la1kka/vhf/rules/nrau-contest-rules.htm"
 bands: [6m, 2m, 70cm, 23cm, 13cm, 9cm, 6cm, 3cm, 1.25cm]
 modes: [CW, SSB, FM]
