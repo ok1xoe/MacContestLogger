@@ -222,7 +222,7 @@ import Testing
         "contests/maine-qso-party.yaml", "contests/marconi-club-slow-cw-qso-party.yaml",
         "contests/marconi-memorial-vhf.yaml", "contests/masonic-lodges-on-the-air.yaml",
         "contests/minnesota-qso-party.yaml", "contests/mississippi-qso-party-mississippi-stations.yaml",
-        "contests/montana-qso-party.yaml", "contests/mrai-dl6rai-memorial.yaml", "contests/nac-weekend-vushf.yaml",
+        "contests/montana-qso-party.yaml", "contests/mrai-dl6rai-memorial.yaml",
         "contests/new-jersey-qso-party.yaml", "contests/new-mexico-qso-party.yaml",
         "contests/north-dakota-qso-party.yaml", "contests/nrrl-field-day-hf.yaml", "contests/nrrl-field-day-vhf.yaml",
         "contests/ntc-anniversary-party.yaml", "contests/oklahoma-qso-party.yaml", "contests/ontario-qso-party.yaml",

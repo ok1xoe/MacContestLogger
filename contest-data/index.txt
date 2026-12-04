@@ -181,6 +181,7 @@ contests/nac-1296.yaml
 contests/nac-144.yaml
 contests/nac-432.yaml
 contests/nac-50.yaml
+contests/nac-microwave.yaml
 contests/naqcc-cw-sprint.yaml
 contests/naqp-cw.yaml
 contests/naqp-rtty.yaml
