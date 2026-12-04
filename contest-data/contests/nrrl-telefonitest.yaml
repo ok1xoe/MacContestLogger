@@ -1,0 +1,39 @@
+schemaVersion: 1
+requires: { engine: 2 }   # inPeriods (MCL-231), resetMultipliers on sessions (MCL-201)
+id: nrrl-telefonitest
+metadata:
+  name: "NRRL Telefonitest"
+  organizer: "Norsk Radio Relæ Liga (NRRL)"
+  description: "Norwegian SSB contest on the third weekend of November, three periods (UTC): Saturday 13:00-14:59, Sunday 07:00-08:59 and Sunday 13:00-14:59, on 80 and 40 m. A station may be worked once per band in every period. Exchange: RS, a serial number from 001 and the registration district (bildistrikt) of the station, the 75 codes of the rules. A complete QSO scores 2 points. Multipliers: the first QSO with each district except your own on each band in each period. Score = QSO points x multipliers. Simplified: a QSO with only the report or only the call correct (1 point) is not told from a complete one, a station that sent no log is not credited, and a QSO made between the periods is logged but scores nothing."
+  officialUrl: "https://nrrl.no/tema/konkurranser/nrrl-telefonitest/regler-for-nrrl-telefonitest/"
+period: { durationHours: 26, startWeekday: SAT, startTime: "1300", sessions: { start: "0700", minutes: 360, resetMultipliers: true } }
+bands: [80m, 40m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RS, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: dist, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RS, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: dist, type: TEXT, required: true, validation: { regex: "^(AA|AE|AJ|AS|AY|BE|BU|CH|CX|DS|FK|FT|HB|HF|HK|HT|HZ|JD|JR|JV|JW|JX|KB|KJ|KU|KZ|LJ|LS|LY|NH|NV|PA|PD|PL|PR|PX|RA|RL|RZ|SE|SX|TF|TL|TS|TV|UA|UC|UF|UN|US|UX|VB|VJ|VT|VX|XA|XD|XK|XN|XR|XV|YA|YF|YK|YN|YT|YU|ZA|ZF|ZH|ZP|ZS|ZT|ZX|ZZ)$" } }
+
+# A QSO between the three periods is logged but does not count
+workable: { inPeriods: ["SAT 1300-SAT 1459", "SUN 0700-SUN 0859", "SUN 1300-SUN 1459"] }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 2 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Districts except your own, once per band and period (the sessions of 6 hours put every period in a session of its own)
+  - { id: districts, set: nrrl_districts, from: dist, scope: PER_BAND, when: { not: { receivedEqualsSent: { field: dist, sent: dist } } } }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: TELEFONITEST, sentOrder: [rst, nr, dist], receivedOrder: [rst, nr, dist] }
+ui:
+  entryOrder: [call, nr, dist]
+  logColumns: [time, call, band, rst, nr, dist, points, mult]

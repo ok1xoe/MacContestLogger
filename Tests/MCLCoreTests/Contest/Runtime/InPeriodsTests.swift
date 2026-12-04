@@ -153,11 +153,13 @@ import Testing
         }
     }
 
-    /// The `inPeriods` lists of the top level of a `workable` condition (directly or in its `allOf`).
+    /// The `inPeriods` lists of the top level of a `workable` condition (directly or in its `allOf`, or per alternative of
+    /// its `anyOf` as in NRRL Vintertest, where each mode has periods of its own).
     private static func periodLists(_ condition: ContestDefinition.Condition?) -> [[String?]] {
         guard let condition else { return [] }
         var lists: [[String?]] = condition.inPeriods.map { [$0] } ?? []
         for case let inner? in condition.allOf ?? [] { lists += periodLists(inner) }
+        for case let inner? in condition.anyOf ?? [] { lists += periodLists(inner) }
         return lists
     }
 }

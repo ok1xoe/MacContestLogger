@@ -32,6 +32,12 @@ public enum ContestValidator {
             if Tour.parse(text) == nil {
                 r.error("period.sessions: start musí být hhmm (UTC) a minutes aspoň \(Tour.minDuration)")
             }
+            for pair in sessions.minutesByMode?.pairs ?? [] {
+                let minutes = pair.value.map { String($0) } ?? ""
+                if Tour.parse((sessions.start ?? "") + "/" + minutes) == nil || (pair.value ?? 0) >= 1_000 {
+                    r.error("period.sessions.minutesByMode.\(pair.key): délka musí být 5 až 999 minut")
+                }
+            }
         }
         if isEmpty(def.bands) {
             r.error("chybí bands")

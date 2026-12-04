@@ -1,0 +1,53 @@
+schemaVersion: 1
+requires: { engine: 2 }   # inPeriods (MCL-231), resetMultipliers on sessions (MCL-201)
+id: nrrl-vintertest
+metadata:
+  name: "NRRL Vintertest"
+  organizer: "Norsk Radio Relæ Liga (NRRL)"
+  description: "Norwegian winter contest on the second weekend of March, CW and SSB on 80 and 40 m in three periods of 90 minutes per mode (UTC): Saturday CW 13:00-14:29 and SSB 15:00-16:29, Sunday SSB 07:00-08:29 and CW 09:00-10:29, Sunday CW 13:00-14:29 and SSB 15:00-16:29. A station may be worked once per band, mode and period. Exchange: RS(T), a serial number from 001 in each mode and the four-character locator of the station. A QSO with a Norwegian station (LA, JW, JX) scores 2 points and counts for the multipliers. Multipliers: the first QSO with each locator square except your own on each band in each period. Score = QSO points x multipliers for CW and SSB on their own; the Score window shows both and their sum (the Mixed class). Simplified: a QSO with an error in the exchange (1 point) is not told from a complete one, a station that sent no log is not credited, and a QSO made outside the periods of its mode is logged but scores nothing."
+  officialUrl: "https://nrrl.no/tema/konkurranser/nrrl-vintertest/regler-for-nrrl-vintertest/"
+period: { durationHours: 28, durationMinutes: 1650, startWeekday: SAT, startTime: "1300", sessions: { start: "0700", minutes: 360, resetMultipliers: true } }
+bands: [80m, 40m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: loc, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: loc, type: LOCATOR, required: true, validation: { regex: "^[A-Ra-r]{2}[0-9]{2}$" } }
+
+# Each mode has its own periods; a QSO outside them is logged but does not count
+workable:
+  anyOf:
+    - { mode: CW, inPeriods: ["SAT 1300-SAT 1429", "SUN 0900-SUN 1029", "SUN 1300-SUN 1429"] }
+    - { mode: SSB, inPeriods: ["SAT 1500-SAT 1629", "SUN 0700-SUN 0829", "SUN 1500-SUN 1629"] }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { dxccIn: [JW, JX, LA] }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+  # CW and SSB are contests of their own, scored separately; the total is their sum (the Mixed class)
+  parts:
+    - { id: cw, label: "CW", when: { mode: CW }, multipliers: [multCw] }
+    - { id: ssb, label: "SSB", when: { mode: SSB }, multipliers: [multSsb] }
+
+multipliers:
+  # Locator squares except your own, once per band and period, in each mode (the sessions of 6 hours put every period
+  # in a session of its own)
+  - { id: multCw, set: grid_squares, from: loc, scope: PER_BAND, when: { mode: CW, dxccIn: [JW, JX, LA], not: { receivedEqualsSent: { field: loc, sent: loc } } } }
+  - { id: multSsb, set: grid_squares, from: loc, scope: PER_BAND, when: { mode: SSB, dxccIn: [JW, JX, LA], not: { receivedEqualsSent: { field: loc, sent: loc } } } }
+
+numbering: { perMode: true }
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: NRRLVINTER, sentOrder: [rst, nr, loc], receivedOrder: [rst, nr, loc] }
+ui:
+  entryOrder: [call, nr, loc]
+  logColumns: [time, call, band, mode, rst, nr, loc, points, mult]

@@ -1,0 +1,51 @@
+schemaVersion: 1
+requires: { engine: 2 }   # period.sessions.minutesByMode (MCL-260)
+id: viitosten-syysottelu
+metadata:
+  name: "Viitosten syysottelu"
+  organizer: "Suomen Radioamatööriliitto (SRAL), 2026 organizer Haminan Radioamatöörit"
+  description: "Finnish home HF contest on the Saturday around All Saints' Day, a round of the SRAL championship series. 2026 schedule (UTC): SSB 07:00-08:59, CW 10:00-11:59, RTTY 13:00-13:59 on 80 and 40 m; each mode has two periods (one hour for SSB and CW, 30 minutes for RTTY). A station may be worked once per band in every period. Exchange: RS(T), a serial number from 001 in each mode and your province code (maakuntatunnus, 19 codes). A complete QSO scores 2 points. Multipliers: every province except your own on each band. Score = QSO points x multipliers, for each mode on its own; the Score window shows the three modes and their sum. Simplified: a QSO with an error in the exchange (1 point, shared with the other station) is not told from a complete one, and the checking of the logs is left to the organizers."
+  officialUrl: "https://www.sral.fi/tapahtuma/viitosten-syysottelu/"
+period: { durationHours: 7, startWeekday: SAT, startTime: "0700", sessions: { start: "0700", minutes: 60, minutesByMode: { RTTY: 30 } } }
+bands: [80m, 40m]
+modes: [SSB, CW, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: prov, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: prov, type: TEXT, required: true, validation: { regex: "^(AL|EK|EP|ES|KE|KL|KP|KT|KU|LA|PH|PK|PM|PO|PP|PS|SA|UU|VA)$" } }
+
+# Every mode has its own time window; a QSO outside it is logged but does not count
+workable:
+  anyOf:
+    - { mode: SSB, timeBetween: "0700-0859" }
+    - { mode: CW, timeBetween: "1000-1159" }
+    - { mode: RTTY, timeBetween: "1300-1359" }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 2 }
+  total: "qsoPoints * multTotal"
+  # The three modes are contests of their own: each is scored on its own and the Score window adds them up
+  parts:
+    - { id: ssb, label: "SSB", when: { mode: SSB }, multipliers: [multSsb] }
+    - { id: cw, label: "CW", when: { mode: CW }, multipliers: [multCw] }
+    - { id: rtty, label: "RTTY", when: { mode: RTTY }, multipliers: [multRtty] }
+
+multipliers:
+  # Provinces except your own, per band, counted in each mode separately
+  - { id: multSsb, set: oh_provinces, from: prov, scope: PER_BAND, when: { mode: SSB, not: { receivedEqualsSent: { field: prov, sent: prov } } } }
+  - { id: multCw, set: oh_provinces, from: prov, scope: PER_BAND, when: { mode: CW, not: { receivedEqualsSent: { field: prov, sent: prov } } } }
+  - { id: multRtty, set: oh_provinces, from: prov, scope: PER_BAND, when: { mode: RTTY, not: { receivedEqualsSent: { field: prov, sent: prov } } } }
+
+numbering: { perMode: true }
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: VIITOSTEN-SYYSOTTELU, sentOrder: [rst, nr, prov], receivedOrder: [rst, nr, prov] }
+ui:
+  entryOrder: [call, nr, prov]
+  logColumns: [time, call, band, mode, rst, nr, prov, points, mult]

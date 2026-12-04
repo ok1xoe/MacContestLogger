@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: oh_provinces
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Finnish provinces (maakuntatunnus)", description: "The 19 province codes of the SRAL home HF contests (Kalakukko, Viitosten syysottelu)." }
+valuesFile: oh_provinces.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true

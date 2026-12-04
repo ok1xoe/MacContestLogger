@@ -237,12 +237,20 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// DXLog `MULTn_COUNT=PER_PERIOD` with `DOUBLE_QSO=PER_BAND`). `nil`/`true`: each session is worked anew, as
         /// N1MM TOUR (MCL-201). Swift-only key.
         public var resetDupes: Bool?
+        /// A session length of its own for some modes (MCL-260): `{ RTTY: 15 }` makes the sessions of RTTY QSOs
+        /// 15 minutes long (counted from the same `start`) while the other modes keep `minutes` (SRAL Kalakukko:
+        /// one-hour periods for SSB and CW, 15 minutes for RTTY). A key is a mode (`RTTY`) or a mode group
+        /// (`CW`, `PHONE`, `DIGI`), the mode wins; a length below `Tour.minDuration` is an error. The sessions are
+        /// numbered per mode length, so use it with a mode-specific scope (`PER_BAND_MODE`). Engine level 2.
+        public var minutesByMode: YamlOrderedMap<Int>?
 
-        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil, resetDupes: Bool? = nil) {
+        public init(start: String?, minutes: Int?, resetMultipliers: Bool? = nil, resetDupes: Bool? = nil,
+                    minutesByMode: YamlOrderedMap<Int>? = nil) {
             self.start = start
             self.minutes = minutes
             self.resetMultipliers = resetMultipliers
             self.resetDupes = resetDupes
+            self.minutesByMode = minutesByMode
         }
 
         public init(yaml object: YamlObject) {
@@ -250,6 +258,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             minutes = object.int("minutes").map(Int.init)
             resetMultipliers = object.bool("resetMultipliers")
             resetDupes = object.bool("resetDupes")
+            minutesByMode = Scoring.intMap(object.map("minutesByMode", of: Int32.self))
         }
     }
 
@@ -1072,6 +1081,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
         "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
+        "minutesByMode",
     ]
 
     /// `requires`: the definition language level the definition needs.
