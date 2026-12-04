@@ -21,11 +21,17 @@ public struct URLSessionDataFetcher: DataFetcher {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 10
         configuration.timeoutIntervalForResource = 30
+        // Every update starts from scratch: no HTTP cache (a published file with `max-age` would otherwise be served
+        // from memory by the next update of this session) and no conditional requests.
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: configuration)
     }
 
     public func fetch(_ url: URL) async throws -> (status: Int, data: Data) {
-        let (data, response) = try await session.data(from: url, delegate: NormalRedirects())
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        request.httpMethod = "GET"
+        let (data, response) = try await session.data(for: request, delegate: NormalRedirects())
         return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
     }
 

@@ -8,8 +8,11 @@ final class LocalHttpServer: @unchecked Sendable {
     struct Response: Sendable {
         var status: Int
         var body: [UInt8]
+        /// Extra response headers (e.g. `Cache-Control`).
+        var headers: [String: String]
 
-        init(status: Int = 200, body: String) {
+        init(status: Int = 200, body: String, headers: [String: String] = [:]) {
+            self.headers = headers
             self.status = status
             self.body = Array(body.utf8)
         }
@@ -138,6 +141,9 @@ final class LocalHttpServer: @unchecked Sendable {
         let response: Response = routes[path] ?? Response(status: 404, body: "no")
         var reply: String = "HTTP/1.1 \(response.status) X\r\n"
         reply += "Content-Type: text/plain\r\n"
+        for (name, value) in response.headers.sorted(by: { $0.key < $1.key }) {
+            reply += "\(name): \(value)\r\n"
+        }
         reply += "Content-Length: \(response.body.count)\r\nConnection: close\r\n\r\n"
         let bytes: [UInt8] = Array(reply.utf8) + response.body
         var offset = 0
