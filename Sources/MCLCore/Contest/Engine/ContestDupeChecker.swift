@@ -37,6 +37,8 @@ public struct ContestDupeChecker: Sendable {
 
     /// TOUR session (`nil` = the whole contest is one session). Java `setTour`; it does not delete keys already written.
     public var tour: Tour?
+    /// Sessions of their own for some modes (`period.sessions.minutesByMode`), see `Tour.forMode`.
+    public var modeTours: [String: Tour] = [:]
 
     /// Java constructor: a missing `dupe` and a missing `dupe.scope` both give `PER_BAND`.
     public init(definition: ContestDefinition) {
@@ -135,7 +137,7 @@ public struct ContestDupeChecker: Sendable {
         let call = context.call.map { JavaText.trim($0).uppercased() } ?? ""
         let qth = context.ownQth ?? ""
         var session = ""
-        if let tour, let epochSecond {
+        if let tour = Tour.forMode(context.mode, overrides: modeTours, fallback: tour), let epochSecond {
             session = String(tour.session(epochSecond: epochSecond))
         }
         var units = Array(call.utf16)

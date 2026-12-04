@@ -26,6 +26,8 @@
 #   multiplier set with a YAML values list (see rc1Incompatible in PublishedContestDataTests).
 #   Also left out: the definitions listing the band 4m (MCL-224), which rc1 does not know (see rc1Incompatible in
 #   PublishedContestDataTests).
+#   Also left out: the contests with periods of a length by mode (period.sessions.minutesByMode) or by the clock
+#   (MCL-260; see rc1Incompatible in PublishedContestDataTests).
 # Never add a file here that needs a newer app; PublishedContestDataTests checks this list.
 bandplan.yaml
 contests/4sqrp-second-sunday-sprint.yaml
@@ -498,11 +500,15 @@ multipliers/novi_beograd_areas.csv
 multipliers/novi_beograd_areas.yaml
 multipliers/nrau_regions.csv
 multipliers/nrau_regions.yaml
+multipliers/nrrl_districts.csv
+multipliers/nrrl_districts.yaml
 multipliers/nrrl_manedstest_areas.csv
 multipliers/nrrl_manedstest_areas.yaml
 multipliers/nyqp_counties.csv
 multipliers/nyqp_counties.yaml
 multipliers/nyqp_qth.yaml
+multipliers/oh_provinces.csv
+multipliers/oh_provinces.yaml
 multipliers/ohqp_counties.csv
 multipliers/ohqp_counties.yaml
 multipliers/ohqp_mults.csv

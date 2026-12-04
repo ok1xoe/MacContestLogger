@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }   # inPeriods (MCL-231), distanceMatches
+id: russian-cup-ssb
+metadata:
+  name: "Russian Cup SSB"
+  organizer: "Union of Radio Amateurs of Russia (SRR)"
+  description: "Russian Cup, SSB part: two rounds in January (3-4 January 2026; times UTC): Saturday 13:00-16:59 and Sunday 04:00-07:59, SSB on 160, 80, 40, 20, 15 and 10 m. A station may be worked once per band in every round. Exchange: a serial number (from 001) and the first four characters of your locator, no report. Points by the distance to the worked locator: up to 2000 km 35, to 3000 km 38, to 4000 km 42, to 5000 km 47, to 6000 km 52, to 7000 km 57, more 62; a bonus of 100 points for every large square (the first two characters of the locator) worked on each band once for the whole contest. Score = QSO points + bonus points. Simplified: the factor 1.1 for stations beyond the Arctic Circle is not applied, the distance is not rounded to a whole kilometre before the check, and a QSO made between the rounds is logged but scores nothing; the regulation does not limit who may be worked, so every QSO scores by distance."
+  officialUrl: "https://srr.ru/wp-content/uploads/2025/12/Reglament_KR_KV-TLF_2026.pdf"
+period: { durationHours: 19, startWeekday: SAT, startTime: "1300", sessions: { start: "0400", minutes: 480 } }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [SSB]
+
+exchange:
+  sent:
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: loc, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: nr, type: SERIAL, required: true }
+    - { id: loc, type: LOCATOR, required: true, validation: { regex: "^[A-Ra-r]{2}[0-9]{2}$" } }
+
+# A QSO between the two rounds is logged but does not count
+workable: { inPeriods: ["SAT 1300-SAT 1659", "SUN 0400-SUN 0759"] }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 35
+    rules:
+      - { when: { distanceMatches: { field: loc, expr: "km > 7000" } }, value: { fixed: 62 } }
+      - { when: { distanceMatches: { field: loc, expr: "km > 6000" } }, value: { fixed: 57 } }
+      - { when: { distanceMatches: { field: loc, expr: "km > 5000" } }, value: { fixed: 52 } }
+      - { when: { distanceMatches: { field: loc, expr: "km > 4000" } }, value: { fixed: 47 } }
+      - { when: { distanceMatches: { field: loc, expr: "km > 3000" } }, value: { fixed: 42 } }
+      - { when: { distanceMatches: { field: loc, expr: "km > 2000" } }, value: { fixed: 38 } }
+  total: "qsoPoints + 100 * multTotal"
+
+multipliers:
+  # Large square bonus: the first two characters of the locator, once per band for the whole contest
+  - { id: squares, set: grid_fields, from: loc, scope: PER_BAND }
+
+# Each round is worked anew (the sessions of 8 hours put the two rounds in sessions of their own)
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: RF-CUP-SSB, sentOrder: [nr, loc], receivedOrder: [nr, loc] }
+ui:
+  entryOrder: [call, nr, loc]
+  logColumns: [time, call, band, nr, loc, points, mult]

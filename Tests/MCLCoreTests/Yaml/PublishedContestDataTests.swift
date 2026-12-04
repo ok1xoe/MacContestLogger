@@ -313,6 +313,9 @@ import Testing
         "contests/agcw-htp.yaml", "contests/cn-sufijos.yaml", "contests/cvadx.yaml", "contests/ha-yl-om.yaml", "contests/labreqrs.yaml", "contests/rcwc-mini.yaml", "contests/sa10mc.yaml", "contests/sacw.yaml", "contests/tisza.yaml", "contests/vgesprint.yaml",
         // the remaining DXLog.net drafts, reviewed (MCL-257)
         "contests/es-ll-kv.yaml",
+        // periods by mode length and by the clock: `period.sessions.minutesByMode`, `inPeriods` (MCL-260)
+        "contests/kalakukko.yaml", "contests/nrrl-telefonitest.yaml", "contests/nrrl-vintertest.yaml",
+        "contests/russian-cup-cw.yaml", "contests/russian-cup-ssb.yaml", "contests/viitosten-syysottelu.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

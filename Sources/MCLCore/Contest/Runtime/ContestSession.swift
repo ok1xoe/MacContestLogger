@@ -120,6 +120,8 @@ public final class ContestSession: Sendable {
         var qsoCount: Int32 = 0
         var bonusesAwarded: Set<[UInt16]> = []
         var tour: Tour?
+        /// Sessions of their own for some modes (`period.sessions.minutesByMode`).
+        var modeTours: [String: Tour] = [:]
         var bonusCalls: [String] = []
         /// The Cabrillo power category of the contest setup (`scoring.powerFactor`).
         var powerCategory: String?
@@ -369,8 +371,10 @@ public final class ContestSession: Sendable {
 
     /// `period.sessions.resetMultipliers` (N1MM `ResetMultsEverySession`): the session number the multipliers are
     /// counted in, `nil` = the whole contest.
-    static func multiplierSession(_ definition: ContestDefinition, _ tour: Tour?, _ at: Int64?) -> Int64? {
-        guard definition.period?.sessions?.resetMultipliers == true, let tour, let at else { return nil }
+    static func multiplierSession(_ definition: ContestDefinition, _ tour: Tour?, _ at: Int64?,
+                                  mode: String? = nil, modeTours: [String: Tour] = [:]) -> Int64? {
+        guard definition.period?.sessions?.resetMultipliers == true, let at,
+              let tour = Tour.forMode(mode, overrides: modeTours, fallback: tour) else { return nil }
         return tour.session(epochSecond: at)
     }
 
@@ -400,9 +404,15 @@ public final class ContestSession: Sendable {
     /// `resetMultipliers` says so; MCL-201).
     public func setTour(_ tour: Tour?) {
         let dupesPerSession: Bool = definition.period?.sessions?.resetDupes ?? true
+        // The per-mode lengths of the definition apply while the sessions are those of the definition (a TOUR
+        // command of the operator sets one length for every mode).
+        let byMode: [String: Tour] = (tour != nil && tour == Tour.fromDefinition(definition))
+            ? Tour.modeTours(definition) : [:]
         state.withLock {
             $0.tour = tour
+            $0.modeTours = byMode
             $0.dupe.tour = dupesPerSession ? tour : nil
+            $0.dupe.modeTours = dupesPerSession ? byMode : [:]
         }
     }
 
@@ -492,13 +502,14 @@ public final class ContestSession: Sendable {
             throw .expression(error)
         }
         let second = Tour.epochSecond(of: at)
-        let (dupe, evaluator, tour) = state.withLock {
-            ($0.dupe.isDupe(context, atEpochSecond: second), $0.evaluator, $0.tour)
+        let (dupe, evaluator, tour, modeTours) = state.withLock {
+            ($0.dupe.isDupe(context, atEpochSecond: second), $0.evaluator, $0.tour, $0.modeTours)
         }
         do {
             let multipliers: [MultiplierEvalResult] = workable
                 ? try evaluator.preview(definition, context,
-                                        session: Self.multiplierSession(definition, tour, second))
+                                        session: Self.multiplierSession(definition, tour, second, mode: context.mode,
+                                                                        modeTours: modeTours))
                 : []
             return LogResult(context: context, points: points, dupe: dupe, multipliers: multipliers,
                              workable: workable)
@@ -568,7 +579,8 @@ public final class ContestSession: Sendable {
         let multipliers: [MultiplierEvalResult]
         do {
             multipliers = try state.evaluator.commit(definition, context,
-                                                     session: multiplierSession(definition, state.tour, at))
+                                                     session: multiplierSession(definition, state.tour, at, mode: context.mode,
+                                                                           modeTours: state.modeTours))
         } catch {
             return .failure(.multiplier(error))
         }

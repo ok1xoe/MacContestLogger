@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: oh_provinces
+type: CODES
+metadata:
+  name: "Finnish provinces (maakuntatunnus)"
+  description: "The 19 province codes of the SRAL home HF contests (Kalakukko, Viitosten syysottelu)."
+  source: "https://www.sral.fi/wp-content/uploads/2026/03/Kalakukkokilpailu-2026.docx.pdf"
+  updated: "2026-12-04"
+columns: [code, name]
+entries:
+  - [AL, Ahvenanmaa]
+  - [EK, Etelä-Karjala]
+  - [EP, Etelä-Pohjanmaa]
+  - [ES, Etelä-Savo]
+  - [KE, Keski-Suomi]
+  - [KL, Kymenlaakso]
+  - [KP, Keski-Pohjanmaa]
+  - [KT, Kanta-Häme]
+  - [KU, Kainuu]
+  - [LA, Lappi]
+  - [PH, Päijät-Häme]
+  - [PK, Pohjois-Karjala]
+  - [PM, Pirkanmaa]
+  - [PO, Pohjanmaa]
+  - [PP, Pohjois-Pohjanmaa]
+  - [PS, Pohjois-Savo]
+  - [SA, Satakunta]
+  - [UU, Uusimaa]
+  - [VA, Varsinais-Suomi]

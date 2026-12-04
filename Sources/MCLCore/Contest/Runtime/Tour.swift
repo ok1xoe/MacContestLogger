@@ -130,6 +130,28 @@ extension Tour {
         return parse(start + "/" + minutes)
     }
 
+    /// The sessions of some modes by `period.sessions.minutesByMode` (MCL-260): the same `start`, the length of the
+    /// mode. Keys are upper-cased modes or mode groups; an invalid length (below `minDuration`) or start is left out.
+    public static func modeTours(_ definition: ContestDefinition?) -> [String: Tour] {
+        guard let sessions = definition?.period?.sessions, let byMode = sessions.minutesByMode else { return [:] }
+        var out: [String: Tour] = [:]
+        for pair in byMode.pairs {
+            guard let minutes = pair.value,
+                  let tour = parse((sessions.start ?? "") + "/" + String(minutes)),
+                  tour.durationMinutes == minutes else { continue }
+            out[JavaText.trim(pair.key).uppercased()] = tour
+        }
+        return out
+    }
+
+    /// The session of a QSO mode: a mode of `overrides` first, then its mode group, otherwise `fallback`.
+    public static func forMode(_ mode: String?, overrides: [String: Tour], fallback: Tour?) -> Tour? {
+        guard !overrides.isEmpty, let mode else { return fallback }
+        if let tour = overrides[JavaText.trim(mode).uppercased()] { return tour }
+        if let group = ModeGroup.name(mode), let tour = overrides[group] { return tour }
+        return fallback
+    }
+
     /// Session for a contest: the stored setting (the TOUR command) takes precedence, `off`
     /// (`equalsIgnoreCase`, **without** trimming spaces) turns it off, an empty or invalid
     /// setting silently falls back to the definition.

@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }   # period.sessions.minutesByMode (MCL-260)
+id: kalakukko
+metadata:
+  name: "Kalakukko"
+  organizer: "Suomen Radioamatööriliitto (SRAL), 2026 organizer Pohjois-Karjalan Radiokerho"
+  description: "Finnish home HF contest on Easter Monday, a round of the SRAL championship series. 2026 schedule (UTC): SSB 07:00-08:59, CW 10:00-11:59, RTTY 13:00-13:59 on 80 and 40 m; the SSB and CW parts have two one-hour periods, the RTTY part four periods of 15 minutes. A station may be worked once per band in every period (each mode is a contest of its own). Exchange: RS(T), a serial number from 001 in each mode and your province code (maakuntatunnus, 19 codes). A complete QSO scores 10 points; a bonus of 40 points is given for every province worked except your own on each band. Score = QSO points + bonus points; each mode is ranked on its own, the Score window shows the sum of the three modes. Simplified: a QSO with an error in the exchange (5 points) is not told from a complete one, and the checking of the logs is left to the organizers."
+  officialUrl: "https://www.sral.fi/tapahtuma/kalakukkokilpailu/"
+period: { durationHours: 7, startWeekday: MON, startTime: "0700", sessions: { start: "0700", minutes: 60, minutesByMode: { RTTY: 15 } } }
+bands: [80m, 40m]
+modes: [SSB, CW, RTTY]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+    - { id: prov, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: nr, type: SERIAL, required: true }
+    - { id: prov, type: TEXT, required: true, validation: { regex: "^(AL|EK|EP|ES|KE|KL|KP|KT|KU|LA|PH|PK|PM|PO|PP|PS|SA|UU|VA)$" } }
+
+# Every mode has its own time window; a QSO outside it is logged but does not count
+workable:
+  anyOf:
+    - { mode: SSB, timeBetween: "0700-0859" }
+    - { mode: CW, timeBetween: "1000-1159" }
+    - { mode: RTTY, timeBetween: "1300-1359" }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 10 }
+  total: "qsoPoints + 40 * multTotal"
+
+multipliers:
+  # Province bonus: every province except your own, on each band, in each mode
+  - { id: provinces, set: oh_provinces, from: prov, scope: PER_BAND_MODE, when: { not: { receivedEqualsSent: { field: prov, sent: prov } } } }
+
+numbering: { perMode: true }
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: KALAKUKKO, sentOrder: [rst, nr, prov], receivedOrder: [rst, nr, prov] }
+ui:
+  entryOrder: [call, nr, prov]
+  logColumns: [time, call, band, mode, rst, nr, prov, points, mult]
