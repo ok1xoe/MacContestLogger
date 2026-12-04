@@ -56,6 +56,8 @@ public final class ContestCalendarModel {
         { _ in }
     /// Runs the definition update (wired by the app model to Tools → „Aktualizovat definice z internetu").
     @ObservationIgnored public var onUpdateDefinitions: @MainActor () -> Void = {}
+    /// Runs the definition update of one contest (the definition id): only its file and the files it needs.
+    @ObservationIgnored public var onUpdateDefinition: @MainActor (String) -> Void = { _ in }
     /// Opens a URL in the browser.
     @ObservationIgnored public var openUrl: @MainActor (String) -> Void = { _ in }
 
@@ -360,6 +362,13 @@ public final class ContestCalendarModel {
 
     public func updateDefinitions() {
         onUpdateDefinitions()
+    }
+
+    /// The detail's „Aktualizovat definice z internetu": downloads only the definition of this event (and what it
+    /// refers to), not every definition.
+    public func updateDefinition(for event: ContestEvent) {
+        guard let id = event.definitionId else { return }
+        onUpdateDefinition(id)
     }
 
     public func openRules(_ event: ContestEvent) {

@@ -185,6 +185,9 @@ public final class DialogsModel {
     /// The call the „Přiřadit volačku k zemi" window starts with (the one typed in the entry window).
     @ObservationIgnored var prefillCall: @MainActor () -> String = { "" }
 
+    /// The definition update window was closed: a run still going on is cancelled.
+    @ObservationIgnored var onDefinitionUpdateClosed: @MainActor () -> Void = {}
+
     /// Opens or closes a dialog (menu action, a button, the window's close button). Opening resets the window's
     /// state, as Kotlin's `remember` inside a window that is shown again.
     public func setOpen(_ window: Window, _ open: Bool) {
@@ -255,6 +258,7 @@ public final class DialogsModel {
         case .operatorLogin:
             showOperator = open
         case .definitionUpdate:
+            if !open && showDefinitionUpdate { onDefinitionUpdateClosed() }
             showDefinitionUpdate = open
         case .qsoEdit:
             // Opened only with its model (`openQsoEdit`).

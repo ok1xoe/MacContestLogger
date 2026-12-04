@@ -36,8 +36,11 @@ and end (UTC) filled in. Check the categories and the sent exchange and confirm 
 
 The button is available only when MacContestLogger has a definition for the contest; otherwise it is greyed out and
 its tooltip says so. When the calendar names a definition the application does not have yet, the detail also offers
-**Aktualizovat definice z internetu**: it runs the same update as **Nástroje → Aktualizovat definice z internetu**
-(locally edited definitions are kept). A window shows the live log of the update and its summary.
+**Aktualizovat definice z internetu**: it downloads only the definition of this contest and the files it needs
+(its multiplier sets, their value lists and its member list) from the published index, not every definition
+(**Nástroje → Aktualizovat definice z internetu** and the button of the rules-changed notice still update
+everything). A locally edited file is kept. A window shows the live log of the update and its summary, and has a
+**Zrušit** (Cancel) button.
 
 Many of the weekly and monthly sprints and tests of the calendar have a definition (for example the Weekly RTTY Test,
 K1USN Slow Speed Test, NCCC Sprint, Wednesday Mini-Test and PRO CW Contest), as have many national contests.

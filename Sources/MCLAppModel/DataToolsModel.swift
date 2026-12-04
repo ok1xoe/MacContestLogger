@@ -223,12 +223,15 @@ public final class DataToolsModel {
     /// Kotlin `updateContestDefinitions()` (`AS:3682-3704`): downloads the published contest data into the contest
     /// data root (`DefinitionUpdater`, locally edited files kept), then reloads the contest data and lists the
     /// changed files in the messages (`"Definice <path>: <STATUS>"` + `" — <detail>"`, translated).
-    public func updateDefinitions() {
+    ///
+    /// With `contest` (the definition id of a contest event in the calendar) only that definition and the files it
+    /// needs are downloaded (`DefinitionUpdater.download(_:contest:)`).
+    public func updateDefinitions(contest contestId: String? = nil) {
         status.show("Stahuji definice závodů…")
         let previous: Task<Void, Never>? = definitionChain
         let task = Task { [weak self] in
             await previous?.value
-            await self?.runDefinitionUpdate()
+            await self?.runDefinitionUpdate(contest: contestId)
         }
         definitionChain = task
         track {
@@ -236,7 +239,13 @@ public final class DataToolsModel {
         }
     }
 
-    private func runDefinitionUpdate() async {
+    /// Stops the update the window shows (the window's Zrušit, or closing the window): the downloads end at the
+    /// next file and nothing is stored. Without a running update it does nothing.
+    public func cancelDefinitionUpdate() {
+        definitionUpdate?.requestCancel()
+    }
+
+    private func runDefinitionUpdate(contest contestId: String?) async {
         let root: URL = ContestDataPaths.root(contestDataDir: config.config.contestDataDir,
                                               default: dataDir.appendingPathComponent("contest-data"))
         let session = DefinitionUpdateSession()
@@ -249,11 +258,20 @@ public final class DataToolsModel {
                 session.handle(step)
             }
         }
-        let result: Result<DefinitionUpdater.Report, DefinitionUpdaterError> =
-            await Self.downloadAndApply(definitionSource, root: root, progress: { continuation.yield($0) })
+        // The work is its own task so that the window's cancel reaches the downloads (not the queue behind it).
+        let source: DefinitionSource = definitionSource
+        let work = Task {
+            await Self.downloadAndApply(source, root: root, contest: contestId, progress: { continuation.yield($0) })
+        }
+        session.cancelAction = { work.cancel() }
+        let result: Result<DefinitionUpdater.Report, DefinitionUpdaterError> = await work.value
+        session.cancelAction = nil
         continuation.finish()
         await consumer.value
         switch result {
+        case .failure(let error) where error.isCancellation:
+            session.finish(result)
+            status.show("Aktualizace definic zrušena")
         case .failure(let error):
             session.finish(result)
             status.show("Aktualizace definic selhala: %s", .string(error.message))
@@ -269,7 +287,8 @@ public final class DataToolsModel {
     /// `DefinitionUpdater.update` in its phases: the network phases are awaited, the file phases (manifest, checks,
     /// writes) run on `BlockingQueue` — never on the shared pool. Java's error order is kept: index, manifest, paths.
     nonisolated static func downloadAndApply(_ source: DefinitionSource,
-                                             root: URL, progress: DefinitionUpdater.ProgressHandler? = nil)
+                                             root: URL, contest contestId: String? = nil,
+                                             progress: DefinitionUpdater.ProgressHandler? = nil)
         async -> Result<DefinitionUpdater.Report, DefinitionUpdaterError> {
         let updater = DefinitionUpdater(fetcher: source.fetcher)
         do {
@@ -277,7 +296,14 @@ public final class DataToolsModel {
             let manifest: JavaProperties = try await BlockingQueue.run {
                 try DefinitionUpdater.loadManifest(dataDir: root)
             }
-            let downloaded: DefinitionUpdater.Downloaded = try await updater.download(index, progress: progress)
+            let downloaded: DefinitionUpdater.Downloaded
+            if let contestId {
+                downloaded = try await updater.download(index, contest: contestId, progress: progress)
+            } else {
+                downloaded = try await updater.download(index, progress: progress)
+            }
+            // The last point where the user can stop it: the files below are stored (and the manifest saved) in one go.
+            if Task.isCancelled { return .failure(DefinitionUpdaterError.cancelled) }
             return .success(try await BlockingQueue.run {
                 try DefinitionUpdater.apply(downloaded, manifest: manifest, dataDir: root, progress: progress)
             })

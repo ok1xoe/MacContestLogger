@@ -26,6 +26,8 @@ public final class DefinitionUpdateSession {
         case finished(DefinitionUpdater.Report)
         /// The whole update failed (nothing is stored); the updater's message.
         case failed(String)
+        /// The user stopped the update (Zrušit or closing the window); nothing was stored.
+        case cancelled
     }
 
     public private(set) var lines: [Line] = []
@@ -33,10 +35,22 @@ public final class DefinitionUpdateSession {
     /// 0…1 once the number of files is known, `nil` (an indeterminate bar) before.
     public private(set) var fraction: Double?
     @ObservationIgnored private var nextId: Int = 0
+    /// Stops the work behind this session (set by `DataToolsModel` while it runs).
+    @ObservationIgnored var cancelAction: (() -> Void)?
+    /// The user asked to stop; the update ends at the next file.
+    public private(set) var isCancelling = false
 
     public init() {}
 
-    /// The update is still running (the window's Zavřít stays off).
+    /// Asks the running update to stop (Zrušit, closing the window). Does nothing once it has ended.
+    public func requestCancel() {
+        guard isRunning, !isCancelling else { return }
+        isCancelling = true
+        add(.step, ContestMessage("Rušení aktualizace…"))
+        cancelAction?()
+    }
+
+    /// The update is still running (the window's Zrušit is on).
     public var isRunning: Bool { phase == .running }
 
     /// The closing summary (counts of new, updated, unchanged, kept and failed files); `nil` while running and
@@ -49,7 +63,7 @@ public final class DefinitionUpdateSession {
     /// Whether anything went wrong (the whole update or a single file).
     public var hasProblems: Bool {
         switch phase {
-        case .running: return false
+        case .running, .cancelled: return false
         case .failed: return true
         case .finished(let report): return report.count(.failed) > 0
         }
@@ -107,6 +121,9 @@ public final class DefinitionUpdateSession {
         case .success(let report):
             fraction = 1
             phase = .finished(report)
+        case .failure(let error) where error.isCancellation:
+            add(.failed, ContestMessage("Aktualizace definic zrušena"))
+            phase = .cancelled
         case .failure(let error):
             add(.failed, ContestMessage("Aktualizace definic selhala: %s", .string(error.message)))
             phase = .failed(error.message)

@@ -198,9 +198,12 @@ Aktualizovat definice z internetu“**:
 Během aktualizace se otevře okno **„Aktualizace definic závodů“** s výpisem toho, co se právě děje: stahování
 indexu, každý soubor při stažení a kontrole a výsledek u každého (nový, aktualizovaný, beze změny, ponechané
 lokální úpravy, chyba), s ukazatelem průběhu. Po skončení okno ukáže souhrn (nové, aktualizované, beze změny,
-ponechané, chyby a případně odstraněné a zastaralé soubory s ponechanými úpravami) a zpřístupní tlačítko **Zavřít**; selhání, třeba bez sítě nebo při chybějícím indexu, se zapíše
-do výpisu také. Okno má obvyklý přepínač velikosti písma. Stejné okno se otevře z tlačítek **Aktualizovat definice
-z internetu** v kalendáři závodů.
+ponechané, chyby a případně odstraněné a zastaralé soubory s ponechanými úpravami); selhání, třeba bez sítě nebo při chybějícím indexu, se zapíše do výpisu také.
+Během aktualizace ji tlačítko **Zrušit** zastaví: stahování skončí u dalšího souboru, nic se neuloží (soubory i
+seznam hashů stažených souborů zůstanou, jak byly) a okno napíše, že aktualizace byla zrušena. Tlačítko **Zavřít**
+je dostupné vždy; zavření okna za běhu aktualizaci zruší. Okno má obvyklý přepínač velikosti písma. Stejné okno se
+otevře z tlačítek **Aktualizovat definice z internetu** v kalendáři závodů; tlačítko v detailu závodu stáhne jen
+definici tohoto závodu a soubory, které potřebuje (jeho sady násobičů, jejich seznamy hodnot a seznam členů).
 
 Chcete-li upravený soubor vrátit na zveřejněnou verzi, prostě ho smažte a spusťte
 aktualizaci znovu.

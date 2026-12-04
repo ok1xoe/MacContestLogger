@@ -35,8 +35,10 @@ Pokud okno hlásí, že kalendář zatím není k dispozici, žádný kalendář
 
 Tlačítko je dostupné jen tehdy, když MacContestLogger pro závod definici má; jinak je šedé a jeho nápověda to
 vysvětlí. Pokud kalendář uvádí definici, kterou program ještě nemá, nabídne detail také **Aktualizovat definice
-z internetu**: spustí stejnou aktualizaci jako **Nástroje → Aktualizovat definice z internetu** (lokálně upravené
-definice zůstanou). Okno s výpisem průběhu ukazuje, co se právě děje, a na konci souhrn.
+z internetu**: stáhne jen definici tohoto závodu a soubory, které potřebuje (jeho sady násobičů, jejich seznamy hodnot a
+seznam členů), ne všechny definice (**Nástroje → Aktualizovat definice z internetu** i tlačítko u oznámení o změně
+pravidel aktualizují dál vše). Lokálně upravený soubor zůstane. Okno s výpisem průběhu ukazuje, co se právě děje,
+a na konci souhrn; má tlačítko **Zrušit**.
 
 Mnohé týdenní a měsíční sprinty a testy z kalendáře mají definici (například Weekly RTTY Test, K1USN Slow
 Speed Test, NCCC Sprint, Wednesday Mini-Test a PRO CW Contest), stejně jako mnoho národních závodů.

@@ -3225,5 +3225,8 @@
  ", odstraněné %s, zastaralé s lokálními úpravami %s": ", entfernt %s, veraltet mit lokalen Änderungen behalten %s",
  "Odstraněno (už není v indexu): %s": "Entfernt (nicht mehr im Index): %s",
  "Zastaralý soubor s lokálními úpravami ponechán: %s": "Veraltete Datei mit lokalen Änderungen beibehalten: %s",
- "definice už není v indexu": "die Definition ist nicht mehr im Index"
+ "definice už není v indexu": "die Definition ist nicht mehr im Index",
+ "Aktualizace definic zrušena": "Die Aktualisierung der Definitionen wurde abgebrochen",
+ "Rušení aktualizace…": "Aktualisierung wird abgebrochen…",
+ "Aktualizace byla zrušena, nic se neuložilo.": "Die Aktualisierung wurde abgebrochen, nichts wurde gespeichert."
 }
