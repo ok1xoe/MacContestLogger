@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: epc_numbers
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata: { name: "EPC numbers", description: "The EPC membership numbers of the EPC members list (five digits). A number outside the list is flagged as unknown and is no multiplier." }
+valuesFile: epc_numbers.csv
+# The list is the club's register of issued numbers (MCL-256).
+closed: true

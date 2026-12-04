@@ -17,6 +17,7 @@ import Testing
                                  "dig-short-ssb"], 6_000, "^[0-9]{1,5}$"),
         "agcw_member_list.yml": (["agcw-qrp", "agcw-happy-new-year"], 2_000, "^[0-9]{1,5}$"),
         "okqrp_member_list.yml": (["ok-qrp"], 700, "^[0-9]{3}$"),
+        "epc_member_list.yml": (["epc-psk63-qso-party"], 37_000, "^[0-9]{5}$"),
     ]
 
     static func load(_ name: String) throws -> ContestList {
@@ -56,7 +57,8 @@ import Testing
     @Test func listsFillTheExchangeOfTheirContests() throws {
         let fields: [String: String] = ["skcc-wes": "nr", "skcc-sks": "nr", "skcc-skse": "nr", "skcc-qso-party": "nr",
                                         "feld-hell-sprint": "nr", "dig-short-cw": "mbr", "dig-qso-party-vhf": "mbr",
-                                        "agcw-qrp": "mbr", "agcw-happy-new-year": "mbr", "ok-qrp": "nr"]
+                                        "agcw-qrp": "mbr", "agcw-happy-new-year": "mbr", "ok-qrp": "nr",
+                                        "epc-psk63-qso-party": "exch"]
         let contests = try ContestCatalog.fromDir(PublishedContestDataTests.root.appendingPathComponent("contests"))
         for (id, field) in fields.sorted(by: { $0.key < $1.key }) {
             let definition = try #require(contests.first { $0.id == id }, "\(id)")
@@ -76,6 +78,20 @@ import Testing
         #expect(numbers["KC9ECI"] == "1")
         #expect(numbers["KI4CIA"] == "2C")
         #expect(!list.entries.contains { $0[0].hasSuffix("/SK") || $0[0].hasSuffix("/EX") }, "no silent keys")
+    }
+
+    @Test func epcNumbersAreFiveDigitsAndAgreeWithTheMultiplierSet() throws {
+        let list = try Self.load("epc_member_list.yml")
+        let numbers = Dictionary(list.entries.map { ($0[0], $0[1]) }, uniquingKeysWith: { first, _ in first })
+        #expect(numbers["MM0DFV"] == "00001", "the slashed zero is written as 0")
+        #expect(numbers["GM0WRR"] == "00002")
+        #expect(numbers["G3SEM"] == nil, "no silent keys")
+        let registry = try MultiplierSetRegistry(dxcc: try SessionFixture.dxcc()).loadDir(Self.multipliers)
+        let set = try registry.get("epc_numbers")
+        #expect(set.values.count == 37_769)
+        #expect(set.isExpected("00001") && set.isExpected("00004"), "a silent key's number is still a valid number")
+        #expect(!set.isExpected("38999"))
+        for row in list.entries.prefix(500) { #expect(set.isExpected(row[1]), "\(row[0])") }
     }
 
     @Test func feldHellNumbersAreWrittenAsTheyAreSent() throws {

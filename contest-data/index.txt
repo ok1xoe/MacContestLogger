@@ -368,6 +368,9 @@ multipliers/dx_flag.yaml
 multipliers/dxcc_entities.yaml
 multipliers/ea_provinces.csv
 multipliers/ea_provinces.yaml
+multipliers/epc_member_list.yml
+multipliers/epc_numbers.csv
+multipliers/epc_numbers.yaml
 multipliers/epc_ukraine_dx_areas.csv
 multipliers/epc_ukraine_dx_areas.yaml
 multipliers/es_ll_valipaev_areas.csv

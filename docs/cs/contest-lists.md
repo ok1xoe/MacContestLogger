@@ -96,6 +96,7 @@ Závod → Call history).
 | Feld Hell Club | Feld Hell Sprints (`feld-hell-sprint`) | `multipliers/feldhell_member_list.yml` | [viz níže](#seznamy-skcc-a-feld-hell) |
 | VRK Brno | Hlavní závod VRK, Martinský telegrafní závod, závod s ručními klíči | ne | [viz níže](#seznam-členů-vrk) |
 | OK QRP klub | OK QRP závod – Memoriál OK1AIJ (`ok-qrp`) | `multipliers/okqrp_member_list.yml` | [viz níže](#seznam-členů-ok-qrp-klubu) |
+| European PSK Club | EPC PSK63 QSO Party (`epc-psk63-qso-party`) | `multipliers/epc_member_list.yml`, `multipliers/epc_numbers.csv` | [viz níže](#seznam-členů-epc) |
 
 Zveřejněné seznamy vznikly 2. prosince 2026 ze souborů uvedených v `metadata.source` každého seznamu.
 
@@ -203,6 +204,23 @@ swift run mcl-lists check okqrp_members.yml
 `okqrp_members.yml` vyberte jako vlastní soubor call history závodu (**Nový závod → Call history závodu**); číslo pak
 vyplní pole `nr`. Seznam obsahuje i neaktivní členy; značku uvedenou dvakrát (dvě čísla) ohlásí `mcl-lists check`,
 nadbytečný řádek smažte ručně.
+
+### Seznam členů EPC
+
+EPC PSK63 QSO Party je jen pro členy EPC a obě stanice si vyměňují pětimístné číslo EPC. Klub zveřejňuje seznam na
+[epcqso.com/epc-members-list](https://epcqso.com/epc-members-list/) (číslo EPC a značka, silent keys jsou označené).
+S daty závodu se dodávají dva soubory vytvořené z něj 4. prosince 2026:
+
+- `multipliers/epc_member_list.yml`, call history, který po zadání značky vyplní číslo (přeškrtnutá nula ve značce se
+  zapisuje jako `0`; silent keys a opakované značky jsou vynechány);
+- `multipliers/epc_numbers.csv` s `epc_numbers.yaml`, uzavřená množina všech vydaných čísel. Definice počítá násobič
+  jen pro číslo, které v ní je; číslo mimo seznam se označí jako neznámé a QSO si body zachová. Krátké číslo se doplní
+  na pět číslic (`123` je `00123`).
+
+Přiřazení čísla ke značce se nekontroluje a člen, který vstoupil po vytvoření seznamu, je označen, dokud se seznam
+neaktualizuje. Kategorie závodu definice nepočítá: 12hodinové třídy (počítá se 12 nejlépe hodnocených hodin UTC) se
+počítají jako 24hodinový deník a třídy mládeže (YM) pro více operátorů body nemění. Platná pravidla třídu SWL
+neuvádějí.
 
 ## `mcl-lists`
 
