@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import MCLCore
 import Testing
@@ -458,6 +459,58 @@ import Testing
         #expect(app.model.status.message == "Definice závodů: nové 0, aktualizované 0, beze změny 1, "
             + "ponechané lokální úpravy 0, chyby 0")
         #expect(app.model.messages.lines.map(\.text) == ["Definice contests/test-x.yaml: NEW"])
+    }
+
+    // MARK: - files that left the index (MCL-241)
+
+    @Test func definitionUpdateRemovesStaleFilesAndKeepsEditedOnes() async throws {
+        let yaml: String = try Self.definitionYaml("test-x")
+        let server = try LocalHttpServer(routes: [
+            "/data/index-v2.txt": .init(body: "contests/test-x.yaml\n"),
+            "/data/contests/test-x.yaml": .init(body: yaml),
+        ])
+        defer { server.stop() }
+        let source = DataToolsModel.DefinitionSource(fetcher: URLSessionDataFetcher(),
+                                                     base: try #require(URL(string: server.url("/data/"))))
+        func hash(_ text: String) -> String {
+            SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        }
+        let app = try await Self.makeWithDataCopy(definitionSource: source) { config, _ in
+            let root = URL(fileURLWithPath: try #require(config.contestDataDir))
+            try "old: 1\n".write(to: root.appendingPathComponent("contests/stale-old.yaml"), atomically: true, encoding: .utf8)
+            try "mine: 2\n".write(to: root.appendingPathComponent("contests/stale-edited.yaml"), atomically: true, encoding: .utf8)
+            var manifest = JavaProperties()
+            manifest["contests/stale-old.yaml"] = hash("old: 1\n")
+            manifest["contests/stale-edited.yaml"] = hash("original\n")
+            try manifest.store(comments: nil).write(to: root.appendingPathComponent(".update-manifest.properties"))
+        }
+        let model: AppModel = app.model
+
+        model.dataTools.updateDefinitions()
+        await model.dataTools.settle()
+
+        let root = URL(fileURLWithPath: try #require(model.config.config.contestDataDir))
+        #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/stale-old.yaml").path))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("contests/stale-edited.yaml").path))
+        #expect(model.status.message == "Definice závodů: nové 1, aktualizované 0, beze změny 0, "
+            + "ponechané lokální úpravy 0, chyby 0, odstraněné 1, zastaralé s lokálními úpravami 1")
+        let session: DefinitionUpdateSession = try #require(model.dataTools.definitionUpdate)
+        let texts: [String] = session.lines.map { model.language.text($0.message) }
+        #expect(texts.contains("Odstraněno (už není v indexu): contests/stale-old.yaml"))
+        #expect(texts.contains("Zastaralý soubor s lokálními úpravami ponechán: contests/stale-edited.yaml"))
+        #expect(session.lines.contains { $0.kind == .removed })
+        #expect(session.lines.contains { $0.kind == .kept })
+        let lines: [String] = model.messages.lines.map(\.text)
+        #expect(lines.contains("Definice contests/stale-old.yaml: REMOVED — definice už není v indexu"))
+        #expect(lines.contains("Definice contests/stale-edited.yaml: STALE_LOCAL_CHANGES — soubor je lokálně upravený"))
+    }
+
+    @Test func definitionUpdateSessionLogsRemovedAndKeptStaleFiles() {
+        let session = DefinitionUpdateSession()
+        session.handle(.removedStale(.init(path: "a", status: .removed, detail: "")))
+        session.handle(.removedStale(.init(path: "b", status: .keptStale, detail: "soubor je lokálně upravený")))
+        #expect(session.lines.map(\.kind) == [.removed, .kept])
+        #expect(session.lines[1].detail == "soubor je lokálně upravený")
     }
 
     // MARK: - contest-data reload
