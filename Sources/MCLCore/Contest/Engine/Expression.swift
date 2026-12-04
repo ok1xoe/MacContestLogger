@@ -1,3 +1,4 @@
+import Foundation
 import os
 
 /// Value of an expression variable and an intermediate result: a number or text. Mirrors Java's
@@ -218,6 +219,8 @@ public enum Expression {
 
     fileprivate enum Function: Sendable {
         case min, max, round, floor, ceil, matches
+        // `log10(x)` (Swift-only, MCL-267): the decimal logarithm; 0 gives -infinity, a negative number NaN.
+        case log10
         // Text functions (Swift-only, MCL-202): the result is text.
         case left, right, skip, pad, upper, lastLetter, digits, concat, callArea, alias
     }
@@ -332,6 +335,7 @@ public enum Expression {
             case .round: return .number(Double(JavaMath.round(number(first))))
             case .floor: return .number(number(first).rounded(.down))
             case .ceil: return .number(number(first).rounded(.up))
+            case .log10: return .number(Foundation.log10(number(first)))
             case .matches: return bool(try find(pattern: text(second), in: text(first)))
             case .left: return .text(String(text(first).prefix(max(0, Int(number(second))))))
             case .right: return .text(String(text(first).suffix(max(0, Int(number(second))))))
@@ -606,6 +610,7 @@ public enum Expression {
             case "round": return .function(.round, first, second)
             case "floor": return .function(.floor, first, second)
             case "ceil": return .function(.ceil, first, second)
+            case "log10": return .function(.log10, first, second)
             case "matches": return .function(.matches, first, second)
             case "left": return .function(.left, first, second)
             case "right": return .function(.right, first, second)
