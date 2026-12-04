@@ -1,9 +1,9 @@
 schemaVersion: 1
 id: bdm-rtty-ww
 metadata:
-  name: "BDM RTTY WW Contest"
+  name: "Belgian Data Modes WW RTTY"
   organizer: "Belgium Digital Mode Club (BDM)"
-  description: "RTTY (45 Baud) on 80, 40, 20, 15, 10 m (no WARC bands), 48 hours from 00:00 UTC on Saturday; one contact with a station per band. Exchange: RST, serial number. Score: QSO points, no multipliers. Band, mode, period and dupe rule follow the 2013 announcement; the full rules text was not found, so the points are not verified."
+  description: "RTTY (45 Baud) on 80, 40, 20, 15, 10 m (no WARC bands), 48 hours from 00:00 UTC on Saturday; one contact with a station per band. Exchange: RST, serial number. Score: QSO points, no multipliers. Band, mode, period and dupe rule follow the 2013 announcement; the points and the exchange match a user-supplied definition of this contest. The organizer and the full rules text are not verified. That definition names the Cabrillo contest BDM-WW-RTTY; this definition keeps BDM-RTTY."
 period: { durationHours: 48, startWeekday: SAT, startTime: "0000" }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [RTTY]
