@@ -501,6 +501,7 @@ contests/triathlon-dx.yaml
 contests/tuesdays-telegraphy.yaml
 contests/two-capitals.yaml
 contests/u-qrq-c.yaml
+contests/ua1dz.yaml
 contests/ua2-qso-party.yaml
 contests/uba-dx-cw.yaml
 contests/uba-dx-ssb.yaml
