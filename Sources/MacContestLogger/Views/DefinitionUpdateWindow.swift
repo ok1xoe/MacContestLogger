@@ -3,7 +3,7 @@ import MCLCore
 import SwiftUI
 
 /// „Aktualizovat definice z internetu" (Tools menu and the contest calendar): a window with the live log of what
-/// the update is doing, a progress bar, the closing counts and a Zavřít button that turns on when the update ends.
+/// the update is doing, a progress bar, the closing counts and a Zrušit button while it runs (closing the window cancels too) and Zavřít.
 struct DefinitionUpdateWindowView: View {
     let host: AppHost
 
@@ -45,6 +45,12 @@ private struct DefinitionUpdateForm: View {
                 }
             }
             log
+            if case .cancelled = session.phase {
+                Text(verbatim: language.tr("Aktualizace byla zrušena, nic se neuložilo."))
+                    .windowFont(12, weight: .medium)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("definitionUpdate.summary")
+            }
             if let report = session.report {
                 Text(verbatim: report.summary(language.translator))
                     .windowFont(12, weight: .medium)
@@ -52,11 +58,18 @@ private struct DefinitionUpdateForm: View {
                     .accessibilityIdentifier("definitionUpdate.summary")
             }
             DialogButtonRow {
+                if session.isRunning {
+                    Button(language.tr("Zrušit")) {
+                        session.requestCancel()
+                    }
+                    .disabled(session.isCancelling)
+                    .accessibilityIdentifier("definitionUpdate.cancel")
+                }
+                // Closing the window while it runs cancels the update.
                 Button(language.tr("Zavřít")) {
                     app.dialogs.setOpen(.definitionUpdate, false)
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(session.isRunning)
                 .accessibilityIdentifier("definitionUpdate.close")
             }
         }
@@ -64,10 +77,12 @@ private struct DefinitionUpdateForm: View {
 
     private var headline: String {
         switch session.phase {
-        case .running: return language.tr("Aktualizace definic probíhá…")
+        case .running: return session.isCancelling ? language.tr("Rušení aktualizace…")
+                                                   : language.tr("Aktualizace definic probíhá…")
         case .finished: return session.hasProblems ? language.tr("Aktualizace skončila s chybami")
                                                    : language.tr("Aktualizace dokončena")
         case .failed: return language.tr("Aktualizace definic selhala")
+        case .cancelled: return language.tr("Aktualizace definic zrušena")
         }
     }
 

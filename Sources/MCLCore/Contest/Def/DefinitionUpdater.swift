@@ -46,10 +46,16 @@ public struct URLSessionDataFetcher: DataFetcher {
 /// `message` is the text the UI shows after „Aktualizace definic selhala: ".
 public struct DefinitionUpdaterError: Error, Equatable, Sendable, CustomStringConvertible {
     public let message: String
+    /// The update was stopped by the user (the task was cancelled), nothing was stored.
+    public let isCancellation: Bool
 
-    public init(message: String) {
+    public init(message: String, isCancellation: Bool = false) {
         self.message = message
+        self.isCancellation = isCancellation
     }
+
+    /// The error of an update stopped by the user.
+    public static let cancelled = DefinitionUpdaterError(message: "Aktualizace definic zrušena", isCancellation: true)
 
     public var description: String { message }
 }
@@ -210,12 +216,13 @@ public struct DefinitionUpdater: Sendable {
         do throws(DefinitionUpdaterError) {
             indexData = try await get(JavaURIReference.resolve(root: root, Self.indexName))
         } catch {
-            if Task.isCancelled { throw error }
+            if error.isCancellation || Task.isCancelled { throw DefinitionUpdaterError.cancelled }
             progress?(.indexFallback(reason: error.message))
             name = Self.legacyIndexName
             progress?(.fetchingIndex(name))
             indexData = try await get(JavaURIReference.resolve(root: root, Self.legacyIndexName))
         }
+        if Task.isCancelled { throw DefinitionUpdaterError.cancelled }
         let paths = Self.indexLines(String(decoding: indexData, as: UTF8.self))
         progress?(.indexLoaded(name: name, count: paths.count))
         return Index(root: root, name: name, paths: paths)
@@ -236,6 +243,7 @@ public struct DefinitionUpdater: Sendable {
         var out: [FileResult] = []
         let total = index.paths.count
         for (offset, path) in index.paths.enumerated() {
+            if Task.isCancelled { throw DefinitionUpdaterError.cancelled }
             guard Self.isSafe(path) else {
                 out.append(FileResult(path: path, status: .failed, detail: "neplatná cesta"))
                 progress?(.downloadFailed(path: path, message: "neplatná cesta"))
@@ -250,6 +258,7 @@ public struct DefinitionUpdater: Sendable {
                     remoteOrder.append(path)
                 }
             } catch {
+                if error.isCancellation || Task.isCancelled { throw DefinitionUpdaterError.cancelled }
                 out.append(FileResult(path: path, status: .failed, detail: error.message))
                 progress?(.downloadFailed(path: path, message: error.message))
             }
@@ -257,6 +266,72 @@ public struct DefinitionUpdater: Sendable {
         return Downloaded(order: remoteOrder, bodies: remote, failed: out,
                           listed: Set(index.paths.map { Array($0.utf16) }),
                           complete: index.name == Self.indexName)
+    }
+
+    /// Phase 3 for ONE contest (the button in the contest calendar): downloads only `contests/<id>.yaml` and the
+    /// files it needs — the multiplier sets it names (`multipliers/<set>.yaml`), the values file of each of them
+    /// and its `callHistory` member list (both under `multipliers/`) — as far as the index lists them. Nothing
+    /// else is downloaded, and since the other files are not examined the update never removes a file that left
+    /// the index. Fails as a whole when the index does not list the contest.
+    public func download(_ index: Index, contest id: String,
+                         progress: ProgressHandler? = nil) async throws(DefinitionUpdaterError) -> Downloaded {
+        let main = "contests/" + id + ".yaml"
+        let listedPaths = Set(index.paths.map { Array($0.utf16) })
+        func isListed(_ path: String) -> Bool { listedPaths.contains(Array(path.utf16)) }
+        guard Self.isSafe(id), !id.contains("/"), isListed(main) else {
+            throw DefinitionUpdaterError(message: "Definice závodu není v indexu: " + id)
+        }
+        var queue: [String] = [main]
+        var seen: Set<[UInt16]> = [Array(main.utf16)]
+        func enqueue(_ path: String) {
+            if Self.isSafe(path), isListed(path), seen.insert(Array(path.utf16)).inserted { queue.append(path) }
+        }
+        var order: [String] = []
+        var bodies: [[UInt16]: Data] = [:]
+        var failed: [FileResult] = []
+        var position = 0
+        while position < queue.count {
+            if Task.isCancelled { throw DefinitionUpdaterError.cancelled }
+            let path = queue[position]
+            position += 1
+            let reference = try JavaURIReference.resolve(root: index.root, path)
+            progress?(.downloading(path: path, number: position, total: queue.count))
+            do throws(DefinitionUpdaterError) {
+                let body = try await get(reference)
+                bodies[Array(path.utf16)] = body
+                order.append(path)
+                for next in Self.references(of: path, body: body) { enqueue(next) }
+            } catch {
+                if error.isCancellation || Task.isCancelled { throw DefinitionUpdaterError.cancelled }
+                failed.append(FileResult(path: path, status: .failed, detail: error.message))
+                progress?(.downloadFailed(path: path, message: error.message))
+            }
+        }
+        return Downloaded(order: order, bodies: bodies, failed: failed, listed: listedPaths, complete: false)
+    }
+
+    /// The files a downloaded definition or multiplier set points at (paths relative to the contest-data root):
+    /// the sets and the member list of a contest, the values file of a set. A body that does not parse points
+    /// nowhere (`apply` reports it).
+    static func references(of path: String, body: Data) -> [String] {
+        if stem(path, prefix: "contests/") != nil {
+            guard let definition = try? ContestDefinitionLoader.load(body) else { return [] }
+            var out: [String] = []
+            for case let multiplier? in definition.multipliers ?? [] {
+                if let set = multiplier.set, !set.isEmpty { out.append("multipliers/" + set + ".yaml") }
+            }
+            if let history = definition.callHistory, !KotlinStrings.isBlank(history) {
+                out.append("multipliers/" + KotlinStrings.trim(history))
+            }
+            return out
+        }
+        if stem(path, prefix: "multipliers/") != nil {
+            guard let set = try? YamlDecoder.decode(MultiplierSetDefinition.self,
+                                                    from: String(decoding: body, as: UTF8.self)),
+                  let file = set.valuesFile, !file.isEmpty else { return [] }
+            return ["multipliers/" + file]
+        }
+        return []
     }
 
     /// Phase 4 (local, blocking): the definitions checked against the known multiplier sets, the hashes compared,
@@ -357,9 +432,9 @@ public struct DefinitionUpdater: Sendable {
         do {
             response = try await fetcher.fetch(reference.request)
         } catch is CancellationError {
-            throw DefinitionUpdaterError(message: "Stahování přerušeno")
+            throw DefinitionUpdaterError(message: "Stahování přerušeno", isCancellation: true)
         } catch let error as URLError where error.code == .cancelled {
-            throw DefinitionUpdaterError(message: "Stahování přerušeno")
+            throw DefinitionUpdaterError(message: "Stahování přerušeno", isCancellation: true)
         } catch {
             throw DefinitionUpdaterError(message: error.localizedDescription)
         }

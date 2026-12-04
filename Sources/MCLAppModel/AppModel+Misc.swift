@@ -60,6 +60,9 @@ extension AppModel {
         calendar.onUpdateDefinitions = { [weak dataTools = model.dataTools] in
             dataTools?.updateDefinitions()
         }
+        calendar.onUpdateDefinition = { [weak dataTools = model.dataTools] id in
+            dataTools?.updateDefinitions(contest: id)
+        }
         calendar.openUrl = { [weak callbook = model.callbook] url in
             callbook?.openUrl(url)
         }

@@ -521,6 +521,9 @@ public final class AppModel {
         dataTools.onDefinitionUpdateWindow = { [weak dialogs] open in
             dialogs?.setOpen(.definitionUpdate, open)
         }
+        dialogs.onDefinitionUpdateClosed = { [weak dataTools] in
+            dataTools?.cancelDefinitionUpdate()
+        }
         let definitionEditor = DefinitionEditorModel(
             config: config, contest: contest, language: language, dataDir: dataDir,
             clock: environment.definitionCheckClock ?? MainQueueRescoreClock())

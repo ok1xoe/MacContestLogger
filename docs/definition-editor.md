@@ -202,9 +202,13 @@ While it runs, a window **"Aktualizace definic závodů"** (Update of contest de
 the update is doing: the index being downloaded, every file as it is downloaded and checked, and the outcome of
 each one (new, updated, unchanged, local changes kept, error), with a progress bar. When the update ends the window
 shows the counts (new, updated, unchanged, kept, errors, and, when there were any, removed and outdated files
-with local edits kept) and **Zavřít** (Close) turns on; a failure, such as no
-network or a missing index, is written to the log as well. The window has the usual font stepper. The same window
-opens from the **Aktualizovat definice z internetu** buttons of the contest calendar.
+with local edits kept); a failure, such as no network or a missing index, is written to the log as well.
+While the update runs, **Zrušit** (Cancel) stops it: the downloading ends at the next file, nothing is stored (the
+files and the manifest of downloaded hashes stay as they were) and the window says that the update was cancelled.
+**Zavřít** (Close) is always available; closing the window while the update runs cancels it. The window has the
+usual font stepper. The same window opens from the **Aktualizovat definice z internetu** buttons of the contest
+calendar; the one in a contest's detail downloads only that contest's definition and the files it needs (its
+multiplier sets, their value lists and its member list).
 
 To return a modified file to the published version, simply delete it and run the
 update again.

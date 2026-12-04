@@ -396,7 +396,7 @@ private struct CalendarDetail: View {
             .accessibilityIdentifier("calendar.create")
             if model.offersDefinitionUpdate(event) {
                 Button {
-                    model.updateDefinitions()
+                    model.updateDefinition(for: event)
                 } label: {
                     Text(verbatim: language.tr("Aktualizovat definice z internetu")).windowFont(12)
                 }
