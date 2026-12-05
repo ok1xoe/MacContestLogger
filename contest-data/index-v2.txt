@@ -476,6 +476,7 @@ contests/sp-dx.yaml
 contests/sp-otc.yaml
 contests/sp-qrp-memorial-sp9dt.yaml
 contests/spring-polar-sprint.yaml
+contests/srr-cup.yaml
 contests/ssa-jultest.yaml
 contests/ssa-mt-cw.yaml
 contests/ssa-mt-ssb.yaml
