@@ -282,7 +282,7 @@ import Testing
         "contests/es-ull-kv.yaml", "contests/eu-vushf-grid.yaml", "contests/eu-vushf.yaml",
         "contests/farroupilha-vhf.yaml", "contests/foc-marathon.yaml", "contests/hamcation-qso-party.yaml",
         "contests/iac-vhf.yaml", "contests/illinois-qso-party.yaml", "contests/iowa-qso-party.yaml",
-        "contests/iparc-contest.yaml", "contests/jota-joti.yaml", "contests/kansas-qso-party.yaml",
+        "contests/ham-spirit.yaml", "contests/iparc-contest.yaml", "contests/jota-joti.yaml", "contests/kansas-qso-party.yaml",
         "contests/kt-kup-srbije.yaml", "contests/missouri-qso-party.yaml", "contests/naranja-cw.yaml",
         "contests/nebraska-qso-party.yaml", "contests/nevada-qso-party.yaml", "contests/new-hampshire-qso-party.yaml",
         "contests/north-carolina-qso-party.yaml", "contests/novi-beograd.yaml", "contests/nrrl-manedstest.yaml",
