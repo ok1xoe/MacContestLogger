@@ -424,7 +424,7 @@ public enum ScoreCheck {
                 throw Failure(javaClass: "NullPointerException",
                               message: "null prvek scoring.qsoPoints.rules")
             }
-            if rule.value?.perKm != nil {
+            if let perKm = rule.value?.perKm, perKm.ownLocator == nil {
                 return true
             }
         }
