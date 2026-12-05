@@ -319,7 +319,7 @@ import Testing
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
         "contests/ua1dz.yaml",
         // points from a table: `pointsTable` (MCL-265)
-        "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
+        "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml", "contests/volta.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
         "contests/es-kasivoti.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
