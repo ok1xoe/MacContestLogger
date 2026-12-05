@@ -25,8 +25,8 @@ exchange:
 # A QSO in a break or on a band of the other part does not count.
 workable:
   anyOf:
-    - { bandIn: [160m, 80m, 40m], inPeriods: ["SAT 1800-SAT 2359"] }
-    - { bandIn: [40m, 20m, 15m, 10m], inPeriods: ["SUN 0800-SUN 1359"] }
+    - { bandIn: [160m, 80m, 40m], inPeriods: ["SAT 1800-SAT 2059", "SAT 2100-SAT 2359"] }
+    - { bandIn: [40m, 20m, 15m, 10m], inPeriods: ["SUN 0800-SUN 1059", "SUN 1100-SUN 1359"] }
 
 scoring:
   qsoPoints: { mode: FIRST_MATCH, default: 2 }
