@@ -1,4 +1,5 @@
 schemaVersion: 1
+requires: { engine: 2 }
 id: mdqp
 metadata:
   name: "Maryland-DC QSO Party (MDQP)"

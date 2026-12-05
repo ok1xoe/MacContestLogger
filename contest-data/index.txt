@@ -169,7 +169,6 @@ contests/lz-milara.yaml
 contests/lz-vhf-field-day.yaml
 contests/maratona-qrs10.yaml
 contests/marconi-memorial.yaml
-contests/mdqp.yaml
 contests/mechanical-key-party.yaml
 contests/mi-qrp-sprint.yaml
 contests/michigan-qso-party.yaml
