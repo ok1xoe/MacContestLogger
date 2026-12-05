@@ -317,7 +317,7 @@ import Testing
         "contests/kalakukko.yaml", "contests/nrrl-telefonitest.yaml", "contests/nrrl-vintertest.yaml",
         "contests/russian-cup-cw.yaml", "contests/russian-cup-ssb.yaml", "contests/viitosten-syysottelu.yaml",
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
-        "contests/ua1dz.yaml",
+        "contests/ua1dz.yaml", "contests/ua1dz-splo.yaml",
         // points from a table: `pointsTable` (MCL-265)
         "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
