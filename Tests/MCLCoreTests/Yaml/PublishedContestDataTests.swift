@@ -322,6 +322,8 @@ import Testing
         "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
         "contests/es-kasivoti.yaml",
+        // periods with a break between them by the clock and licence years per period (MCL-275)
+        "contests/rttyops-ww.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
         "contests/nrrl-fylkestest.yaml",
     ]
