@@ -549,6 +549,7 @@ contests/vidovdan.yaml
 contests/viitosten-syysottelu.yaml
 contests/virginia-qso-party.yaml
 contests/vk-shires.yaml
+contests/volta.yaml
 contests/vrk-main.yaml
 contests/vrk-martinsky.yaml
 contests/vrk-straight-key.yaml

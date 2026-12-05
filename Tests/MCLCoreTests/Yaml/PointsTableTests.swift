@@ -217,7 +217,7 @@ import Testing
         }
     }
 
-    @Test(arguments: ["aschamp", "ruch", "ruch-cw"]) func theDefinitionsAreInTheLevelTwoIndexOnly(id: String) throws {
+    @Test(arguments: ["aschamp", "ruch", "ruch-cw", "volta"]) func theDefinitionsAreInTheLevelTwoIndexOnly(id: String) throws {
         let root = PublishedContestDataTests.root
         let v2 = try String(contentsOf: root.appendingPathComponent("index-v2.txt"), encoding: .utf8)
         let v1 = try String(contentsOf: root.appendingPathComponent("index.txt"), encoding: .utf8)
