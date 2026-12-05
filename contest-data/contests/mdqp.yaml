@@ -1,0 +1,59 @@
+schemaVersion: 1
+id: mdqp
+metadata:
+  name: "Maryland-DC QSO Party (MDQP)"
+  organizer: "Anne Arundel Radio Club (W3VPR)"
+  description: "Second Saturday of August, 1400 UTC to 0400 UTC Sunday (14 hours). CW and phone on 160-10 m, no WARC bands, no 60 m, no VHF/UHF. Exchange: location only, sent and logged as MDC county or city code (25 jurisdictions, Baltimore City BAL, Washington DC WDC), state, province, or country for other stations (set ROVERQTH to your own; a rover changes it with every jurisdiction). Stations outside Maryland and DC work Maryland and DC stations only; Maryland and DC stations work everybody. QSO points: CW 3, phone 1. Each QSO point is multiplied by the power category (QRP x3, LOW x2, HIGH x1) and by the station category in the contest setup (ROVER x4, PORTABLE x3, MOBILE x2, FIXED and CLUB x1), then by the multipliers, counted once overall: every MDC jurisdiction for all entrants; for Maryland and DC stations also each state (Alaska and Hawaii count as states, Maryland does not), each Canadian province and each DXCC country other than the US, Canada, Hawaii and Alaska. Bonus added after the multiplication: 50 for a QSO with W3VPR, 250 for 13 and 500 for all 25 MDC jurisdictions. A station may be worked once per band and mode group (CW, phone); a station in another MDC jurisdiction (a rover) counts again. Not scored automatically: cross-mode QSOs are not checked, the Cabrillo contest name is the one DXLog uses (the rules do not name one), the 2026 date is the second Saturday of August and the rules text was last revised 6 August 2024."
+  officialUrl: "https://www.w3vpr.org/sites/default/files/MDCQSOPartyRules_Revised_8-06-24_ras_v5.pdf"
+period: { durationHours: 14, startWeekday: SAT, startTime: "1400" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, AM, FM]
+
+inState:
+  sections: [MDC]
+
+exchange:
+  sent:
+    - { id: qth, type: TEXT, source: ROVER_QTH }      # my MDC county / city, state, province or country
+  received:
+    - { id: qth, type: TEXT, required: true }
+
+# Maryland and DC stations work everybody, the others work Maryland and DC stations only
+workable:
+  anyOf:
+    - { inState: true }
+    - { fieldMatches: { field: qth, regex: "^(ALY|ANA|BAL|BCT|CLV|CLN|CRL|CEC|CHS|DRC|FRD|GAR|HFD|HWD|KEN|MON|PGE|QAN|STM|SMR|TAL|WAS|WIC|WRC|WDC)$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      - { when: { mode: CW }, value: { fixed: 3 } }
+    # power and station category multipliers of the rules (applied to the contact points, before the bonus)
+    factors:
+      - { when: { ownCategoryMatches: { field: POWER, regex: "QRP" } }, factor: 3 }
+      - { when: { ownCategoryMatches: { field: POWER, regex: "LOW" } }, factor: 2 }
+      - { when: { ownCategoryMatches: { field: STATION, regex: "ROVER" } }, factor: 4 }
+      - { when: { ownCategoryMatches: { field: STATION, regex: "PORTABLE" } }, factor: 3 }
+      - { when: { ownCategoryMatches: { field: STATION, regex: "MOBILE" } }, factor: 2 }
+  bonuses:
+    # one-time bonus for a QSO with the club station
+    - { id: w3vpr, when: { callMatches: "^W3VPR$" }, value: { fixed: 50 }, scope: ONCE }
+  # 250 points for 13 and 500 for all 25 MDC jurisdictions, added after the multiplication
+  total: "qsoPoints * multTotal + bonusPoints + 250 * (mult.counties >= 13) + 250 * (mult.counties >= 25)"
+
+multipliers:
+  - { id: counties,  set: mdqp_counties, from: qth, scope: ONCE }
+  # Maryland and DC stations only: states (Alaska and Hawaii included) and provinces
+  - { id: states,    set: na_areas, from: qth, scope: ONCE,
+      when: { allOf: [ { inState: true }, { dxccIn: [US, CA] }, { not: { fieldMatches: { field: qth, regex: "^(MD|DC)$" } } } ] } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE,
+      when: { allOf: [ { inState: true }, { not: { dxccIn: [US, CA] } } ] } }
+
+dupe: { scope: PER_BAND_MODE, byModeGroup: true, byField: qth }
+
+cabrillo: { contestName: "MD-QSO-PARTY", sentOrder: [qth], receivedOrder: [qth] }
+ui:
+  entryOrder: [call, qth]
+  logColumns: [time, call, band, mode, qth, points, mult]

@@ -271,6 +271,7 @@ contests/marconi-club-slow-cw-qso-party.yaml
 contests/marconi-memorial-vhf.yaml
 contests/marconi-memorial.yaml
 contests/masonic-lodges-on-the-air.yaml
+contests/mdqp.yaml
 contests/mechanical-key-party.yaml
 contests/mi-qrp-sprint.yaml
 contests/michigan-qso-party.yaml
@@ -766,6 +767,8 @@ multipliers/maine_qso_party_areas.yml
 multipliers/maratona_qrs10_areas.csv
 multipliers/maratona_qrs10_areas.yaml
 multipliers/marconi_club_members.yaml
+multipliers/mdqp_counties.csv
+multipliers/mdqp_counties.yaml
 multipliers/minnesota_qso_party_areas.csv
 multipliers/minnesota_qso_party_areas.yaml
 multipliers/miqp_counties.csv
