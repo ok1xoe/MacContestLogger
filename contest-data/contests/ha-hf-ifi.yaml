@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: ha-hf-ifi
+metadata:
+  name: "Hungarian Youth Contest HF (IFI)"
+  organizer: "Mecsek Radio Club (announced by MRASZ)"
+  description: "Youth contest of the Hungarian Radio Amateur Society (MRASZ), HF part: one hour on 3510-3750 kHz, CW and phone, held on the dates of the yearly announcement (23 October; in 2025 also 27 December). Exchange: RS(T) and the operator's age on 1 January (a station turning 17 on 5 February sends 16), two digits as in 599 09. The hour has six 10-minute periods; a station may be logged once per period and per mode (12 QSOs at most). QSO points by the age of the worked operator: under 10 five, 10-13 four, 14-18 three, 19-25 two, 26-69 one, 70-75 two, 76-80 three, 81-84 four, 85 and over five. Multipliers: the different ages worked, counted separately in each mode. Score = QSO points x multipliers. Not modelled: the categories (individual, youth, youth with supervision, old timer). Unverified: the announcements define the multipliers only as 'different ages per mode', and name no Cabrillo contest, so HA-HF-IFI (the DXLog.NET contest id) is a guess. The periods follow the clock minutes (00-09, 10-19, ...) whatever hour the contest starts."
+  officialUrl: "https://mrasz.hu/12-hirek/verseny-hirek"
+period: { durationHours: 1, sessions: { start: "0000", minutes: 10 } }
+bands: [80m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: age, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: age, type: TEXT, required: true, validation: { regex: "^[0-9]{2}$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: age, regex: "^0[0-9]$" } }, value: { fixed: 5 } }
+      - { when: { fieldMatches: { field: age, regex: "^1[0-3]$" } }, value: { fixed: 4 } }
+      - { when: { fieldMatches: { field: age, regex: "^1[4-8]$" } }, value: { fixed: 3 } }
+      - { when: { fieldMatches: { field: age, regex: "^(19|2[0-5])$" } }, value: { fixed: 2 } }
+      - { when: { fieldMatches: { field: age, regex: "^(2[6-9]|[3-5][0-9]|6[0-9])$" } }, value: { fixed: 1 } }
+      - { when: { fieldMatches: { field: age, regex: "^7[0-5]$" } }, value: { fixed: 2 } }
+      - { when: { fieldMatches: { field: age, regex: "^(7[6-9]|80)$" } }, value: { fixed: 3 } }
+      - { when: { fieldMatches: { field: age, regex: "^8[1-4]$" } }, value: { fixed: 4 } }
+      - { when: { fieldMatches: { field: age, regex: "^(8[5-9]|9[0-9])$" } }, value: { fixed: 5 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # The different ages worked, once in each mode
+  - { id: ages, set: operator_ages, from: age, scope: PER_MODE }
+
+# The sessions of 10 minutes are the periods: a station is worked once per period and mode
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "HA-HF-IFI", sentOrder: [rst, age], receivedOrder: [rst, age] }
+ui:
+  entryOrder: [call, age]
+  logColumns: [time, call, band, mode, rst, age, points, mult]
