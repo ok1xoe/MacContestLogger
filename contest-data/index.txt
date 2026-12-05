@@ -407,6 +407,8 @@ multipliers/grid_fields.yaml
 multipliers/grid_squares.yaml
 multipliers/ha_counties.csv
 multipliers/ha_counties.yaml
+multipliers/ha_vhf_ifi_ages.csv
+multipliers/ha_vhf_ifi_ages.yaml
 multipliers/hawaii_qso_party_areas.csv
 multipliers/hawaii_qso_party_areas.yaml
 multipliers/hawaii_qso_party_hawaii_stations_areas.csv

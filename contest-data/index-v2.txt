@@ -183,6 +183,7 @@ contests/ft-challenge.yaml
 contests/gacw-wwsa.yaml
 contests/georgia-qso-party.yaml
 contests/ha-dx.yaml
+contests/ha-vhf-ifi.yaml
 contests/ha-yl-om.yaml
 contests/ha3ns-sprint.yaml
 contests/hamcation-qso-party.yaml
@@ -703,6 +704,8 @@ multipliers/grid_fields.yaml
 multipliers/grid_squares.yaml
 multipliers/ha_counties.csv
 multipliers/ha_counties.yaml
+multipliers/ha_vhf_ifi_ages.csv
+multipliers/ha_vhf_ifi_ages.yaml
 multipliers/hawaii_qso_party_areas.csv
 multipliers/hawaii_qso_party_areas.yaml
 multipliers/hawaii_qso_party_hawaii_stations_areas.csv

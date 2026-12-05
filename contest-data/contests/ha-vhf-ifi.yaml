@@ -1,0 +1,51 @@
+schemaVersion: 1
+requires: { engine: 2 }   # perKm formula, normalize
+id: ha-vhf-ifi
+metadata:
+  name: "October 23 Youth Contest - VHF (HA VHF IFI)"
+  organizer: "Mecsek Radio klub, announced by the Hungarian Amateur Radio Society (MRASZ)"
+  description: "Hungarian youth contest on 144 MHz for 23 October, 09:00 to 09:59 UTC, CW (144.035-144.150 MHz) and phone (144.150-144.390 MHz), six periods of 10 minutes (00-09, 10-19, ... 50-59). A station may be worked once per period and mode (up to 12 QSOs). Exchange: RS(T), your age on 1 January of the year (a station that turns 17 later in the year sends 16) and the 6-character QTH locator. QSO points: the points of the worked station's age plus the distance in km (age under 10: 500, 10-13: 400, 14-18: 300, 19-25: 200, 26-69: 100, 70-75: 200, 76-80: 300, 81-84: 400, 85 and over: 500). Multiplier: every different age once per mode. Score = QSO points x multipliers. The age is entered with two digits (5 as 05). The rules give no rounding for the distance; it is rounded down here. The categories (individual, youth single operator, youth with supervision up to 25 years, old timer over 70) and the frequency segments are not checked; the organizer takes logs in EDI format only."
+  officialUrl: "https://mrasz.hu/magyar-radioamator-szovetseg/hirek-tartalomjegyzeke/12-verseny-hirek/734-oktober-23-i-ifjusagi-verseny-2026"
+period: { durationHours: 1, sessions: { start: "0900", minutes: 10 } }
+bands: [2m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION, normalize: "pad(value, 2)" }
+    - { id: grid, type: LOCATOR, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^[0-9]{1,3}$" }, normalize: "pad(value, 2)" }
+    - { id: grid, type: LOCATOR, required: true }
+
+# A QSO outside 09:00-09:59 UTC is logged but scores nothing
+workable: { timeBetween: "0900-0959" }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { fieldMatches: { field: exch, regex: "^0[0-9]$" } }, value: { perKm: { field: grid, factor: 1, formula: "500+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^1[0-3]$" } }, value: { perKm: { field: grid, factor: 1, formula: "400+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^1[4-8]$" } }, value: { perKm: { field: grid, factor: 1, formula: "300+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^(19|2[0-5])$" } }, value: { perKm: { field: grid, factor: 1, formula: "200+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^(2[6-9]|[3-5][0-9]|6[0-9])$" } }, value: { perKm: { field: grid, factor: 1, formula: "100+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^7[0-5]$" } }, value: { perKm: { field: grid, factor: 1, formula: "200+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^(7[6-9]|80)$" } }, value: { perKm: { field: grid, factor: 1, formula: "300+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^8[1-4]$" } }, value: { perKm: { field: grid, factor: 1, formula: "400+floor(km)" } } }
+      - { when: { fieldMatches: { field: exch, regex: "^(8[5-9]|9[0-9]|[0-9]{3})$" } }, value: { perKm: { field: grid, factor: 1, formula: "500+floor(km)" } } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Every different age, once per mode
+  - { id: ages, set: ha_vhf_ifi_ages, from: exch, scope: PER_MODE }
+
+dupe: { scope: PER_MODE }
+
+cabrillo: { contestName: "HA-VHF-IFI", sentOrder: [rst, exch, grid], receivedOrder: [rst, exch, grid] }
+ui:
+  entryOrder: [call, exch, grid]
+  logColumns: [time, call, band, mode, rst, exch, grid, points, mult]
