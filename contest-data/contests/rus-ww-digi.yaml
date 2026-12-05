@@ -1,0 +1,56 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: rus-ww-digi
+metadata:
+  name: "Russian WW Digital Contest"
+  organizer: "Russian Digital Radio Club (RDRC)"
+  description: "Annual RTTY45 and BPSK63 contest on the first weekend of October, 12:00 UTC Saturday to 11:59 UTC Sunday, on 160-10 m, everybody works everybody. Russian stations (also foreign operators in Russia, Franz Josef Land and the Antarctic RI1ANA-RI1ANZ) send RS(T) and the two-letter oblast code, all others RS(T) and a QSO number starting at 001 on each band. QSO points: 1 within the own country (all Russian entities count as one country), 3 with another country, 5 with another continent and 5 with a QRP station (a call ending /QRP), all doubled on 160, 80 and 40 m. Multipliers: each DXCC country and each Russian oblast once per band and mode. Score = QSO points x multipliers. Not checked: a repeat QSO on another band or mode needs at least 3 minutes between the contacts, at most 10 band changes per clock hour, the 30% penalty of a yellow card, and a QSO that was not logged by the other side but whose call appears in three other logs. Simplified: every station in the Antarctic (entity CE9) is treated as a Russian one and asked for an oblast, and the Cabrillo sent exchange is written for a non-Russian entrant (RS(T) and the serial number)."
+  officialUrl: "http://www.rdrclub.ru/russian-ww-digital-contest/51-rus-ww-digi-rules"
+period: { durationHours: 24, startWeekday: SAT, startTime: "1200" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [RTTY, PSK]
+
+stationClasses:
+  # European Russia, Asiatic Russia, Kaliningrad, Franz Josef Land and Antarctica (the Russian RI1ANA-RI1ANZ stations)
+  - { id: ru, when: { dxccIn: [CE9, R1FJ, UA, UA2, UA9] } }
+  - { id: dx, when: { not: { dxccIn: [CE9, R1FJ, UA, UA2, UA9] } } }
+
+numbering: { perBand: true }
+
+exchange:
+  sent:
+    - { id: rst,      type: RST,    source: AUTO_RST }
+    - { id: nr,       type: SERIAL, source: AUTO_SERIAL }
+    - { id: myoblast, type: TEXT,   source: FROM_STATION }   # Russian stations only: own oblast (not written to Cabrillo)
+  received:
+    - { id: rst,    type: RST,    required: true }
+    - { id: oblast, type: TEXT,   required: true, appliesWhen: { workedClass: ru },
+        validation: { regex: "^[A-Z]{2}$" } }
+    - { id: nr,     type: SERIAL, required: true, appliesWhen: { workedClass: dx } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # a QRP station (/QRP in the call)
+      - { when: { callMatches: ".*/QRP" }, value: { fixed: 5 } }
+      # Russia is one country: a Russian station working any Russian entity
+      - { when: { allOf: [{ ownDxccIn: [CE9, R1FJ, UA, UA2, UA9] }, { workedClass: ru }] }, value: { fixed: 1 } }
+      - { when: { ownDxcc: true },        value: { fixed: 1 } }
+      - { when: { sameContinent: true },  value: { fixed: 3 } }
+      - { when: { otherContinent: true }, value: { fixed: 5 } }
+    factors:
+      - { when: { bandIn: [160m, 80m, 40m] }, factor: 2 }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  - { id: oblasts,   set: rda_oblasts,   from: oblast,   scope: PER_BAND_MODE, appliesWhen: { workedClass: ru } }
+  - { id: countries, set: dxcc_entities, from: callsign, scope: PER_BAND_MODE, when: { workedMaritimeMobile: false } }
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: RUS-WW-DIGI, sentOrder: [rst, nr], receivedOrder: [rst, oblast, nr] }
+ui:
+  entryOrder: [call, oblast, nr]
+  logColumns: [time, call, band, mode, rst, oblast, nr, points, mult]

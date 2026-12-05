@@ -290,7 +290,7 @@ import Testing
         "contests/orari-dx-dx-stations.yaml", "contests/orari-dx-yb-stations.yaml", "contests/pota-activation.yaml",
         "contests/rh-ob-cw.yaml", "contests/rsgb-ssb-field-day.yaml", "contests/rsgb-ukac-vushf.yaml",
         "contests/rsgb-vhf-christmas-cumulatives.yaml", "contests/rsgb-vhf-m1.yaml", "contests/rsgb-vhf-m4.yaml",
-        "contests/russian-radio-team-championship.yaml", "contests/russian-ww-multimode.yaml",
+        "contests/rus-ww-digi.yaml", "contests/russian-radio-team-championship.yaml", "contests/russian-ww-multimode.yaml",
         "contests/russian-ww-psk.yaml", "contests/sartg-ww-rtty.yaml", "contests/sp-otc.yaml",
         "contests/swiss-activity-contest.yaml", "contests/triathlon-dx.yaml", "contests/uk-bota-activation.yaml",
         "contests/veteran-cw-yu.yaml", "contests/vidovdan.yaml", "contests/washington-state-qso-party.yaml",
