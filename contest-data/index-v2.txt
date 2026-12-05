@@ -185,6 +185,7 @@ contests/georgia-qso-party.yaml
 contests/ha-dx.yaml
 contests/ha-yl-om.yaml
 contests/ha3ns-sprint.yaml
+contests/ham-spirit.yaml
 contests/hamcation-qso-party.yaml
 contests/hamvention-qso-party.yaml
 contests/hawaii-qso-party-hawaii-stations.yaml

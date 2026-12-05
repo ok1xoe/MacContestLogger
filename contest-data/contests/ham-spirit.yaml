@@ -1,0 +1,47 @@
+schemaVersion: 1
+requires: { engine: 2 }
+id: ham-spirit
+metadata:
+  name: "HAM Spirit Contest"
+  organizer: "Center Siberia DX Club (HAM Spirit Contest Committee)"
+  description: "24-hour contest in November (2025: 07:00 UTC Saturday to 06:59 UTC Sunday, 15-16 November; the start day and hour change from year to year), CW and SSB on 160-10 m without the WARC bands, entered as mixed, CW or SSB. Exchange: RS(T) and, written together without a space, the ITU zone and the two-letter locator field (599 27JN). QSO points: 1; plus 1 for a station in another ITU zone of the same continent, plus 2 for another continent and zone, plus 3 for a /MM station; none for the same ITU zone. Multiplier: each ITU zone and locator field combination, counted once per band and once more per mode (CW, SSB). Score = QSO points x multipliers. Based on the rules of 2025 (the organizer's site could not be reached, the text was read from the published copy). Simplified: the extra points for a repeated QSO with the same station on another band or in the other mode (the n-th band and mode combination with a station is worth n points) and the factor 1.2 for the SSB points are not modelled, so every QSO scores its first-contact points; unconfirmed QSOs and stations in fewer than three logs are removed by the organizer. The Cabrillo contest name is not stated in the rules."
+  officialUrl: "https://hamspiritcontest.ru/rules-ham-spirit-contest/"
+period: { durationHours: 24, startWeekday: SAT, startTime: "0700" }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+    - { id: exch, type: TEXT, source: FROM_STATION }
+  received:
+    - { id: rst, type: RST, required: true }
+    # ITU zone (two digits) and locator field (A-R, two letters) written together
+    - { id: exch, type: TEXT, required: true, validation: { regex: "^(0[1-9]|[1-8][0-9]|90)[A-R]{2}$" } }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 1
+    rules:
+      # a /MM station: +3 wherever it is
+      - { when: { workedMaritimeMobile: true }, value: { fixed: 4 } }
+      # the same ITU zone as mine: no extra points
+      - { when: { expr: "left(exch, 2) == pad(ownItuZone, 2)" }, value: { fixed: 1 } }
+      # another zone of my continent: +1
+      - { when: { sameContinent: true }, value: { fixed: 2 } }
+      # another continent and zone: +2
+      - { when: { otherContinent: true }, value: { fixed: 3 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # the ITU zone and locator field of the exchange, once per band and mode
+  - { id: mult1, set: open_codes, from: exch, scope: PER_BAND_MODE }
+
+# a station may be worked again on another band or in the other mode
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "HAM-SPIRIT", sentOrder: [rst, exch], receivedOrder: [rst, exch] }
+ui:
+  entryOrder: [call, exch]
+  logColumns: [time, call, band, mode, rst, exch, points, mult]
