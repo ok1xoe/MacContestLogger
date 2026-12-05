@@ -462,6 +462,8 @@ multipliers/maine_qso_party_areas.yml
 multipliers/maratona_qrs10_areas.csv
 multipliers/maratona_qrs10_areas.yaml
 multipliers/marconi_club_members.yaml
+multipliers/mdqp_counties.csv
+multipliers/mdqp_counties.yaml
 multipliers/minnesota_qso_party_areas.csv
 multipliers/minnesota_qso_party_areas.yaml
 multipliers/miqp_counties.csv

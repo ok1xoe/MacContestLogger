@@ -324,6 +324,8 @@ import Testing
         "contests/es-kasivoti.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
         "contests/nrrl-fylkestest.yaml",
+        // station and power category factors (`ownCategoryMatches`) and dupes by mode group (MCL-282)
+        "contests/mdqp.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
