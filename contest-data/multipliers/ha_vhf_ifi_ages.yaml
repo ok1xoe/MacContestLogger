@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: ha_vhf_ifi_ages
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Ages (October 23 Youth Contest)", description: "The ages 00 to 99 as sent in the exchange of the October 23 Youth Contest; every different age is a multiplier." }
+valuesFile: ha_vhf_ifi_ages.csv
