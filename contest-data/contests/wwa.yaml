@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: wwa
+metadata:
+  name: "World Wide Award Event (WWA)"
+  organizer: "World Wide Award (hamaward.cloud)"
+  officialUrl: "https://hamaward.cloud/wwa/rules"
+  description: "World Wide Award, rules of 2027: an award event held each January (00:00 UTC on 1 January to 23:59 UTC on 31 January, 744 hours). Hunters work the special event stations (for example II1WWA) on 80, 40, 20, 15 and 10 m in CW, SSB and digital modes; the exchange is a signal report (RS in SSB and digital modes, RST in CW). Points per QSO on each band: CW 10, SSB 5, FT8, FT4 and FT2 2, RTTY and PSK 5; the score is the sum of the points (an award needs 100 points). Each special station may be worked once a day on each band and mode (a UTC day; a repeated QSO is a dupe and counts nothing); there are no multipliers and no log has to be submitted. Asking a special station to change mode or band is forbidden. Simplified: only the hunter points are scored, the activator ranking (by the number of QSOs), the categories (mixed, SSB, CW, DIGI, teams, youth) and the rule that a mixed ranking needs a QSO in every mode group are not modelled; the rules name no call format of the special stations, so any call scores; the Cabrillo contest name is a guess, as no log is submitted."
+period: { durationHours: 744, sessions: { start: "0000", minutes: 1440 } }
+bands: [80m, 40m, 20m, 15m, 10m]
+modes: [CW, SSB, RTTY, PSK, FT8, FT4, FT2]
+
+exchange:
+  sent:
+    - { id: rst, type: RST, source: AUTO_RST }
+  received:
+    - { id: rst, type: RST, required: true }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      - { when: { mode: CW }, value: { fixed: 10 } }
+      - { when: { mode: SSB }, value: { fixed: 5 } }
+      - { when: { mode: RTTY }, value: { fixed: 5 } }
+      - { when: { mode: PSK }, value: { fixed: 5 } }
+      - { when: { mode: FT8 }, value: { fixed: 2 } }
+      - { when: { mode: FT4 }, value: { fixed: 2 } }
+      - { when: { mode: FT2 }, value: { fixed: 2 } }
+  total: "qsoPoints"
+
+dupe: { scope: PER_BAND_MODE }
+
+cabrillo: { contestName: "WWA", sentOrder: [rst], receivedOrder: [rst] }
+ui:
+  entryOrder: [call]
+  logColumns: [time, call, band, mode, rst, points]
