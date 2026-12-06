@@ -63,6 +63,10 @@ public struct SpectrumSetup: Equatable, Sendable {
         case relayTargets
         /// The name the relayed spectrum goes under (N1MM „Name of this source").
         case relayName
+        /// The SpyServer's host (empty = none set).
+        case spyServerHost
+        /// The SpyServer's TCP port.
+        case spyServerPort
     }
 
     /// The stored values (non-default ones).
@@ -86,7 +90,8 @@ public struct SpectrumSetup: Equatable, Sendable {
         case .markerFilter: SpectrumMarkerFilter.all.rawValue
         case .source: SpectrumSourceKind.audio.rawValue
         case .spanKhz: "200"
-        case .externalName, .relayTargets: ""
+        case .externalName, .relayTargets, .spyServerHost: ""
+        case .spyServerPort: String(SpyServerProtocol.defaultPort)
         case .udpReceive, .relayEnabled: "false"
         case .udpBind: "0.0.0.0:" + String(SpectrumPacket.defaultPort)
         case .relayName: "MCL"
@@ -242,4 +247,6 @@ public struct SpectrumSourceKind: RawRepresentable, Hashable, Sendable {
     public static let external = SpectrumSourceKind(rawValue: "external")
     /// The built-in generated demo band (no hardware).
     public static let synthetic = SpectrumSourceKind(rawValue: "synthetic")
+    /// The FFT lines of a SpyServer (Airspy HF+ and other SDRs) over TCP.
+    public static let spyServer = SpectrumSourceKind(rawValue: "spyserver")
 }

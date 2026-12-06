@@ -105,6 +105,8 @@ public struct NetworkPorts: Sendable {
     public var clusterList: (any DataFetcher)?
     /// The download of the contest calendar (`ContestCalendarModel`); `nil` = nothing is downloaded.
     public var contestCalendar: (any CalendarTransport)?
+    /// The TCP connection to a SpyServer (the spectrum display's Airspy source). Inert = refused.
+    public var spyServerConnector: SpyServerConnector = NetworkPorts.inertSpyServer
 
     /// The network services default to inert, so a test that passes only the spot ports opens nothing else.
     public init(makeSession: @escaping @Sendable (ClusterHooks) -> any ClusterSessionPort, http: any HttpGetter,
@@ -138,6 +140,11 @@ public struct NetworkPorts: Sendable {
         makeSession: { hooks in InertClusterSession(log: hooks.log) },
         http: InertHttpGetter(), urlOpener: .inert, makeSyncTransport: inertTransport, udp: .inert,
         online: .inert, clock: inertClock, plugins: .inert, isInert: true)
+
+    /// The SpyServer connector of the inert ports: fails before any I/O.
+    @Sendable public static func inertSpyServer(_ host: String, _ port: Int) throws -> any SpyServerConnection {
+        throw SyncTransportError(disabledMessage)
+    }
 
     /// The launcher of the inert ports: starts nothing.
     @Sendable public static func inertLaunch(_ path: String, _ arguments: [String]) throws {
@@ -188,6 +195,7 @@ public struct NetworkPorts: Sendable {
         ports.discoverTailscale = TailscaleClusterBrowser.live
         ports.clusterList = BoundedDataFetcher()
         ports.contestCalendar = URLSessionCalendarTransport()
+        ports.spyServerConnector = SpyServerTcpConnection.connector
         ports.fetchManual = { url, format in await ManualDownloader().fetch(url, format: format) }
         return ports
     }()

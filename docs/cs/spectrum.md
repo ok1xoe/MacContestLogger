@@ -13,6 +13,7 @@ spektra** vybírá, odkud přicházejí:
 |---|---|
 | **Audio přijímače** | FFT 0–3 kHz ze zvukového vstupu přijímače (výchozí). |
 | **Externí přes UDP** | Široké spektrum, které posílá jiný program ve formátu spektra N1MM (CW Skimmer, SDR program, jiný logger). |
+| **Airspy HF+ přes SpyServer** | Řádky FFT ze serveru SpyServer (streamovací server Airspy pro Airspy HF+ a další zařízení Airspy a RTL-SDR) přes TCP. Viz [SpyServer](#spyserver). |
 | **Ukázkové pásmo (bez rádia)** | Pásmo generované softwarově: šum s nosnými na mřížce, část z nich klíčovaná. Nepotřebuje rádio, zvukovou kartu ani síť; hodí se k vyzkoušení zobrazení, voleb a ladění a k snímkům obrazovky. |
 
 Ať je zdroj jakýkoli, kreslí ho stejná linka: doznívající čára, šum a práh signálu, detekce a značky signálů, zoom,
@@ -25,10 +26,34 @@ Zdroj jiný než audio přijímače nese frekvence na pásmu, takže zobrazení 
 Problémy zdroje se ukážou v řádku nad panely: zdroj, který se nespustí nebo ztratí spojení, je tam červeně jmenován
 a okno zůstane otevřené.
 
-### Rozpětí ukázkového pásma
+### Rozpětí zdroje
 
-U zdroje, který umí změnit rozpětí (dnes ukázkové pásmo), nabízejí volby **Rozpětí zdroje** (50 kHz … 5 MHz). Pásmo
-je vycentrované na frekvenci příjmu rigu; bez frekvence z rigu leží na 14,100 MHz.
+U zdroje, který umí změnit rozpětí (ukázkové pásmo a SpyServer), nabízejí volby **Rozpětí zdroje** (50 kHz … 5 MHz).
+Pásmo je vycentrované na frekvenci příjmu rigu; bez frekvence z rigu leží na 14,100 MHz.
+
+## SpyServer
+
+Jako zdroj vyberte **Airspy HF+ přes SpyServer** a ve stejné části voleb zadejte **host** a **port** serveru (výchozí
+5555). Okno musí být otevřené: spojení se naváže, když je zdroj vybraný a okno otevřené, a zavře se se zavřením okna
+nebo s výběrem jiného zdroje. Změna hostu nebo portu přesune běžící spojení na novou adresu. Spojení se navazuje na
+vlastním vlákně, takže okno na něj nečeká; odmítnuté spojení, server, který je obsazený nebo nemá zařízení, server
+s jinou verzí protokolu i spojení, které ztichne, jsou jmenovány v řádku nad panely. S `MCL_INERT_NETWORK=1` se
+žádné spojení nenaváže.
+
+- **Odkud se FFT bere.** FFT počítá server; MCL si říká o jeho 8bitový proud FFT s 1024 zásobníky na řádek a bajty
+  převádí na dB. Režim serveru, který nese FFT, nese i malý proud IQ; MCL ho čte a zahazuje. Vlastní FFT z IQ MCL
+  nepočítá.
+- **Okno a rozpětí.** Okno FFT serveru je šířka pásma zařízení půlená libovolněkrát (u Airspy HF+ 660 kHz, 330 kHz,
+  165 kHz, …). Zdroj si říká o nejužší okno, které pokryje **Rozpětí zdroje** (širší rozpětí, než zařízení nabízí,
+  ukáže celou šířku pásma), a 1024 zásobníků položí na pásmo kolem frekvence příjmu rigu.
+- **Sledování rigu.** Okno se posune, když frekvence příjmu opustí prostřední polovinu okna, nejvýš osmkrát za
+  sekundu; změna rozpětí ho posune hned. První řádky po posunu mohou být ještě ze starého okna, proto zobrazení
+  při posunu maže historii.
+- **Řízení.** MCL nikdy nemění zesílení zařízení a nastavuje jen vlastní okno FFT. Když má řízení zařízení jiný
+  klient serveru, může se okno posouvat jen v tom, co zařízení přijímá; zdroj ho tam drží.
+- **Úrovně.** Bajty se lineárně mapují na 140 dB pod plným rozsahem zařízení; úrovně nejsou kalibrované, zobrazení
+  používá tvar a úroveň šumu.
+- **Rychlost řádků.** Určuje provozovatel serveru (výchozí 15 řádků za sekundu); zobrazení ji měří.
 
 ## Volby nezávislé na zdroji
 

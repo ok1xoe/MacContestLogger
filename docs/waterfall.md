@@ -87,11 +87,13 @@ logger relaying its spectrum. In the **options → Source and network**:
 The socket is bound and the relay sends only while the window is open. Datagrams are only received from and
 sent to the addresses you enter; nothing is transmitted on the air.
 
+An Airspy HF+ (or another Airspy or RTL-SDR device) served by a SpyServer is a source of its own, see
+[Spectrum display and spectrum sources](spectrum.md#spyserver).
+
 Not supported (they need hardware access MCL does not have): the Icom CI-V scope (the rig is controlled through
 `rigctld`, which owns the CAT port; hamlib offers scope data only in its optional UDP multicast snapshots, not
-through the rigctld commands MCL uses), the Flex SmartSDR panadapter protocol and
-SpyServer / ExtIO SDRs directly — use a program that sends N1MM spectrum datagrams instead (for example
-CW Skimmer or SDR Server on another computer).
+through the rigctld commands MCL uses), the Flex SmartSDR panadapter protocol and ExtIO SDRs directly — use a
+program that sends N1MM spectrum datagrams instead (for example CW Skimmer or SDR Server on another computer).
 
 ### Zoom and options
 

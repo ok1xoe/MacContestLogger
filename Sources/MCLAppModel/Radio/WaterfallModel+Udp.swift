@@ -20,8 +20,16 @@ extension WaterfallModel {
             if let made = madeSources[kind] {
                 return made
             }
-            guard let make = sourceRegistry.descriptor(for: kind)?.make else { return audioSource }
-            let made: any SpectrumSource = make()
+            let descriptor: SpectrumSourceDescriptor? = sourceRegistry.descriptor(for: kind)
+            let made: any SpectrumSource
+            if let make = descriptor?.make {
+                made = make()
+            } else if let make = descriptor?.makeWithContext {
+                made = make(SpectrumSourceContext(spyServerConnector: network?.spyServerConnector
+                                                  ?? NetworkPorts.inertSpyServer))
+            } else {
+                return audioSource
+            }
             madeSources[kind] = made
             return made
         }
@@ -40,10 +48,17 @@ extension WaterfallModel {
         if wanted == nil {
             sourceError = nil
         }
-        guard wanted != runningKind else { return }
+        guard wanted != runningKind else {
+            // A running source may take new options (another server address) without a restart of the window.
+            if wanted != nil {
+                (activeSource as? any SpectrumSetupAware)?.apply(setup: setup)
+            }
+            return
+        }
         stopSource()
         guard let wanted else { return }
         do {
+            (activeSource as? any SpectrumSetupAware)?.apply(setup: setup)
             try activeSource.start()
             runningKind = wanted
         } catch {

@@ -84,9 +84,12 @@ který své spektrum přeposílá. Ve **volbách → Zdroj a síť**:
 Socket je otevřený a přeposílání vysílá jen tehdy, když je okno otevřené. Datagramy se přijímají jen ze
 zadaných adres a posílají jen na ně; do éteru se nic nevysílá.
 
+Airspy HF+ (nebo jiné zařízení Airspy či RTL-SDR) obsluhované serverem SpyServer je samostatný zdroj, viz
+[Zobrazení spektra a zdroje spektra](spectrum.md#spyserver).
+
 Nepodporováno (vyžaduje přístup k hardwaru, který MCL nemá): scope Icom CI-V (rig se ovládá přes `rigctld`,
 který drží CAT port; hamlib nabízí data scope jen ve svých volitelných UDP multicast snímcích, ne přes příkazy
-rigctld, které MCL používá), protokol panadapteru Flex SmartSDR a přímo SDR přes SpyServer / ExtIO — použijte
+rigctld, které MCL používá), protokol panadapteru Flex SmartSDR a přímo SDR přes ExtIO — použijte
 místo toho program, který posílá datagramy spektra N1MM (například CW Skimmer nebo SDR Server na jiném počítači).
 
 ### Zoom a volby
