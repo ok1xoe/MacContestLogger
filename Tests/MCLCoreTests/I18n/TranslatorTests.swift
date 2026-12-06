@@ -242,10 +242,11 @@ import Testing
         // 3 keys of cancelling the definition update and
         // 1 key of the discard-cache step of the definition update and
         // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor and
-        // 2 keys of the SO2R controller protocol choice (OTRSP or microHAM).
-        #expect(map.count == 3_236)
+        // 2 keys of the SO2R controller protocol choice (OTRSP or microHAM) and
+        // 1 key of the microHAM rejected command message.
+        #expect(map.count == 3_237)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_236)
+        #expect(german.count == 3_237)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

@@ -109,6 +109,24 @@ import Testing
         #expect(box.rejectedCommands == ["FR7", "AS1"])
     }
 
+    @Test func aRejectedCommandIsReportedOnceWhenItsLineIsComplete() {
+        let seen = OSAllocatedUnfairLock<[String]>(initialState: [])
+        let box = MicroHamSo2r(sink: { _ in }, closer: {}, onRejected: { command in seen.withLock { $0.append(command) } })
+        box.receive(Array("EFR".utf8))
+        #expect(seen.withLock { $0 }.isEmpty)
+        box.receive(Array("7\r".utf8))
+        #expect(seen.withLock { $0 } == ["FR7"])
+        box.receive(Array("FT1\r".utf8))
+        #expect(seen.withLock { $0 } == ["FR7"])
+    }
+
+    @Test func theControlPortIsEightNoneOne() {
+        let settings = MicroHamSo2r.serialSettings
+        #expect(settings.dataBits == 8)
+        #expect(settings.stopBits == 1)
+        #expect(settings.parity == .none)
+    }
+
     @Test func bothControllersAreInterchangeable() throws {
         let otrsp = Sink()
         let microham = Sink()

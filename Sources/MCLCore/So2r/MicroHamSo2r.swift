@@ -10,8 +10,13 @@ import Foundation
 /// - `AS1dd` / `AS2dd` — the accessory output of rig 1 / 2 by decimal value (outputs set to protocol control),
 /// - `SAs` — function (scenario) 1-8.
 ///
-/// Not verified against a device: the line settings of the control port (a USB virtual port; 9600 8N1 is used),
-/// whether `dd` is written with two digits, and which headphone LED each digit of `FRD` stands for.
+/// The control port is a USB virtual serial port, so its line speed is only nominal (8N1, no flow control; 9600 is
+/// used). The replies are read: a rejected command is remembered and reported through `onRejected`.
+///
+/// Not verified against a device: whether `dd` is written with two digits (the manual only says "by decimal value"),
+/// whether the function digit of `SA` counts from 0 or 1 (the manual says "Function 1 - 8"; the digit range the
+/// box takes is not documented), and the order of the 12 `FRD` digits beyond the manual's one example (`100000000010` = main receiver
+/// of rig 1 to the left ear and of rig 2 to the right ear).
 public final class MicroHamSo2r: So2rController {
 
     /// One command of the protocol; `encoded()` is what goes on the wire (without the CR).
@@ -89,16 +94,21 @@ public final class MicroHamSo2r: So2rController {
     private let sink: @Sendable (String) -> Void
     private let closer: @Sendable () throws -> Void
     private let replies = ReplyState()
+    /// Called (on the reading thread) with each command the box rejected.
+    private let onRejected: @Sendable (String) -> Void
 
     /// For tests and other transports: commands go to `sink` (without the CR).
     public init(sink: @escaping @Sendable (String) -> Void) {
         self.sink = sink
         self.closer = {}
+        self.onRejected = { _ in }
     }
 
-    init(sink: @escaping @Sendable (String) -> Void, closer: @escaping @Sendable () throws -> Void) {
+    init(sink: @escaping @Sendable (String) -> Void, closer: @escaping @Sendable () throws -> Void,
+         onRejected: @escaping @Sendable (String) -> Void = { _ in }) {
         self.sink = sink
         self.closer = closer
+        self.onRejected = onRejected
     }
 
     /// Line setup of the control port.
@@ -107,19 +117,39 @@ public final class MicroHamSo2r: So2rController {
     /// Opens the controller on the control port of the box (a virtual serial port).
     ///
     /// - Throws: `SerialPortInvalidPortError` (the path does not exist), `JavaIOError` (opening failed).
-    public static func open(portPath: String) throws -> MicroHamSo2r {
-        try open(portPath: portPath, modem: SerialPort.PosixModemControl())
+    /// `onRejected` is called on the reading thread for each command the box answers with `E<command>`.
+    public static func open(portPath: String,
+                            onRejected: @escaping @Sendable (String) -> Void = { _ in }) throws -> MicroHamSo2r {
+        try open(portPath: portPath, modem: SerialPort.PosixModemControl(), onRejected: onRejected)
     }
 
-    static func open(portPath: String, modem: any SerialPort.ModemControl) throws -> MicroHamSo2r {
+    static func open(portPath: String, modem: any SerialPort.ModemControl,
+                     onRejected: @escaping @Sendable (String) -> Void = { _ in }) throws -> MicroHamSo2r {
         guard let port = try SerialPort.openLikeJSerialComm(portPath: portPath, settings: serialSettings, modem: modem) else {
             throw JavaIOError("microHAM: cannot open port " + portPath)
         }
-        return MicroHamSo2r(sink: { command in
+        let box = MicroHamSo2r(sink: { command in
             try? port.write(LineSocket.encodeAscii(command + "\r"))
         }, closer: {
             try port.close()
-        })
+        }, onRejected: onRejected)
+        let thread = Thread { [weak box] in
+            // A read timeout is only silence; anything else (closing, unplugging) ends the loop.
+            while box != nil {
+                do {
+                    let byte = try port.read()
+                    if byte < 0 { return }
+                    box?.receive([UInt8(truncatingIfNeeded: byte)])
+                } catch let error as ByteTransportError where error.message == SerialPort.timeoutMessage {
+                    continue
+                } catch {
+                    return
+                }
+            }
+        }
+        thread.name = "microHAM replies"
+        thread.start()
+        return box
     }
 
     public func send(_ command: Command) throws(JavaIllegalArgumentError) {
@@ -160,7 +190,9 @@ public final class MicroHamSo2r: So2rController {
 
     /// Bytes read from the control port: the replies are decoded and a rejected command is remembered.
     public func receive(_ bytes: [UInt8]) {
-        replies.take(bytes)
+        for command in replies.take(bytes) {
+            onRejected(command)
+        }
     }
 
     /// The commands the box rejected, oldest first.
@@ -184,14 +216,18 @@ public final class MicroHamSo2r: So2rController {
         private var decoder = ReplyDecoder()
         private var list: [String] = []
 
-        func take(_ bytes: [UInt8]) {
+        /// Returns the commands rejected in these bytes.
+        func take(_ bytes: [UInt8]) -> [String] {
             lock.lock()
             defer { lock.unlock() }
+            var fresh: [String] = []
             for reply in decoder.feed(bytes) {
                 if case .rejected(let command) = reply {
                     list.append(command)
+                    fresh.append(command)
                 }
             }
+            return fresh
         }
 
         var rejected: [String] {
