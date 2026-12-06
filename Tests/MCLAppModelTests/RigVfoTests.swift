@@ -245,6 +245,37 @@ import Testing
         #expect(!failing.model.peripherals.otrspOpen)
     }
 
+    /// With the microHAM protocol chosen, the same focus changes go out as its commands, and the port opens as microHAM.
+    @Test func so2rSwitchesOverMicroHam() async throws {
+        let fake1 = try FakeRigctld(freqHz: 14_025_000)
+        let fake2 = try FakeRigctld(freqHz: 7_010_000)
+        let rigApp = try await RigApp.make { config, _ in
+            config.radioMode = "SO2R"
+            config.otrspPort = "/dev/fake-microham"
+            var setup: So2rSetup = config.so2r
+            setup.set(.controller, So2rSetup.Controller.microham.rawValue)
+            config.so2r = setup
+            config.rig = fakeRigConfig(fake1.port, label: "Rig 1")
+            config.rig2 = fakeRigConfig(fake2.port, label: "Rig 2")
+        }
+        let rig: MCLAppModel.RigModel = rigApp.rig
+        await rigApp.settle()
+        #expect(rigApp.model.peripherals.otrspOpen)
+        #expect(rigApp.hardware.events == ["microham open /dev/fake-microham"])
+        await rigApp.connect(vfo: 0)
+        rigApp.entry.runShortcut(.switchRadio)
+        rigApp.entry.runShortcut(.so2rStereo)
+        rigApp.entry.runShortcut(.so2rStereo)
+        await rigApp.settle()
+        #expect(rigApp.hardware.events == [
+            "microham open /dev/fake-microham", "microham FR2", "microham FRS", "microham FR2",
+        ])
+        rigApp.model.config.config.radioMode = "SO1V"
+        rig.syncRadioModeFromConfig()
+        await rigApp.settle()
+        #expect(rigApp.hardware.events.last == "microham close")
+    }
+
     /// SO2V: the active VFO over CAT (`V VFOA/VFOB`), each VFO keeps its frequency.
     @Test func so2vSelectsTheRigsVfo() async throws {
         let (rigApp, fake) = try await RigTuningTests.connected { config in

@@ -373,6 +373,15 @@ private struct So2rGroup: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             MissingPortNote(app: app, port: draft.otrspPort)
+            SettingsField(caption: language.tr("Protokol SO2R kontroléru")) {
+                SettingsDropdown(label: so2rControllerLabel(draft.so2rController, language),
+                                 options: So2rSetup.Controller.allCases.map { so2rControllerLabel($0.rawValue, language) },
+                                 language: language) { picked in
+                    draft.so2rController = So2rSetup.Controller.allCases
+                        .first { so2rControllerLabel($0.rawValue, language) == picked }?.rawValue
+                        ?? So2rSetup.Controller.otrsp.rawValue
+                }
+            }
             SettingsCheckbox(label: language.tr("Reverzní CW (CW-R) na rigu 2"), isOn: $draft.rig2ReverseCw)
         }
     }
@@ -392,4 +401,9 @@ struct MissingPortNote: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
+}
+
+/// The drop-down text of a SO2R controller protocol (`So2rSetup.Controller.rawValue`).
+@MainActor private func so2rControllerLabel(_ raw: String, _ language: LanguageModel) -> String {
+    raw == So2rSetup.Controller.microham.rawValue ? language.tr("microHAM (MK2R přes USB)") : "OTRSP"
 }

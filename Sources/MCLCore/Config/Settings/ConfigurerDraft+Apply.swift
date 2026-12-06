@@ -375,6 +375,9 @@ extension ConfigurerDraft {
         config.rig2.port = ConfigurerRows.toIntOrNull(rig2Port) ?? 4534
         config.rig2.reverseCw = rig2ReverseCw
         config.otrspPort = Self.trim(otrspPort)
+        var so2rSetup: So2rSetup = config.so2r
+        so2rSetup.set(.controller, (So2rSetup.Controller(rawValue: so2rController) ?? .otrsp).rawValue)
+        config.so2r = so2rSetup
         config.cwPitchHz = Self.pitch(cwPitch)
     }
 

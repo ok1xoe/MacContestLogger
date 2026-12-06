@@ -3232,5 +3232,7 @@
  "Aktualizace definic zrušena": "Die Aktualisierung der Definitionen wurde abgebrochen",
  "Rušení aktualizace…": "Aktualisierung wird abgebrochen…",
  "Aktualizace byla zrušena, nic se neuložilo.": "Die Aktualisierung wurde abgebrochen, nichts wurde gespeichert.",
- "Zahazuji data z mezipaměti…": "Zwischengespeicherte Daten werden verworfen…"
+ "Zahazuji data z mezipaměti…": "Zwischengespeicherte Daten werden verworfen…",
+ "Protokol SO2R kontroléru": "SO2R-Controller-Protokoll",
+ "microHAM (MK2R přes USB)": "microHAM (MK2R über USB)"
 }

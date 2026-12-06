@@ -61,6 +61,8 @@ public struct HardwarePorts: Sendable {
     public var makeCat: @Sendable (CatHooks) -> any CatPort
     /// `Otrsp.open(portPath)` (blocks; called on the peripherals lane).
     public var openOtrsp: @Sendable (String) throws -> Otrsp
+    /// `MicroHamSo2r.open(portPath)` (blocks; called on the peripherals lane). Inert by default.
+    public var openMicroHam: @Sendable (String) throws -> MicroHamSo2r = { _ in throw InertHardwareError() }
     /// `Footswitch.open(portPath, pin, onChange)` (blocks; called on the peripherals lane).
     public var openFootswitch: @Sendable (String, Footswitch.Pin, @escaping @Sendable (Bool) -> Void) throws
         -> Footswitch
@@ -190,6 +192,7 @@ public struct HardwarePorts: Sendable {
         }
         ports.openSerial = { path, baud in try SerialPort.open(path: path, settings: SerialPort.Settings(baud: baud)) }
         ports.startAudio = { capture, device throws(AudioIOError) in try capture.start(deviceName: device) }
+        ports.openMicroHam = { path in try MicroHamSo2r.open(portPath: path) }
         ports.makeSimAudio = { noise in try SimAudioPlayer(noiseLevel: noise) }
         ports.listenRotorNetwork = { port, handler in
             try RotorNetworkListener(bindHost: "0.0.0.0", port: port, handler: handler)

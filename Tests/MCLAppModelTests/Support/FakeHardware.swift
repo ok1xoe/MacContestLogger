@@ -145,7 +145,7 @@ final class FakeHardware: @unchecked Sendable {
     static let readTimeoutMs = 120_000
 
     var ports: HardwarePorts {
-        HardwarePorts(
+        var ports = HardwarePorts(
             makeCat: { [self] hooks in makeCat(hooks) },
             openOtrsp: { [self] path in
                 if let failure = lock.withLock({ otrspFailure }) {
@@ -173,6 +173,12 @@ final class FakeHardware: @unchecked Sendable {
                 record("udp \(host):\(port) " + message)
             },
             playPcm: { _, _, _, _ throws(AudioIOError) in throw AudioIOError("fake") })
+        ports.openMicroHam = { [self] path in
+            record("microham open " + path)
+            return MicroHamSo2r(sink: { [self] command in record("microham " + command) },
+                                closer: { [self] in record("microham close") })
+        }
+        return ports
     }
 
     private func makeCat(_ hooks: CatHooks) -> CatSession {
