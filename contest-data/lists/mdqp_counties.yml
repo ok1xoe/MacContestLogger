@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: mdqp_counties
+type: CODES
+metadata:
+  name: "Maryland-DC QSO Party jurisdictions"
+  description: "The 25 Maryland counties and cities (Baltimore City) and Washington DC of Table 1 of the rules, by their CW abbreviation."
+  source: "https://www.w3vpr.org/sites/default/files/MDCQSOPartyRules_Revised_8-06-24_ras_v5.pdf"
+  updated: "2026-12-05"
+columns: [code, name]
+entries:
+  - [ALY, Allegany]
+  - [ANA, Anne Arundel]
+  - [BAL, Baltimore City]
+  - [BCT, Baltimore County]
+  - [CLV, Calvert]
+  - [CLN, Caroline]
+  - [CRL, Carroll]
+  - [CEC, Cecil]
+  - [CHS, Charles]
+  - [DRC, Dorchester]
+  - [FRD, Frederick]
+  - [GAR, Garrett]
+  - [HFD, Harford]
+  - [HWD, Howard]
+  - [KEN, Kent]
+  - [MON, Montgomery]
+  - [PGE, "Prince George's"]
+  - [QAN, "Queen Anne's"]
+  - [STM, "St. Mary's"]
+  - [SMR, Somerset]
+  - [TAL, Talbot]
+  - [WAS, Washington]
+  - [WIC, Wicomico]
+  - [WRC, Worcester]
+  - [WDC, Washington DC]

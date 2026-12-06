@@ -306,6 +306,7 @@ contests/wrtc2018.yaml
 contests/wrtc2022.yaml
 contests/wrtc2026.yaml
 contests/ww-digi.yaml
+contests/wwa.yaml
 contests/wwsac.yaml
 contests/ybdxpi-ft8-contest.yaml
 contests/yo-dx.yaml
@@ -463,6 +464,8 @@ multipliers/maine_qso_party_areas.yml
 multipliers/maratona_qrs10_areas.csv
 multipliers/maratona_qrs10_areas.yaml
 multipliers/marconi_club_members.yaml
+multipliers/mdqp_counties.csv
+multipliers/mdqp_counties.yaml
 multipliers/minnesota_qso_party_areas.csv
 multipliers/minnesota_qso_party_areas.yaml
 multipliers/miqp_counties.csv
