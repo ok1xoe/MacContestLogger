@@ -282,7 +282,7 @@ import Testing
         "contests/es-ull-kv.yaml", "contests/eu-vushf-grid.yaml", "contests/eu-vushf.yaml",
         "contests/farroupilha-vhf.yaml", "contests/foc-marathon.yaml", "contests/hamcation-qso-party.yaml",
         "contests/iac-vhf.yaml", "contests/illinois-qso-party.yaml", "contests/iowa-qso-party.yaml",
-        "contests/iparc-contest.yaml", "contests/jota-joti.yaml", "contests/kansas-qso-party.yaml",
+        "contests/ham-spirit.yaml", "contests/iparc-contest.yaml", "contests/jota-joti.yaml", "contests/kansas-qso-party.yaml",
         "contests/kt-kup-srbije.yaml", "contests/missouri-qso-party.yaml", "contests/naranja-cw.yaml",
         "contests/nebraska-qso-party.yaml", "contests/nevada-qso-party.yaml", "contests/new-hampshire-qso-party.yaml",
         "contests/north-carolina-qso-party.yaml", "contests/novi-beograd.yaml", "contests/nrrl-manedstest.yaml",
@@ -316,10 +316,12 @@ import Testing
         // periods by mode length and by the clock: `period.sessions.minutesByMode`, `inPeriods` (MCL-260)
         "contests/kalakukko.yaml", "contests/nrrl-telefonitest.yaml", "contests/nrrl-vintertest.yaml",
         "contests/russian-cup-cw.yaml", "contests/russian-cup-ssb.yaml", "contests/viitosten-syysottelu.yaml",
+        // the SRR Digital Cup, two rounds scored with `inPeriods` (MCL-277)
+        "contests/srr-cup.yaml",
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
         "contests/ua1dz.yaml", "contests/ua1dz-splo.yaml",
         // points from a table: `pointsTable` (MCL-265)
-        "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml",
+        "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml", "contests/volta.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
         "contests/es-kasivoti.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
