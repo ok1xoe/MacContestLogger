@@ -4,7 +4,7 @@ metadata:
   name: "Polish QRP Contest — Memorial SP9DT"
   description: "CW on 80 m. Exchange: RST, serial number, exchange. Score: QSO points, no multipliers."
   officialUrl: "https://logsp.pzk.org.pl/?page=contest&id=2214"
-period: { sessions: { start: "0000", minutes: 1440 } }
+period: { sessions: { start: "0000", minutes: 2400 } }
 bands: [80m]
 modes: [CW]
 

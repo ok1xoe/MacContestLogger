@@ -419,7 +419,7 @@ import Testing
         // Dupes per UTC day without periods.
         let day = Self.convert(Self.file("DOUBLE_QSO=PER_BAND_DAY\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))
         #expect(!Self.check(day).hasErrors, "\(Self.check(day).issues)")
-        #expect(day.yaml.contains("sessions: { start: \"0000\", minutes: 1440 }"))
+        #expect(day.yaml.contains("sessions: { start: \"0000\", minutes: 2400 }"))
         #expect(day.notes.isEmpty, "\(day.notes)")
         // Per period without periods: still a TODO.
         let missing = Self.convert(Self.file("DOUBLE_QSO=PER_PERIOD_BAND\nPOINTS_FIELD_BAND_MODE=ALL;ALL;ALL;ALL;1"))

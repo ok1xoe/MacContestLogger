@@ -404,7 +404,7 @@ public enum DxlogImport {
             }
             if !periods && dupePerDay {
                 // Dupes per UTC day: one-day sessions from midnight; the multipliers count over the contest.
-                parts.append("sessions: { start: \"0000\", minutes: 1440 }")
+                parts.append("sessions: { start: \"0000\", minutes: 2400 }")
                 if !multPerPeriod.isEmpty {
                     note("MULT COUNT PER_PERIOD", "Multipliers per period without contest periods are not mapped.")
                 }

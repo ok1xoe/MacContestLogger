@@ -5,7 +5,7 @@ metadata:
   name: "EUCW 160m CW party"
   description: "EUCW 160 m CW party, two days (0000-2400 UTC each) on 160 m; a station may be worked once per day. Exchange: RST, name, CW club abbreviation (NM for non-members) and the club membership number. Points: official club stations 10, own country 1, same continent 2, other continent 5. Multiplier: CW club, once."
   officialUrl: "https://www.uft.net/activites-et-concours/concours-eucw-uft-on5me/"
-period: { sessions: { start: "0000", minutes: 1440 } }
+period: { sessions: { start: "0000", minutes: 2400 } }
 bands: [160m]
 modes: [CW]
 

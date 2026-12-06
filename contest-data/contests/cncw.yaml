@@ -6,7 +6,7 @@ metadata:
   organizer: "Union of Spanish Radio Amateurs (URE)"
   description: "National CW contest, the third weekend of July: Saturday 1200-2259 UTC and Sunday 0500-1159 UTC (two periods, a station may be worked again in each period). CW on 80-10 m. Exchange: RST and the province code (EA4URE sends HQ, URE members abroad send SU). One point per QSO. Multipliers, once per band: provinces (not the own one), HQ, SU and call districts. Score = QSO points x multipliers."
   officialUrl: "https://concursos.ure.es/cncw/bases"
-period: { sessions: { start: "0000", minutes: 1440 } }
+period: { sessions: { start: "0000", minutes: 2400 } }
 # QSOs made in the break between the periods do not count
 workable: { inPeriods: ["SAT 1200-SAT 2259", "SUN 0500-SUN 1159"] }
 bands: [80m, 40m, 20m, 15m, 10m]
