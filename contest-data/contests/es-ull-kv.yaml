@@ -21,7 +21,7 @@ scoring:
     mode: FIRST_MATCH
     default: 0
     rules:
-      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }
+      - { when: { dxccIn: [EU, R1FJ, UA, UA2, UA9] }, value: { fixed: 0 } }
       - { when: { distanceMatches: { field: grid, expr: "km < 0.01" }, bandIn: [23cm] }, value: { fixed: 9 } }
       - { when: { distanceMatches: { field: grid, expr: "km < 0.01" }, bandIn: [70cm] }, value: { fixed: 6 } }
       - { when: { distanceMatches: { field: grid, expr: "km < 0.01" } }, value: { fixed: 3 } }

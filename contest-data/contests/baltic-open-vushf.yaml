@@ -25,7 +25,7 @@ scoring:
     default: 0
     rules:
       # Contacts with Russia and Belarus are not valid
-      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }
+      - { when: { dxccIn: [EU, R1FJ, UA, UA2, UA9] }, value: { fixed: 0 } }
       - { when: { bandIn: [2m] }, value: { perKm: { field: grid, factor: 1, round: CEIL, min: 3 } } }
       - { when: { bandIn: [70cm] }, value: { perKm: { field: grid, factor: 2, round: CEIL, min: 6 } } }
       - { when: { bandIn: [23cm] }, value: { perKm: { field: grid, factor: 4, round: CEIL, min: 12 } } }

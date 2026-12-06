@@ -48,9 +48,9 @@ multipliers:
   - { id: counties,  set: mdqp_counties, from: qth, scope: ONCE }
   # Maryland and DC stations only: states (Alaska and Hawaii included) and provinces
   - { id: states,    set: na_areas, from: qth, scope: ONCE,
-      when: { allOf: [ { inState: true }, { dxccIn: [US, CA] }, { not: { fieldMatches: { field: qth, regex: "^(MD|DC)$" } } } ] } }
+      when: { allOf: [ { inState: true }, { dxccIn: [US, CA, K, KH6, KL, VE] }, { not: { fieldMatches: { field: qth, regex: "^(MD|DC)$" } } } ] } }
   - { id: countries, set: dxcc_entities, from: callsign, scope: ONCE,
-      when: { allOf: [ { inState: true }, { not: { dxccIn: [US, CA] } } ] } }
+      when: { allOf: [ { inState: true }, { not: { dxccIn: [US, CA, K, KH6, KL, VE] } } ] } }
 
 dupe: { scope: PER_BAND_MODE, byModeGroup: true, byField: qth }
 

@@ -10,8 +10,8 @@ bands: [80m, 40m]
 modes: [CW]
 
 stationClasses:
-  - { id: mult, when: { dxccIn: [UA, UA2, UA9] } }
-  - { id: zone, when: { not: { dxccIn: [UA, UA2, UA9] } } }
+  - { id: mult, when: { dxccIn: [R1FJ, UA, UA2, UA9] } }
+  - { id: zone, when: { not: { dxccIn: [R1FJ, UA, UA2, UA9] } } }
 
 exchange:
   sent:
