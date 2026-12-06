@@ -477,6 +477,7 @@ contests/sp-dx.yaml
 contests/sp-otc.yaml
 contests/sp-qrp-memorial-sp9dt.yaml
 contests/spring-polar-sprint.yaml
+contests/srr-cup.yaml
 contests/ssa-jultest.yaml
 contests/ssa-mt-cw.yaml
 contests/ssa-mt-ssb.yaml
@@ -550,6 +551,7 @@ contests/vidovdan.yaml
 contests/viitosten-syysottelu.yaml
 contests/virginia-qso-party.yaml
 contests/vk-shires.yaml
+contests/volta.yaml
 contests/vrk-main.yaml
 contests/vrk-martinsky.yaml
 contests/vrk-straight-key.yaml
