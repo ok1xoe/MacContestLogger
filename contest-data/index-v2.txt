@@ -428,6 +428,7 @@ contests/rsgb-vhf-national-field-day.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weekend-sprint.yaml
 contests/rttyops-weeksprint.yaml
+contests/rttyops-ww.yaml
 contests/ruch-cw.yaml
 contests/ruch.yaml
 contests/russian-160.yaml
