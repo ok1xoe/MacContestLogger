@@ -16,6 +16,7 @@ import Testing
         private var clientFd: Int32 = -1
         private var received: [String] = []
         private var udpPort = 0
+        private var resetOnHangUp = false
         let port: Int
         let commandSeen = DispatchSemaphore(value: 0)
         let removed = DispatchSemaphore(value: 0)
@@ -60,7 +61,18 @@ import Testing
                 var buffer = [UInt8](repeating: 0, count: 4_096)
                 while true {
                     let count: Int = read(client, &buffer, buffer.count)
-                    if count <= 0 { return }
+                    if count <= 0 {
+                        lock.lock()
+                        let reset = resetOnHangUp
+                        lock.unlock()
+                        if reset {
+                            // Closing with a zero linger time sends an RST instead of a FIN.
+                            var linger = linger(l_onoff: 1, l_linger: 0)
+                            setsockopt(client, SOL_SOCKET, SO_LINGER, &linger, socklen_t(MemoryLayout<linger>.size))
+                            Foundation.close(client)
+                        }
+                        return
+                    }
                     pending += String(decoding: buffer[0..<count], as: UTF8.self)
                     while let end = pending.firstIndex(of: "\n") {
                         let line = String(pending[..<end])
@@ -113,6 +125,15 @@ import Testing
             let fd = clientFd
             lock.unlock()
             if fd >= 0 { shutdown(fd, SHUT_RDWR) }
+        }
+
+        /// Ends the connection with a reset (RST) instead of a clean end of stream (FIN).
+        func hangUpWithReset() {
+            lock.lock()
+            resetOnHangUp = true
+            let fd = clientFd
+            lock.unlock()
+            if fd >= 0 { shutdown(fd, SHUT_RD) }
         }
 
         func close() {
@@ -174,6 +195,29 @@ import Testing
         #expect(Self.wait(appeared))
         #expect(source.problem == .lost(nil))
         source.stop()
+    }
+
+    @Test func aRadioThatResetsTheConnectionIsTheSameLostConnection() throws {
+        let radio = try StandInRadio()
+        defer { radio.close() }
+        radio.serve()
+        let source = FlexSpectrumSource(transport: .live(bindHost: "127.0.0.1"))
+        source.host = "127.0.0.1:\(radio.port)"
+        let appeared = DispatchSemaphore(value: 0)
+        source.onProblem = { appeared.signal() }
+        try source.start()
+        for _ in 0..<4 { #expect(Self.wait(radio.commandSeen)) }
+        radio.hangUpWithReset()
+        #expect(Self.wait(appeared))
+        #expect(source.problem == .lost(nil))
+        source.stop()
+    }
+
+    @Test func aResetOrABrokenPipeCarriesNoLostDetail() {
+        #expect(FlexProblem.lostDetail(for: JavaSocketError.readFailure(ECONNRESET)) == nil)
+        #expect(FlexProblem.lostDetail(for: JavaSocketError.writeFailure(EPIPE)) == nil)
+        #expect(FlexProblem.lostDetail(for: JavaSocketError.writeFailure(ECONNRESET)) == nil)
+        #expect(FlexProblem.lostDetail(for: JavaSocketError.readFailure(EIO)) != nil)
     }
 
     @Test func aPortWithNobodyListeningIsAConnectError() throws {
