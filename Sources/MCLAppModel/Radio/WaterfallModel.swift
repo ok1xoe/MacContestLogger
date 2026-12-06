@@ -77,6 +77,14 @@ public final class WaterfallModel {
     public internal(set) var receiveError: String?
     /// The external source names heard so far (N1MM's source drop-down).
     public internal(set) var heardSources: [String] = []
+    /// The spectrum sources the display can show (a new kind of source is one more descriptor).
+    @ObservationIgnored public var sourceRegistry = SpectrumSourceRegistry.standard
+    /// Sources built from the registry, kept so a source keeps its state while it is not shown.
+    @ObservationIgnored var madeSources: [SpectrumSourceKind: any SpectrumSource] = [:]
+    /// The registry source that has been started (and is stopped when another one is picked or the window closes).
+    @ObservationIgnored var runningKind: SpectrumSourceKind?
+    /// The running source could not start (shown in the info line).
+    public internal(set) var sourceError: String?
     /// The trace, decay and detection shared by every source.
     @ObservationIgnored let pipeline = SpectrumPipeline()
     @ObservationIgnored private let audio: AudioModel
@@ -115,6 +123,7 @@ public final class WaterfallModel {
         }
         schedule()
         applyNetwork()
+        applySource()
         hold.willAcquire()
         let failure: String? = await audio.acquire(Self.audioUser)
         guard isOpen else {
@@ -139,6 +148,7 @@ public final class WaterfallModel {
         withdrawUnknownSpots()
         cqFrequencies = []
         stopReceiving()
+        stopSource()
         timer?.cancel()
         timer = nil
         hold.release()
@@ -161,8 +171,14 @@ public final class WaterfallModel {
     }
 
     /// The external (UDP) source is shown — only in the first window.
-    var showsExternal: Bool {
-        setup.source == .external && radio == nil
+    var showsBandSource: Bool {
+        activeKind != .audio
+    }
+
+    /// The source shown now: the picked one when it is registered, the receiver audio otherwise (and always in the
+    /// second window, which shows radio 2's audio).
+    var activeKind: SpectrumSourceKind {
+        radio == nil ? sourceRegistry.resolve(setup.source) : .audio
     }
 
     /// Tunes the radio the window shows (the other radio through its own lane, the focus stays).
@@ -211,6 +227,12 @@ public final class WaterfallModel {
         config.config.spectrum = edited
         config.saveSilently()
         applyNetwork()
+        applySource()
+    }
+
+    /// Clears the held peaks (the peak-hold line starts over).
+    public func clearPeaks() {
+        pipeline.resetPeak()
     }
 
     /// The view's shape (N1MM „Auto" orientation follows it).
@@ -236,7 +258,19 @@ public final class WaterfallModel {
         if let receiveError {
             return (RadioWindowTexts.spectrumReceiveError(receiveError), true)
         }
-        if showsExternal {
+        if let sourceError {
+            return (RadioWindowTexts.spectrumSourceError(sourceError), true)
+        }
+        if showsBandSource, activeKind != .external {
+            if let lost = activeSource.lastError {
+                return (RadioWindowTexts.spectrumSourceError(lost), true)
+            }
+            if let hoverHz = hoverRfHz {
+                return (.verbatim(RadioWindowTexts.spectrumHover(rfHz: hoverHz)), false)
+            }
+            return (picture == nil ? RadioWindowTexts.spectrumSourceWaiting : RadioWindowTexts.spectrumDemoInfo, false)
+        }
+        if showsBandSource {
             if let hoverHz = hoverRfHz {
                 return (.verbatim(RadioWindowTexts.spectrumHover(rfHz: hoverHz)), false)
             }
@@ -274,7 +308,7 @@ public final class WaterfallModel {
     /// The axis and visible bins now: the last picture's, or (before the first line) the receiver audio's on the
     /// current tuning.
     private var axisAndWindow: (axis: SpectrumFrame, window: Range<Int>) {
-        if showsExternal, let picture {
+        if showsBandSource, let picture {
             return (picture.axis, picture.window)
         }
         let bins: Int = Int(waterfall.bins)
@@ -319,7 +353,7 @@ public final class WaterfallModel {
     /// The yellow RX line (in CW the CW pitch line) as a fraction of the frequency axis, `nil` outside CW (the
     /// receiver audio has no line for the carrier of a sideband).
     public var pitchLine: Double? {
-        if showsExternal {
+        if showsBandSource {
             // An SDR shows the band: the RX line is the dial frequency in every mode.
             return dialHz > 0 ? fraction(ofHz: Double(rxHz)) : nil
         }
@@ -444,8 +478,11 @@ public final class WaterfallModel {
         guard !rendering else { return }
         rendering = true
         let source: any SpectrumSource = activeSource
-        if showsExternal {
+        if activeKind == .external {
             externalSource.select(setup.text(.externalName))
+        }
+        if source.supportsSpan {
+            source.configure(spanHz: Double(setup.spanKhz) * 1_000)
         }
         let pipeline: SpectrumPipeline = self.pipeline
         let tuning: SpectrumTuning = self.tuning

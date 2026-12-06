@@ -33,6 +33,7 @@ slightly different, but the controls and their meaning are the same.
 - [Map](map.md)
 - [Statistics](statistics.md)
 - [Waterfall and receiver audio](waterfall.md)
+- [Spectrum display and spectrum sources](spectrum.md)
 - [Propagation forecast](propagation.md)
 - [Skeds](skeds.md)
 

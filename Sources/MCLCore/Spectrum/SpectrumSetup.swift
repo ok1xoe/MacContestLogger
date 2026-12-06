@@ -45,8 +45,12 @@ public struct SpectrumSetup: Equatable, Sendable {
         case staticSensitivity
         /// Unknown signals go into the band map and the Available window as `@frequency` spots (off by default).
         case unknownAsSpots
-        /// `audio` (the receiver audio) or `external` (an SDR program over UDP; N1MM „Spectrum Source").
+        /// The id of the spectrum source (`SpectrumSourceKind`; N1MM „Spectrum Source").
         case source
+        /// The span in kHz asked of a source that can change it (the demo band, later the SDRs).
+        case spanKhz
+        /// Peak hold: the highest level of every bin is kept as a line until it is cleared.
+        case peakHold
         /// The external source's name (N1MM „External Source Name"; empty = the first one heard).
         case externalName
         /// Listen for spectrum datagrams (N1MM port 13064; off by default).
@@ -77,10 +81,11 @@ public struct SpectrumSetup: Equatable, Sendable {
     public static func defaultValue(_ key: Key) -> String {
         switch key {
         case .orientation: SpectrumOrientation.auto.rawValue
-        case .reverseScale, .noiseAsLine, .reduceSmearing, .onlyHeardSpots, .unknownAsSpots: "false"
+        case .reverseScale, .noiseAsLine, .reduceSmearing, .onlyHeardSpots, .unknownAsSpots, .peakHold: "false"
         case .snapToSignal, .showWaterfall, .showInstant, .showMarkers, .showSpots: "true"
         case .markerFilter: SpectrumMarkerFilter.all.rawValue
         case .source: SpectrumSourceKind.audio.rawValue
+        case .spanKhz: "200"
         case .externalName, .relayTargets: ""
         case .udpReceive, .relayEnabled: "false"
         case .udpBind: "0.0.0.0:" + String(SpectrumPacket.defaultPort)
@@ -144,8 +149,14 @@ public struct SpectrumSetup: Equatable, Sendable {
         set { set(.sizeFactor, String(Swift.min(80, Swift.max(20, newValue)))) }
     }
 
+    /// The span asked of a source that can change it, 10…5000 kHz.
+    public var spanKhz: Int {
+        get { number(.spanKhz, in: 10...5_000) }
+        set { set(.spanKhz, String(Swift.min(5_000, Swift.max(10, newValue)))) }
+    }
+
     public var source: SpectrumSourceKind {
-        get { SpectrumSourceKind(rawValue: text(.source)) ?? .audio }
+        get { SpectrumSourceKind(rawValue: text(.source)) }
         set { set(.source, newValue.rawValue) }
     }
 
@@ -216,7 +227,19 @@ public enum SpectrumBackground: String, CaseIterable, Sendable {
     case black, white, gray
 }
 
-/// N1MM „Spectrum Source": the receiver audio or an external program's UDP spectrum.
-public enum SpectrumSourceKind: String, CaseIterable, Sendable {
-    case audio, external
+/// N1MM „Spectrum Source": the id of a source in the `SpectrumSourceRegistry` (the receiver audio, an external
+/// program's UDP spectrum, the demo band; later the radios' scopes and SDRs).
+public struct SpectrumSourceKind: RawRepresentable, Hashable, Sendable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// The receiver audio (0–3 kHz).
+    public static let audio = SpectrumSourceKind(rawValue: "audio")
+    /// An external program's N1MM spectrum datagrams over UDP.
+    public static let external = SpectrumSourceKind(rawValue: "external")
+    /// The built-in generated demo band (no hardware).
+    public static let synthetic = SpectrumSourceKind(rawValue: "synthetic")
 }
