@@ -985,10 +985,14 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         /// A fixed locator the distance is measured to instead of the received field's value (UA1DZ: every station
         /// of St. Petersburg and the Leningrad Oblast counts as `KO59`; MCL-267). Swift-only key.
         public var workedLocator: String?
+        /// A fixed locator the distance is measured from instead of the station's own grid (UA1DZ, the version for
+        /// stations of St. Petersburg and the Leningrad Oblast: their own position is `KO59`). Swift-only key.
+        public var ownLocator: String?
 
         public init(field: String?, factor: Double, round: String?, min: Int?, max: Int?, formula: String? = nil,
-                    workedLocator: String? = nil) {
+                    workedLocator: String? = nil, ownLocator: String? = nil) {
             self.workedLocator = workedLocator
+            self.ownLocator = ownLocator
             self.formula = formula
             self.field = field
             self.factor = factor
@@ -1005,6 +1009,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
             max = object.int("max").map(Int.init)
             formula = object.string("formula")
             workedLocator = object.string("workedLocator")
+            ownLocator = object.string("ownLocator")
         }
     }
 
@@ -1153,7 +1158,7 @@ public struct ContestDefinition: YamlRecord, Equatable, Sendable {
         "workedMaritimeMobile", "receivedEqualsSent", "callMatches", "ownCallMatches", "sentMatches", "resetDupes",
         "countsAs", "ownCategoryMatches", "key", "normalize", "prefixAreaMatches", "ownPrefixAreaMatches",
         "distanceMatches", "formula", "includeOwn", "stages", "modeGroup", "byModeGroup", "noConsecutiveModeGroup", "perMode", "inPeriods", "sameAsOwnPrefixArea", "perBandScore",
-        "minutesByMode", "workedLocator", "pointsTable", "lastReceived",
+        "minutesByMode", "workedLocator", "ownLocator", "pointsTable", "lastReceived",
     ]
 
     /// `requires`: the definition language level the definition needs.
