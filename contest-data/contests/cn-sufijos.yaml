@@ -6,7 +6,7 @@ metadata:
   organizer: "URE Granada and Union de Radioaficionados Poniente de Almeria (URP)"
   description: "Spanish national SSB contest of January (Saturday 16:00 UTC to Sunday 13:00 UTC, with a compulsory rest on Sunday from 00:00 to 06:00 UTC) on 80, 40, 20, 15 and 10 m, open to Spanish stations only. Exchange: RS and the province code. One point per QSO with a Spanish station, a station may be worked once per band and UTC day. Multipliers, once per band: the call area digit with the last letter of the suffix (EA7XYZ is 7Z, EA7XYZ/1 is 1Z). Score = QSO points x multipliers. Not modelled: the compulsory rest and the requirement that a station appears in at least 10 logs. The rules of the XXXII edition are described here."
   officialUrl: "https://www.ure.es/wp-content/uploads/wpforo/default_attachments/media/kunena/attachments/2507/bases.pdf"
-period: { durationHours: 21, startWeekday: SAT, startTime: "1600", sessions: { start: "0000", minutes: 1440 } }
+period: { durationHours: 21, startWeekday: SAT, startTime: "1600", sessions: { start: "0000", minutes: 2400 } }
 bands: [80m, 40m, 20m, 15m, 10m]
 modes: [SSB]
 
