@@ -3241,5 +3241,6 @@
  "Aktualizace byla zrušena, nic se neuložilo.": "The update was cancelled, nothing was saved.",
  "Zahazuji data z mezipaměti…": "Discarding cached data…",
  "Protokol SO2R kontroléru": "SO2R controller protocol",
- "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)"
+ "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)",
+ "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM rejected the command %s"
 }

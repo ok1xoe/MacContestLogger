@@ -276,6 +276,21 @@ import Testing
         #expect(rigApp.hardware.events.last == "microham close")
     }
 
+    /// A command the microHAM box rejects shows in the status line; one after the controller was closed does not.
+    @Test func aRejectedMicroHamCommandShowsInTheStatus() async throws {
+        let rigApp = try await RigApp.make { config, _ in
+            config.radioMode = "SO2R"
+            config.otrspPort = "/dev/fake-microham"
+            var setup: So2rSetup = config.so2r
+            setup.set(.controller, So2rSetup.Controller.microham.rawValue)
+            config.so2r = setup
+        }
+        await rigApp.settle()
+        rigApp.hardware.microHamReplies("EFR7\r")
+        await rigApp.settle()
+        #expect(rigApp.status == "SO2R: microHAM odmítl příkaz FR7")
+    }
+
     /// SO2V: the active VFO over CAT (`V VFOA/VFOB`), each VFO keeps its frequency.
     @Test func so2vSelectsTheRigsVfo() async throws {
         let (rigApp, fake) = try await RigTuningTests.connected { config in

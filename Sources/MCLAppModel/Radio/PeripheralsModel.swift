@@ -93,14 +93,20 @@ public final class PeripheralsModel {
         otrspOpen = false
         let handles: Handles = self.handles
         let hardware: HardwarePorts = self.hardware
-        lane.submit({ () -> Result<Bool, OtrspFailure> in
+        lane.submit({ [weak self] () -> Result<Bool, OtrspFailure> in
             handles.otrsp?.close()
             handles.otrsp = nil
             guard let portPath else { return .success(false) }
             do {
                 switch controller {
                 case .otrsp: handles.otrsp = try hardware.openOtrsp(portPath)
-                case .microham: handles.otrsp = try hardware.openMicroHam(portPath)
+                case .microham:
+                    handles.otrsp = try hardware.openMicroHam(portPath) { command in
+                        MainHop.post {
+                            guard let self, generation == self.otrspGeneration else { return }
+                            self.show(RigTexts.so2rRejected(command))
+                        }
+                    }
                 }
                 return .success(true)
             } catch {
