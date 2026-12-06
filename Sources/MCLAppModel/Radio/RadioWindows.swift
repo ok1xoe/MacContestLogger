@@ -190,6 +190,8 @@ extension AppModel {
         }
         // The UDP receiver and relay (inert without the network).
         model.network = integrations?.deps.network
+        // The Icom scope's own CI-V serial port (inert without hardware).
+        model.openSerial = spectrumSerial
         // The spots over the spectrum, the `@frequency` spots of unknown signals and Shift+Up/Down.
         model.spotsProvider = { [weak self] lo, hi in
             self?.spectrumSpots(lowHz: lo, highHz: hi) ?? []

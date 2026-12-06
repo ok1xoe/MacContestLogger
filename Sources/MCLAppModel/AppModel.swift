@@ -289,6 +289,10 @@ public final class AppModel {
     @ObservationIgnored public let geometry: WindowGeometryStore
     /// The refresh clock of the radio tool windows (`Environment.radioWindowClock`).
     @ObservationIgnored var radioWindowClock: any RescoreClock = MainQueueRescoreClock()
+    /// A serial port for the spectrum display's Icom scope (`HardwarePorts.openSerial`; refused when inert).
+    @ObservationIgnored var spectrumSerial: @Sendable (String, Int) throws -> any ByteTransport = { _, _ in
+        throw InertHardwareError()
+    }
     @ObservationIgnored public var shutdownServices = ShutdownServices()
     /// Menu actions whose model lives outside this file's wiring (by menu id); `MenuActions.perform` runs them.
     @ObservationIgnored public var extraMenuActions: [String: @MainActor () -> Void] = [:]
@@ -562,6 +566,7 @@ public final class AppModel {
                                     status: status, clock: environment.keyerClock ?? MainQueueRescoreClock())
         model.cqRepeatRunner = runner
         model.radioWindowClock = environment.radioWindowClock ?? MainQueueRescoreClock()
+        model.spectrumSerial = environment.hardware.openSerial
         let runnerB: CqRepeatRunner = Self.wireVfoB(model, radio: radio,
                                                     clock: environment.keyerClock ?? MainQueueRescoreClock())
         model.cqRepeatRunnerB = runnerB

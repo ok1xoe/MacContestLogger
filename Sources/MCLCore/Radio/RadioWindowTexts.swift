@@ -115,6 +115,9 @@ public enum RadioWindowTexts {
     /// The info line of the generated demo band.
     public static let spectrumDemoInfo: EntryStatus = .tr("Ukázkové pásmo (generované, bez rádia)")
 
+    /// The info line of the Icom radio's scope.
+    public static let spectrumIcomInfo: EntryStatus = .tr("Scope Icomu přes CI-V")
+
     /// A source other than the receiver audio has no line yet.
     public static let spectrumSourceWaiting: EntryStatus = .tr("Čekám na první řádek spektra…")
 

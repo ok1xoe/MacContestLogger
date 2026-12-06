@@ -16,6 +16,8 @@ extension WaterfallModel {
             return audioSource
         case .external:
             return externalSource
+        case .icomScope:
+            return icomSource
         default:
             if let made = madeSources[kind] {
                 return made
@@ -40,10 +42,17 @@ extension WaterfallModel {
         if wanted == nil {
             sourceError = nil
         }
-        guard wanted != runningKind else { return }
+        let civ: IcomScopeConfig = setup.civConfig
+        // The Icom scope restarts when its link options change (another port, speed or address).
+        let civChanged: Bool = wanted == .icomScope && runningKind == .icomScope && civ != runningCiv
+        guard wanted != runningKind || civChanged else { return }
         stopSource()
         guard let wanted else { return }
         do {
+            if wanted == .icomScope {
+                civConfig.withLock { $0 = civ }
+                runningCiv = civ
+            }
             try activeSource.start()
             runningKind = wanted
         } catch {
@@ -54,9 +63,13 @@ extension WaterfallModel {
     /// Stops the running registry source.
     func stopSource() {
         if let kind = runningKind {
+            if kind == .icomScope {
+                icomSource.stop()
+            }
             madeSources[kind]?.stop()
         }
         runningKind = nil
+        runningCiv = nil
         sourceError = nil
     }
 

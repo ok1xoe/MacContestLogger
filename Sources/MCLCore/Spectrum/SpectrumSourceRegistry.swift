@@ -38,7 +38,10 @@ public struct SpectrumSourceRegistry: Sendable {
             SpectrumSourceDescriptor(kind: .audio, title: "Audio přijímače", carriesBand: false),
             SpectrumSourceDescriptor(kind: .external, title: "Externí přes UDP (SDR, CW Skimmer…)", carriesBand: true),
             SpectrumSourceDescriptor(kind: .synthetic, title: "Ukázkové pásmo (bez rádia)", carriesBand: true,
-                                     make: { SyntheticSpectrumSource() })
+                                     make: { SyntheticSpectrumSource() }),
+            // Built by the model: it needs the serial port and the options of the CI-V link.
+            SpectrumSourceDescriptor(kind: .icomScope, title: "Scope Icomu přes CI-V (vlastní sériový port)",
+                                     carriesBand: true)
         ])
     }
 
