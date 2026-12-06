@@ -83,7 +83,7 @@ public enum PointsCalculator {
     /// `TRUNC`, `""`) → `Math.round`.
     private static func perKmPoints(_ perKm: ContestDefinition.PerKm, _ context: QsoContext) -> Int32 {
         let worked = perKm.workedLocator ?? context.fieldCanonical(perKm.field)
-        let distance = Maidenhead.distanceKm(context.ownGrid, worked)
+        let distance = Maidenhead.distanceKm(perKm.ownLocator ?? context.ownGrid, worked)
         if distance < 0 {
             return perKm.min.map { Int32(truncatingIfNeeded: $0) } ?? 0
         }
