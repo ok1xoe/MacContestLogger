@@ -97,6 +97,12 @@ public final class WaterfallModel {
     }()
     /// The running source could not start (shown in the info line).
     public internal(set) var sourceError: String?
+    /// The same problem as a translatable text, when the source says it that way (the Flex radio).
+    public internal(set) var sourceProblem: FlexProblem?
+    /// The Flex radio source (built on first use, over the network ports).
+    @ObservationIgnored var flexSource: FlexSpectrumSource?
+    /// The Flex address the running Flex source was started with (a changed address restarts it).
+    @ObservationIgnored var runningFlexHost: String?
     /// The trace, decay and detection shared by every source.
     @ObservationIgnored let pipeline = SpectrumPipeline()
     @ObservationIgnored private let audio: AudioModel
@@ -270,10 +276,24 @@ public final class WaterfallModel {
         if let receiveError {
             return (RadioWindowTexts.spectrumReceiveError(receiveError), true)
         }
+        if let sourceProblem {
+            return (sourceProblem.status, true)
+        }
         if let sourceError {
             return (RadioWindowTexts.spectrumSourceError(sourceError), true)
         }
         if showsBandSource, activeKind != .external {
+            if activeKind == .flex {
+                if let problem = flexSource?.problem {
+                    return (problem.status, true)
+                }
+                let host: String = setup.text(.flexHost)
+                if let hoverHz = hoverRfHz {
+                    return (.verbatim(RadioWindowTexts.spectrumHover(rfHz: hoverHz)), false)
+                }
+                return (picture == nil ? RadioWindowTexts.spectrumFlexWaiting(host: host)
+                    : RadioWindowTexts.spectrumFlexInfo(host: host), false)
+            }
             if let lost = activeSource.lastError {
                 return (RadioWindowTexts.spectrumSourceError(lost), true)
             }

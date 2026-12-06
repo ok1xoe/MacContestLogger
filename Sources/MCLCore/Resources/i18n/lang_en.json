@@ -2246,6 +2246,18 @@
  "Ukázkové pásmo (generované, bez rádia)": "Demo band (generated, no radio)",
  "Čekám na první řádek spektra…": "Waiting for the first spectrum line…",
  "Zdroj spektra: %s": "Spectrum source: %s",
+ "Flex SmartSDR (panadapter)": "Flex SmartSDR (panadapter)",
+ "Adresa rádia Flex (IP nebo IP:port)": "Flex radio address (IP or IP:port)",
+ "Flex SmartSDR: %s": "Flex SmartSDR: %s",
+ "Čekám na panadapter rádia Flex (%s)…": "Waiting for the Flex radio's panadapter (%s)…",
+ "Zadej adresu rádia Flex (Volby spektra → Zdroj a síť)": "Enter the Flex radio's address (Spectrum options → Source and network)",
+ "Nelze otevřít UDP port pro data rádia Flex: %s": "Cannot open the UDP port for the Flex radio's data: %s",
+ "Nelze se spojit s rádiem Flex: %s": "Cannot connect to the Flex radio: %s",
+ "Spojení s rádiem Flex bylo ztraceno: %s": "The connection to the Flex radio was lost: %s",
+ "Spojení s rádiem Flex bylo ztraceno": "The connection to the Flex radio was lost",
+ "Rádio Flex odmítlo příkaz „%s“ (kód %s): %s": "The Flex radio refused the command “%s” (code %s): %s",
+ "Rádio Flex zrušilo panadapter": "The Flex radio removed the panadapter",
+ "Zpráva rádia Flex: %s": "Flex radio message: %s",
  "Rozpětí zdroje": "Source span",
  "Scope Icomu přes CI-V (vlastní sériový port)": "Icom scope over CI-V (its own serial port)",
  "Scope Icomu přes CI-V": "Icom scope over CI-V",
@@ -3250,5 +3262,6 @@
  "Aktualizace byla zrušena, nic se neuložilo.": "The update was cancelled, nothing was saved.",
  "Zahazuji data z mezipaměti…": "Discarding cached data…",
  "Protokol SO2R kontroléru": "SO2R controller protocol",
- "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)"
+ "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)",
+ "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM rejected the command %s"
 }

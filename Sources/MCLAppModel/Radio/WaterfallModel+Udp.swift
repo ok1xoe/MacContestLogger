@@ -18,6 +18,13 @@ extension WaterfallModel {
             return externalSource
         case .icomScope:
             return icomSource
+        case .flex:
+            if let flexSource {
+                return flexSource
+            }
+            let made = FlexSpectrumSource(transport: network?.flex ?? .inert)
+            flexSource = made
+            return made
         default:
             if let made = madeSources[kind] {
                 return made
@@ -41,21 +48,31 @@ extension WaterfallModel {
         let wanted: SpectrumSourceKind? = isOpen && kind != .audio && kind != .external ? kind : nil
         if wanted == nil {
             sourceError = nil
+            sourceProblem = nil
         }
         let civ: IcomScopeConfig = setup.civConfig
         // The Icom scope restarts when its link options change (another port, speed or address).
         let civChanged: Bool = wanted == .icomScope && runningKind == .icomScope && civ != runningCiv
-        guard wanted != runningKind || civChanged else { return }
+        let flexHost: String? = wanted == .flex ? setup.text(.flexHost) : nil
+        guard wanted != runningKind || civChanged || flexHost != runningFlexHost else { return }
         stopSource()
         guard let wanted else { return }
+        let source: any SpectrumSource = activeSource
+        if let flex = source as? FlexSpectrumSource {
+            flex.host = setup.text(.flexHost)
+        }
+        runningFlexHost = flexHost
         do {
             if wanted == .icomScope {
                 civConfig.withLock { $0 = civ }
                 runningCiv = civ
             }
-            try activeSource.start()
+            try source.start()
             runningKind = wanted
         } catch {
+            if let problem = error as? FlexProblem {
+                sourceProblem = problem
+            }
             sourceError = ErrorText.message(error)
         }
     }
@@ -66,11 +83,16 @@ extension WaterfallModel {
             if kind == .icomScope {
                 icomSource.stop()
             }
+            if kind == .flex {
+                flexSource?.stop()
+            }
             madeSources[kind]?.stop()
         }
         runningKind = nil
         runningCiv = nil
+        runningFlexHost = nil
         sourceError = nil
+        sourceProblem = nil
     }
 
     /// The bound receive port (`nil` = not listening).

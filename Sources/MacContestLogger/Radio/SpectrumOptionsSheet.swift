@@ -70,6 +70,12 @@ struct SpectrumOptionsSheet: View {
             if model.setup.source == .icomScope {
                 icomScopeOptions
             }
+            if model.setup.source == .flex {
+                SpectrumCommitField(label: language.tr("Adresa rádia Flex (IP nebo IP:port)"),
+                                    value: model.setup.text(.flexHost), width: 200) { text in
+                    model.updateSetup { $0.set(.flexHost, text.trimmingCharacters(in: .whitespaces)) }
+                }
+            }
             HStack(spacing: 8) {
                 SpectrumCommitField(label: language.tr("Jméno zdroje (prázdné = první slyšený)"),
                                     value: model.setup.text(.externalName), width: 200) { text in

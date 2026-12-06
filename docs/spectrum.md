@@ -14,6 +14,7 @@ source** picks where they come from:
 | **Receiver audio** | The 0–3 kHz FFT of the receiver's audio input (the default). |
 | **External over UDP** | Wide spectrum sent by another program in N1MM's spectrum format (CW Skimmer, an SDR program, another logger). |
 | **Icom scope over CI-V** | The spectrum scope of an IC-7300, IC-7610 or IC-785x, read over a CI-V serial port of its own (see below). |
+| **Flex SmartSDR (panadapter)** | The panadapter of a FlexRadio on the network (see [below](#flex-smartsdr-panadapter)). |
 | **Demo band (no radio)** | A band generated in software: a noise floor with carriers on a grid, some keyed on and off. Needs no radio, no sound card and no network; useful to try the display, its options and the tuning, and for screenshots. |
 
 Whatever the source, the same pipeline draws it: the decaying line, the noise floor and the signal threshold, signal
@@ -26,10 +27,39 @@ source covers; the zoom (**−** / **+**) narrows it around the receive frequenc
 The window shows the source's own problems in the line above the panes: a source that cannot start, or that loses
 its connection, is named there in red, and the window stays open.
 
-### Span of the demo band
+### Flex SmartSDR panadapter
 
-For a source that can change its span (today the demo band; the Icom scope uses the span set on the radio), the options offer **Source span** (50 kHz … 5 MHz). The
-band is centred on the rig's receive frequency; without a frequency from the rig it sits on 14.100 MHz.
+Pick **Flex SmartSDR (panadapter)** and enter the radio's address in **Flex radio address** (`192.168.1.50`, or
+`host:port` when the command port is not the usual 4992). MCL then
+
+1. opens the radio's TCP command channel and registers itself as a client (`client gui`);
+2. opens a UDP socket on a free port and tells the radio about it (`client udpport`);
+3. subscribes to panadapter status (`sub pan all`) and creates a panadapter (`display panafall create …`) centred on
+   the rig's receive frequency with the span of **Source span**, then sets its size and level range
+   (`display panafall set …`);
+4. reads the panadapter's FFT data from the UDP stream (VITA-49 packets) and puts the lines of one frame, which the
+   radio may split over several datagrams, back together. A line that lost a datagram on the way is dropped, not
+   shown half; the next complete one replaces it.
+
+The panadapter follows the rig: when the receive frequency leaves the middle half of the span, the centre is set to
+it again, and a changed **Source span** is sent to the radio. The window shows the lines with the same display,
+markers, spots and tuning as every other source; a click tunes the rig through MCL's CAT path (the radio's own
+panadapter is not tuned). Closing the window or picking another source removes the panadapter and closes both
+connections. A refused command, a lost connection or a radio that removed the panadapter is named in red in the
+line above the panes.
+
+Notes:
+
+- The radio must be reachable on the network and the UDP port MCL opens must not be blocked by a firewall.
+- The levels are the radio's own rendering: the radio sends each bin as a pixel row of its panadapter, which MCL
+  maps linearly onto the level range it asked for (−130 … −50 dBm, 700 rows). Absolute dBm are therefore
+  approximate; relative levels, signals and the noise floor are right.
+- Nothing is transmitted on the air. SmartSDR version 3 or newer is expected (several GUI clients at once).
+
+### Span of the demo band and the Flex panadapter
+
+For a source that can change its span (the demo band and the Flex panadapter; the Icom scope uses the span set on the radio), the options offer **Source span** (50 kHz … 5 MHz). The
+band is centred on the rig's receive frequency; without a frequency from the rig it sits on 14.100 MHz. The widest span a Flex radio accepts depends on its model.
 
 ## Icom scope over CI-V
 

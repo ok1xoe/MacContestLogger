@@ -49,6 +49,8 @@ public struct SpectrumSetup: Equatable, Sendable {
         case source
         /// The span in kHz asked of a source that can change it (the demo band, later the SDRs).
         case spanKhz
+        /// The address of the Flex radio, `host` or `host:port` (the Flex SmartSDR source).
+        case flexHost
         /// Peak hold: the highest level of every bin is kept as a line until it is cleared.
         case peakHold
         /// The external source's name (N1MM „External Source Name"; empty = the first one heard).
@@ -92,7 +94,7 @@ public struct SpectrumSetup: Equatable, Sendable {
         case .markerFilter: SpectrumMarkerFilter.all.rawValue
         case .source: SpectrumSourceKind.audio.rawValue
         case .spanKhz: "200"
-        case .externalName, .relayTargets: ""
+        case .externalName, .relayTargets, .flexHost: ""
         case .udpReceive, .relayEnabled: "false"
         case .udpBind: "0.0.0.0:" + String(SpectrumPacket.defaultPort)
         case .relayName: "MCL"
@@ -275,4 +277,6 @@ public struct SpectrumSourceKind: RawRepresentable, Hashable, Sendable {
     public static let synthetic = SpectrumSourceKind(rawValue: "synthetic")
     /// The scope of an Icom radio (IC-7300, IC-7610, IC-785x) over its own CI-V serial port.
     public static let icomScope = SpectrumSourceKind(rawValue: "icom-scope")
+    /// A FlexRadio's SmartSDR panadapter over the network.
+    public static let flex = SpectrumSourceKind(rawValue: "flex")
 }

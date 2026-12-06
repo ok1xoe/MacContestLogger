@@ -49,11 +49,15 @@ Box+, microHAM in OTRSP mode). To turn it on: **"Nastavení → Hardware → SO2
 - **microHAM controller** (Settings → Hardware → SO2R → *SO2R controller protocol* → *microHAM (MK2R over USB)*, with
   the control port of the box in the serial port field): the transmit focus sends `FT1`/`FT2`, the entry focus
   `FR1`/`FR2` (stereo `FRS`), the antenna output `AS1dd`/`AS2dd` (`dd` = 00-15), each command ended by CR. A command
-  the box rejects comes back as `E` plus the command. The box has to be set to TX / RX auto focus and, for the
+  the box rejects comes back as `E` plus the command; the program reads these replies and shows
+  "SO2R: microHAM rejected the command …" in the status line. The box has to be set to TX / RX auto focus and, for the
   antenna output, to protocol control in the microHAM router. The `{OTRSP cmd}` macros send `cmd` as written, so with
-  this protocol they take microHAM commands (e.g. `{OTRSP SA2}` recalls function 2). Not verified on a real box: the
-  line settings of the control port (9600 8N1 is used), the two-digit `dd`, and the headphone mask `FRD` (not used by
-  the focus switching).
+  this protocol they take microHAM commands (e.g. `{OTRSP SA2}` recalls function 2). The control port is a USB virtual serial
+  port, so its speed is only nominal (8N1 at 9600 is used, no flow control). The `FRD` mask is twelve 0/1 digits
+  for the headphone source LEDs (the manual's example `100000000010` puts the main receiver of rig 1 in the left ear
+  and that of rig 2 in the right ear); the focus switching does not use it. Not verified on a real box: the
+  two-digit `dd` of `AS` (the manual only says "decimal value"), whether the `SA` function digit counts from 0 or 1
+  (the manual says functions 1-8), and the order of the `FRD` digits beyond that example.
 - **Radio swap times** (Nastavení → SO2R, N1MM Config → SO2R): the *tail time* delays the switch to the other radio
   after a transmission you interrupted there (an aborted CQ), the *lead time* is the pause between the switch and the
   first keying (station accessories see the change). Both default to 0 ms and apply to CW and voice messages.
