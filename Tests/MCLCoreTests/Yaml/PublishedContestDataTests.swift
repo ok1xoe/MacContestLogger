@@ -326,6 +326,8 @@ import Testing
         "contests/es-kasivoti.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
         "contests/nrrl-fylkestest.yaml",
+        // the rounds by the clock: `inPeriods` with the sessions (MCL-276)
+        "contests/ur-open-r.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the

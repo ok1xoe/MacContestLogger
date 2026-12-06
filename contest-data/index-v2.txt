@@ -533,6 +533,7 @@ contests/ukrainian-radio-sport-team-championship.yaml
 contests/uksmg-50mhz-winter-marathon.yaml
 contests/uksmg-summer.yaml
 contests/un-dx.yaml
+contests/ur-open-r.yaml
 contests/ural-cup.yaml
 contests/urc-dx-rtty.yaml
 contests/ure-municipalities.yaml
