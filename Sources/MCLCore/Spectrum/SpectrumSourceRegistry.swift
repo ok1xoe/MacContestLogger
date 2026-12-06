@@ -10,7 +10,7 @@ public struct SpectrumSourceDescriptor: Sendable {
     /// receiver: the display then marks the rig's dial frequency and shows the whole band the source covers.
     public let carriesBand: Bool
     /// Builds a self-contained source; `nil` for the kinds the model wires itself (the receiver audio needs the
-    /// audio input, the external source the UDP listener).
+    /// audio input, the external source the UDP listener, the Flex radio the network ports).
     public let make: (@Sendable () -> any SpectrumSource)?
 
     public init(kind: SpectrumSourceKind, title: String, carriesBand: Bool,
@@ -38,7 +38,8 @@ public struct SpectrumSourceRegistry: Sendable {
             SpectrumSourceDescriptor(kind: .audio, title: "Audio přijímače", carriesBand: false),
             SpectrumSourceDescriptor(kind: .external, title: "Externí přes UDP (SDR, CW Skimmer…)", carriesBand: true),
             SpectrumSourceDescriptor(kind: .synthetic, title: "Ukázkové pásmo (bez rádia)", carriesBand: true,
-                                     make: { SyntheticSpectrumSource() })
+                                     make: { SyntheticSpectrumSource() }),
+            SpectrumSourceDescriptor(kind: .flex, title: "Flex SmartSDR (panadapter)", carriesBand: true)
         ])
     }
 
