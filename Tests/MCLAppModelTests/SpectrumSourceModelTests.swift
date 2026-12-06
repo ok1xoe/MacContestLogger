@@ -183,4 +183,118 @@ import Testing
         model.close()
         await app.settle()
     }
+
+    // MARK: - the Flex radio source
+
+    /// A command channel and a data socket that only record; the test plays the radio.
+    final class FlexFake: FlexCommandLink, FlexDataLink {
+        private struct Inner {
+            var hosts: [String] = []
+            var events: FlexLinkEvents?
+            var sent: [String] = []
+            var closes = 0
+            var handler: (@Sendable ([UInt8]) -> Void)?
+        }
+        private let inner = OSAllocatedUnfairLock(initialState: Inner())
+        var hosts: [String] { inner.withLock { $0.hosts } }
+        var sent: [String] { inner.withLock { $0.sent } }
+        var closes: Int { inner.withLock { $0.closes } }
+        func open(host: String, port: Int, events: FlexLinkEvents) {
+            inner.withLock { $0.hosts.append(host + ":" + String(port)); $0.events = events }
+        }
+        func open(port: Int, onDatagram: @escaping @Sendable ([UInt8]) -> Void) throws -> Int {
+            inner.withLock { $0.handler = onDatagram }
+            return 40_002
+        }
+        func send(_ text: String) throws { inner.withLock { $0.sent.append(text) } }
+        func close() { inner.withLock { $0.closes += 1 } }
+        func say(_ line: String) {
+            let events = inner.withLock { $0.events }
+            events?.line(line)
+        }
+        func deliver(_ bytes: [UInt8]) {
+            let handler = inner.withLock { $0.handler }
+            handler?(bytes)
+        }
+    }
+
+    static func flexModel(_ fake: FlexFake, in app: KeyingApp) -> WaterfallModel {
+        let model: WaterfallModel = app.model.makeWaterfall()
+        var ports = NetworkPorts.inert
+        ports.flex = FlexTransport(makeCommandLink: { fake }, makeDataLink: { fake })
+        model.network = ports
+        return model
+    }
+
+    @Test func theFlexSourceNeedsAnAddressAndSaysSo() async throws {
+        let app: KeyingApp = try await KeyingApp.make()
+        let fake = FlexFake()
+        let model = Self.flexModel(fake, in: app)
+        model.updateSetup { $0.source = .flex }
+        #expect(model.sourceSupportsSpan)
+        await model.open()
+        #expect(model.runningKind == nil)
+        #expect(model.infoLine.isError)
+        #expect(model.infoLine.text.czech == "Zadej adresu rádia Flex (Volby spektra → Zdroj a síť)")
+        #expect(fake.hosts.isEmpty)
+        model.close()
+        await app.settle()
+    }
+
+    @Test func theFlexSourceRunsWithTheWindowShowsItsLinesAndRestartsOnANewAddress() async throws {
+        let app: KeyingApp = try await KeyingApp.make()
+        let fake = FlexFake()
+        let model = Self.flexModel(fake, in: app)
+        app.model.rig.tuneTo(14_100_000)
+        model.updateSetup {
+            $0.source = .flex
+            $0.set(.flexHost, "192.168.1.50")
+        }
+        #expect(fake.hosts.isEmpty)
+        await model.open()
+        #expect(model.runningKind == .flex)
+        #expect(fake.hosts == ["192.168.1.50:4992"])
+        #expect(model.infoLine.text.czech == "Čekám na panadapter rádia Flex (192.168.1.50)…")
+        fake.say("H6F4EC23D")
+        fake.say("R4|0|0x40000000")
+        let bins: [UInt16] = (0..<64).map { UInt16($0 * 10) }
+        fake.deliver(FlexFftPacket(streamId: 0x4000_0000, startBin: 0, totalBins: 64, frameIndex: 1, bins: bins).encoded())
+        app.radioClock.advance(by: 100)
+        await model.settle()
+        await runMainQueue()
+        let picture: SpectrumPicture = try #require(model.picture)
+        #expect(picture.count == 64)
+        #expect(!model.infoLine.isError)
+        #expect(model.infoLine.text.czech == "Flex SmartSDR: 192.168.1.50")
+        #expect(model.showsBandSource)
+        // The same address again does not restart; a new one does.
+        model.updateSetup { $0.spanKhz = 500 }
+        #expect(fake.hosts.count == 1)
+        model.updateSetup { $0.set(.flexHost, "flex.local:5000") }
+        #expect(fake.hosts == ["192.168.1.50:4992", "flex.local:5000"])
+        // Closing the window removes the panadapter and closes the links.
+        fake.say("H6F4EC23D")
+        fake.say("R4|0|0x40000000")
+        let closesBefore = fake.closes
+        model.close()
+        #expect(model.runningKind == nil)
+        #expect(fake.sent.contains { $0.contains("display panafall remove 0x40000000") })
+        #expect(fake.closes > closesBefore)
+        await app.settle()
+    }
+
+    @Test func theFlexSourceUnderTheInertNetworkSaysTheNetworkIsOff() async throws {
+        let app: KeyingApp = try await KeyingApp.make()
+        let model: WaterfallModel = app.model.makeWaterfall()
+        model.network = .inert
+        model.updateSetup {
+            $0.source = .flex
+            $0.set(.flexHost, "192.168.1.50")
+        }
+        await model.open()
+        #expect(model.runningKind == nil)
+        #expect(model.infoLine.text.czech == "Síť je vypnutá (MCL_INERT_NETWORK)")
+        model.close()
+        await app.settle()
+    }
 }

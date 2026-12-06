@@ -115,6 +115,16 @@ public enum RadioWindowTexts {
     /// The info line of the generated demo band.
     public static let spectrumDemoInfo: EntryStatus = .tr("Ukázkové pásmo (generované, bez rádia)")
 
+    /// The info line of a Flex radio source: its address.
+    public static func spectrumFlexInfo(host: String) -> EntryStatus {
+        .tr("Flex SmartSDR: %s", .string(host))
+    }
+
+    /// The Flex radio has not sent a line yet.
+    public static func spectrumFlexWaiting(host: String) -> EntryStatus {
+        .tr("Čekám na panadapter rádia Flex (%s)…", .string(host))
+    }
+
     /// A source other than the receiver audio has no line yet.
     public static let spectrumSourceWaiting: EntryStatus = .tr("Čekám na první řádek spektra…")
 

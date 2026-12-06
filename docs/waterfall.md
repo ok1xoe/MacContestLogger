@@ -72,8 +72,9 @@ The window can also show a wide spectrum sent by another program in N1MM's spect
 13064) — CW Skimmer ("Send Spectrum via UDP"), Waterfall Bandmap, KE9NS PowerSDR, N1MM SDR Server, or another
 logger relaying its spectrum. In the **options → Source and network**:
 
-- **Spectrum source**: *Receiver audio* (the 0–3 kHz waterfall above), *External over UDP* or the *Demo band*
-  (a generated band, no radio needed); see [Spectrum display and spectrum sources](spectrum.md).
+- **Spectrum source**: *Receiver audio* (the 0–3 kHz waterfall above), *External over UDP*, the *Demo band*
+  (a generated band, no radio needed) or *Flex SmartSDR (panadapter)* (a FlexRadio's panadapter over the
+  network); see [Spectrum display and spectrum sources](spectrum.md).
 - **Source name**: the name the program sends (e.g. `CW Skimmer`); empty = the first source heard. Sources
   heard so far are offered in **Heard sources**.
 - **Receive spectrum data over UDP** (off by default) and the **receive address** (`0.0.0.0:13064`; the port can
@@ -89,7 +90,7 @@ sent to the addresses you enter; nothing is transmitted on the air.
 
 Not supported (they need hardware access MCL does not have): the Icom CI-V scope (the rig is controlled through
 `rigctld`, which owns the CAT port; hamlib offers scope data only in its optional UDP multicast snapshots, not
-through the rigctld commands MCL uses), the Flex SmartSDR panadapter protocol and
+through the rigctld commands MCL uses) and
 SpyServer / ExtIO SDRs directly — use a program that sends N1MM spectrum datagrams instead (for example
 CW Skimmer or SDR Server on another computer).
 
