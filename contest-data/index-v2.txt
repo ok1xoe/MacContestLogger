@@ -434,6 +434,7 @@ contests/rttyops-weeksprint.yaml
 contests/rttyops-ww.yaml
 contests/ruch-cw.yaml
 contests/ruch.yaml
+contests/rus-ww-digi.yaml
 contests/russian-160.yaml
 contests/russian-cup-cw.yaml
 contests/russian-cup-ssb.yaml
