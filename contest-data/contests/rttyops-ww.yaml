@@ -1,0 +1,60 @@
+schemaVersion: 1
+requires: { engine: 2 }   # inPeriods (MCL-231), resetMultipliers on sessions (MCL-201)
+id: rttyops-ww
+metadata:
+  name: "SCRY RTTYops WW DX RTTY Contest"
+  organizer: "RTTYops"
+  description: "Worldwide RTTY contest (successor of the SCC RTTY contest) in two periods, held on the last weekend of August: 22:00 UTC Friday to 12:00 UTC Saturday and 12:00 UTC to 23:59 UTC Sunday, on 160, 80, 40, 20, 15 and 10 m. Exchange: RST and the four-digit year of the operator's first licence (a multi-operator station sends the year of the club station's or of the call owner's first licence). QSO points, once per band and period: own DXCC or WAE country 5 (160/80 m), 6 (40 m), 1 (20/15/10 m); own continent 5, 6, 2; other continents 15, 10, 3; a station in the Scandinavian and Baltic call areas (ES, JW, JX, LA, LY, OH, OH0, OJ0, OX, OY, OZ, SM, TF, YL, SP1, SP2) 8, 8, 5. Multipliers: each licence year, once per band and period, and, for stations outside the Scandinavian and Baltic area, each prefix of that area, once per band and period. Score = QSO points x multipliers, summed over all bands. Simplified: WAE countries count as their DXCC entity; the rules do not say whether a QSO inside your own country in the Scandinavian and Baltic area scores the own-country points or the Scandinavian ones, the own-country points are used; a QSO made between the two periods is logged but scores nothing."
+  officialUrl: "https://rttyops.com/index.php/contests/cq-rttyops-ww-scry-rtty/cq-rttyops-ww-scry2-rtty-rules"
+# the two periods are in sessions of 24 hours (2400 is read as hhmm = 24:00) that start at 12:00 UTC (Fri 12:00-Sat 12:00 and Sun 12:00-Mon 12:00)
+period: { durationHours: 50, startWeekday: FRI, startTime: "2200", sessions: { start: "1200", minutes: 2400, resetMultipliers: true } }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: rst,  type: RST,     source: AUTO_RST }
+    - { id: year, type: INTEGER, source: FROM_STATION }   # year of the first licence of the operator (the club or the call owner)
+  received:
+    - { id: rst,  type: RST,     required: true }
+    - { id: year, type: INTEGER, required: true, validation: { min: 1900, max: 2100 } }
+
+# A QSO between the two periods is logged but does not count
+workable: { inPeriods: ["FRI 2200-SAT 1159", "SUN 1200-SUN 2359"] }
+
+scoring:
+  qsoPoints:
+    mode: FIRST_MATCH
+    default: 0
+    rules:
+      # own DXCC country
+      - { when: { ownDxcc: true, bandIn: [160m, 80m] }, value: { fixed: 5 } }
+      - { when: { ownDxcc: true, bandIn: [40m] }, value: { fixed: 6 } }
+      - { when: { ownDxcc: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 1 } }
+      # Scandinavian and Baltic call areas
+      - { when: { prefixAreaMatches: "(ES|JW|JX|LA|LY|OH|OH0|OJ0|OX|OY|OZ|SM|TF|YL)\\..*|SP\\.[12]", bandIn: [160m, 80m, 40m] }, value: { fixed: 8 } }
+      - { when: { prefixAreaMatches: "(ES|JW|JX|LA|LY|OH|OH0|OJ0|OX|OY|OZ|SM|TF|YL)\\..*|SP\\.[12]", bandIn: [20m, 15m, 10m] }, value: { fixed: 5 } }
+      # other continents
+      - { when: { otherContinent: true, bandIn: [160m, 80m] }, value: { fixed: 15 } }
+      - { when: { otherContinent: true, bandIn: [40m] }, value: { fixed: 10 } }
+      - { when: { otherContinent: true, bandIn: [20m, 15m, 10m] }, value: { fixed: 3 } }
+      # own continent, another country
+      - { when: { ownDxcc: false, bandIn: [160m, 80m] }, value: { fixed: 5 } }
+      - { when: { ownDxcc: false, bandIn: [40m] }, value: { fixed: 6 } }
+      - { when: { ownDxcc: false, bandIn: [20m, 15m, 10m] }, value: { fixed: 2 } }
+  total: "qsoPoints * multTotal"
+
+multipliers:
+  # Multiplier 1: the year of the first licence of the worked station, once per band and period (the sessions reset it)
+  - { id: years, set: licence_years, from: year, scope: PER_BAND }
+  # Multiplier 2: the prefix of a station in the Scandinavian and Baltic area, for stations outside that area only,
+  # once per band and period
+  - { id: prefixes, set: wpx_prefixes, from: callsign, scope: PER_BAND, when: { not: { ownPrefixAreaMatches: "(ES|JW|JX|LA|LY|OH|OH0|OJ0|OX|OY|OZ|SM|TF|YL)\\..*|SP\\.[12]" }, prefixAreaMatches: "(ES|JW|JX|LA|LY|OH|OH0|OJ0|OX|OY|OZ|SM|TF|YL)\\..*|SP\\.[12]" } }
+
+# A station counts once per band in each period
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: "RTTY-OPS-WW-DX", sentOrder: [rst, year], receivedOrder: [rst, year] }
+ui:
+  entryOrder: [call, year]
+  logColumns: [time, call, band, mode, rst, year, points, mult]

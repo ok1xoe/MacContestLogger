@@ -1,0 +1,44 @@
+schemaVersion: 1
+requires: { engine: 2 }   # inPeriods
+id: ur-open-r
+metadata:
+  name: "Open Ukraine RTTY Championship"
+  organizer: "Kremenchug Radioamateurs Union"
+  description: "First full weekend of March (2027: 6-7 March), RTTY (45 Bd) in two parts of two three-hour rounds (UTC): low bands (160, 80 and 40 m) on Saturday 18:00-20:59 and 21:00-23:59, high bands (40, 20, 15 and 10 m) on Sunday 08:00-10:59 and 11:00-13:59. A station may be worked once per band in every round. Exchange: a two-letter region code and a serial number from 001, no report. 2 points per QSO plus 10 points for each new region, counted on each band in each round; score = QSO points + 10 x new regions (for the multi-band classes the sum over all bands). A QSO outside the rounds of its band group is logged but scores nothing. Simplified: the rule to stay 10 minutes on a band after a QSO (a quick QSY to another band is allowed only to a multi-operator multi-band station for a new region), the cross-check of the logs and the classes are not applied; the rules name no organizer, the Kremenchug radioamateurs union is the club in their sample log."
+  officialUrl: "http://krs.ho.ua/openrtty/Rules.html"
+# Saturday 18:00 UTC to Sunday 13:59 UTC
+period: { durationHours: 20, startWeekday: SAT, startTime: "1800", sessions: { start: "0230", minutes: 210, resetMultipliers: true } }
+bands: [160m, 80m, 40m, 20m, 15m, 10m]
+modes: [RTTY]
+
+exchange:
+  sent:
+    - { id: reg, type: TEXT, source: FROM_STATION }     # your region code
+    - { id: nr, type: SERIAL, source: AUTO_SERIAL }
+  received:
+    - { id: reg, type: TEXT, required: true, validation: { regex: "^[A-Za-z]{2}$" } }
+    - { id: nr, type: SERIAL, required: true }
+
+# The four rounds. The sessions follow one another from 1970 without regard to the weekday: 3.5 hours divide the week,
+# and start 02:30 puts their borders at Saturday 17:30, 21:00, Sunday 00:30, 04:00, 07:30, 11:00 and 14:30. Each
+# round is thus in a session of its own, so the dupe check and the multipliers run anew in every round.
+# A QSO in a break or on a band of the other part does not count.
+workable:
+  anyOf:
+    - { bandIn: [160m, 80m, 40m], inPeriods: ["SAT 1800-SAT 2059", "SAT 2100-SAT 2359"] }
+    - { bandIn: [40m, 20m, 15m, 10m], inPeriods: ["SUN 0800-SUN 1059", "SUN 1100-SUN 1359"] }
+
+scoring:
+  qsoPoints: { mode: FIRST_MATCH, default: 2 }
+  total: "qsoPoints + 10 * multTotal"
+
+multipliers:
+  # a new region on each band in each round
+  - { id: regions, set: open_codes, from: reg, scope: PER_BAND, key: "upper(value)" }
+
+dupe: { scope: PER_BAND }
+
+cabrillo: { contestName: UKR-CHAMP-RTTY, sentOrder: [reg, nr], receivedOrder: [reg, nr] }
+ui:
+  entryOrder: [call, reg, nr]
+  logColumns: [time, call, band, reg, nr, points, mult]
