@@ -127,6 +127,7 @@ contests/frapr-10m-contest.yaml
 contests/ft-challenge.yaml
 contests/gacw-wwsa.yaml
 contests/ha-dx.yaml
+contests/ha-hf-ifi.yaml
 contests/ha3ns-sprint.yaml
 contests/hamvention-qso-party.yaml
 contests/helvetia.yaml
@@ -305,6 +306,7 @@ contests/wrtc2018.yaml
 contests/wrtc2022.yaml
 contests/wrtc2026.yaml
 contests/ww-digi.yaml
+contests/wwa.yaml
 contests/wwsac.yaml
 contests/ybdxpi-ft8-contest.yaml
 contests/yo-dx.yaml
@@ -407,6 +409,8 @@ multipliers/grid_fields.yaml
 multipliers/grid_squares.yaml
 multipliers/ha_counties.csv
 multipliers/ha_counties.yaml
+multipliers/ha_vhf_ifi_ages.csv
+multipliers/ha_vhf_ifi_ages.yaml
 multipliers/hawaii_qso_party_areas.csv
 multipliers/hawaii_qso_party_areas.yaml
 multipliers/hawaii_qso_party_hawaii_stations_areas.csv
@@ -462,6 +466,8 @@ multipliers/maine_qso_party_areas.yml
 multipliers/maratona_qrs10_areas.csv
 multipliers/maratona_qrs10_areas.yaml
 multipliers/marconi_club_members.yaml
+multipliers/mdqp_counties.csv
+multipliers/mdqp_counties.yaml
 multipliers/minnesota_qso_party_areas.csv
 multipliers/minnesota_qso_party_areas.yaml
 multipliers/miqp_counties.csv
@@ -531,6 +537,7 @@ multipliers/oklahoma_qso_party_areas.yml
 multipliers/okqrp_member_list.yml
 multipliers/ontario_qso_party_areas.yml
 multipliers/open_codes.yaml
+multipliers/operator_ages.yaml
 multipliers/pa_provinces.csv
 multipliers/pa_provinces.yaml
 multipliers/pa_qsl_regions.csv

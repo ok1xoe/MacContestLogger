@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: operator_ages
+kind: FIXED
+keyType: TEXT
+enumerable: false
+metadata:
+  name: "Operator ages (2 digits)"
+  description: "Open set: the operator's age as two digits, 00-99 (the Hungarian IFI youth contests)."
+validation: { keyPattern: "^[0-9]{2}$" }
