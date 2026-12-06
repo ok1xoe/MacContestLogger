@@ -332,6 +332,8 @@ import Testing
         "contests/mdqp.yaml",
         // the rounds by the clock: `inPeriods` with the sessions (MCL-276)
         "contests/ur-open-r.yaml",
+        // the October 23 Youth Contest, VHF: `perKm.formula` and `normalize` (MCL-284)
+        "contests/ha-vhf-ifi.yaml",
     ]
 
     /// Condition keys added after rc1 whose rules rc1 would get badly wrong: it ignores an unknown key, so the
