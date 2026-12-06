@@ -328,6 +328,8 @@ import Testing
         "contests/rttyops-ww.yaml",
         // the code of the previous contact sent again: `lastReceived` (MCL-270)
         "contests/nrrl-fylkestest.yaml",
+        // station and power category factors (`ownCategoryMatches`) and dupes by mode group (MCL-282)
+        "contests/mdqp.yaml",
         // the rounds by the clock: `inPeriods` with the sessions (MCL-276)
         "contests/ur-open-r.yaml",
     ]

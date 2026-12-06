@@ -1,0 +1,9 @@
+schemaVersion: 1
+id: mdqp_counties
+kind: FIXED
+keyType: TEXT
+enumerable: true
+metadata: { name: "Maryland-DC QSO Party jurisdictions", description: "The 24 Maryland counties and cities (Baltimore City BAL) and Washington DC (WDC) of Table 1 of the rules." }
+valuesFile: mdqp_counties.csv
+# The list is complete: an unknown value (a typo) is flagged and is no multiplier (MCL-212).
+closed: true
