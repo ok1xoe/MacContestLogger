@@ -49,6 +49,8 @@ public struct SpectrumSetup: Equatable, Sendable {
         case source
         /// The span in kHz asked of a source that can change it (the demo band, later the SDRs).
         case spanKhz
+        /// The address of the Flex radio, `host` or `host:port` (the Flex SmartSDR source).
+        case flexHost
         /// Peak hold: the highest level of every bin is kept as a line until it is cleared.
         case peakHold
         /// The external source's name (N1MM „External Source Name"; empty = the first one heard).
@@ -63,6 +65,12 @@ public struct SpectrumSetup: Equatable, Sendable {
         case relayTargets
         /// The name the relayed spectrum goes under (N1MM „Name of this source").
         case relayName
+        /// The serial port of the Icom scope's own CI-V link (not the CAT port `rigctld` holds).
+        case civPort
+        /// The speed of that port.
+        case civBaud
+        /// The radio's CI-V address in hex (IC-7300 `94`, IC-7610 `98`, IC-785x `8E`).
+        case civAddress
         /// The SpyServer's host (empty = none set).
         case spyServerHost
         /// The SpyServer's TCP port.
@@ -90,11 +98,14 @@ public struct SpectrumSetup: Equatable, Sendable {
         case .markerFilter: SpectrumMarkerFilter.all.rawValue
         case .source: SpectrumSourceKind.audio.rawValue
         case .spanKhz: "200"
-        case .externalName, .relayTargets, .spyServerHost: ""
+        case .externalName, .relayTargets, .flexHost, .spyServerHost: ""
         case .spyServerPort: String(SpyServerProtocol.defaultPort)
         case .udpReceive, .relayEnabled: "false"
         case .udpBind: "0.0.0.0:" + String(SpectrumPacket.defaultPort)
         case .relayName: "MCL"
+        case .civPort: ""
+        case .civBaud: String(IcomScopeConfig.defaultBaud)
+        case .civAddress: "94"
         case .staticSensitivity: "50"
         case .decaySpeed: SpectrumDecaySpeed.medium.rawValue
         case .background: SpectrumBackground.black.rawValue
@@ -174,6 +185,28 @@ public struct SpectrumSetup: Equatable, Sendable {
         return (host.isEmpty ? "0.0.0.0" : host, port)
     }
 
+    /// The Icom scope's CI-V link: the port, the speed (1200…921600) and the radio's address (hex, 01…DF; an
+    /// unreadable one is the IC-7300's `94`).
+    public var civConfig: IcomScopeConfig {
+        IcomScopeConfig(portPath: text(.civPort).trimmingCharacters(in: .whitespaces),
+                        baud: number(.civBaud, in: 1_200...921_600),
+                        rigAddress: Self.parseCivAddress(text(.civAddress)) ?? 0x94)
+    }
+
+    /// A CI-V address typed in hex (`94`, `0x98`, `8Eh`); `nil` outside 01…DF.
+    public static func parseCivAddress(_ text: String) -> UInt8? {
+        var digits: String = text.trimmingCharacters(in: .whitespaces).lowercased()
+        if digits.hasPrefix("0x") {
+            digits.removeFirst(2)
+        }
+        if digits.hasSuffix("h") {
+            digits.removeLast()
+        }
+        guard !digits.isEmpty, digits.count <= 2, let value = UInt8(digits, radix: 16), value >= 0x01, value <= 0xDF
+        else { return nil }
+        return value
+    }
+
     public var markerFilter: SpectrumMarkerFilter {
         get { SpectrumMarkerFilter(rawValue: text(.markerFilter)) ?? .all }
         set { set(.markerFilter, newValue.rawValue) }
@@ -247,6 +280,10 @@ public struct SpectrumSourceKind: RawRepresentable, Hashable, Sendable {
     public static let external = SpectrumSourceKind(rawValue: "external")
     /// The built-in generated demo band (no hardware).
     public static let synthetic = SpectrumSourceKind(rawValue: "synthetic")
+    /// The scope of an Icom radio (IC-7300, IC-7610, IC-785x) over its own CI-V serial port.
+    public static let icomScope = SpectrumSourceKind(rawValue: "icom-scope")
+    /// A FlexRadio's SmartSDR panadapter over the network.
+    public static let flex = SpectrumSourceKind(rawValue: "flex")
     /// The FFT lines of a SpyServer (Airspy HF+ and other SDRs) over TCP.
     public static let spyServer = SpectrumSourceKind(rawValue: "spyserver")
 }

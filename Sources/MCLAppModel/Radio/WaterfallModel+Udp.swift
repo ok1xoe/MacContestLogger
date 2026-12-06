@@ -16,6 +16,15 @@ extension WaterfallModel {
             return audioSource
         case .external:
             return externalSource
+        case .icomScope:
+            return icomSource
+        case .flex:
+            if let flexSource {
+                return flexSource
+            }
+            let made = FlexSpectrumSource(transport: network?.flex ?? .inert)
+            flexSource = made
+            return made
         default:
             if let made = madeSources[kind] {
                 return made
@@ -47,8 +56,13 @@ extension WaterfallModel {
         let wanted: SpectrumSourceKind? = isOpen && kind != .audio && kind != .external ? kind : nil
         if wanted == nil {
             sourceError = nil
+            sourceProblem = nil
         }
-        guard wanted != runningKind else {
+        let civ: IcomScopeConfig = setup.civConfig
+        // The Icom scope restarts when its link options change (another port, speed or address).
+        let civChanged: Bool = wanted == .icomScope && runningKind == .icomScope && civ != runningCiv
+        let flexHost: String? = wanted == .flex ? setup.text(.flexHost) : nil
+        guard wanted != runningKind || civChanged || flexHost != runningFlexHost else {
             // A running source may take new options (another server address) without a restart of the window.
             if wanted != nil {
                 (activeSource as? any SpectrumSetupAware)?.apply(setup: setup)
@@ -57,11 +71,23 @@ extension WaterfallModel {
         }
         stopSource()
         guard let wanted else { return }
+        let source: any SpectrumSource = activeSource
+        if let flex = source as? FlexSpectrumSource {
+            flex.host = setup.text(.flexHost)
+        }
+        runningFlexHost = flexHost
         do {
-            (activeSource as? any SpectrumSetupAware)?.apply(setup: setup)
-            try activeSource.start()
+            (source as? any SpectrumSetupAware)?.apply(setup: setup)
+            if wanted == .icomScope {
+                civConfig.withLock { $0 = civ }
+                runningCiv = civ
+            }
+            try source.start()
             runningKind = wanted
         } catch {
+            if let problem = error as? FlexProblem {
+                sourceProblem = problem
+            }
             sourceError = ErrorText.message(error)
         }
     }
@@ -69,10 +95,19 @@ extension WaterfallModel {
     /// Stops the running registry source.
     func stopSource() {
         if let kind = runningKind {
+            if kind == .icomScope {
+                icomSource.stop()
+            }
+            if kind == .flex {
+                flexSource?.stop()
+            }
             madeSources[kind]?.stop()
         }
         runningKind = nil
+        runningCiv = nil
+        runningFlexHost = nil
         sourceError = nil
+        sourceProblem = nil
     }
 
     /// The bound receive port (`nil` = not listening).

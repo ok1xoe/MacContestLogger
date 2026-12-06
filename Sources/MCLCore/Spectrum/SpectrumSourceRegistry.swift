@@ -26,7 +26,7 @@ public struct SpectrumSourceDescriptor: Sendable {
     /// receiver: the display then marks the rig's dial frequency and shows the whole band the source covers.
     public let carriesBand: Bool
     /// Builds a self-contained source; `nil` for the kinds the model wires itself (the receiver audio needs the
-    /// audio input, the external source the UDP listener).
+    /// audio input, the external source the UDP listener, the Flex radio the network ports).
     public let make: (@Sendable () -> any SpectrumSource)?
     /// Builds a source that needs the app's ports (`SpectrumSourceContext`); used when `make` is `nil`.
     public let makeWithContext: (@Sendable (SpectrumSourceContext) -> any SpectrumSource)?
@@ -59,6 +59,10 @@ public struct SpectrumSourceRegistry: Sendable {
             SpectrumSourceDescriptor(kind: .external, title: "Externí přes UDP (SDR, CW Skimmer…)", carriesBand: true),
             SpectrumSourceDescriptor(kind: .synthetic, title: "Ukázkové pásmo (bez rádia)", carriesBand: true,
                                      make: { SyntheticSpectrumSource() }),
+            SpectrumSourceDescriptor(kind: .flex, title: "Flex SmartSDR (panadapter)", carriesBand: true),
+            // Built by the model: it needs the serial port and the options of the CI-V link.
+            SpectrumSourceDescriptor(kind: .icomScope, title: "Scope Icomu přes CI-V (vlastní sériový port)",
+                                     carriesBand: true),
             SpectrumSourceDescriptor(kind: .spyServer, title: "Airspy HF+ přes SpyServer", carriesBand: true,
                                      makeWithContext: { SpyServerSource(connect: $0.spyServerConnector) })
         ])

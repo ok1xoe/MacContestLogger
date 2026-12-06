@@ -72,8 +72,9 @@ The window can also show a wide spectrum sent by another program in N1MM's spect
 13064) — CW Skimmer ("Send Spectrum via UDP"), Waterfall Bandmap, KE9NS PowerSDR, N1MM SDR Server, or another
 logger relaying its spectrum. In the **options → Source and network**:
 
-- **Spectrum source**: *Receiver audio* (the 0–3 kHz waterfall above), *External over UDP* or the *Demo band*
-  (a generated band, no radio needed); see [Spectrum display and spectrum sources](spectrum.md).
+- **Spectrum source**: *Receiver audio* (the 0–3 kHz waterfall above), *External over UDP*, the *Icom scope over CI-V*,
+  the *Demo band* (a generated band, no radio needed) or *Flex SmartSDR (panadapter)* (a FlexRadio's panadapter over
+  the network); see [Spectrum display and spectrum sources](spectrum.md).
 - **Source name**: the name the program sends (e.g. `CW Skimmer`); empty = the first source heard. Sources
   heard so far are offered in **Heard sources**.
 - **Receive spectrum data over UDP** (off by default) and the **receive address** (`0.0.0.0:13064`; the port can
@@ -87,13 +88,11 @@ logger relaying its spectrum. In the **options → Source and network**:
 The socket is bound and the relay sends only while the window is open. Datagrams are only received from and
 sent to the addresses you enter; nothing is transmitted on the air.
 
-An Airspy HF+ (or another Airspy or RTL-SDR device) served by a SpyServer is a source of its own, see
-[Spectrum display and spectrum sources](spectrum.md#spyserver).
-
-Not supported (they need hardware access MCL does not have): the Icom CI-V scope (the rig is controlled through
-`rigctld`, which owns the CAT port; hamlib offers scope data only in its optional UDP multicast snapshots, not
-through the rigctld commands MCL uses), the Flex SmartSDR panadapter protocol and ExtIO SDRs directly — use a
-program that sends N1MM spectrum datagrams instead (for example CW Skimmer or SDR Server on another computer).
+The scope of an Icom radio (IC-7300, IC-7610, IC-785x) can be read over a CI-V serial port of its own, see
+[Icom scope over CI-V](spectrum.md#icom-scope-over-ci-v). An Airspy HF+ (or another Airspy or RTL-SDR device) served
+by a SpyServer is a source of its own, see [SpyServer](spectrum.md#spyserver). Not supported: ExtIO SDRs directly —
+use a program that sends N1MM spectrum datagrams instead (for example
+CW Skimmer or SDR Server on another computer).
 
 ### Zoom and options
 

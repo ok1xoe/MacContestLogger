@@ -86,6 +86,11 @@ public enum RigTexts {
         .verbatim("SO2R: " + (message ?? "null"))
     }
 
+    /// The microHAM box answered a command with `E<command>`: it did not accept it.
+    public static func so2rRejected(_ command: String) -> EntryStatus {
+        .tr("SO2R: microHAM odmítl příkaz %s", .string(command))
+    }
+
     /// `toggleSo2rStereo`: on `"SO2R: stereo (oba rigy)"`, off `"SO2R: poslech jen aktivního rigu"` (both translated).
     public static func so2rStereo(_ on: Bool) -> EntryStatus {
         on ? .tr("SO2R: stereo (oba rigy)") : .tr("SO2R: poslech jen aktivního rigu")

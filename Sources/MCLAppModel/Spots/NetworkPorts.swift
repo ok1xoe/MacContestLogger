@@ -91,6 +91,8 @@ public struct NetworkPorts: Sendable {
     public var plugins: PluginsPorts
     /// The download of Club Log's `cty.xml` (at most once a day); `nil` = nothing is downloaded.
     public var clubLogCty: (any DataFetcher)?
+    /// The Flex radio's command channel and data socket (the spectrum display's Flex SmartSDR source).
+    public var flex: FlexTransport = .inert
     /// `true` for the inert ports.
     public var isInert: Bool
     /// Starts an external program (WSJT-X / JTDX): the application path and its arguments. Inert = refused.
@@ -191,6 +193,7 @@ public struct NetworkPorts: Sendable {
                                  urlOpener: .workspace, makeSyncTransport: liveTransport, udp: .live,
                                  online: .live, clock: LiveClockProbe.probe, plugins: .live,
                                  clubLogCty: URLSessionDataFetcher(), launchApp: liveLaunch)
+        ports.flex = .live()
         ports.discoverBrokers = BonjourBrokerBrowser.live
         ports.discoverTailscale = TailscaleClusterBrowser.live
         ports.clusterList = BoundedDataFetcher()

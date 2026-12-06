@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import MCLCore
 import Observation
+import os
 
 /// The waterfall / spectrum display window (`WaterfallWindow.kt`, extended to N1MM+'s Spectrum Display): an FFT of
 /// the receiver audio 0–3 kHz as a spectrum pane (instant and decaying levels, the threshold line, the RX and TX
@@ -83,8 +84,25 @@ public final class WaterfallModel {
     @ObservationIgnored var madeSources: [SpectrumSourceKind: any SpectrumSource] = [:]
     /// The registry source that has been started (and is stopped when another one is picked or the window closes).
     @ObservationIgnored var runningKind: SpectrumSourceKind?
+    /// The serial port of the Icom scope's CI-V link (wired by the app model; inert = refused before any I/O).
+    @ObservationIgnored var openSerial: IcomScopeSource.Opener = { _, _ in throw InertHardwareError() }
+    /// The link options the Icom scope source reads when it starts (set from the options by `applySource`).
+    @ObservationIgnored let civConfig = OSAllocatedUnfairLock(initialState: IcomScopeConfig(portPath: ""))
+    /// The options the running Icom scope was started with.
+    @ObservationIgnored var runningCiv: IcomScopeConfig?
+    /// The Icom scope source (built on first use, with the serial port the app model wired).
+    @ObservationIgnored lazy var icomSource: IcomScopeSource = {
+        let box = civConfig
+        return IcomScopeSource(open: openSerial, config: { box.withLock { $0 } })
+    }()
     /// The running source could not start (shown in the info line).
     public internal(set) var sourceError: String?
+    /// The same problem as a translatable text, when the source says it that way (the Flex radio).
+    public internal(set) var sourceProblem: FlexProblem?
+    /// The Flex radio source (built on first use, over the network ports).
+    @ObservationIgnored var flexSource: FlexSpectrumSource?
+    /// The Flex address the running Flex source was started with (a changed address restarts it).
+    @ObservationIgnored var runningFlexHost: String?
     /// The trace, decay and detection shared by every source.
     @ObservationIgnored let pipeline = SpectrumPipeline()
     @ObservationIgnored private let audio: AudioModel
@@ -258,17 +276,35 @@ public final class WaterfallModel {
         if let receiveError {
             return (RadioWindowTexts.spectrumReceiveError(receiveError), true)
         }
+        if let sourceProblem {
+            return (sourceProblem.status, true)
+        }
         if let sourceError {
             return (RadioWindowTexts.spectrumSourceError(sourceError), true)
         }
         if showsBandSource, activeKind != .external {
+            if activeKind == .flex {
+                if let problem = flexSource?.problem {
+                    return (problem.status, true)
+                }
+                let host: String = setup.text(.flexHost)
+                if let hoverHz = hoverRfHz {
+                    return (.verbatim(RadioWindowTexts.spectrumHover(rfHz: hoverHz)), false)
+                }
+                return (picture == nil ? RadioWindowTexts.spectrumFlexWaiting(host: host)
+                    : RadioWindowTexts.spectrumFlexInfo(host: host), false)
+            }
             if let lost = activeSource.lastError {
                 return (RadioWindowTexts.spectrumSourceError(lost), true)
             }
             if let hoverHz = hoverRfHz {
                 return (.verbatim(RadioWindowTexts.spectrumHover(rfHz: hoverHz)), false)
             }
-            return (picture == nil ? RadioWindowTexts.spectrumSourceWaiting : RadioWindowTexts.spectrumDemoInfo, false)
+            if picture == nil {
+                return (RadioWindowTexts.spectrumSourceWaiting, false)
+            }
+            return (activeKind == .icomScope ? RadioWindowTexts.spectrumIcomInfo : RadioWindowTexts.spectrumDemoInfo,
+                    false)
         }
         if showsBandSource {
             if let hoverHz = hoverRfHz {
