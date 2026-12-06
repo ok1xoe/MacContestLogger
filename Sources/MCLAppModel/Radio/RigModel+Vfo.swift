@@ -197,7 +197,8 @@ extension RigModel {
         let mode: String = config.config.radioMode
         let forceVfoA: Bool = vfo.syncRadioMode(mode)
         let port: String = config.config.otrspPort
-        peripherals.reopenOtrsp(vfo.so2r && !KotlinStrings.isBlank(port) ? port : nil)
+        peripherals.reopenOtrsp(vfo.so2r && !KotlinStrings.isBlank(port) ? port : nil,
+                                controller: config.config.so2r.controller)
         if forceVfoA {
             activateVfo(0, force: true)
         }

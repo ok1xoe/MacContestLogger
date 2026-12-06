@@ -24,7 +24,7 @@ public final class PeripheralsModel {
     /// The handles, touched only on the lane.
     private final class Handles: @unchecked Sendable {
         var footswitch: Footswitch?
-        var otrsp: Otrsp?
+        var otrsp: (any So2rController)?
     }
 
     @ObservationIgnored private let handles = Handles()
@@ -87,7 +87,7 @@ public final class PeripheralsModel {
 
     /// The OTRSP part of `syncRadioModeFromConfig()`: the open controller closes; `portPath` (SO2R with a port)
     /// opens a new one, a failure shows `"SO2R: <message>"`.
-    func reopenOtrsp(_ portPath: String?) {
+    func reopenOtrsp(_ portPath: String?, controller: So2rSetup.Controller = .otrsp) {
         otrspGeneration += 1
         let generation: Int = otrspGeneration
         otrspOpen = false
@@ -98,7 +98,10 @@ public final class PeripheralsModel {
             handles.otrsp = nil
             guard let portPath else { return .success(false) }
             do {
-                handles.otrsp = try hardware.openOtrsp(portPath)
+                switch controller {
+                case .otrsp: handles.otrsp = try hardware.openOtrsp(portPath)
+                case .microham: handles.otrsp = try hardware.openMicroHam(portPath)
+                }
                 return .success(true)
             } catch {
                 return .failure(OtrspFailure(message: Self.message(error)))

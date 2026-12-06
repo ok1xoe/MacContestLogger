@@ -45,6 +45,13 @@ Box+, microHAM v režimu OTRSP). Zapíná se v **„Nastavení → Hardware → 
   na run rádiu ještě jde CQ, a stisk Enter vysílá na S&P rádiu.
 - **Ovladač OTRSP** (sériový port v Nastavení): fokus zadávání posílá `RX1`/`RX2` (stereo `RX1S`/`RX2S`),
   fokus vysílání `TX1`/`TX2`.
+- **Ovladač microHAM** (Nastavení → Hardware → SO2R → *Protokol SO2R kontroléru* → *microHAM (MK2R přes USB)*,
+  v poli sériového portu řídicí port boxu): fokus vysílání posílá `FT1`/`FT2`, fokus zadávání `FR1`/`FR2` (stereo
+  `FRS`), výstup pro anténu `AS1dd`/`AS2dd` (`dd` = 00-15), každý příkaz zakončený CR. Příkaz, který box odmítne,
+  se vrátí jako `E` a příkaz. Box musí mít v routeru microHAM zapnutý automatický fokus TX / RX a pro výstup antén
+  řízení protokolem. Makra `{OTRSP cmd}` posílají `cmd` tak, jak je napsáno, takže s tímto protokolem berou příkazy
+  microHAM (např. `{OTRSP SA2}` vyvolá funkci 2). Na skutečném boxu neověřeno: parametry linky řídicího portu
+  (používá se 9600 8N1), dvoumístné `dd` a maska sluchátek `FRD` (přepínání fokusu ji nepoužívá).
 - **Časy přepnutí rádia** (Nastavení → SO2R, N1MM Config → SO2R): *čas po vysílání* zdrží přepnutí na druhé rádio
   po vysílání, které jste tam přerušili (přerušené CQ), *předstih* je pauza mezi přepnutím a prvním
   zaklíčováním (příslušenství stanice změnu zaregistruje). Oba jsou výchozí 0 ms a platí pro CW i hlasové zprávy.

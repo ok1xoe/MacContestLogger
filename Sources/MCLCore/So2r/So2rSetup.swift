@@ -38,6 +38,16 @@ public struct So2rSetup: Equatable, Sendable {
         /// The keyboard of entry window 1 / 2 (`KeyboardDevice.id`; empty = the first keyboard typed on, N1MM).
         case keyboard1
         case keyboard2
+        /// The protocol of the SO2R controller on the serial port (`Controller`).
+        case controller
+    }
+
+    /// The protocol the SO2R box on the serial port speaks.
+    public enum Controller: String, CaseIterable, Sendable {
+        /// OTRSP (SO2RDuino, YCCC SO2R Box, microHAM in OTRSP mode).
+        case otrsp
+        /// microHAM control protocol (MK2R / MK2R+ over USB only).
+        case microham
     }
 
     /// N1MM SO2R DVK routing: both channels (as recorded), only the left or only the right one.
@@ -78,7 +88,13 @@ public struct So2rSetup: Equatable, Sendable {
         case .ctrlFx, .stereoMacros: "true"
         case .rx2AudioDevice, .keyboard1, .keyboard2: ""
         case .voiceChannel1, .voiceChannel2: VoiceChannel.both.rawValue
+        case .controller: Controller.otrsp.rawValue
         }
+    }
+
+    /// The chosen controller protocol; an unreadable value is OTRSP.
+    public var controller: Controller {
+        Controller(rawValue: text(.controller)) ?? .otrsp
     }
 
     public func text(_ key: Key) -> String {

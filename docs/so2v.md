@@ -46,6 +46,14 @@ Box+, microHAM in OTRSP mode). To turn it on: **"Nastavení → Hardware → SO2
   CQ still goes out on the run radio, and pressing Enter sends on the S&P radio.
 - **OTRSP controller** (serial port in Settings): the entry focus sends `RX1`/`RX2` (stereo `RX1S`/`RX2S`), the
   transmit focus `TX1`/`TX2`.
+- **microHAM controller** (Settings → Hardware → SO2R → *SO2R controller protocol* → *microHAM (MK2R over USB)*, with
+  the control port of the box in the serial port field): the transmit focus sends `FT1`/`FT2`, the entry focus
+  `FR1`/`FR2` (stereo `FRS`), the antenna output `AS1dd`/`AS2dd` (`dd` = 00-15), each command ended by CR. A command
+  the box rejects comes back as `E` plus the command. The box has to be set to TX / RX auto focus and, for the
+  antenna output, to protocol control in the microHAM router. The `{OTRSP cmd}` macros send `cmd` as written, so with
+  this protocol they take microHAM commands (e.g. `{OTRSP SA2}` recalls function 2). Not verified on a real box: the
+  line settings of the control port (9600 8N1 is used), the two-digit `dd`, and the headphone mask `FRD` (not used by
+  the focus switching).
 - **Radio swap times** (Nastavení → SO2R, N1MM Config → SO2R): the *tail time* delays the switch to the other radio
   after a transmission you interrupted there (an aborted CQ), the *lead time* is the pause between the switch and the
   first keying (station accessories see the change). Both default to 0 ms and apply to CW and voice messages.
