@@ -12,6 +12,7 @@ final class FakeHardware: @unchecked Sendable {
     private let lock = NSLock()
     private var log: [String] = []
     private var footswitchChange: (@Sendable (Bool) -> Void)?
+    private var microHamBox: MicroHamSo2r?
     private var daemons = 0
     /// Ports where "something already listens" (the adoption path of `LAUNCH_DAEMON`).
     private var listening: Set<Int> = []
@@ -129,6 +130,12 @@ final class FakeHardware: @unchecked Sendable {
         change?(pressed)
     }
 
+    /// The open microHAM box sends these bytes back, as the reading thread of a real port would deliver them.
+    func microHamReplies(_ text: String) {
+        let box: MicroHamSo2r? = lock.withLock { microHamBox }
+        box?.receive(Array(text.utf8))
+    }
+
     var footswitchOpen: Bool {
         lock.withLock { footswitchChange != nil }
     }
@@ -173,10 +180,12 @@ final class FakeHardware: @unchecked Sendable {
                 record("udp \(host):\(port) " + message)
             },
             playPcm: { _, _, _, _ throws(AudioIOError) in throw AudioIOError("fake") })
-        ports.openMicroHam = { [self] path in
+        ports.openMicroHam = { [self] path, onRejected in
             record("microham open " + path)
-            return MicroHamSo2r(sink: { [self] command in record("microham " + command) },
-                                closer: { [self] in record("microham close") })
+            let box = MicroHamSo2r(sink: { [self] command in record("microham " + command) },
+                                   closer: { [self] in record("microham close") }, onRejected: onRejected)
+            lock.withLock { microHamBox = box }
+            return box
         }
         return ports
     }
