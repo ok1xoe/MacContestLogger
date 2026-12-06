@@ -45,15 +45,15 @@ import Testing
         #expect(registry.descriptor(for: .audio)?.make == nil)
         #expect(registry.descriptor(for: .synthetic)?.make != nil)
         #expect(registry.resolve(.synthetic) == .synthetic)
-        let later = SpectrumSourceKind(rawValue: "icom-ci-v")
+        let later = SpectrumSourceKind(rawValue: "from-a-newer-version")
         #expect(registry.resolve(later) == .audio)
-        registry.register(SpectrumSourceDescriptor(kind: later, title: "Icom", carriesBand: true))
+        registry.register(SpectrumSourceDescriptor(kind: later, title: "Newer", carriesBand: true))
         #expect(registry.resolve(later) == later)
         #expect(registry.descriptors.count == shipped + 1)
         // The same kind again replaces, it does not duplicate.
-        registry.register(SpectrumSourceDescriptor(kind: later, title: "Icom 2", carriesBand: true))
+        registry.register(SpectrumSourceDescriptor(kind: later, title: "Newer 2", carriesBand: true))
         #expect(registry.descriptors.count == shipped + 1)
-        #expect(registry.descriptor(for: later)?.title == "Icom 2")
+        #expect(registry.descriptor(for: later)?.title == "Newer 2")
     }
 
     @Test func theStoredSourceKeepsAnUnknownIdUntilTheRegistryResolvesIt() {

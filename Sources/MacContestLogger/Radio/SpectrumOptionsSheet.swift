@@ -67,6 +67,9 @@ struct SpectrumOptionsSheet: View {
                 }
                 .accessibilityIdentifier("spectrum.span")
             }
+            if model.setup.source == .icomScope {
+                icomScopeOptions
+            }
             if model.setup.source == .flex {
                 SpectrumCommitField(label: language.tr("Adresa rádia Flex (IP nebo IP:port)"),
                                     value: model.setup.text(.flexHost), width: 200) { text in
@@ -109,6 +112,63 @@ struct SpectrumOptionsSheet: View {
         }
         .windowFont(12)
     }
+
+    /// The Icom scope's own CI-V link: the serial port (not the CAT port), its speed and the radio's address.
+    private var icomScopeOptions: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: language.tr("Scope se čte z vlastního CI-V portu rádia (ne z CAT portu, který drží rigctld). "
+                + "Rozpětí se nastavuje na rádiu."))
+                .windowFont(11)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                SpectrumCommitField(label: language.tr("Sériový port scope (druhý port rádia, ne CAT)"),
+                                    value: model.setup.text(.civPort), width: 260) { text in
+                    model.updateSetup { $0.set(.civPort, text) }
+                }
+                Menu(language.tr("Porty")) {
+                    let ports: [String] = SerialPorts.available().filter { $0.contains("/cu.") }
+                    if ports.isEmpty {
+                        Text(verbatim: language.tr("Žádný port"))
+                    }
+                    ForEach(ports, id: \.self) { port in
+                        Button(port) {
+                            model.updateSetup { $0.set(.civPort, port) }
+                        }
+                    }
+                }
+                .fixedSize()
+                .accessibilityIdentifier("spectrum.civPorts")
+            }
+            HStack(spacing: 8) {
+                SpectrumCommitField(label: language.tr("Rychlost portu scope (baud)"),
+                                    value: model.setup.text(.civBaud), width: 90) { text in
+                    model.updateSetup { $0.set(.civBaud, text) }
+                }
+                SpectrumCommitField(label: language.tr("Adresa CI-V rádia (hex)"),
+                                    value: model.setup.text(.civAddress), width: 50) { text in
+                    model.updateSetup { $0.set(.civAddress, text) }
+                }
+                Menu(language.tr("Předvolba rádia")) {
+                    ForEach(Self.civPresets, id: \.name) { preset in
+                        Button(preset.name) {
+                            model.updateSetup { setup in
+                                setup.set(.civAddress, preset.address)
+                                setup.set(.civBaud, "115200")
+                            }
+                        }
+                    }
+                }
+                .fixedSize()
+                .accessibilityIdentifier("spectrum.civPreset")
+            }
+        }
+    }
+
+    /// The CI-V address a radio has when it leaves the factory.
+    private static let civPresets: [(name: String, address: String)] = [
+        ("IC-7300", "94"), ("IC-7610", "98"), ("IC-7850 / IC-7851", "8E")
+    ]
 
     private var display: some View {
         VStack(alignment: .leading, spacing: 6) {

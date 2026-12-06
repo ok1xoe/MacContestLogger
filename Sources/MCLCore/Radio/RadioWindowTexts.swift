@@ -115,6 +115,9 @@ public enum RadioWindowTexts {
     /// The info line of the generated demo band.
     public static let spectrumDemoInfo: EntryStatus = .tr("Ukázkové pásmo (generované, bez rádia)")
 
+    /// The info line of the Icom radio's scope.
+    public static let spectrumIcomInfo: EntryStatus = .tr("Scope Icomu přes CI-V")
+
     /// The info line of a Flex radio source: its address.
     public static func spectrumFlexInfo(host: String) -> EntryStatus {
         .tr("Flex SmartSDR: %s", .string(host))

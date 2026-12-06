@@ -69,8 +69,9 @@ Okno umí zobrazit i široké spektrum, které posílá jiný program ve formát
 CW Skimmer („Send Spectrum via UDP“), Waterfall Bandmap, KE9NS PowerSDR, N1MM SDR Server nebo jiný logger,
 který své spektrum přeposílá. Ve **volbách → Zdroj a síť**:
 
-- **Zdroj spektra**: *Audio přijímače* (vodopád 0–3 kHz popsaný výše), *Externí přes UDP*, *Ukázkové pásmo*
-  (generované pásmo, rádio není potřeba) nebo *Flex SmartSDR (panadapter)* (panadapter rádia FlexRadio v síti); viz [Zobrazení spektra a zdroje spektra](spectrum.md).
+- **Zdroj spektra**: *Audio přijímače* (vodopád 0–3 kHz popsaný výše), *Externí přes UDP*, *Scope Icomu přes CI-V*,
+  *Ukázkové pásmo* (generované pásmo, rádio není potřeba) nebo *Flex SmartSDR (panadapter)* (panadapter rádia
+  FlexRadio v síti); viz [Zobrazení spektra a zdroje spektra](spectrum.md).
 - **Jméno zdroje**: jméno, které program posílá (např. `CW Skimmer`); prázdné = první slyšený zdroj. Dosud
   slyšené zdroje se nabízejí v **Slyšené zdroje**.
 - **Přijímat spektrum přes UDP (N1MM, port 13064)** (výchozí vypnuto) a **Adresa příjmu** (`0.0.0.0:13064`; port
@@ -84,9 +85,8 @@ který své spektrum přeposílá. Ve **volbách → Zdroj a síť**:
 Socket je otevřený a přeposílání vysílá jen tehdy, když je okno otevřené. Datagramy se přijímají jen ze
 zadaných adres a posílají jen na ně; do éteru se nic nevysílá.
 
-Nepodporováno (vyžaduje přístup k hardwaru, který MCL nemá): scope Icom CI-V (rig se ovládá přes `rigctld`,
-který drží CAT port; hamlib nabízí data scope jen ve svých volitelných UDP multicast snímcích, ne přes příkazy
-rigctld, které MCL používá) a přímo SDR přes SpyServer / ExtIO — použijte
+Scope rádia Icom (IC-7300, IC-7610, IC-785x) lze číst přes vlastní sériový port CI-V, viz
+[Scope Icomu přes CI-V](spectrum.md#scope-icomu-přes-ci-v). Nepodporováno: přímo SDR přes SpyServer / ExtIO — použijte
 místo toho program, který posílá datagramy spektra N1MM (například CW Skimmer nebo SDR Server na jiném počítači).
 
 ### Zoom a volby
