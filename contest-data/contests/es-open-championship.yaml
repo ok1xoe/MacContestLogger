@@ -25,7 +25,7 @@ scoring:
     rules:
       # 2022 exceptional rules: Russia and Belarus are invalid
       - { when: { callMatches: ".*(?:^D1).*" }, value: { fixed: 0 } }   # -1 (QSO does not count)
-      - { when: { dxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }   # -1 (QSO does not count)
+      - { when: { dxccIn: [EU, R1FJ, UA, UA2, UA9] }, value: { fixed: 0 } }   # -1 (QSO does not count)
       - { when: { ownDxccIn: [EU, UA, UA2, UA9] }, value: { fixed: 0 } }   # -1 (QSO does not count)
       # ES stations are worth 2 points for non ES stations on CW
       - { when: { not: { ownDxccIn: [ES] }, dxccIn: [ES], mode: CW }, value: { fixed: 2 } }
