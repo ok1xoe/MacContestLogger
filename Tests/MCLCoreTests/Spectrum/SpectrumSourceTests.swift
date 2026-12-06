@@ -38,7 +38,9 @@ import Testing
 
     @Test func theRegistryHoldsTheShippedSourcesAndResolvesUnknownOnesToTheAudio() {
         var registry = SpectrumSourceRegistry.standard
-        #expect(registry.descriptors.map(\.kind) == [.audio, .external, .synthetic])
+        let shipped: Int = registry.descriptors.count
+        #expect(registry.descriptors.map(\.kind).prefix(3) == [.audio, .external, .synthetic])
+        #expect(registry.descriptors.map(\.kind).contains(.spyServer))
         #expect(registry.descriptor(for: .audio)?.carriesBand == false)
         #expect(registry.descriptor(for: .external)?.carriesBand == true)
         #expect(registry.descriptor(for: .audio)?.make == nil)
@@ -48,10 +50,10 @@ import Testing
         #expect(registry.resolve(later) == .audio)
         registry.register(SpectrumSourceDescriptor(kind: later, title: "Icom", carriesBand: true))
         #expect(registry.resolve(later) == later)
-        #expect(registry.descriptors.count == 4)
+        #expect(registry.descriptors.count == shipped + 1)
         // The same kind again replaces, it does not duplicate.
         registry.register(SpectrumSourceDescriptor(kind: later, title: "Icom 2", carriesBand: true))
-        #expect(registry.descriptors.count == 4)
+        #expect(registry.descriptors.count == shipped + 1)
         #expect(registry.descriptor(for: later)?.title == "Icom 2")
     }
 
