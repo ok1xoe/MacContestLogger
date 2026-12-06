@@ -3232,5 +3232,7 @@
  "Aktualizace definic zrušena": "The definition update was cancelled",
  "Rušení aktualizace…": "Cancelling the update…",
  "Aktualizace byla zrušena, nic se neuložilo.": "The update was cancelled, nothing was saved.",
- "Zahazuji data z mezipaměti…": "Discarding cached data…"
+ "Zahazuji data z mezipaměti…": "Discarding cached data…",
+ "Protokol SO2R kontroléru": "SO2R controller protocol",
+ "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)"
 }

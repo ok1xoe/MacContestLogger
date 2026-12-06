@@ -246,6 +246,8 @@ public struct ConfigurerDraft: Sendable, Equatable {
     public var rig2Host: String = ""
     public var rig2Port: String = ""
     public var otrspPort: String = ""
+    /// The protocol of the SO2R controller (`So2rSetup.Controller.rawValue`).
+    public var so2rController: String = So2rSetup.Controller.otrsp.rawValue
     public var cwPitch: String = ""
     public var vkPttViaCat: Bool = false
     public var vkPttDelay: String = ""
@@ -626,6 +628,7 @@ extension ConfigurerDraft {
         rig2Port = String(config.rig2.port)
         rig2ReverseCw = config.rig2.reverseCw
         otrspPort = config.otrspPort
+        so2rController = config.so2r.controller.rawValue
         cwPitch = String(config.cwPitchHz)
     }
 

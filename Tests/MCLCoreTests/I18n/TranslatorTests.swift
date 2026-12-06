@@ -241,10 +241,11 @@ import Testing
         // 4 keys of the removal of definitions that left the index and
         // 3 keys of cancelling the definition update and
         // 1 key of the discard-cache step of the definition update and
-        // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor.
-        #expect(map.count == 3_234)
+        // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor and
+        // 2 keys of the SO2R controller protocol choice (OTRSP or microHAM).
+        #expect(map.count == 3_236)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_234)
+        #expect(german.count == 3_236)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
