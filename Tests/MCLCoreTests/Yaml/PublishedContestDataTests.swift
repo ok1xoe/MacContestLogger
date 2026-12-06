@@ -316,6 +316,8 @@ import Testing
         // periods by mode length and by the clock: `period.sessions.minutesByMode`, `inPeriods` (MCL-260)
         "contests/kalakukko.yaml", "contests/nrrl-telefonitest.yaml", "contests/nrrl-vintertest.yaml",
         "contests/russian-cup-cw.yaml", "contests/russian-cup-ssb.yaml", "contests/viitosten-syysottelu.yaml",
+        // the SRR Digital Cup, two rounds scored with `inPeriods` (MCL-277)
+        "contests/srr-cup.yaml",
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
         "contests/ua1dz.yaml",
         // points from a table: `pointsTable` (MCL-265)
