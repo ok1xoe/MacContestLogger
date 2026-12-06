@@ -185,6 +185,7 @@ contests/georgia-qso-party.yaml
 contests/ha-dx.yaml
 contests/ha-yl-om.yaml
 contests/ha3ns-sprint.yaml
+contests/ham-spirit.yaml
 contests/hamcation-qso-party.yaml
 contests/hamvention-qso-party.yaml
 contests/hawaii-qso-party-hawaii-stations.yaml
@@ -427,6 +428,7 @@ contests/rsgb-vhf-national-field-day.yaml
 contests/rt3a-sprint-memorial.yaml
 contests/rttyops-weekend-sprint.yaml
 contests/rttyops-weeksprint.yaml
+contests/rttyops-ww.yaml
 contests/ruch-cw.yaml
 contests/ruch.yaml
 contests/russian-160.yaml
@@ -476,6 +478,7 @@ contests/sp-dx.yaml
 contests/sp-otc.yaml
 contests/sp-qrp-memorial-sp9dt.yaml
 contests/spring-polar-sprint.yaml
+contests/srr-cup.yaml
 contests/ssa-jultest.yaml
 contests/ssa-mt-cw.yaml
 contests/ssa-mt-ssb.yaml
@@ -508,6 +511,7 @@ contests/tuesdays-telegraphy.yaml
 contests/two-capitals.yaml
 contests/u-qrq-c.yaml
 contests/ua1dz.yaml
+contests/ua1dz-splo.yaml
 contests/ua2-qso-party.yaml
 contests/uba-dx-cw.yaml
 contests/uba-dx-ssb.yaml
@@ -530,6 +534,7 @@ contests/ukrainian-radio-sport-team-championship.yaml
 contests/uksmg-50mhz-winter-marathon.yaml
 contests/uksmg-summer.yaml
 contests/un-dx.yaml
+contests/ur-open-r.yaml
 contests/ural-cup.yaml
 contests/urc-dx-rtty.yaml
 contests/ure-municipalities.yaml
@@ -549,6 +554,7 @@ contests/vidovdan.yaml
 contests/viitosten-syysottelu.yaml
 contests/virginia-qso-party.yaml
 contests/vk-shires.yaml
+contests/volta.yaml
 contests/vrk-main.yaml
 contests/vrk-martinsky.yaml
 contests/vrk-straight-key.yaml
