@@ -183,6 +183,7 @@ contests/ft-challenge.yaml
 contests/gacw-wwsa.yaml
 contests/georgia-qso-party.yaml
 contests/ha-dx.yaml
+contests/ha-hf-ifi.yaml
 contests/ha-yl-om.yaml
 contests/ha3ns-sprint.yaml
 contests/ham-spirit.yaml
@@ -852,6 +853,7 @@ multipliers/okqrp_member_list.yml
 multipliers/ontario_qso_party_areas.yaml
 multipliers/ontario_qso_party_areas.yml
 multipliers/open_codes.yaml
+multipliers/operator_ages.yaml
 multipliers/pa_provinces.csv
 multipliers/pa_provinces.yaml
 multipliers/pa_qsl_regions.csv
