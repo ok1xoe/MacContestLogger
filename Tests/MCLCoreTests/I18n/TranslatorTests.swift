@@ -242,9 +242,9 @@ import Testing
         // 3 keys of cancelling the definition update and
         // 1 key of the discard-cache step of the definition update and
         // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor.
-        #expect(map.count == 3_234)
+        #expect(map.count == 3_241)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_234)
+        #expect(german.count == 3_241)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

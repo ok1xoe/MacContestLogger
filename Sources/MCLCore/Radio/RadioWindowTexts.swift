@@ -112,6 +112,17 @@ public enum RadioWindowTexts {
         .tr("Spektrum přes UDP: %s", .string(name))
     }
 
+    /// The info line of the generated demo band.
+    public static let spectrumDemoInfo: EntryStatus = .tr("Ukázkové pásmo (generované, bez rádia)")
+
+    /// A source other than the receiver audio has no line yet.
+    public static let spectrumSourceWaiting: EntryStatus = .tr("Čekám na první řádek spektra…")
+
+    /// A spectrum source failed (it could not start, or it lost its connection).
+    public static func spectrumSourceError(_ message: String) -> EntryStatus {
+        .tr("Zdroj spektra: %s", .string(message))
+    }
+
     /// The CW pitch line is drawn only when the rig's raw mode starts with `CW` (`raw.uppercase().startsWith("CW")`).
     public static func showsPitchLine(rawMode: String) -> Bool {
         JavaText.toUpperCase(rawMode).hasPrefix("CW")

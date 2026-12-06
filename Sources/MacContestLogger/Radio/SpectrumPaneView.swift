@@ -111,6 +111,14 @@ struct SpectrumPaneView: View {
             }
             context.stroke(decay, with: .color(palette.decayed), lineWidth: 1.5)
         }
+        if setup.flag(.peakHold), picture.peak.count == n {
+            var held = Path()
+            for i in 0..<n {
+                let p: CGPoint = point(along(i), scale.fraction(picture.peak[i], floorDb: floor), size)
+                if i == 0 { held.move(to: p) } else { held.addLine(to: p) }
+            }
+            context.stroke(held, with: .color(.orange), lineWidth: 1)
+        }
         var threshold = Path()
         threshold.move(to: point(0, thresholdFraction, size))
         threshold.addLine(to: point(1, thresholdFraction, size))

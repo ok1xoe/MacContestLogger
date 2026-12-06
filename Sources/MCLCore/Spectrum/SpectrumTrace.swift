@@ -23,6 +23,8 @@ public struct SpectrumTrace: Equatable, Sendable {
     public private(set) var instant: [Double] = []
     public private(set) var decayed: [Double] = []
     public private(set) var average: [Double] = []
+    /// The highest level of each bin since the axis last changed or `resetPeak` (peak hold).
+    public private(set) var peak: [Double] = []
     /// The reference noise floor (the smoothed median level), `nil` before the first frame.
     public private(set) var floorDb: Double?
     /// The last frame was a static crash (N1MM lights the „Static Sensitivity" label).
@@ -39,6 +41,11 @@ public struct SpectrumTrace: Equatable, Sendable {
         guard sensitivity > 0 else { return nil }
         let s: Double = Double(Swift.min(100, sensitivity))
         return 40 - (s - 1) * 37 / 99
+    }
+
+    /// Starts the held peaks over from the current line.
+    public mutating func resetPeak() {
+        peak = instant
     }
 
     /// Clears everything (a new source, the smearing option on a frequency change).
@@ -64,6 +71,13 @@ public struct SpectrumTrace: Equatable, Sendable {
         axis = SpectrumFrame(startHz: frame.startHz, stepHz: frame.stepHz, levelsDb: [])
         axisCount = frame.count
         instant = frame.levelsDb
+        if peak.count == frame.count {
+            for i in 0..<frame.count where frame.levelsDb[i] > peak[i] {
+                peak[i] = frame.levelsDb[i]
+            }
+        } else {
+            peak = frame.levelsDb
+        }
         let median: Double = Self.median(frame.levelsDb)
         guard let floor = floorDb, !decayed.isEmpty else {
             decayed = frame.levelsDb

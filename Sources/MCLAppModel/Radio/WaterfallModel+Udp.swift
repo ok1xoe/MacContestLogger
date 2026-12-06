@@ -10,7 +10,54 @@ extension WaterfallModel {
     /// The source the display shows (N1MM „Spectrum Source"). The second window (radio 2) shows radio 2's audio
     /// input; the external (UDP) source belongs to the first window.
     var activeSource: any SpectrumSource {
-        showsExternal ? externalSource : audioSource
+        let kind: SpectrumSourceKind = activeKind
+        switch kind {
+        case .audio:
+            return audioSource
+        case .external:
+            return externalSource
+        default:
+            if let made = madeSources[kind] {
+                return made
+            }
+            guard let make = sourceRegistry.descriptor(for: kind)?.make else { return audioSource }
+            let made: any SpectrumSource = make()
+            madeSources[kind] = made
+            return made
+        }
+    }
+
+    /// The shown source can be asked for another span (the options offer the span then).
+    public var sourceSupportsSpan: Bool {
+        activeSource.supportsSpan
+    }
+
+    /// Starts the picked registry source and stops the one shown before (the receiver audio and the UDP source are
+    /// run by the window itself). A source that cannot start leaves its message for the info line.
+    func applySource() {
+        let kind: SpectrumSourceKind = activeKind
+        let wanted: SpectrumSourceKind? = isOpen && kind != .audio && kind != .external ? kind : nil
+        if wanted == nil {
+            sourceError = nil
+        }
+        guard wanted != runningKind else { return }
+        stopSource()
+        guard let wanted else { return }
+        do {
+            try activeSource.start()
+            runningKind = wanted
+        } catch {
+            sourceError = ErrorText.message(error)
+        }
+    }
+
+    /// Stops the running registry source.
+    func stopSource() {
+        if let kind = runningKind {
+            madeSources[kind]?.stop()
+        }
+        runningKind = nil
+        sourceError = nil
     }
 
     /// The bound receive port (`nil` = not listening).

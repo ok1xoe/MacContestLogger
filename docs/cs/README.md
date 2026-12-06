@@ -32,6 +32,7 @@ v dřívější javové verzi aplikace; současná nativní verze pro macOS vypa
 - [Mapa](map.md)
 - [Statistiky](statistics.md)
 - [Vodopád a audio přijímače](waterfall.md)
+- [Zobrazení spektra a zdroje spektra](spectrum.md)
 - [Předpověď šíření](propagation.md)
 - [Skedy](skeds.md)
 
