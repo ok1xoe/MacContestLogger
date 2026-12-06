@@ -243,10 +243,11 @@ import Testing
         // 1 key of the discard-cache step of the definition update and
         // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor and
         // 2 keys of the SO2R controller protocol choice (OTRSP or microHAM) and
-        // 7 keys of the spectrum sources (demo band, source span, peak hold, source messages).
-        #expect(map.count == 3_243)
+        // 7 keys of the spectrum sources (demo band, source span, peak hold, source messages) and
+        // 12 keys of the Flex SmartSDR panadapter source (picker, address, info lines, problems).
+        #expect(map.count == 3_255)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_243)
+        #expect(german.count == 3_255)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)
