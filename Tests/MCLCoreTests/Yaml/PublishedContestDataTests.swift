@@ -319,7 +319,7 @@ import Testing
         // the SRR Digital Cup, two rounds scored with `inPeriods` (MCL-277)
         "contests/srr-cup.yaml",
         // points by distance with `log10` and `perKm.workedLocator` (MCL-267)
-        "contests/ua1dz.yaml",
+        "contests/ua1dz.yaml", "contests/ua1dz-splo.yaml",
         // points from a table: `pointsTable` (MCL-265)
         "contests/aschamp.yaml", "contests/ruch.yaml", "contests/ruch-cw.yaml", "contests/volta.yaml",
         // the score uses `sessionsWorked` and `sent.<id>` (MCL-269)
