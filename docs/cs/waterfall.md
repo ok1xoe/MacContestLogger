@@ -69,7 +69,8 @@ Okno umí zobrazit i široké spektrum, které posílá jiný program ve formát
 CW Skimmer („Send Spectrum via UDP“), Waterfall Bandmap, KE9NS PowerSDR, N1MM SDR Server nebo jiný logger,
 který své spektrum přeposílá. Ve **volbách → Zdroj a síť**:
 
-- **Zdroj spektra**: *Audio přijímače* (vodopád 0–3 kHz popsaný výše) nebo *Externí přes UDP*.
+- **Zdroj spektra**: *Audio přijímače* (vodopád 0–3 kHz popsaný výše), *Externí přes UDP* nebo *Ukázkové pásmo*
+  (generované pásmo, rádio není potřeba); viz [Zobrazení spektra a zdroje spektra](spectrum.md).
 - **Jméno zdroje**: jméno, které program posílá (např. `CW Skimmer`); prázdné = první slyšený zdroj. Dosud
   slyšené zdroje se nabízejí v **Slyšené zdroje**.
 - **Přijímat spektrum přes UDP (N1MM, port 13064)** (výchozí vypnuto) a **Adresa příjmu** (`0.0.0.0:13064`; port

@@ -52,10 +52,21 @@ struct SpectrumOptionsSheet: View {
             Picker(language.tr("Zdroj spektra"), selection: Binding(
                 get: { model.setup.source },
                 set: { value in model.updateSetup { $0.source = value } })) {
-                Text(verbatim: language.tr("Audio přijímače")).tag(SpectrumSourceKind.audio)
-                Text(verbatim: language.tr("Externí přes UDP (SDR, CW Skimmer…)")).tag(SpectrumSourceKind.external)
+                ForEach(model.sourceRegistry.descriptors, id: \.kind) { descriptor in
+                    Text(verbatim: language.tr(descriptor.title)).tag(descriptor.kind)
+                }
             }
             .accessibilityIdentifier("spectrum.source")
+            if model.sourceSupportsSpan {
+                Picker(language.tr("Rozpětí zdroje"), selection: Binding(
+                    get: { model.setup.spanKhz },
+                    set: { value in model.updateSetup { $0.spanKhz = value } })) {
+                    ForEach([50, 100, 200, 500, 1_000, 2_000, 5_000], id: \.self) { khz in
+                        Text(verbatim: String(khz) + " kHz").tag(khz)
+                    }
+                }
+                .accessibilityIdentifier("spectrum.span")
+            }
             HStack(spacing: 8) {
                 SpectrumCommitField(label: language.tr("Jméno zdroje (prázdné = první slyšený)"),
                                     value: model.setup.text(.externalName), width: 200) { text in
@@ -107,6 +118,13 @@ struct SpectrumOptionsSheet: View {
             flag(.reverseScale, "Svisle: nízké frekvence nahoře", id: "spectrum.reverseScale")
             flag(.showWaterfall, "Zobrazit vodopád", id: "spectrum.showWaterfall")
             flag(.noiseAsLine, "Šum jako čára (vodorovně)", id: "spectrum.noiseAsLine")
+            HStack(spacing: 8) {
+                flag(.peakHold, "Držet špičky (oranžová čára)", id: "spectrum.peakHold")
+                Button(language.tr("Smazat špičky")) {
+                    model.clearPeaks()
+                }
+                .accessibilityIdentifier("spectrum.clearPeaks")
+            }
             flag(.showInstant, "Zobrazit okamžité úrovně pod prahem", id: "spectrum.showInstant")
             Picker(language.tr("Doznívání signálu"), selection: Binding(
                 get: { model.setup.decaySpeed },

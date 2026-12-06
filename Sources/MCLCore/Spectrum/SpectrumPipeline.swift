@@ -23,6 +23,31 @@ public protocol SpectrumSource: AnyObject, Sendable {
     func waterfallRows() -> [[Float]]
     /// The time between two lines (the decay and the averages run on it).
     var secondsPerFrame: Double { get }
+    /// Begins delivering lines (a hardware or network source connects here); throws when it cannot. The display
+    /// calls it when the source is picked and the window is open.
+    func start() throws
+    /// Stops delivering lines and releases what `start` took; safe to call twice.
+    func stop()
+    /// The last problem the source ran into (a lost connection, a refused bind); `nil` while it is fine.
+    var lastError: String? { get }
+    /// The source can be asked for another span (`configure(spanHz:)`); a fixed source (the receiver audio, an
+    /// external program) cannot.
+    var supportsSpan: Bool { get }
+    /// Asks the source for a span in Hz around the rig's frequency (only when `supportsSpan`).
+    func configure(spanHz: Double)
+}
+
+extension SpectrumSource {
+    public func start() throws {}
+    public func stop() {}
+    public var lastError: String? { nil }
+    public var supportsSpan: Bool { false }
+    public func configure(spanHz: Double) {}
+
+    /// New lines a second (the reciprocal of `secondsPerFrame`).
+    public var refreshHz: Double {
+        secondsPerFrame > 0 ? 1 / secondsPerFrame : 0
+    }
 }
 
 /// The receiver audio waterfall (`Waterfall`) as a spectrum source: its newest row with the bins put on the band by
@@ -64,6 +89,8 @@ public struct SpectrumPicture: Equatable, Sendable {
     public let window: Range<Int>
     public let instant: [Double]
     public let decayed: [Double]
+    /// The highest level seen per visible bin since the peak was last cleared (peak hold).
+    public let peak: [Double]
     public let floorDb: Double
     /// The absolute threshold level (floor + the wheel threshold).
     public let thresholdLevelDb: Double
@@ -71,7 +98,9 @@ public struct SpectrumPicture: Equatable, Sendable {
     public let isStatic: Bool
 
     public init(axis: SpectrumFrame, count: Int, window: Range<Int>, instant: [Double], decayed: [Double],
-                floorDb: Double, thresholdLevelDb: Double, signals: [SpectrumSignal], isStatic: Bool) {
+                peak: [Double] = [], floorDb: Double, thresholdLevelDb: Double, signals: [SpectrumSignal],
+                isStatic: Bool) {
+        self.peak = peak
         self.axis = axis
         self.count = count
         self.window = window
@@ -174,6 +203,11 @@ public final class SpectrumPipeline: Sendable {
         }
     }
 
+    /// Clears the held peaks; the rest of the trace goes on.
+    public func resetPeak() {
+        state.withLock { $0.trace.resetPeak() }
+    }
+
     /// Clears the trace (a new source).
     public func reset() {
         state.withLock { $0 = State() }
@@ -188,7 +222,8 @@ public final class SpectrumPipeline: Sendable {
         let signals: [SpectrumSignal] = SignalDetector.detect(levels: trace.decayed, axis: axis,
                                                               thresholdDb: threshold)
         return SpectrumPicture(axis: axis, count: count, window: window, instant: Array(trace.instant[window]),
-                               decayed: Array(trace.decayed[window]), floorDb: floor, thresholdLevelDb: threshold,
+                               decayed: Array(trace.decayed[window]),
+                               peak: trace.peak.count == count ? Array(trace.peak[window]) : [], floorDb: floor, thresholdLevelDb: threshold,
                                signals: signals, isStatic: trace.isStatic)
     }
 }
