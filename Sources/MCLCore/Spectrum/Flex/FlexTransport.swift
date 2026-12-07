@@ -110,7 +110,7 @@ public final class LiveFlexCommandLink: FlexCommandLink, @unchecked Sendable {
                     let wasClosed: Bool = closed
                     lock.unlock()
                     if !wasClosed {
-                        events.closed(ErrorText.message(error))
+                        events.closed(FlexProblem.lostDetail(for: error))
                     }
                     return
                 }

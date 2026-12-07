@@ -48,4 +48,15 @@ public enum FlexProblem: Error, Equatable, Sendable, CustomStringConvertible {
     public var description: String {
         status.czech
     }
+
+    /// The detail of a `.lost` problem for an I/O error on the command channel: `nil` when the radio simply went away.
+    /// A hang-up shows as a clean end of stream or, depending on timing (unread data on the radio's side, a write
+    /// racing the close), as a reset or a broken pipe; all of these are the same event for the user, so none of them
+    /// carries a detail text.
+    static func lostDetail(for error: any Error) -> String? {
+        if let socketError = error as? JavaSocketError, socketError.peerWentAway {
+            return nil
+        }
+        return ErrorText.message(error)
+    }
 }

@@ -270,7 +270,7 @@ public final class FlexSpectrumSource: SpectrumSource {
             } catch {
                 state.withLock { s in
                     if s.running, s.problem == nil {
-                        s.problem = .lost(ErrorText.message(error))
+                        s.problem = .lost(FlexProblem.lostDetail(for: error))
                     }
                 }
                 onProblem?()

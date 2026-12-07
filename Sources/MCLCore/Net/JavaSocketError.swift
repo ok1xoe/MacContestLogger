@@ -40,6 +40,14 @@ public struct JavaSocketError: Error, Equatable, Sendable, CustomStringConvertib
         return javaClass + ": " + message
     }
 
+    /// The peer ended the connection abruptly: a reset on a read, or a write to a connection the peer reset or closed
+    /// (`ECONNRESET`, `EPIPE`).
+    var peerWentAway: Bool {
+        if kind == .reset { return true }
+        guard kind == .other, javaClass == "java.net.SocketException" else { return false }
+        return message == Self.errnoText(ECONNRESET) || message == Self.errnoText(EPIPE)
+    }
+
     static func unknownHost(_ host: String) -> JavaSocketError {
         JavaSocketError(kind: .unknownHost, javaClass: "java.net.UnknownHostException", message: host)
     }
