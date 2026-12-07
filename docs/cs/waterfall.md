@@ -86,7 +86,9 @@ Socket je otevřený a přeposílání vysílá jen tehdy, když je okno otevře
 zadaných adres a posílají jen na ně; do éteru se nic nevysílá.
 
 Scope rádia Icom (IC-7300, IC-7610, IC-785x) lze číst přes vlastní sériový port CI-V, viz
-[Scope Icomu přes CI-V](spectrum.md#scope-icomu-přes-ci-v). Nepodporováno: přímo SDR přes SpyServer / ExtIO — použijte
+[Scope Icomu přes CI-V](spectrum.md#scope-icomu-přes-ci-v). Airspy HF+ (nebo jiné zařízení Airspy či RTL-SDR)
+obsluhované serverem SpyServer je samostatný zdroj, viz [SpyServer](spectrum.md#spyserver). Nepodporováno: přímo SDR
+přes ExtIO — použijte
 místo toho program, který posílá datagramy spektra N1MM (například CW Skimmer nebo SDR Server na jiném počítači).
 
 ### Zoom a volby

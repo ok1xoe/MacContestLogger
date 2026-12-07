@@ -244,10 +244,11 @@ import Testing
         // 3 keys of viewing a definition from the calendar and the blocked switch in the definition editor and
         // 2 keys of the SO2R controller protocol choice (OTRSP or microHAM) and
         // 7 keys of the spectrum sources (demo band, source span, peak hold, source messages) and
-        // 9 keys of the Icom scope source (its serial port, speed, CI-V address and radio presets).
-        #expect(map.count == 3_265)
+        // 9 keys of the Icom scope source (its serial port, speed, CI-V address and radio presets) and
+        // 3 keys of the SpyServer spectrum source.
+        #expect(map.count == 3_268)
         let german = try Self.bundled("de")
-        #expect(german.count == 3_265)
+        #expect(german.count == 3_268)
         #expect(map["_name"] == "English")
         #expect(map["Čeština"] != nil)
         #expect(LanguageCatalog.bundledBytes("xx") == nil)

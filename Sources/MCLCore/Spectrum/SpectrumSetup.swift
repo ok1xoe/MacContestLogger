@@ -71,6 +71,10 @@ public struct SpectrumSetup: Equatable, Sendable {
         case civBaud
         /// The radio's CI-V address in hex (IC-7300 `94`, IC-7610 `98`, IC-785x `8E`).
         case civAddress
+        /// The SpyServer's host (empty = none set).
+        case spyServerHost
+        /// The SpyServer's TCP port.
+        case spyServerPort
     }
 
     /// The stored values (non-default ones).
@@ -94,7 +98,8 @@ public struct SpectrumSetup: Equatable, Sendable {
         case .markerFilter: SpectrumMarkerFilter.all.rawValue
         case .source: SpectrumSourceKind.audio.rawValue
         case .spanKhz: "200"
-        case .externalName, .relayTargets, .flexHost: ""
+        case .externalName, .relayTargets, .flexHost, .spyServerHost: ""
+        case .spyServerPort: String(SpyServerProtocol.defaultPort)
         case .udpReceive, .relayEnabled: "false"
         case .udpBind: "0.0.0.0:" + String(SpectrumPacket.defaultPort)
         case .relayName: "MCL"
@@ -279,4 +284,6 @@ public struct SpectrumSourceKind: RawRepresentable, Hashable, Sendable {
     public static let icomScope = SpectrumSourceKind(rawValue: "icom-scope")
     /// A FlexRadio's SmartSDR panadapter over the network.
     public static let flex = SpectrumSourceKind(rawValue: "flex")
+    /// The FFT lines of a SpyServer (Airspy HF+ and other SDRs) over TCP.
+    public static let spyServer = SpectrumSourceKind(rawValue: "spyserver")
 }

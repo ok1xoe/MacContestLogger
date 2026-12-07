@@ -89,8 +89,9 @@ The socket is bound and the relay sends only while the window is open. Datagrams
 sent to the addresses you enter; nothing is transmitted on the air.
 
 The scope of an Icom radio (IC-7300, IC-7610, IC-785x) can be read over a CI-V serial port of its own, see
-[Icom scope over CI-V](spectrum.md#icom-scope-over-ci-v). Not supported:
-SpyServer / ExtIO SDRs directly — use a program that sends N1MM spectrum datagrams instead (for example
+[Icom scope over CI-V](spectrum.md#icom-scope-over-ci-v). An Airspy HF+ (or another Airspy or RTL-SDR device) served
+by a SpyServer is a source of its own, see [SpyServer](spectrum.md#spyserver). Not supported: ExtIO SDRs directly —
+use a program that sends N1MM spectrum datagrams instead (for example
 CW Skimmer or SDR Server on another computer).
 
 ### Zoom and options

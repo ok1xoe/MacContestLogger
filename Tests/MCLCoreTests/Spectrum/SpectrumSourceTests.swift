@@ -40,6 +40,7 @@ import Testing
         var registry = SpectrumSourceRegistry.standard
         #expect(Array(registry.descriptors.map(\.kind).prefix(3)) == [.audio, .external, .synthetic])
         let shipped: Int = registry.descriptors.count
+        #expect(registry.descriptors.map(\.kind).contains(.spyServer))
         #expect(registry.descriptor(for: .audio)?.carriesBand == false)
         #expect(registry.descriptor(for: .external)?.carriesBand == true)
         #expect(registry.descriptor(for: .audio)?.make == nil)

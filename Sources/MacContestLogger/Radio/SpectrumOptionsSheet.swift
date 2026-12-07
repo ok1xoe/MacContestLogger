@@ -76,6 +76,18 @@ struct SpectrumOptionsSheet: View {
                     model.updateSetup { $0.set(.flexHost, text.trimmingCharacters(in: .whitespaces)) }
                 }
             }
+            if model.setup.source == .spyServer {
+                HStack(spacing: 8) {
+                    SpectrumCommitField(label: language.tr("Server SpyServer (host)"),
+                                        value: model.setup.text(.spyServerHost), width: 200) { text in
+                        model.updateSetup { $0.set(.spyServerHost, text.trimmingCharacters(in: .whitespaces)) }
+                    }
+                    SpectrumCommitField(label: language.tr("Port serveru"),
+                                        value: model.setup.text(.spyServerPort), width: 70) { text in
+                        model.updateSetup { $0.set(.spyServerPort, text.trimmingCharacters(in: .whitespaces)) }
+                    }
+                }
+            }
             HStack(spacing: 8) {
                 SpectrumCommitField(label: language.tr("Jméno zdroje (prázdné = první slyšený)"),
                                     value: model.setup.text(.externalName), width: 200) { text in

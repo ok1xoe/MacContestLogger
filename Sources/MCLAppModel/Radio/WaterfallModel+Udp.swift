@@ -29,8 +29,16 @@ extension WaterfallModel {
             if let made = madeSources[kind] {
                 return made
             }
-            guard let make = sourceRegistry.descriptor(for: kind)?.make else { return audioSource }
-            let made: any SpectrumSource = make()
+            let descriptor: SpectrumSourceDescriptor? = sourceRegistry.descriptor(for: kind)
+            let made: any SpectrumSource
+            if let make = descriptor?.make {
+                made = make()
+            } else if let make = descriptor?.makeWithContext {
+                made = make(SpectrumSourceContext(spyServerConnector: network?.spyServerConnector
+                                                  ?? NetworkPorts.inertSpyServer))
+            } else {
+                return audioSource
+            }
             madeSources[kind] = made
             return made
         }
@@ -54,7 +62,13 @@ extension WaterfallModel {
         // The Icom scope restarts when its link options change (another port, speed or address).
         let civChanged: Bool = wanted == .icomScope && runningKind == .icomScope && civ != runningCiv
         let flexHost: String? = wanted == .flex ? setup.text(.flexHost) : nil
-        guard wanted != runningKind || civChanged || flexHost != runningFlexHost else { return }
+        guard wanted != runningKind || civChanged || flexHost != runningFlexHost else {
+            // A running source may take new options (another server address) without a restart of the window.
+            if wanted != nil {
+                (activeSource as? any SpectrumSetupAware)?.apply(setup: setup)
+            }
+            return
+        }
         stopSource()
         guard let wanted else { return }
         let source: any SpectrumSource = activeSource
@@ -63,6 +77,7 @@ extension WaterfallModel {
         }
         runningFlexHost = flexHost
         do {
+            (source as? any SpectrumSetupAware)?.apply(setup: setup)
             if wanted == .icomScope {
                 civConfig.withLock { $0 = civ }
                 runningCiv = civ

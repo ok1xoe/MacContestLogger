@@ -1,5 +1,21 @@
 import Foundation
 
+/// What a source that needs more than its own state is given when the display builds it: the network the app
+/// allows (a TCP connector that refuses everything while the network is switched off).
+public struct SpectrumSourceContext: Sendable {
+    public let spyServerConnector: SpyServerConnector
+
+    public init(spyServerConnector: @escaping SpyServerConnector) {
+        self.spyServerConnector = spyServerConnector
+    }
+}
+
+/// A source that takes its options from the display's setup (an address, a port): the display hands them over
+/// before it starts the source and whenever they change.
+public protocol SpectrumSetupAware: AnyObject {
+    func apply(setup: SpectrumSetup)
+}
+
 /// What the display needs to know about a kind of spectrum source before it exists: its id, the name in the picker
 /// and how to build one.
 public struct SpectrumSourceDescriptor: Sendable {
@@ -12,13 +28,17 @@ public struct SpectrumSourceDescriptor: Sendable {
     /// Builds a self-contained source; `nil` for the kinds the model wires itself (the receiver audio needs the
     /// audio input, the external source the UDP listener, the Flex radio the network ports).
     public let make: (@Sendable () -> any SpectrumSource)?
+    /// Builds a source that needs the app's ports (`SpectrumSourceContext`); used when `make` is `nil`.
+    public let makeWithContext: (@Sendable (SpectrumSourceContext) -> any SpectrumSource)?
 
     public init(kind: SpectrumSourceKind, title: String, carriesBand: Bool,
-                make: (@Sendable () -> any SpectrumSource)? = nil) {
+                make: (@Sendable () -> any SpectrumSource)? = nil,
+                makeWithContext: (@Sendable (SpectrumSourceContext) -> any SpectrumSource)? = nil) {
         self.kind = kind
         self.title = title
         self.carriesBand = carriesBand
         self.make = make
+        self.makeWithContext = makeWithContext
     }
 }
 
@@ -42,7 +62,9 @@ public struct SpectrumSourceRegistry: Sendable {
             SpectrumSourceDescriptor(kind: .flex, title: "Flex SmartSDR (panadapter)", carriesBand: true),
             // Built by the model: it needs the serial port and the options of the CI-V link.
             SpectrumSourceDescriptor(kind: .icomScope, title: "Scope Icomu přes CI-V (vlastní sériový port)",
-                                     carriesBand: true)
+                                     carriesBand: true),
+            SpectrumSourceDescriptor(kind: .spyServer, title: "Airspy HF+ přes SpyServer", carriesBand: true,
+                                     makeWithContext: { SpyServerSource(connect: $0.spyServerConnector) })
         ])
     }
 
