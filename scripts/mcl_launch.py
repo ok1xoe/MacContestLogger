@@ -54,9 +54,16 @@ def unsafe_data_dir(path):
     return None
 
 
-def prepare_bundle(source, work, domain):
-    """Copies the bundle into `work`, sets the throwaway bundle identifier `domain`, re-signs it ad hoc; returns the
-    executable."""
+def container_data_dir(domain):
+    """The data folder of a sandboxed run under the throwaway identifier `domain`."""
+    if domain == REAL_DOMAIN:
+        raise ValueError("refusing to touch the user's own container")
+    return os.path.expanduser(f"~/Library/Containers/{domain}/Data/Library/Application Support/MacContestLogger")
+
+
+def prepare_bundle(source, work, domain, entitlements=None):
+    """Copies the bundle into `work`, sets the throwaway bundle identifier `domain`, re-signs it ad hoc (with
+    `entitlements` for a sandboxed run); returns the executable."""
     app = os.path.join(work, "MacContestLogger.app")
     shutil.copytree(source, app, symlinks=True)
     info = os.path.join(app, "Contents", "Info.plist")
@@ -65,7 +72,10 @@ def prepare_bundle(source, work, domain):
     plist["CFBundleIdentifier"] = domain
     with open(info, "wb") as handle:
         plistlib.dump(plist, handle)
-    subprocess.run(["codesign", "--force", "--deep", "-s", "-", app], check=True, capture_output=True)
+    sign = ["codesign", "--force", "--deep", "-s", "-"]
+    if entitlements:
+        sign = ["codesign", "--force", "-s", "-", "--entitlements", entitlements]
+    subprocess.run(sign + [app], check=True, capture_output=True)
     return os.path.join(app, "Contents", "MacOS", "MacContestLogger")
 
 

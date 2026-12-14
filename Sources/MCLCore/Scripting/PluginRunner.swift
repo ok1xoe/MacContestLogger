@@ -138,6 +138,6 @@ public struct PluginRunner: Sendable {
         guard stat(path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else {
             return false
         }
-        return access(path, X_OK) == 0
+        return SandboxScript.isExecutable(path)
     }
 }

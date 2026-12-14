@@ -1,4 +1,5 @@
 import Foundation
+import os
 import MCLCore
 #if canImport(AppKit)
 import AppKit
@@ -155,10 +156,33 @@ public struct NetworkPorts: Sendable {
 
     /// `open -n -a <app> --args …`: a new instance each time (a second WSJT-X for rig 2).
     @Sendable public static func liveLaunch(_ path: String, _ arguments: [String]) throws {
+        if !PlatformFeatures.current.passesProgramArguments {
+            try openApplication(path)
+            return
+        }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
         process.arguments = ["-n", "-a", path] + (arguments.isEmpty ? [] : ["--args"] + arguments)
         try process.run()
+    }
+
+    /// The sandboxed launch: LaunchServices opens a new instance of the app (arguments would be dropped). Blocks
+    /// until the system answers; called off the main thread.
+    private static func openApplication(_ path: String) throws {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        let done = DispatchSemaphore(value: 0)
+        let failure = OSAllocatedUnfairLock<(any Error)?>(initialState: nil)
+        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: configuration) { _, error in
+            failure.withLock { $0 = error }
+            done.signal()
+        }
+        if done.wait(timeout: .now() + .seconds(20)) == .timedOut {
+            throw SyncTransportError("timeout")
+        }
+        if let error = failure.withLock({ $0 }) {
+            throw error
+        }
     }
 
     /// The transport of the inert ports: opens nothing, `connect` fails with `disabledMessage`.

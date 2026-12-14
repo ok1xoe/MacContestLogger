@@ -3266,5 +3266,16 @@
  "Zahazuji data z mezipaměti…": "Discarding cached data…",
  "Protokol SO2R kontroléru": "SO2R controller protocol",
  "microHAM (MK2R přes USB)": "microHAM (MK2R over USB)",
- "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM rejected the command %s"
+ "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM rejected the command %s",
+ "Zvolená datová složka není dostupná, používá se výchozí: %s": "The chosen data folder is not available, using the default one: %s",
+ "WSJT-X / JTDX: verze z App Storu neumí programu předat parametry — instanci pro rádio 2 spusť ručně": "WSJT-X / JTDX: the App Store version cannot pass arguments to a program — start the radio 2 instance yourself",
+ "Spouštím %s (bez parametrů, verze z App Storu je nepředá)": "Starting %s (without arguments, the App Store version cannot pass them)",
+ "Datová složka se změní při příštím spuštění": "The data folder changes at the next start",
+ "Ukončit aplikaci": "Quit the app",
+ "Verze z App Storu se připojuje k běžícímu rigctld (Hamlib) po síti a sama ho nespouští. Spusť ho v Terminálu, například:": "The App Store version connects to a running rigctld (Hamlib) over the network and does not start it itself. Start it in Terminal, for example:",
+ "Připoj se k běžícímu rigctld a ověř spojení. Vše jde později změnit v Nastavení → Hardware.": "Connect to a running rigctld and test the connection. Everything can be changed later in Settings → Hardware.",
+ "CAT se nepřipojil — zkontroluj, že rigctld běží na zadané adrese a portu; po krocích to ověří Test spojení.": "CAT did not connect — check that rigctld runs at the given address and port; the connection test checks it step by step.",
+ "Zvolená složka (vlastní nastavení, profily a databáze) se použije od příštího spuštění. config.json obsahuje absolutní cesty — složku nekopíruj, založ novou nebo použij profil.": "The chosen folder (its own settings, profiles and databases) is used from the next start. config.json holds absolute paths — do not copy a folder, start a new one or use a profile.",
+ "Verze z App Storu spustí program bez parametrů; instanci pro rádio 2 spusť ručně s --rig-name.": "The App Store version starts the program without arguments; start the instance for radio 2 yourself with --rig-name.",
+ "Verze z App Storu spouští jen skripty pro interpretry macOS (sh, bash, zsh, perl, ruby, osascript); přeložené programy a Python neběží.": "The App Store version runs only scripts for the interpreters of macOS (sh, bash, zsh, perl, ruby, osascript); compiled programs and Python do not run."
 }

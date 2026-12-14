@@ -54,6 +54,23 @@ assembles the app bundle (ad-hoc signed, no sandbox; `--dmg` adds an unsigned DM
 `MacContestLogger --self-check`, which verifies the bundled resources without opening a window.
 The first start of an unsigned app that came from a DMG needs right-click, Open.
 
+## Mac App Store build
+
+The store build is the same code running in the app sandbox (`packaging/appstore/`, built by `scripts/appstore.sh`).
+It carries its own country data, map outlines and contest definitions, so no `~/dxcc-json` clone is needed, and it
+differs where the sandbox does not allow something:
+
+- CAT: it connects to a running `rigctld` over the network and cannot start one. Start it in Terminal, for example
+  `rigctld -m <model> -r /dev/cu.<port> -s <baud> -t 4532`; the rig scan and the serial line settings are not shown.
+- Plugins: scripts run through a system interpreter (`sh`, `bash`, `zsh`, `perl`, `ruby`, `osascript`); compiled
+  programs and Python (which macOS does not provide inside the sandbox) do not run.
+- WSJT-X / JTDX: the program can be started, but without arguments, so a second instance for radio 2 has to be started
+  by hand.
+- The Tailscale cluster search and the update check are not there (the App Store delivers updates).
+- Files and folders outside the app's own data folder must be picked in a file dialog; a typed path is not enough.
+- Another data folder takes effect at the next start. Data of the Developer ID version is not moved over by itself:
+  choose its folder (`~/Library/Application Support/MacContestLogger`) in Settings, or import the logs.
+
 ## Tests
 
     scripts/test.sh                  # all tests

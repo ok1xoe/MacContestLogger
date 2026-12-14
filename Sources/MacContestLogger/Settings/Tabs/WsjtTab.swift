@@ -26,6 +26,10 @@ struct WsjtTab: View {
             SettingsGroup(title: language.tr("Spuštění WSJT-X / JTDX")) {
                 SettingsCaption(language.tr(
                     "Okno → Spustit WSJT-X / JTDX spustí program (každé spuštění novou instanci) a otevře seznam dekódů. Pro SO2R druhá instance „rádio 2\" dostane --rig-name; její DX Call jde do okna VFO B / rig 2. Ovládání rigu: ve WSJT-X nastav Hamlib NET rigctl na stejný rigctld jako MCL."))
+                if !app.features.passesProgramArguments {
+                    SettingsCaption(language.tr(
+                        "Verze z App Storu spustí program bez parametrů; instanci pro rádio 2 spusť ručně s --rig-name."))
+                }
                 HStack(spacing: 8) {
                     SettingsField(caption: language.tr("Program (.app)")) {
                         SettingsTextField(text: $draft.programPath)
@@ -35,6 +39,7 @@ struct WsjtTab: View {
                         panel.allowedContentTypes = [.application]
                         panel.directoryURL = URL(fileURLWithPath: "/Applications")
                         if panel.runModal() == .OK, let url = panel.url {
+                            FileAccessStore.shared.remember(url)
                             draft.programPath = url.path
                         }
                     }

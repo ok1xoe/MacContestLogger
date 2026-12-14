@@ -51,13 +51,19 @@ struct RigGuideWindowView: View {
         let language: LanguageModel = app.language
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(verbatim: language.tr("Tři kroky k připojenému rádiu: vyber rádio, port a ověř spojení. Vše jde později změnit v Nastavení → Hardware."))
+                Text(verbatim: app.features.launchesRigctld
+                    ? language.tr("Tři kroky k připojenému rádiu: vyber rádio, port a ověř spojení. Vše jde později změnit v Nastavení → Hardware.")
+                    : language.tr("Připoj se k běžícímu rigctld a ověř spojení. Vše jde později změnit v Nastavení → Hardware."))
                     .windowFont(12)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .trailingFontStepper(size: $session.fontSize, language: language)
-                radioStep(app)
-                portStep(app)
+                if app.features.launchesRigctld {
+                    radioStep(app)
+                    portStep(app)
+                } else {
+                    runningStep(app)
+                }
                 connectStep(app)
             }
             .padding(12)
@@ -165,15 +171,38 @@ struct RigGuideWindowView: View {
         }
     }
 
+    // MARK: - a running rigctld only (App Store build)
+
+    private func runningStep(_ app: AppModel) -> some View {
+        let language: LanguageModel = app.language
+        return VStack(alignment: .leading, spacing: 6) {
+            RunningRigctldNote(language: language)
+            HStack(spacing: 8) {
+                SettingsField(caption: "Host") { SettingsTextField(text: $host_.value) }
+                    .frame(maxWidth: 220)
+                SettingsField(caption: "Port") { SettingsTextField(text: $port.value, filter: .digits(limit: 5)) }
+                    .frame(width: 90)
+            }
+        }
+    }
+
     // MARK: - 3. save, connect, test
 
     private func connectStep(_ app: AppModel) -> some View {
         let language: LanguageModel = app.language
-        let ready: Bool = picked.value != nil && (running.value ? Int(port.value) != nil : !device.value.isEmpty)
+        let ready: Bool = app.features.launchesRigctld
+            ? picked.value != nil && (running.value ? Int(port.value) != nil : !device.value.isEmpty)
+            : Int(port.value) != nil
         return VStack(alignment: .leading, spacing: 6) {
-            stepTitle(3, language.tr("Uložit, připojit a ověřit"))
+            stepTitle(app.features.launchesRigctld ? 3 : 1, language.tr("Uložit, připojit a ověřit"))
             HStack(spacing: 8) {
                 Button(language.tr("Uložit a připojit")) {
+                    if !app.features.launchesRigctld {
+                        app.applyRunningRigctld(host: KotlinStrings.nilIfBlank(host_.value) ?? "localhost",
+                                                port: Int(port.value) ?? 4532)
+                        applied.value = true
+                        return
+                    }
                     guard let model = picked.value else { return }
                     let runningAt: (host: String, port: Int)? = running.value
                         ? (KotlinStrings.nilIfBlank(host_.value) ?? "localhost", Int(port.value) ?? 4532) : nil

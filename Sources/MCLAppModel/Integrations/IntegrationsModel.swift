@@ -16,6 +16,9 @@ import Observation
 @Observable @MainActor
 public final class IntegrationsModel {
 
+    /// What this build may do (launching programs).
+    @ObservationIgnored var features: PlatformFeatures = .direct
+
     struct Dependencies {
         let config: ConfigModel
         let status: StatusModel

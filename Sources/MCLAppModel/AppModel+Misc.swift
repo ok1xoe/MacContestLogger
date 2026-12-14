@@ -14,8 +14,11 @@ extension AppModel {
             }
         }
         model.updates = UpdateCheckModel(config: model.config, status: model.status, network: environment.network,
-                                         appVersion: environment.appVersion)
+                                         appVersion: environment.appVersion, features: environment.features)
         model.updates.checkAtStartIfEnabled()
+        if let folder = environment.unavailableDataDir {
+            model.status.show("Zvolená datová složka není dostupná, používá se výchozí: %s", .string(folder))
+        }
         model.connectCatAtStartIfEnabled()
         wireContestCalendar(model, environment: environment)
         let announcements = AnnouncementsModel(config: model.config, language: model.language,

@@ -436,6 +436,7 @@ private struct FunctionKeyFileRow: View {
         }
         rows.take(keys)
         if associate {
+            FileAccessStore.shared.remember(url)
             Task { await files.associate(kind, path: url.path) }
         }
     }
@@ -449,6 +450,8 @@ private struct FunctionKeyFileRow: View {
             return
         }
         if associate {
+            // The file exists now, so it can be bookmarked.
+            FileAccessStore.shared.remember(url)
             Task { await files.associate(kind, path: url.path) }
         }
     }

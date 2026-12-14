@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Location of application data: `~/Library/Application Support/MacContestLogger`.
 /// The paths must match the Java version, otherwise the app would stop seeing
@@ -29,11 +30,21 @@ public enum AppPaths {
         return resolveDataDir(userHome: userHome)
     }
 
-    /// Application data directory; creates it if it does not exist.
+    /// The data folder the user chose in the sandboxed app (`FileAccessStore.usableDataDirectory`), set once at start
+    /// before anything reads the data directory.
+    private static let chosen = OSAllocatedUnfairLock<URL?>(initialState: nil)
+
+    public static func useChosenDataDir(_ dir: URL?) {
+        chosen.withLock { $0 = dir }
+    }
+
+    /// Application data directory; creates it if it does not exist. `MCL_DATA_DIR` wins over a chosen folder.
     public static func dataDir() -> URL {
-        let dir = resolveDataDir(
+        let environment: [String: String] = ProcessInfo.processInfo.environment
+        let override: Bool = !(environment[dataDirOverrideVariable] ?? "").isEmpty
+        let dir: URL = (override ? nil : chosen.withLock { $0 }) ?? resolveDataDir(
             userHome: FileManager.default.homeDirectoryForCurrentUser,
-            environment: ProcessInfo.processInfo.environment)
+            environment: environment)
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         } catch {

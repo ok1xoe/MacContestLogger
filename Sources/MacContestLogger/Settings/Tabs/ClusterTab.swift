@@ -69,11 +69,13 @@ struct ClusterTab: View {
             }
             .disabled(cluster.discovering)
             .accessibilityIdentifier("settings.cluster.discover")
-            Button(language.tr("Najít cluster přes Tailscale")) {
-                cluster.discoverTailscaleCluster(port: draft.clusterPort, tls: draft.tls)
+            if app.features.discoversTailscale {
+                Button(language.tr("Najít cluster přes Tailscale")) {
+                    cluster.discoverTailscaleCluster(port: draft.clusterPort, tls: draft.tls)
+                }
+                .disabled(cluster.discovering)
+                .accessibilityIdentifier("settings.cluster.discoverTailscale")
             }
-            .disabled(cluster.discovering)
-            .accessibilityIdentifier("settings.cluster.discoverTailscale")
             if cluster.discovering {
                 ProgressView()
                     .controlSize(.small)

@@ -1,5 +1,6 @@
 import AppKit
 import MCLAppModel
+import MCLCore
 import SwiftUI
 
 /// Kotlin `NewDatabaseDialog` (`db-new` 420×200).
@@ -132,7 +133,8 @@ enum DirectoryPanel {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK else { return nil }
-        return panel.url
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        FileAccessStore.shared.remember(url)
+        return url
     }
 }

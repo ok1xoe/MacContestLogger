@@ -76,6 +76,14 @@ public final class AppModel {
         /// The program's error and diagnostics log (`ProgramLog.shared` in the app, pointed at `<data>/diagnostics`);
         /// `nil` = none (tests).
         public var programLog: ProgramLog?
+        /// What this build may do (`.appStore` in the sandbox).
+        public var features: PlatformFeatures = .direct
+        /// The `contest-data` the App Store build carries, installed into the data folder of a fresh installation.
+        public var bundledContestData: URL?
+        /// The UI language a fresh installation (no `config.json` yet) starts with; `nil` = the default (Czech).
+        public var freshInstallLanguage: String?
+        /// A chosen data folder that cannot be used now (the default one is in use instead).
+        public var unavailableDataDir: String?
         /// Program execution logging from the start (`MCL_DIAGNOSTICS=1`).
         public var diagnosticsAtStart = false
         /// Posts a VoiceOver announcement (program announcements for blind operators); nothing by default,
@@ -107,6 +115,15 @@ public final class AppModel {
         /// live hardware unless `MCL_INERT_HARDWARE` is in `processEnvironment` with any value but `0`.
         @MainActor public static func production(
             processEnvironment: [String: String] = ProcessInfo.processInfo.environment) -> Environment {
+            let features = PlatformFeatures(environment: processEnvironment)
+            // The sandbox first: the access to the folders the user picked earlier, then the chosen data folder.
+            var unavailableDataDir: String?
+            if features.isSandboxed {
+                FileAccessStore.shared.restore()
+                let choice = FileAccessStore.shared.usableDataDirectory()
+                AppPaths.useChosenDataDir(choice.use)
+                unavailableDataDir = choice.unavailable
+            }
             let home: URL = FileManager.default.homeDirectoryForCurrentUser
             let version: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
             var environment = Environment(dataDir: AppPaths.dataDir(),
@@ -114,6 +131,12 @@ public final class AppModel {
                                           rescoreClock: MainQueueRescoreClock(),
                                           geometryClock: MainQueueRescoreClock(), appVersion: version,
                                           ports: EntryPorts(beep: { @MainActor in SystemBeep.beep() }))
+            environment.features = features
+            if features.isSandboxed {
+                environment.unavailableDataDir = unavailableDataDir
+                environment.freshInstallLanguage = PlatformFeatures.freshInstallLanguage(
+                    preferred: Locale.preferredLanguages)
+            }
             environment.hardware = .production(environment: processEnvironment)
             // With `MCL_INERT_HARDWARE=1` the Settings tools stay inert too (no rig scan, no fldigi probe, no
             // serial or CoreAudio listing).
@@ -134,6 +157,10 @@ public final class AppModel {
             environment.announce = AnnouncementsModel.systemPost
             environment.catLog = .shared
             environment.mapData = LocalMapData()
+            // The sandbox cannot read reference data from the user's home: the App Store build carries its own.
+            if features.isSandboxed, let resources = Bundle.main.resourceURL {
+                environment.useBundledReferenceData(resources)
+            }
             environment.clipboard = { text in
                 #if canImport(AppKit)
                 NSPasteboard.general.clearContents()
@@ -297,6 +324,8 @@ public final class AppModel {
     /// Menu actions whose model lives outside this file's wiring (by menu id); `MenuActions.perform` runs them.
     @ObservationIgnored public var extraMenuActions: [String: @MainActor () -> Void] = [:]
     public let dataDir: URL
+    /// What this build may do (`.appStore` in the sandbox).
+    @ObservationIgnored public internal(set) var features: PlatformFeatures = .direct
     /// Set when `shutdown()` starts; the entry accepts no input from then on.
     public private(set) var isShuttingDown: Bool = false
     /// Quit milestone: `releaseTransmit` finished — nothing keys a transmitter any more.
@@ -398,10 +427,16 @@ public final class AppModel {
         let dataDir: URL = environment.dataDir
         let configFile: URL = dataDir.appendingPathComponent("config.json")
         let store = ConfigStore(file: configFile)
+        let freshLanguage: String? = environment.freshInstallLanguage
         let loaded: AppConfig = try await BlockingQueue.run {
             // N1MM's daily settings backup (`config-backups/`, 7 days) before anything can write the file.
             ProfilesModel.dailyBackup(dataDir: dataDir, now: Date())
-            return store.load()
+            let fresh: Bool = !FileManager.default.fileExists(atPath: configFile.path)
+            var config: AppConfig = store.load()
+            if fresh, let freshLanguage {
+                config.language = freshLanguage
+            }
+            return config
         }
         let languageDir: URL = dataDir.appendingPathComponent("language")
         let translator: Translator = await LanguageModel.load(code: loaded.language, languageDir: languageDir)
@@ -425,6 +460,17 @@ public final class AppModel {
         let database = DatabaseModel(databasesDir: databasesDir, currentName: handle.name, handle: handle,
                                      needsDatabasesDir: resolved.needsChoice, dataDir: dataDir, config: config,
                                      status: status, now: environment.now)
+
+        if let bundled = environment.bundledContestData, KotlinStrings.isBlank(loaded.contestDataDir ?? "") {
+            let target: URL = dataDir.appendingPathComponent("contest-data")
+            do {
+                try await BlockingQueue.run {
+                    _ = try ContestDataSeed.install(from: bundled, to: target)
+                }
+            } catch {
+                appLog.warning("contest data not installed: \(String(describing: error), privacy: .public)")
+            }
+        }
 
         let dxccOverrides = DxccOverrideStore(file: DxccOverrideStore.file(in: dataDir))
         let contestEnvironment: ContestEnvironment = await ContestModel.loadEnvironment(
@@ -553,8 +599,12 @@ public final class AppModel {
                              autoBackup: autoBackup, callData: callData, suggestions: suggestions,
                              infoStrip: infoStrip, tools: tools, radio: radio, spots: spots, spotTools: spotTools,
                              net: net, vfoB: vfoB, geometry: geometry, dataDir: dataDir)
+        model.features = environment.features
+        radio.rig.features = environment.features
+        menu.hiddenActions = environment.features.hiddenMenuActions
         Self.wireSpotTools(model)
         Self.wireIntegrations(model, environment: environment)
+        model.integrations.features = environment.features
         Self.wireNetwork(model)
         Self.wireInfoTools(model, environment: environment)
         // N1MM „Show Mode Column" of the log window.
@@ -1462,5 +1512,22 @@ enum SystemBeep {
         #if canImport(AppKit)
         NSSound.beep()
         #endif
+    }
+}
+
+extension AppModel.Environment {
+    /// The reference data of the App Store build under `resources`: `ReferenceData/dxcc-json` (country data),
+    /// `ReferenceData/dxcc-world-map` (map outlines) and `contest-data`. What is missing stays as it was.
+    public mutating func useBundledReferenceData(_ resources: URL) {
+        let reference: URL = resources.appendingPathComponent("ReferenceData", isDirectory: true)
+        let dxcc: URL = reference.appendingPathComponent("dxcc-json", isDirectory: true)
+        if FileManager.default.fileExists(atPath: dxcc.path) {
+            dxccDir = dxcc
+            mapData = LocalMapData(home: reference)
+        }
+        let contests: URL = resources.appendingPathComponent("contest-data", isDirectory: true)
+        if FileManager.default.fileExists(atPath: contests.path) {
+            bundledContestData = contests
+        }
     }
 }

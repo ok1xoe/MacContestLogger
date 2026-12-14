@@ -101,7 +101,7 @@ public final class PluginProcess: @unchecked Sendable {
         guard access(executable, F_OK) == 0 else {
             throw ProcessRunnerError("Cannot run program \"\(executable)\": error=2, No such file or directory")
         }
-        guard access(executable, X_OK) == 0 else {
+        guard SandboxScript.isExecutable(executable) else {
             throw ProcessRunnerError("Cannot run program \"\(executable)\": error=13, Permission denied")
         }
         let input: Int32 = stdinPipe.fileHandleForWriting.fileDescriptor
@@ -114,7 +114,8 @@ public final class PluginProcess: @unchecked Sendable {
             }
             self?.stderr(data)
         }
-        var code: Int32? = launch(executable, [])
+        let command = SandboxScript.command(executable: executable, arguments: [])
+        var code: Int32? = launch(command.executable, command.arguments)
         if code == ENOEXEC {
             code = launch("/bin/sh", [executable])
         }

@@ -40,10 +40,14 @@ struct RigConfigSheet: View {
                 .padding(.vertical, 4)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    connectionGroup
-                    RigChoiceGroup(app: app, draft: $draft, manufacturer: $manufacturerState.value,
-                                   query: $queryState.value)
-                    SerialLineGroup(app: app, draft: $draft)
+                    if app.features.launchesRigctld {
+                        connectionGroup
+                        RigChoiceGroup(app: app, draft: $draft, manufacturer: $manufacturerState.value,
+                                       query: $queryState.value)
+                        SerialLineGroup(app: app, draft: $draft)
+                    } else {
+                        RunningRigctldNote(language: language)
+                    }
                     RigOptionsGroup(app: app, draft: $draft)
                     rigctldGroup
                 }
@@ -56,7 +60,14 @@ struct RigConfigSheet: View {
         .environment(\.windowFontSize, fontSize)
         .frame(width: 620)
         .frame(minHeight: 420, idealHeight: 960, maxHeight: 960)
-        .onAppear { app.settingsTools.openRigSheet() }
+        .onAppear {
+            app.settingsTools.openRigSheet()
+            // Without a rigctld of its own the rig is a running one; „Start rigctld" saved elsewhere becomes it.
+            if !app.features.launchesRigctld, draft.rigMode == .launchDaemon {
+                draft.rigMode = .connectRunning
+                draft.host = "localhost"
+            }
+        }
         .onDisappear { app.settingsTools.closeRigSheet() }
     }
 
@@ -345,6 +356,26 @@ private struct RigOptionsGroup: View {
                              isOn: $draft.catAutoConnect)
             SettingsCaption(language.tr(
                 "CI-V adresa se předá rigctld spuštěnému aplikací (prázdné = výchozí hamlib). Když spojení s rigem vypadne a do timeoutu se neobnoví, bandmapa ukáže upozornění s tlačítkem Reset Radio."))
+        }
+    }
+}
+
+/// Why the App Store build only connects, and how to start `rigctld` for it (shown instead of the rig list, the
+/// serial line and „start rigctld").
+struct RunningRigctldNote: View {
+    let language: LanguageModel
+
+    static let command = "rigctld -m <model> -r /dev/cu.<port> -s <baud> -t 4532"
+
+    var body: some View {
+        SettingsGroup(title: language.tr("Připojení")) {
+            Text(verbatim: language.tr("Verze z App Storu se připojuje k běžícímu rigctld (Hamlib) po síti a sama ho nespouští. Spusť ho v Terminálu, například:"))
+                .windowFont(12)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: Self.command)
+                .windowFont(12, design: .monospaced)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

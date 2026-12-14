@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "MacContestLogger uses the audio input to record voice messages and contest audio, and for the CW reader and the waterfall.";
+NSLocalNetworkUsageDescription = "MacContestLogger communicates on your local network: rigctld, WSJT-X, N1MM messages and the MQTT broker for multi-operator logging.";

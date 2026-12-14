@@ -1,0 +1,58 @@
+# Xcode project of the Mac App Store build (XcodeGen). The generated MacContestLogger.xcodeproj is not committed.
+# `scripts/appstore.sh` generates it, builds and packages; see docs/app-store.md.
+# The app target compiles Sources/MacContestLogger and links the libraries of the Swift package two levels up, so
+# it is the same code as the Developer ID build. The sandbox is detected at run time (PlatformFeatures).
+name: MacContestLogger
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+packages:
+  MCL:
+    path: ../..
+targets:
+  MacContestLogger:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../../Sources/MacContestLogger
+      - path: Assets.xcassets
+      - path: PrivacyInfo.xcprivacy
+      - path: en.lproj
+      - path: cs.lproj
+      - path: de.lproj
+      # What a sandboxed app cannot read from the user's home: country data, map outlines and contest definitions.
+      - path: ReferenceData
+        type: folder
+        buildPhase: resources
+      - path: ../../contest-data
+        type: folder
+        buildPhase: resources
+      # The licences of the app and of the built-in RTTY modem.
+      - path: ../../LICENSE
+        buildPhase: resources
+      - path: ../../THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+      - path: ../../third-party/MMTTY
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: MCL
+        product: MCLCore
+      - package: MCL
+        product: MCLAppModel
+      - package: MCL
+        product: MCLContestCalendar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.ok1xoe.maccontestlogger
+        PRODUCT_NAME: MacContestLogger
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: MacContestLogger.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"

@@ -155,6 +155,7 @@ enum ExportPanels {
         panel.begin { response in
             guard response == .OK else { return }
             let urls: [URL] = panel.urls
+            urls.forEach { FileAccessStore.shared.remember($0) }
             MainActor.assumeIsolated {
                 chosen(urls)
             }
@@ -175,6 +176,8 @@ enum ExportPanels {
     private static func begin(_ panel: NSSavePanel, chosen: @escaping @MainActor (URL) -> Void) {
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
+            // An open panel's choice may be stored as a setting; a file only being saved does not exist yet.
+            FileAccessStore.shared.remember(url)
             MainActor.assumeIsolated {
                 chosen(url)
             }

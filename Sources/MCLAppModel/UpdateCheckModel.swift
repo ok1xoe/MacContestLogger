@@ -29,6 +29,7 @@ public final class UpdateCheckModel {
     @ObservationIgnored private let status: StatusModel
     @ObservationIgnored private let network: NetworkPorts
     @ObservationIgnored private let appVersion: String?
+    @ObservationIgnored private let features: PlatformFeatures
     /// The API address (tests may point it at a local server).
     @ObservationIgnored var url: String = UpdateCheck.latestReleaseUrl
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -39,7 +40,9 @@ public final class UpdateCheckModel {
         })
     @ObservationIgnored private var manualTask: Task<Void, Never>?
 
-    init(config: ConfigModel, status: StatusModel, network: NetworkPorts, appVersion: String?) {
+    init(config: ConfigModel, status: StatusModel, network: NetworkPorts, appVersion: String?,
+         features: PlatformFeatures = .direct) {
+        self.features = features
         self.config = config
         self.status = status
         self.network = network
@@ -68,7 +71,7 @@ public final class UpdateCheckModel {
 
     /// At start: only with the user's opt-in, and quiet unless a newer release exists.
     public func checkAtStartIfEnabled() {
-        guard config.config.checkUpdatesAtStart, !network.isInert else { return }
+        guard features.checksForUpdates, config.config.checkUpdatesAtStart, !network.isInert else { return }
         run(manual: false)
     }
 
@@ -83,7 +86,7 @@ public final class UpdateCheckModel {
     }
 
     private func run(manual: Bool) {
-        guard !isChecking else { return }
+        guard features.checksForUpdates, !isChecking else { return }
         guard !network.isInert else {
             if manual {
                 status.show("Síť je vypnutá (MCL_INERT_NETWORK)")
