@@ -93,24 +93,38 @@ import Testing
         #expect(failing.model.status.message.contains("HTTP 403"))
     }
 
-    @Test func theCheckAtStartIsOffByDefaultAndQuietWhenUpToDate() async throws {
-        let off = try await SpotApp.make(adjust: { $0.appVersion = "0.9.1" })
-        await off.model.updates.settle()
-        #expect(off.http.urls.isEmpty, "no outward call without the user's opt-in")
-        #expect(!off.model.updates.checksAtStart)
-        #expect(MenuActions.perform("tools.checkVersionAtStart", app: off.model) == nil)
-        #expect(MenuActions.isChecked("tools.checkVersionAtStart", app: off.model))
-        #expect(await off.app.savedConfigFlushed().checkUpdatesAtStart)
-
-        // Opted in: one request at start, and nothing shown while the version is current.
+    @Test func theCheckAtStartIsQuietWhenUpToDateAndOffersANewerRelease() async throws {
+        #expect(AppConfig().checkUpdatesAtStart, "on by default in the product")
+        // On by default: one request at start, and nothing shown while the version is current.
         let http = FakeHttpGetter()
         http.route("releases/latest", Self.release)
         let current = try await SpotApp.make(configure: { config, _ in config.checkUpdatesAtStart = true },
                                              adjust: { $0.appVersion = "0.9.2"; $0.network.http = http })
         await current.model.updates.settle()
         #expect(http.urls == [UpdateCheck.latestReleaseUrl])
+        #expect(current.model.updates.checksAtStart)
         #expect(current.model.updates.notice == nil)
         #expect(!current.model.updates.isChecking)
+
+        // A newer release is offered at start.
+        let older = try await SpotApp.make(configure: { config, _ in config.checkUpdatesAtStart = true },
+                                           adjust: { $0.appVersion = "0.9.1"; $0.network.http = http })
+        await older.model.updates.settle()
+        guard case .newer(let release, current: "0.9.1")? = older.model.updates.notice else {
+            Issue.record("expected the newer release, got \(String(describing: older.model.updates.notice))")
+            return
+        }
+        #expect(release.tag == "v0.9.2")
+
+        // Switched off through the menu item: no outward call, and the choice is saved.
+        let off = try await SpotApp.make(configure: { config, _ in config.checkUpdatesAtStart = false },
+                                         adjust: { $0.appVersion = "0.9.1" })
+        await off.model.updates.settle()
+        #expect(off.http.urls.isEmpty, "no outward call once the user switched the check off")
+        #expect(!off.model.updates.checksAtStart)
+        #expect(MenuActions.perform("tools.checkVersionAtStart", app: off.model) == nil)
+        #expect(MenuActions.isChecked("tools.checkVersionAtStart", app: off.model))
+        #expect(await off.app.savedConfigFlushed().checkUpdatesAtStart)
     }
 
     @Test func anInertNetworkNeverConnects() async throws {
