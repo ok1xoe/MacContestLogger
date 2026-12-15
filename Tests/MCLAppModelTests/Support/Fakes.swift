@@ -147,6 +147,8 @@ struct TestApp {
         var config = AppConfig()
         config.contestDataDir = Fixtures.contestData.path
         config.station.call = "OK1XOE"
+        // The update check at start is on in the product; tests that do not test it must not make a request.
+        config.checkUpdatesAtStart = false
         try configure(&config, dataDir)
         try ConfigWriter.writeFile(config, to: dataDir.appendingPathComponent("config.json"))
         let rescore = ManualClock()

@@ -295,9 +295,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     /// N1MM „Show User Information": the call history line and the UserText line under the entry fields.
     /// Swift-only key.
     public var callHistoryShowUserInfo = true
-    /// N1MM „Check for New Program Version" at start: one request to GitHub's release API per start, only when the
-    /// user switched it on (off by default — no outward call without consent). Swift-only key.
-    public var checkUpdatesAtStart = false
+    /// N1MM „Check for New Program Version" at start: one request to GitHub's release API per start, on by default
+    /// (the dialog appears only when a newer release exists; the menu item switches it off). Swift-only key.
+    public var checkUpdatesAtStart = true
     /// The contest calendar (`ContestCalendarModel`): its daily check at start (on by default; the window also has a
     /// manual check). Swift-only key.
     public var checkContestCalendar = true

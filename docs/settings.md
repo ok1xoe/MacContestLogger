@@ -334,8 +334,8 @@ layout, it keeps your old structure; to get the new one, create a fresh copy wit
 - **Nástroje → Zkontrolovat novou verzi programu…** (also **Nápověda → Zkontrolovat aktualizace…**) asks
   GitHub for the latest published release of MacContestLogger and compares it with the running version. A newer
   release is offered in a dialog whose **Otevřít stránku vydání** button opens its page in the browser; nothing is
-  downloaded or installed by the application. The request is made only when you choose the item, or — when you
-  tick **Kontrolovat novou verzi při spuštění** in the same menu (off by default) — once at every start; then a
+  downloaded or installed by the application. The request is made when you choose the item, or — while you
+  leave **Kontrolovat novou verzi při spuštění** ticked in the same menu (on by default; untick it to switch it off) — once at every start; then a
   dialog appears only when a newer version exists. With `MCL_INERT_NETWORK` no request is ever made.
 - **Nápověda → Zobrazit chybový log** opens `<data folder>/diagnostics/errors.log`: every program message of the
   Info window (failed downloads and uploads, Cabrillo warnings, definition updates…) is kept there with its time.

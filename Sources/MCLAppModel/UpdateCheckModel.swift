@@ -3,8 +3,8 @@ import MCLCore
 import Observation
 
 /// N1MM „Check for New Program Version" (Tools and Help): one GET of the project's latest release, compared with the
-/// running version. It runs only when the user asks (the menu item) or — opted in through „Kontrolovat novou verzi
-/// při spuštění", off by default — once at start; with `MCL_INERT_NETWORK` it never connects. A newer release is
+/// running version. It runs when the user asks (the menu item) or — „Kontrolovat novou verzi
+/// při spuštění", on by default, switched off in the same menu — once at start; with `MCL_INERT_NETWORK` it never connects. A newer release is
 /// offered in an alert whose button opens its page; nothing is downloaded or installed.
 @Observable @MainActor
 public final class UpdateCheckModel {
@@ -52,7 +52,7 @@ public final class UpdateCheckModel {
         return appVersion
     }
 
-    /// „Kontrolovat novou verzi při spuštění" (off by default).
+    /// „Kontrolovat novou verzi při spuštění" (on by default).
     public var checksAtStart: Bool {
         get { config.config.checkUpdatesAtStart }
         set {
@@ -66,7 +66,7 @@ public final class UpdateCheckModel {
         run(manual: true)
     }
 
-    /// At start: only with the user's opt-in, and quiet unless a newer release exists.
+    /// At start: unless the user switched it off, and quiet unless a newer release exists.
     public func checkAtStartIfEnabled() {
         guard config.config.checkUpdatesAtStart, !network.isInert else { return }
         run(manual: false)
