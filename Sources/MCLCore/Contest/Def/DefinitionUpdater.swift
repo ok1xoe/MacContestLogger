@@ -630,7 +630,7 @@ public struct DefinitionUpdater: Sendable {
 
     /// Java `saveManifest`: `Files.newOutputStream` (overwrites in place, not atomically)
     /// + `Properties.store` with a Java comment.
-    private static func saveManifest(_ dataPath: String, _ manifest: JavaProperties) throws(DefinitionUpdaterError) {
+    static func saveManifest(_ dataPath: String, _ manifest: JavaProperties) throws(DefinitionUpdaterError) {
         try createDirectories(dataPath)
         let path = RawFileSystem.resolve(dataPath, manifestName)
         let descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0o666)

@@ -17,12 +17,16 @@ struct DataFolderGroup: View {
                 .textSelection(.enabled)
             FlowLayout(spacing: 8) {
                 SettingsButton(language.tr("Spustit s jinou datovou složkou…")) { choose() }
-                SettingsButton(language.tr("Spustit s výchozí datovou složkou")) { relaunch(nil) }
+                SettingsButton(language.tr("Spustit s výchozí datovou složkou")) { restart(nil) }
                     .disabled(!DataFolderRelaunch.differs(AppPaths.resolveDataDir(
-                        userHome: FileManager.default.homeDirectoryForCurrentUser), from: app.dataDir))
+                        userHome: FileManager.default.homeDirectoryForCurrentUser), from: app.dataDir)
+                        && FileAccessStore.shared.chosenDataDirectory == nil)
             }
-            SettingsCaption(language.tr(
-                "Aplikace se ukončí a spustí znovu nad zvolenou složkou (vlastní nastavení, profily a databáze). config.json obsahuje absolutní cesty — složku nekopíruj, založ novou nebo použij profil."))
+            SettingsCaption(app.features.relaunchesWithDataFolder
+                ? language.tr(
+                    "Aplikace se ukončí a spustí znovu nad zvolenou složkou (vlastní nastavení, profily a databáze). config.json obsahuje absolutní cesty — složku nekopíruj, založ novou nebo použij profil.")
+                : language.tr(
+                    "Zvolená složka (vlastní nastavení, profily a databáze) se použije od příštího spuštění. config.json obsahuje absolutní cesty — složku nekopíruj, založ novou nebo použij profil."))
         }
     }
 
@@ -35,7 +39,29 @@ struct DataFolderGroup: View {
         panel.message = app.language.tr("Datová složka pro další spuštění")
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         guard DataFolderRelaunch.differs(dir, from: app.dataDir) else { return }
-        relaunch(dir)
+        restart(dir)
+    }
+
+    private func restart(_ dir: URL?) {
+        if app.features.relaunchesWithDataFolder {
+            relaunch(dir)
+        } else {
+            chooseForNextStart(dir)
+        }
+    }
+
+    /// The sandboxed app cannot start itself with another folder: the choice is remembered (with the access to the
+    /// folder) and takes effect at the next start.
+    private func chooseForNextStart(_ dir: URL?) {
+        let language: LanguageModel = app.language
+        FileAccessStore.shared.chooseDataDirectory(dir)
+        let alert = NSAlert()
+        alert.messageText = language.tr("Datová složka se změní při příštím spuštění")
+        alert.informativeText = dir?.path ?? language.tr("Výchozí datová složka")
+        alert.addButton(withTitle: language.tr("Ukončit aplikaci"))
+        alert.addButton(withTitle: language.tr("Později"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        AppQuit.request()
     }
 
     /// Asks, then starts the detached relaunch and quits.

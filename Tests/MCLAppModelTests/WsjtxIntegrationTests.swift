@@ -98,6 +98,23 @@ import Testing
         #expect(app.model.logbook.rows.first?.call == "OK1ZZZ")
     }
 
+    /// The App Store build: the system drops the arguments of a sandboxed launch, so radio 2 (which needs
+    /// `--rig-name`) is not started and radio 1 starts without them.
+    @Test func theStoreBuildLaunchesWithoutArguments() async throws {
+        let launches = Launches()
+        let app = try await Self.make(launches: launches) { config in
+            config.wsjtx.programPath = "/Applications/wsjtx.app"
+            config.wsjtx.programArgs = "--config-dir x"
+            config.wsjtx.radio2Id = "Radio2"
+        }
+        app.integrations.features = .appStore
+        app.integrations.launchWsjtx(radio2: true)
+        app.integrations.launchWsjtx(radio2: false)
+        await app.integrations.settle()
+        await eventually("launched") { launches.all.count == 1 }
+        #expect(launches.all.first?.1 == [])
+    }
+
     @Test func launchingStartsTheProgramAndOpensTheDecodeList() async throws {
         let launches = Launches()
         let app = try await Self.make(launches: launches) { config in

@@ -66,6 +66,9 @@ public final class MenuModel {
     /// Function Keys tab shows when it opens; the tab clears it.
     public var functionKeysFocus: FunctionKeysFocus?
 
+    /// Items this build does not offer (`PlatformFeatures.hiddenMenuActions`).
+    @ObservationIgnored public var hiddenActions: Set<String> = []
+
     /// Top-level nodes.
     public private(set) var tree: [MenuNode] = []
     public private(set) var source: MenuConfigStore.Source = .builtIn
@@ -160,7 +163,7 @@ public final class MenuModel {
         if node.id == Self.recentId {
             return recentNodes()
         }
-        return node.children.filter { !$0.id.hasPrefix(Self.tabPrefix) }
+        return node.children.filter { !$0.id.hasPrefix(Self.tabPrefix) && !hiddenActions.contains($0.id) }
     }
 
     /// The Open recent submenu: the contests of the open database (newest first), a separator and „Vymazat

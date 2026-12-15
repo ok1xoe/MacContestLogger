@@ -66,6 +66,8 @@ public final class RigModel {
     @ObservationIgnored public let modeStore = HamlibModeStore()
     @ObservationIgnored let lanes: [RigLane]
     @ObservationIgnored let config: ConfigModel
+    /// What this build may do: without its own `rigctld` every rig is a running one.
+    @ObservationIgnored var features: PlatformFeatures = .direct
     @ObservationIgnored let status: StatusModel
     @ObservationIgnored let language: LanguageModel
     @ObservationIgnored let contest: ContestModel
@@ -307,7 +309,12 @@ public final class RigModel {
 
     /// Kotlin `rigConfigFor(vfo)`: rig 2's configuration only for VFO B in SO2R.
     public func rigConfig(vfo index: Int) -> RigConfig {
-        vfo.catIndex(for: index) == 1 ? config.config.rig2 : config.config.rig
+        rigSettings(vfo.catIndex(for: index))
+    }
+
+    /// The configuration of rig `index` (0 or 1) as this build can use it.
+    func rigSettings(_ index: Int) -> RigConfig {
+        features.effective(index == 1 ? config.config.rig2 : config.config.rig)
     }
 
     /// The LED / „TRX" of an entry window: `catFor(vfo).toggle(rigConfigFor(vfo))`. Pressed again during
@@ -328,7 +335,7 @@ public final class RigModel {
     /// The reconnect after Settings (`CD:609-611`, `SettingsServices.reconnectCat`): the **active** rig with
     /// `config.rig` (in SO2R with rig 2 active, rig 2 gets rig 1's configuration, as in Kotlin).
     public func reconnect(disconnectFirst: Bool) {
-        let rc: RigConfig = config.config.rig
+        let rc: RigConfig = rigSettings(0)
         let message: String = language.tr("překonfigurováno")
         releaseBeforeUserDisconnect(onRig: vfo.activeCatIndex)
         activeLane.run { cat in
@@ -357,7 +364,7 @@ public final class RigModel {
     /// keyer is dropped; `"reset"` is the verbatim disconnect message.
     public func resetInterfaces() {
         let wasConnected: Bool = cat1.connected
-        let rc: RigConfig = config.config.rig
+        let rc: RigConfig = rigSettings(0)
         if wasConnected {
             releaseBeforeUserDisconnect(onRig: 0)
             lanes[0].run { cat in

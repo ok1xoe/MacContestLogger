@@ -90,7 +90,7 @@ struct HardwareTab: View {
             .buttonStyle(.link)
             .frame(width: HardwareGridHeader.action, alignment: .leading)
             Text(verbatim: HardwareSummary.line(
-                mode: draft.rigMode, host: draft.host, port: draft.rigPort, baud: draft.baud, parity: draft.parity,
+                mode: app.features.launchesRigctld ? draft.rigMode : .connectRunning, host: draft.host, port: draft.rigPort, baud: draft.baud, parity: draft.parity,
                 dataBits: draft.dataBits, stopBits: draft.stopBits))
                 .windowFont(11, design: .monospaced)
                 .foregroundStyle(.secondary)

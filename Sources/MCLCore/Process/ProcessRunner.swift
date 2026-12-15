@@ -65,10 +65,11 @@ public final class ProcessRunner: @unchecked Sendable {
         guard let path = Self.resolve(executable), access(path, F_OK) == 0 else {
             throw Self.startError(executable, ENOENT)
         }
-        guard access(path, X_OK) == 0 else {
+        guard SandboxScript.isExecutable(path) else {
             throw Self.startError(executable, EACCES)
         }
-        var code: Int32? = launch(path, arguments)
+        let command = SandboxScript.command(executable: path, arguments: arguments)
+        var code: Int32? = launch(command.executable, command.arguments)
         if code == ENOEXEC {
             code = launch("/bin/sh", [path] + arguments)
         }

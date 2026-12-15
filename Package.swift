@@ -6,6 +6,8 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "MCLCore", targets: ["MCLCore"]),
+        // Linked by the Xcode app target of the App Store build (`packaging/appstore/project.yml`).
+        .library(name: "MCLAppModel", targets: ["MCLAppModel"]),
         .library(name: "MCLContestCalendar", targets: ["MCLContestCalendar"]),
         .executable(name: "mcl-scorecheck", targets: ["mcl-scorecheck"]),
         .executable(name: "MacContestLogger", targets: ["MacContestLogger"]),

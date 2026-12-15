@@ -143,8 +143,13 @@ struct AudioTab: View {
             SettingsCaption(language.tr(
                 "Adresář wav souborů (prázdné = %s). Písmena a číslice pro hlášení volačky a čísla (A.wav…Z.wav, 0.wav…9.wav, stroke.wav, query.wav, point.wav) jsou v podadresáři; {OPERATOR} = volačka operátora u klíče.",
                 .string(wavDir)))
-            SettingsField(caption: language.tr("Adresář wav")) {
-                SettingsTextField(text: $draft.vkWavDir)
+            HStack(alignment: .bottom, spacing: 8) {
+                SettingsField(caption: language.tr("Adresář wav")) {
+                    SettingsTextField(text: $draft.vkWavDir)
+                }
+                if app.features.isSandboxed {
+                    SandboxFolderButton(language: language) { draft.vkWavDir = $0 }
+                }
             }
             SettingsField(caption: language.tr("Písmena a číslice (relativně k wav)")) {
                 SettingsTextField(text: $draft.vkLettersPath)

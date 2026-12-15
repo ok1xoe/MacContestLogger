@@ -1,0 +1,2 @@
+dxcc.geojson: country outlines from Natural Earth (https://www.naturalearthdata.com/), 1:50m Admin 0 countries,
+release v5.1.2, public domain. Only the geometry is kept, rounded to two decimals.

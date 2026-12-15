@@ -247,6 +247,15 @@ extension IntegrationsModel {
             }
             arguments += ["--rig-name=" + name]
         }
+        var ignoredArguments = false
+        if !features.passesProgramArguments, !arguments.isEmpty {
+            guard !radio2 else {
+                show(.tr("WSJT-X / JTDX: verze z App Storu neumí programu předat parametry — instanci pro rádio 2 spusť ručně"))
+                return
+            }
+            arguments = []
+            ignoredArguments = true
+        }
         let launch = deps.network.launchApp
         let args: [String] = arguments
         lane.submit({ () -> String? in
@@ -262,7 +271,9 @@ extension IntegrationsModel {
                 self.show(.tr("WSJT-X / JTDX se nespustil (%s)", .string(failure)))
                 return
             }
-            self.show(.tr("Spouštím %s", .string(URL(fileURLWithPath: path).lastPathComponent)))
+            let program: String = URL(fileURLWithPath: path).lastPathComponent
+            self.show(ignoredArguments ? .tr("Spouštím %s (bez parametrů, verze z App Storu je nepředá)", .string(program))
+                : .tr("Spouštím %s", .string(program)))
             if w.openDecodesOnLaunch {
                 self.openDecodeList?()
             }

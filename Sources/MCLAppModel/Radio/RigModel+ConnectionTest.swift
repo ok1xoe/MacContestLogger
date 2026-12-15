@@ -9,7 +9,7 @@ extension RigModel {
     public func runConnectionTest() {
         guard !connectionTestRunning else { return }
         let index: Int = vfo.activeCatIndex
-        let rc: RigConfig = index == 1 ? config.config.rig2 : config.config.rig
+        let rc: RigConfig = rigSettings(index)
         let connected: Bool = snapshot(vfo: vfo.activeVfo).connected
         let environment: CatConnectionTest.Environment = catTest
         connectionTestRunning = true

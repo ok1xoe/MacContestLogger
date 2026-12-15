@@ -3,9 +3,22 @@
 MacContestLogger is licensed under the GNU General Public License v3.0 or later (see
 `LICENSE`). The Swift package uses only the Swift toolchain and Apple system frameworks; the only
 third-party **code** in the repository is the MMTTY RTTY core vendored from RYRY (below). This file
-also lists the third-party **data** bundled in the repository, its origin and its licence. All of it is used only by
+also lists the third-party **data** bundled in the repository, its origin and its licence. It is used only by
 tests and development tools and none of it is compiled into the application, except the OpenJDK
-macOS key table (a numeric mapping, see below).
+macOS key table (a numeric mapping, see below) and the reference data the Mac App Store build carries (the next
+section).
+
+## Reference data of the Mac App Store build
+
+A sandboxed app cannot read data from the user's home folder, so the Mac App Store build carries these files in
+`Contents/Resources/ReferenceData` (the Developer ID build does not):
+
+- `packaging/appstore/ReferenceData/dxcc-json/cty.dat` — AD1C Amateur Radio Country Files, the same snapshot and
+  MIT-style licence as below (`COPYRIGHT.txt` beside it);
+- `packaging/appstore/ReferenceData/dxcc-json/dxcc.json` — k0swe/dxcc-json, the same snapshot and Apache License
+  2.0 as below (`LICENSE` and `NOTICE.txt` beside it);
+- `packaging/appstore/ReferenceData/dxcc-world-map/dxcc.geojson` — country outlines from Natural Earth
+  (<https://www.naturalearthdata.com/>), public domain (`NOTICE.txt` beside it).
 
 ## MMTTY RTTY core (vendored from RYRY)
 

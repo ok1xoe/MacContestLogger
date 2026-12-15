@@ -1,5 +1,6 @@
 import AppKit
 import MCLAppModel
+import MCLCore
 import SwiftUI
 
 /// The frame every info and tool window shares (Kotlin `Window(title = tr(…), state =
@@ -196,6 +197,7 @@ enum ToolFilePanels {
     private static func run(_ panel: NSSavePanel, chosen: @escaping @MainActor (URL) -> Void) {
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
+            FileAccessStore.shared.remember(url)
             MainActor.assumeIsolated { chosen(url) }
         }
     }

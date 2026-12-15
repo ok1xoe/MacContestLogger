@@ -8,7 +8,7 @@ extension RigModel {
 
     /// The configuration rig `index` connects with (0 = `config.rig`, 1 = `config.rig2`).
     func rigConfig(index: Int) -> RigConfig {
-        index == 1 ? config.config.rig2 : config.config.rig
+        rigSettings(index)
     }
 
     /// Every snapshot of rig `index`: a state is a contact, a connection clears the alert, a lost connection

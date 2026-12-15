@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "MacContestLogger používá zvukový vstup k nahrávání hlasových zpráv a závodu, pro CW reader a vodopád.";
+NSLocalNetworkUsageDescription = "MacContestLogger komunikuje v místní síti: rigctld, WSJT-X, zprávy N1MM a MQTT broker pro víceoperátorový deník.";

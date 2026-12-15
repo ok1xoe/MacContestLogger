@@ -70,7 +70,10 @@ struct VoiceMessageControls: View {
         let studio: VoiceMessageStudio = self.studio
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
-            MainActor.assumeIsolated { studio.pick(request, from: url) }
+            MainActor.assumeIsolated {
+                FileAccessStore.shared.remember(url)
+                studio.pick(request, from: url)
+            }
         }
     }
 }

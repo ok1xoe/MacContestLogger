@@ -3266,5 +3266,16 @@
  "Zahazuji data z mezipaměti…": "Zwischengespeicherte Daten werden verworfen…",
  "Protokol SO2R kontroléru": "SO2R-Controller-Protokoll",
  "microHAM (MK2R přes USB)": "microHAM (MK2R über USB)",
- "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM hat den Befehl %s abgelehnt"
+ "SO2R: microHAM odmítl příkaz %s": "SO2R: microHAM hat den Befehl %s abgelehnt",
+ "Zvolená datová složka není dostupná, používá se výchozí: %s": "Der gewählte Datenordner ist nicht verfügbar, der Standardordner wird verwendet: %s",
+ "WSJT-X / JTDX: verze z App Storu neumí programu předat parametry — instanci pro rádio 2 spusť ručně": "WSJT-X / JTDX: Die App-Store-Version kann keine Parameter an ein Programm übergeben — starte die Instanz für Radio 2 selbst",
+ "Spouštím %s (bez parametrů, verze z App Storu je nepředá)": "%s wird gestartet (ohne Parameter, die App-Store-Version kann sie nicht übergeben)",
+ "Datová složka se změní při příštím spuštění": "Der Datenordner ändert sich beim nächsten Start",
+ "Ukončit aplikaci": "Programm beenden",
+ "Verze z App Storu se připojuje k běžícímu rigctld (Hamlib) po síti a sama ho nespouští. Spusť ho v Terminálu, například:": "Die App-Store-Version verbindet sich über das Netzwerk mit einem laufenden rigctld (Hamlib) und startet ihn nicht selbst. Starte ihn im Terminal, zum Beispiel:",
+ "Připoj se k běžícímu rigctld a ověř spojení. Vše jde později změnit v Nastavení → Hardware.": "Mit einem laufenden rigctld verbinden und die Verbindung testen. Alles lässt sich später unter Einstellungen → Hardware ändern.",
+ "CAT se nepřipojil — zkontroluj, že rigctld běží na zadané adrese a portu; po krocích to ověří Test spojení.": "CAT hat sich nicht verbunden — prüfe, ob rigctld unter der angegebenen Adresse und dem Port läuft; der Verbindungstest prüft es Schritt für Schritt.",
+ "Zvolená složka (vlastní nastavení, profily a databáze) se použije od příštího spuštění. config.json obsahuje absolutní cesty — složku nekopíruj, založ novou nebo použij profil.": "Der gewählte Ordner (eigene Einstellungen, Profile und Datenbanken) wird ab dem nächsten Start verwendet. config.json enthält absolute Pfade — kopiere den Ordner nicht, lege einen neuen an oder nutze ein Profil.",
+ "Verze z App Storu spustí program bez parametrů; instanci pro rádio 2 spusť ručně s --rig-name.": "Die App-Store-Version startet das Programm ohne Parameter; die Instanz für Radio 2 mit --rig-name selbst starten.",
+ "Verze z App Storu spouští jen skripty pro interpretry macOS (sh, bash, zsh, perl, ruby, osascript); přeložené programy a Python neběží.": "Die App-Store-Version führt nur Skripte für die Interpreter von macOS aus (sh, bash, zsh, perl, ruby, osascript); kompilierte Programme und Python laufen nicht."
 }

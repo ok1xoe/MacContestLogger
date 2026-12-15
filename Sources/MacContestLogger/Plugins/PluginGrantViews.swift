@@ -31,6 +31,10 @@ struct PluginsTab: View {
         let language: LanguageModel = app.language
         VStack(alignment: .leading, spacing: 12) {
             SettingsGroup(title: language.tr("Pluginy")) {
+                if app.features.isSandboxed {
+                    SettingsCaption(language.tr(
+                        "Verze z App Storu spouští jen skripty pro interpretry macOS (sh, bash, zsh, perl, ruby, osascript); přeložené programy a Python neběží."))
+                }
                 if !model.isActive {
                     SettingsText(language.tr("Pluginy jsou v tomto režimu vypnuté"), isError: true)
                 }

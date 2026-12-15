@@ -11,7 +11,7 @@ extension RigModel {
 
     /// One rig's snapshot changed from `before` to `after`.
     func diagnose(_ index: Int, before: CatSession.Snapshot, after: CatSession.Snapshot) {
-        let rc: RigConfig = index == 1 ? config.config.rig2 : config.config.rig
+        let rc: RigConfig = rigSettings(index)
         // The first state of a connection: the rig answers.
         if after.connected, before.state == nil, let state = after.state {
             note(language.tr("Připojeno k %s, %s kHz", .string(RigModelMatch.name(ofLabel: rc.modelLabel)),
@@ -23,7 +23,9 @@ extension RigModel {
         }
         // The connect failed (rigctld did not start or does not answer).
         if before.connecting, !after.connecting, !after.connected, !after.lost, after.statusMessage != nil {
-            note(language.tr("CAT se nepřipojil — zkontroluj port, model a rychlost v Nastavení → Hardware → Set; po krocích to ověří Test spojení."))
+            note(features.launchesRigctld
+                ? language.tr("CAT se nepřipojil — zkontroluj port, model a rychlost v Nastavení → Hardware → Set; po krocích to ověří Test spojení.")
+                : language.tr("CAT se nepřipojil — zkontroluj, že rigctld běží na zadané adrese a portu; po krocích to ověří Test spojení."))
             return
         }
         // Connected, but the rig never answered a single poll: rigctld runs, the rig does not.

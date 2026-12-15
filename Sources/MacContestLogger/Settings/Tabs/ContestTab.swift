@@ -93,6 +93,9 @@ struct ContestTab: View {
                     SettingsTextField(text: $draft.autoBackupDir)
                 }
                 .frame(maxWidth: .infinity)
+                if app.features.isSandboxed {
+                    SandboxFolderButton(language: language) { draft.autoBackupDir = $0 }
+                }
             }
             SettingsCaption(language.tr(
                 "Záloha (kopie databáze) se dělá jen po změně deníku a při ukončení aplikace; starší automatické zálohy nad počet se mažou. Ruční záloha: příkaz COPYLOG."))
