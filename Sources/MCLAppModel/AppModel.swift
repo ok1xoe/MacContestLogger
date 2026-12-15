@@ -132,6 +132,9 @@ public final class AppModel {
                                           geometryClock: MainQueueRescoreClock(), appVersion: version,
                                           ports: EntryPorts(beep: { @MainActor in SystemBeep.beep() }))
             environment.features = features
+            // A new installation starts in English (the App Store build follows the system language); an existing
+            // settings file keeps its language.
+            environment.freshInstallLanguage = "en"
             if features.isSandboxed {
                 environment.unavailableDataDir = unavailableDataDir
                 environment.freshInstallLanguage = PlatformFeatures.freshInstallLanguage(
